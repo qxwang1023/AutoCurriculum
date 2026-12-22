@@ -1,5 +1,9 @@
 # Change log
 
+## 005 · Locked comparisons
+
+Audited 15,360,000 training transitions, froze the [protocol](docs/protocol.md) and recorded regular, controlled-block and shifted outcomes for 16 paired seeds. Added seed-level CSV reconstruction and diagnostics of shared updates. Rebuilding the tables uses saved outcomes and does not rerun evaluation.
+
 ## 004 · Representation checks and persistent errors
 
 Added legal-action and partial fuel pooling variants, a persistent-error term, lossless Q deltas and seed-level statistics. Runs 006–008 retain the improvements and the regression in retention from aggressive sharing.
