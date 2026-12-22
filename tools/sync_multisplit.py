@@ -159,6 +159,33 @@ def matched_block(data,zh):
     return "\n".join(block)
 
 
+def origin_block(origins, zh):
+    n = len(origins["cells"])
+    covered = sum(origins["observed"])
+    tests = origins["effects"]
+    area = tests["adaptive-uniform"]["auc"]
+    good, tied, poor = (area[k] for k in ("positive","tied","negative"))
+    def t(en, cn):
+        return cn if zh else en
+    block = [
+        t("### Do repeated starts explain the gains?", "### 重复出现的起点能解释提升吗？"), "",
+        t(f"The 16 confirmation partitions assessed {covered:,} of {n:,} feasible starts. This post-hoc check averages all paired results at each distinct start. The {n-covered} unassessed starts have no scores. Only the original split means enter the registered tests.",
+          f"16 组正式拆分覆盖了 {n:,} 个可解起点中的 {covered:,} 个。事后检查先在每个起点汇总所有配对结果，未覆盖的 {n-covered} 个起点留空。预注册检验仍按原拆分均值计算。"), "",
+        t("|Difference|Unique within bucket, area|Final, pp|All unique starts, area|Final, pp|",
+          "|配对差|桶内起点同权 · 面积差|末值差 · 点|所有起点同权 · 面积差|末值差 · 点|"),
+        "|---|---:|---:|---:|---:|"]
+    for pair, title in [("uniform-original", t("Partial minus original", "部分共享 − 原分箱")),
+                        ("adaptive-uniform", t("031 minus uniform", "031 − 按桶均匀"))]:
+        c = tests[pair]
+        block.append("|" + title + "|" + "|".join(
+            signed(c[metric][mode]*scale, places) for mode in ("distinct", "flat")
+            for metric,scale,places in [("auc",1,5), ("end",100,3)]) + "|")
+    block += ["", t(
+        f"Relative to uniform, 031 improves area on {good:,} starts, ties on {tied:,} and loses on {poor:,}. The larger gains on B5 outweigh many smaller losses. Try [changing the B5 weight](report/multisplit.html?lang=en#origins), inspect [two neighboring starts](report/multisplit.html?lang=en&origin=15,0,6#atlas) or see the [calculation](docs/origins.md) and [full grid](report/split_origins.csv).",
+        f"031 相对按桶均匀，面积在 {good:,} 个起点上升、{tied:,} 个持平、{poor:,} 个下降。B5 较大的收益抵消了许多较小的回落。可以[改变 B5 评测权重](report/multisplit.html#origins)，对照[两个相邻起点](report/multisplit.html?origin=15,0,6#atlas)，或查看[计算方法](docs/origins.md)和[完整起点表](report/split_origins.csv)。")]
+    return "\n".join(block)
+
+
 def cost_block(cost, zh):
     runs = cost["histories"]
     draws = cost["totals"]["lessons"]
@@ -195,6 +222,12 @@ def sync(write=False):
         left,tail=text.split(START)
         _,right=tail.split(STOP)
         new=left+START+"\n"+render(data,zh)+"\n"+STOP+right
+        begin,end="<!-- origin-measured-begin -->","<!-- origin-measured-end -->"
+        if new.count(begin)!=1 or new.count(end)!=1:
+            raise ValueError("origin markers missing")
+        left,tail=new.split(begin)
+        _,right=tail.split(end)
+        new=left+begin+"\n"+origin_block(data["origins"],zh)+"\n"+end+right
         begin,end="<!-- matched-measured-begin -->","<!-- matched-measured-end -->"
         if new.count(begin)!=1 or new.count(end)!=1:
             raise ValueError("matched-study markers missing")

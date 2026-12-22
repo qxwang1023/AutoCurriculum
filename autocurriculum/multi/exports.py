@@ -3,6 +3,7 @@ import csv
 from io import StringIO
 
 from .inference import METRICS
+from .origins import rows as origin_rows
 
 
 def csv_bytes(rows):
@@ -110,4 +111,6 @@ def tables(rows,cfg,results,evidence,validation):
              "split_design":design_rows(evidence,validation)}
     if results["misses"]:
         files["split_misses"] = miss_rows(results["misses"])
+    if "origins" in results:
+        files["split_origins"] = origin_rows(results["origins"], cfg["order"])
     return files

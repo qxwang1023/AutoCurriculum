@@ -47,6 +47,19 @@
 在首次失去软着陆机会的那一步，031 有 105 次没有 Q 行，35 次最高分并列，246 次选择了唯一最高分的错误动作。可直接[复盘 S08](report/multisplit.html?error=s08#failures)，查看[事后分析](docs/multisplit-failures.md)及[四组失败明细](report/split_misses.csv)。
 <!-- split-measured-end -->
 
+<!-- origin-measured-begin -->
+### 重复出现的起点能解释提升吗？
+
+16 组正式拆分覆盖了 1,782 个可解起点中的 1,741 个。事后检查先在每个起点汇总所有配对结果，未覆盖的 41 个起点留空。预注册检验仍按原拆分均值计算。
+
+|配对差|桶内起点同权 · 面积差|末值差 · 点|所有起点同权 · 面积差|末值差 · 点|
+|---|---:|---:|---:|---:|
+|部分共享 − 原分箱|+0.06782|+1.520|+0.06810|+1.044|
+|031 − 按桶均匀|+0.00569|+0.732|+0.00181|+0.363|
+
+031 相对按桶均匀，面积在 350 个起点上升、682 个持平、709 个下降。B5 较大的收益抵消了许多较小的回落。可以[改变 B5 评测权重](report/multisplit.html#origins)，对照[两个相邻起点](report/multisplit.html?origin=15,0,6#atlas)，或查看[计算方法](docs/origins.md)和[完整起点表](report/split_origins.csv)。
+<!-- origin-measured-end -->
+
 <!-- matched-measured-begin -->
 ### 练习份额接近时，实时反馈还有额外优势吗？
 

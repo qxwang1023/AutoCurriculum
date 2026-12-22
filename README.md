@@ -47,6 +47,19 @@ A stable gain needs a positive lower bound in the adjusted 98.75% interval and a
 At the first irreversible action, 105 misses had no Q row, 35 had tied maximizers and 246 had a unique best action. [Inspect S08](report/multisplit.html?lang=en&error=s08#failures) or read the [retrospective analysis](docs/multisplit-failures.md) and [all four methods' misses](report/split_misses.csv).
 <!-- split-measured-end -->
 
+<!-- origin-measured-begin -->
+### Do repeated starts explain the gains?
+
+The 16 confirmation partitions assessed 1,741 of 1,782 feasible starts. This post-hoc check averages all paired results at each distinct start. The 41 unassessed starts have no scores. Only the original split means enter the registered tests.
+
+|Difference|Unique within bucket, area|Final, pp|All unique starts, area|Final, pp|
+|---|---:|---:|---:|---:|
+|Partial minus original|+0.06782|+1.520|+0.06810|+1.044|
+|031 minus uniform|+0.00569|+0.732|+0.00181|+0.363|
+
+Relative to uniform, 031 improves area on 350 starts, ties on 682 and loses on 709. The larger gains on B5 outweigh many smaller losses. Try [changing the B5 weight](report/multisplit.html?lang=en#origins), inspect [two neighboring starts](report/multisplit.html?lang=en&origin=15,0,6#atlas) or see the [calculation](docs/origins.md) and [full grid](report/split_origins.csv).
+<!-- origin-measured-end -->
+
 <!-- matched-measured-begin -->
 ### Does live feedback beat a fixed practice profile?
 

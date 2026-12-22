@@ -1,0 +1,55 @@
+<div class="sheet profile-study" id="origins">
+  <div class="profile-overline" data-en="Post-hoc sensitivity · S01–S16">事后敏感性检查 · S01–S16</div>
+  <div class="sheet-title profile-head">
+    <h3 data-en="Do repeated starts change the result?">重复出现的起点会改变结论吗？</h3>
+    <label class="field">
+      <span data-en="Difference">配对差</span>
+      <span class="select-box"><select id="oContrast"></select><svg class="ico"><use href="#i-down"/></svg></span>
+    </label>
+  </div>
+  <p class="quiet" id="oIntro"></p>
+  <div class="o-two">
+    <div>
+      <div class="scroll-table" tabindex="0"><table id="oWeights"></table></div>
+      <p class="quiet" data-en="The first two rows weight the five buckets equally. The last row gives each observed start the same weight across the entire grid. These alternative means are descriptive.">前两行都对五桶等权。第三行直接对所有出现过的起点等权，桶的占比随数量变化。补充均值仅供描述，原检验不变。</p>
+    </div>
+    <div class="o-what">
+      <div class="o-heading">
+        <label for="oWeight" data-en="Change B5’s evaluation weight">调整 B5 的评测权重</label>
+        <button type="button" id="oReset" data-en="Reset to 20%">恢复 20%</button>
+      </div>
+      <div class="o-track"><input id="oWeight" type="range" min="0" max="100" step="1" value="20">
+        <output id="oWeightValue" for="oWeight"></output></div>
+      <div id="oWeighted" aria-live="polite"></div>
+      <p class="quiet" data-en="Starts are equally weighted within each bucket. B1–B4 share the remaining weight equally. Training and saved scores stay fixed.">桶内每个起点同权，B1 至 B4 平分剩余权重。滑块只影响这里的计算，不改变训练或封存记录。</p>
+    </div>
+  </div>
+  <details id="atlas" class="more" open>
+    <summary data-en="Explore starting height, speed and fuel">按高度、速度和燃料查看起点</summary>
+    <div class="o-atlas">
+      <div>
+        <div class="o-map-head">
+          <div class="o-track"><label for="oFuel" data-en="Fuel">燃料</label>
+            <input id="oFuel" type="range" min="0" max="24" step="1" value="6">
+            <output id="oFuelValue" for="oFuel">6</output></div>
+          <label class="field"><span data-en="Metric">指标</span><span class="select-box">
+            <select id="oMetric"></select><svg class="ico"><use href="#i-down"/></svg></span></label>
+        </div>
+        <div id="oLegend"></div>
+        <div id="oCurrent"></div>
+        <div id="oGrid" role="group" aria-label="可用方向键移动的起点图" data-label="Start grid with arrow key navigation" aria-describedby="oGuide"></div>
+        <p id="oGuide" class="quiet">
+          <span class="o-wide" data-en="Columns show height and rows show vertical speed.">列为高度，行为垂直速度。</span>
+          <span class="o-narrow" data-en="Columns show vertical speed and rows show height.">列为垂直速度，行为高度。</span>
+          <span data-en="Select a cell or use arrow keys. Counts above the grid include all fuel levels.">点格子或用方向键选择。图例计数涵盖全部燃料值。</span>
+        </p>
+      </div>
+      <div>
+        <div id="oPicks" class="o-picks"></div>
+        <div id="oReadout" aria-live="polite"></div>
+        <p class="quiet" data-en="These starts were chosen after scoring. Each cell averages all students tested at this start. The number of observations varies. A few large changes can outweigh many small ones.">示例按已有结果挑选。格内取该起点所有受测学生的均值，各格样本量不同。少数较大的提升可能超过许多小幅回落。</p>
+        <a class="o-export" href="split_origins.csv" download><svg class="ico"><use href="#i-download"/></svg><span data-en="Export all starts · CSV">导出全部起点 · CSV</span></a>
+      </div>
+    </div>
+  </details>
+</div>

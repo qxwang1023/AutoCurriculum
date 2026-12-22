@@ -210,7 +210,7 @@ $("exportAll").onclick=()=>downloadFile("multisplit-replays.json",JSON.stringify
 // Standalone pages include losslessly compressed copies. Older browsers
 // can use the sibling CSV files through the links without this handler.
 if(typeof DecompressionStream==="function"){
-  all("#downloads a[download],#profileDownloads a[download]").forEach(link=>{
+  all("#downloads a[download],#profileDownloads a[download],#origins a[download]").forEach(link=>{
     link.addEventListener("click",async event=>{
       event.preventDefault();
       const name=link.getAttribute("href");

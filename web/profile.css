@@ -1,5 +1,6 @@
 .profile-link { display: flex; align-items: center; margin-left: auto; font-size: 13px; font-weight: 580; color: var(--link); }
-.profile-link:hover, .m-downloads a:hover { text-decoration: underline; }
+.profile-link { gap: 20px; flex-wrap: wrap; }
+.profile-link a:hover, .m-downloads a:hover { text-decoration: underline; }
 .profile-study { padding: 25px 28px; }
 .profile-overline { font-size: 13px; color: var(--link); font-weight: 600; margin-bottom: 6px; }
 .profile-head { flex-wrap: wrap; }

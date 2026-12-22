@@ -262,7 +262,7 @@ async function inspectionChecks(page){
 
 async function downloads(page){
   const links=await page.locator("#downloads a").evaluateAll(els=>els.map(el=>el.getAttribute("href")));
-  assert.equal(links.length,7);
+  assert.equal(links.length,8);
   for(const key of ["#exportFlight",...links,"#exportAll"]){
     await click(page,"#downloads summary");
     const event=page.waitForEvent("download");
@@ -286,7 +286,7 @@ async function downloads(page){
     }
     await dl.delete();
   }
-  console.log("Nine downloads verified, including exact copies of all seven CSV tables.");
+  console.log("Ten downloads verified, including exact copies of all eight main CSV tables.");
 }
 
 async function profileChecks(page){
@@ -327,6 +327,66 @@ async function profileChecks(page){
   console.log("Independent cohort, interval controls, five bucket views and six more file downloads passed.");
 }
 
+async function originsChecks(page){
+  await page.setViewportSize({width:1366,height:850});
+  await page.goto(url+"?lang=en&origin=15,0,6#origins",{waitUntil:"load"});
+  const text=id=>page.locator(id).innerText();
+  assert.equal(await page.locator("#oGrid button").count(),96);
+  assert.match(await text("#oIntro"),/1,741 of 1,782/);
+  assert.match(await text("#oWeights"),/\+0\.00569/);
+  assert.match(await text("#oWeights"),/\+0\.00181/);
+  assert.match(await text("#oLegend"),/709/);
+  assert.match(await text("#oReadout"),/32 students per method/);
+  assert.match(await text("#oPair"),/26 \/ 32/);
+  assert.match(await text("#oPair"),/\+43\.75 pp/);
+  const cursor="#oGrid [tabindex='0']";
+  await page.locator(cursor).press("ArrowUp");
+  assert.match(await text("#oReadout"),/S08/);
+  assert.match(await text("#oPair"),/−37\.50 pp/);
+  await select(page,"#oMetric","end");
+  assert.match(await text("#oLegend"),/1,652/);
+  await setRange(page,"#oWeight",0);
+  assert.match(await text("#oWeighted"),/−0\.00178/);
+  await setRange(page,"#oWeight",100);
+  assert.match(await text("#oWeighted"),/\+3\.713 pp/);
+  await click(page,"#oReset");
+  assert.equal(await value(page,"#oWeight"),"20");
+  await click(page,"#oPicks button:last-child");
+  assert.match(await text("#oReadout"),/score is missing/);
+  await setRange(page,"#oFuel",0);
+  await click(page,"#oGrid [data-height='16'][data-speed='-4']");
+  assert.match(await text("#oReadout"),/outside the feasible/);
+  await select(page,"#oContrast","uniform-original");
+  assert.equal(await value(page,"#contrast"),"uniform-original");
+  await click(page,"[data-start-pick='4,1,2']");
+  assert.match(await text("#oPair"),/\+100\.00 pp/);
+  assert.equal(await value(page,"#oFuel"),"2");
+  const states=await page.evaluate(()=>{
+    let n=0,seen=0,wrong=0;
+    for(let fuel=0;fuel<=24;fuel++){
+      startView.state[2]=fuel;drawOriginGrid();
+      for(const el of all("#oGrid [data-height]")){
+        const cell=originMap.get([el.dataset.height,el.dataset.speed,fuel].join(","));
+        if(cell)n++;
+        if(cell?.n)seen++;
+        const symbol=!cell?"":!cell.n?"?":
+          ["−","=","+"][1+Math.sign(cell.totals.uniform[1]-cell.totals.original[1])];
+        if(el.innerText!==symbol)wrong++;
+      }
+    }
+    return {n,seen,wrong};
+  });
+  assert.deepEqual(states,{n:1782,seen:1741,wrong:0});
+  await page.setViewportSize({width:360,height:800});
+  await click(page,"[data-start-pick='15,0,6']");
+  await page.locator(cursor).press("ArrowLeft");
+  assert.match(await text("#oReadout"),/Speed \+1/);
+  await page.locator(cursor).press("ArrowDown");
+  assert.match(await text("#oReadout"),/Height 16/);
+  await validNumbers(page);
+  console.log("Origin weights, missingness, 2,400 map positions and both keyboard layouts passed.");
+}
+
 async function layouts(page){
   await page.emulateMedia({reducedMotion:"reduce"});
   const sizes=[[320,710],[360,800],[390,844],[540,800],[610,860],[720,920],[768,1024],
@@ -352,7 +412,8 @@ async function layouts(page){
         for(const selector of [".mast-inner",".nav",".scenario-options",".lane-top",".dual-bar",".transport-buttons",".pair-controls",
           ".reason",".presets",".section-head",".effect-score",".split-info","#pairs",".legend",".finalist",".short-table",".compare-links",
           ".inspect-browse",".inspect-controls","#lossKinds","#actionValues>div",".alloc-cell","#allocationPlot",".heat-title",
-          ".profile-head",".profile-body",".m-effect",".m-probe","#mRead","#mGaps",".m-downloads"]){
+            ".profile-head",".profile-body",".m-effect",".m-probe","#mRead","#mGaps",".m-downloads",
+            ".o-atlas",".o-two",".o-map-head","#oWeighted","#oGrid","#oLegend","#oPicks",".o-what","#oReadout"]){
           for(const el of document.querySelectorAll(selector)){
             if(el.scrollWidth>el.clientWidth+2)bad.push(selector+" overflow");
           }
@@ -386,7 +447,7 @@ async function layouts(page){
         await page.screenshot({path:path.join(root,"docs","pair-"+lang+".png"),clip:{x:0,y:0,width:1366,height:bottom},animations:"disabled"});
       }
       if(snap){
-        for(const section of ["splits","learning","selection"]){
+        for(const section of ["splits","learning","selection","origins"]){
           await move(page,section);await capture(page,lang+"-"+section);
         }
         await move(page,"failures");await capture(page,lang+"-loss");
@@ -397,6 +458,7 @@ async function layouts(page){
         await move(page,"allocation");await capture(page,lang+"-probabilities");
         await page.setViewportSize({width:390,height:844});
         await move(page,"splits");await capture(page,lang+"-small-results");
+        await move(page,"atlas");await capture(page,lang+"-small-origins");
         await move(page,"failures");await capture(page,lang+"-small-loss");
         if(await page.locator("#profile").isVisible()){
           await move(page,"profile");await capture(page,lang+"-small-profile");
@@ -439,6 +501,7 @@ async function deepLinks(page){
     page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
     if(!process.argv.includes("--layout-only")){
       await flight(page);await plots(page);await downloads(page);await inspectionChecks(page);await profileChecks(page);
+      await originsChecks(page);
     }
     await layouts(page);await deepLinks(page);
     assert.deepEqual(errors,[]);

@@ -97,10 +97,11 @@ def page(root,payload,replay,stage,*,study=None):
     data = dict(payload,replay=replay,examples=illustrate(replay,cfg["steps"],cfg["stride"]))
     attachments = {name:b64encode(zlib.compress((stage/name).read_bytes(),6)).decode("ascii")
                    for name in payload["exports"]}
-    blocks = dict(CSS="\n".join(asset(n+".css") for n in ("style","multisplit","inspection","profile")),
+    blocks = dict(CSS="\n".join(asset(n+".css") for n in ("style","multisplit","inspection","profile","origins")),
                   FILES=canonical(attachments).decode("ascii"),
                   ICONS=asset("icons.svg"),SKY=asset("scene.svg"),LEFT=lane("A"),RIGHT=lane("B"),
-                  JS="\n".join(asset(n+".js") for n in ("pair_flight","split_plots","inspection","profile","split_guide")),
+                  JS="\n".join(asset(n+".js") for n in ("pair_flight","split_plots","inspection","profile","origins","split_guide")),
+                  ORIGINS=asset("origins.html"),
                   INSPECTION=asset("inspection.html"),
                   PROFILE=asset("profile.html"),MATCHED=safe_object(extra),ADDITIONAL=safe_object(extra_files),
                   DATA=safe_object(data))

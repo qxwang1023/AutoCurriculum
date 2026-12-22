@@ -91,8 +91,9 @@ function renderEvidence(){
       <b>${terms[i]}</b><span>${gains}</span></button>`;
   }).join("");
   const data=D.comparisons[ui.comparison];
-  if(M)$("switches").insertAdjacentHTML("beforeend",'<a class="profile-link" href="#profile">'+
-    tr("对照练习份额相近的课表 →","Compare with a fixed practice profile →")+"</a>");
+  const more='<a href="#origins">'+tr("核对重复起点","Repeated starts")+'</a>'+
+    (M?'<a href="#profile">'+tr("对照时段课表","Fixed profile")+' →</a>':"");
+  $("switches").insertAdjacentHTML("beforeend",'<div class="profile-link">'+more+"</div>");
   const primary=data.auc.primary;
   const verdicts=[data.auc.verdict,data.end.verdict];
   const both=verdicts.every(v=>v==="gain");
@@ -107,6 +108,7 @@ function renderEvidence(){
   const extra=primary?tr("主检验要求 98.75% 区间下界大于零，并且至少 12 组为正。","Each primary gain needs a positive 98.75% lower limit and at least 12 positive splits. "):"";
   $("adjustment").textContent=extra+tr("每条柱代表 8 对学生的平均差。虚线为 16 组均值。点选任一柱查看该组种子。","Bars show split means across eight pairs. The dashed line is the mean across 16 splits. Select a bar for its seeds.");
   renderSensitivity();
+  renderOrigins();
   renderPairs();
 }
 function renderTable(){

@@ -25,6 +25,7 @@ from autocurriculum.codec import ROOT, fingerprint, hash_file, read_json
 from autocurriculum.multi.storage import decode
 from autocurriculum.runtime import Budget, Pause, exclusive, working_set_peak
 from tools.check_split_misses import Census, PEER, expense
+from tools.check_origins import OriginAudit
 
 RUNS = ROOT/"runs"
 REPORT = ROOT/"report"
@@ -66,6 +67,8 @@ class Tables:
         if matched:
             del keys["design"],keys["misses"]
             keys["exposure"] = "start bucket"
+        else:
+            keys["origins"] = "height speed fuel"
         self.views = {}
         self.count = 0
         require(set(summary["exports"])=={prefix+k+".csv" for k in keys},"published CSV roster")
@@ -301,6 +304,7 @@ def score_archive(timer,roster,tables,data,replay):
     old = {m:Counter() for m in ("original","uniform","adaptive","static")}
     old_splits = []
     retrospective = Census(data,tables,read_json(REPORT/"split_failure.json"))
+    grid = OriginAudit(PARTITIONS/"inputs", cfg["order"])
     n=0
     for s in SPLITS:
         held = read_json(PARTITIONS/"inputs"/s/"sealed.json")
@@ -333,6 +337,7 @@ def score_archive(timer,roster,tables,data,replay):
                 require(entry["lock"]==scores["lock"] and entry["key"]==key and
                         entry["digest"]==fingerprint(vals),"score metadata")
                 curve = vals["curve"]
+                grid.add(s, m, held, curve)
                 endpoint(curve[-1],held)
                 endpoint(vals["shift"],alt)
                 if m in PEER:
@@ -388,6 +393,7 @@ def score_archive(timer,roster,tables,data,replay):
             print(f"Verified {n}/896 S records, endpoint paths and web replays.",flush=True)
     require(n==896,"wrong number of students")
     retrospective.finish()
+    grid.finish(data["origins"], tables, data["comparisons"])
     case = data["prior_case"]
     require(case["start"]==[4,1,2] and case["splits"]==old_splits,"historical example")
     for method,seqs in old.items():
