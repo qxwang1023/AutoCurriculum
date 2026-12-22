@@ -178,6 +178,23 @@
       <div class="timeline-panel"><h3 id="reviewTitle"></h3><div id="phases"></div><div id="timeline"></div><p class="note" id="interventionNote"></p></div>
       <div class="review-finding"><b id="dropRatio"></b><h3 data-en="students lost B1 accuracy immediately">B1 成功率即时下降的学生数</h3><p id="reviewFinding"></p></div>
     </div>
+    <article id="stress" hidden>
+      <div class="plot-title">
+        <h3 data-en="When students share more experience">让更多任务共用同一行 Q 值</h3>
+        <div class="toggle" role="group" aria-label="干预对比范围" data-label="Interference comparison">
+          <button id="stressAll" aria-pressed="true" data-en="Mean of 32">32 人平均</button>
+          <button id="stressWorst" aria-pressed="false" data-en="Largest drop">最大回落</button>
+        </div>
+      </div>
+      <p class="note" data-en="Exploratory follow-up on development probes only. Four teachers, eight development seeds and 256 matched launches per seed.">封存后追加的开发集压力测试。四位主教师、8 个开发种子，同一种子按相同顺序练习 256 道低燃料题。</p>
+      <div class="stress-content">
+        <div><div class="stress-key"><span data-en="Original bins">原分箱</span><span data-en="Fuel ≥2 pooled">燃料 ≥2 全部合并</span></div>
+          <svg id="stressGraph" role="img"></svg>
+          <p class="note" data-en="B1 success. Step zero is the end of the forced block.">纵轴为 B1 成功率。横轴 0 表示强制练习刚结束。</p>
+        </div>
+        <div><b id="stressNumber"></b><p id="stressText"></p><p class="note" id="stressExtra"></p></div>
+      </div>
+    </article>
   </section>
 
   <section class="research" id="failure">

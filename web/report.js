@@ -141,6 +141,7 @@ function wirePage(){
     seek(oldPosition);
     drawResearch();
     drawFailure();
+    stressCheck($("stressWorst").getAttribute("aria-pressed")==="true");
     methodsCopy();
   };
   $("comparePlay").onclick=replayBoth;
@@ -179,6 +180,7 @@ wireFlight();
 wirePage();
 drawResearch();
 wireResearch();
+bindStress();
 drawFailure();
 methodsCopy();
 loadFlight(!reduced.matches && !location.hash && !document.hidden);

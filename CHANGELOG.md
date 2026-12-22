@@ -1,5 +1,11 @@
 # Change log
 
+## 006 · Offline flight lab and interference check
+
+Added a bilingual [interactive report](report/index.html) with checkpoint replays, lesson selection evidence, sampling and forgetting charts, paired results and exports. The [development-only follow-up](docs/stress.md) recorded 23 immediate declines among 32 students with strong fuel sharing. The original representation had none. Both registered score archives are unchanged.
+
+Added a Windows launcher, paired guide tables generated from the same results, an [evidence guide](docs/records.md), an independent numerical verifier and optional offline browser tests.
+
 ## 005 · Locked comparisons
 
 Audited 15,360,000 training transitions, froze the [protocol](docs/protocol.md) and recorded regular, controlled-block and shifted outcomes for 16 paired seeds. Added seed-level CSV reconstruction and diagnostics of shared updates. Rebuilding the tables uses saved outcomes and does not rerun evaluation.

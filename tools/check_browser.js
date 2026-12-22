@@ -9,7 +9,7 @@ const dir = path.join(root, ".work", "browser");
 const url = pathToFileURL(path.join(root, "report", "index.html")).href;
 
 if (process.argv.includes("--help")) {
-  console.log("node tools/check_browser.js [--screenshots] [--edge]\nUses a pre-installed local browser. Set AC_BROWSER to its executable if needed.");
+  console.log("node tools/check_browser.js [--screenshots] [--edge] [--guide-images]\nUses a pre-installed local browser. Set AC_BROWSER to its executable if needed.");
   process.exit(0);
 }
 fs.mkdirSync(dir, {recursive:true});
@@ -19,6 +19,7 @@ for (const key of ["OMP_NUM_THREADS","MKL_NUM_THREADS","OPENBLAS_NUM_THREADS","N
 const {chromium}=require("playwright");
 const edge = process.argv.includes("--edge");
 const snapshots=process.argv.includes("--screenshots");
+const guideImages=process.argv.includes("--guide-images");
 const candidate = process.env.AC_BROWSER || (process.platform==="win32" ?
   (edge ? path.join(process.env["ProgramFiles(x86)"],"Microsoft","Edge","Application","msedge.exe") :
           path.join(process.env.ProgramFiles,"Google","Chrome","Application","chrome.exe")) : null);
@@ -161,6 +162,13 @@ async function charts(page){
   assert.match(await page.locator("#pairedText").innerText(),/0.0847|0.0846/);
   await page.locator("#interventionTeacher").selectOption("rolling");
   assert.match(await page.locator("#dropRatio").innerText(),/0 \/ 160/);
+  if (await page.locator("#stress").isVisible()) {
+    assert.match(await page.locator("#stressText").innerText(),/23\/32/);
+    await click("stressWorst");
+    assert.match(await page.locator("#stressText").innerText(),/47/);
+    assert.match(await page.locator("#stressNumber").innerText(),/34\.58/);
+    await click("stressAll");
+  }
   await click("comparePlay");
   await page.waitForFunction(()=>document.querySelectorAll("#comparison .result-tag").length===2);
   assert.deepEqual(await page.locator("#comparison .case-heading b").allTextContents(),["0/64","63/64"]);
@@ -194,6 +202,23 @@ async function downloads(page){
     await download.delete();
   }
   console.log("Five downloads parsed offline, row counts OK");
+}
+
+async function captureGuide(page){
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:1280,height:800});
+  for(const lang of ["zh-CN","en"]){
+    await page.goto(url+"?lang="+lang,{waitUntil:"networkidle"});
+    await page.locator('[data-frame="5"]').click();
+    await page.mouse.move(0,0);
+    const bottom=await page.locator(".flight-foot").evaluate(e=>Math.ceil(e.getBoundingClientRect().bottom+18));
+    await page.screenshot({path:path.join(root,"docs","flight-"+lang+".png"),
+      clip:{x:0,y:0,width:1280,height:bottom},animations:"disabled"});
+    if(lang==="zh-CN"){
+      await page.locator("#stress").screenshot({path:path.join(dir,"stress.png"),animations:"disabled"});
+    }
+  }
+  console.log("Bilingual guide photographs of the live offline page saved.");
 }
 
 async function layouts(page){
@@ -254,6 +279,7 @@ async function layouts(page){
     await charts(page);
     await downloads(page);
     await layouts(page);
+    if(guideImages) await captureGuide(page);
     assert.deepEqual(problems,[]);
     await context.close();
     console.log("Offline acceptance passed with zero external requests and no page errors.");

@@ -18,13 +18,13 @@ def digest(path):
 
 def sources():
     paths = ["run.py", "LICENSE", "README.md", "README.zh-CN.md", "CHANGELOG.md", ".gitignore",
-             ".gitattributes", "run.ps1"]
+             ".gitattributes", "run.cmd"]
     for name in paths:
         if (ROOT/name).is_file():
             yield ROOT/name
     for folder in ("autocurriculum", "configs", "tests", "tools", "web", "docs"):
         for path in sorted((ROOT/folder).rglob("*")):
-            if path.suffix in {".py", ".js", ".json", ".css", ".html", ".md", ".svg"} and path.is_file():
+            if path.suffix in {".py", ".js", ".json", ".css", ".html", ".md", ".svg", ".png"} and path.is_file():
                 yield path
 
 
@@ -32,7 +32,7 @@ def relative(path):
     return path.relative_to(ROOT).as_posix()
 
 
-def create(v, runs, change):
+def create(v, runs, change, *, include_report=False):
     path = ROOT / "versions" / v
     if path.exists():
         raise FileExistsError(path)
@@ -54,14 +54,19 @@ def create(v, runs, change):
                 files[relative(item)] = digest(item)
     data = dict(version=v, change=change, sha256=digest(dest / "source.zip"),
                 sources=source_hashes, records=files, runs=runs)
-    (dest/"manifest.json").write_text(json.dumps(data, indent=2)+"\n", encoding="utf-8")
+    if include_report:
+        data["outputs"] = {relative(f): digest(f) for f in sorted((ROOT/"report").iterdir())
+                           if f.suffix in {".csv", ".html", ".json"} and f.is_file()}
+        if "report/index.html" not in data["outputs"]:
+            raise ValueError("build the report before recording its checksums")
+    (dest/"manifest.json").write_text(json.dumps(data, indent=2)+"\n", encoding="utf-8", newline="\n")
     (dest/"CHANGES.md").write_text(f"# {v}\n\n{change}\n\nExtract `source.zip` into an empty directory. "
                                    "Reuse the indexed runs from the repository root, keeping their relative paths. "
-                                   "The manifest lists SHA-256 hashes for sources and inputs.\n", encoding="utf-8")
+                                   "The manifest lists SHA-256 hashes for sources and inputs.\n", encoding="utf-8", newline="\n")
     dest.replace(path)
 
 
-def verify(v, restore=False):
+def verify(v, restore=False, *, check_report=False):
     path = ROOT/"versions"/v
     data = json.loads((path/"manifest.json").read_text(encoding="utf-8"))
     if digest(path/"source.zip") != data["sha256"]:
@@ -79,6 +84,13 @@ def verify(v, restore=False):
     for key, h in data["records"].items():
         if digest(ROOT/key) != h:
             raise ValueError("mismatch: " + key)
+    if check_report:
+        if not data.get("outputs"):
+            raise ValueError("this version does not include a report index")
+        for key, h in data["outputs"].items():
+            if digest(ROOT/key) != h:
+                raise ValueError("report differs from " + v + " in " + key)
+        print(len(data["outputs"]), "verified report files")
     print(v, "ok", len(data["sources"]), "sources", len(data["records"]), "records", data["sha256"])
 
 
@@ -88,9 +100,11 @@ if __name__ == "__main__":
     p.add_argument("--runs", nargs="+", default=[])
     p.add_argument("--change")
     p.add_argument("--restore", action="store_true")
+    p.add_argument("--include-report", action="store_true", help="store generated output hashes at creation")
+    p.add_argument("--check-report", action="store_true", help="also compare the local report with this version")
     args = p.parse_args()
     if not (args.version.isdigit() and len(args.version) == 3 and all(n.isdigit() and len(n) == 3 for n in args.runs)):
         p.error("use a three-digit version and run IDs")
     if args.change:
-        create(args.version, args.runs, args.change)
-    verify(args.version, args.restore)
+        create(args.version, args.runs, args.change, include_report=args.include_report)
+    verify(args.version, args.restore, check_report=args.check_report)

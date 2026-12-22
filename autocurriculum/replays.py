@@ -113,7 +113,8 @@ def failure_diagnostics(folder, target, train, timer):
             observed += int(q is not None)
             qs.append(q or [0.0, 0.0, 0.0])
     return dict(examples=cases, won=sum(e["won"] for group in cases.values() for e in group),
-                n=len(qs), visits=dict(sorted(visits.items())), mean_q=column_means(qs), observed=observed)
+                n=len(qs), visits={str(f): n for f, n in sorted(visits.items())},
+                mean_q=column_means(qs), observed=observed)
 
 
 def build_replays(root, study, alternate, timer, *, progress=False):

@@ -4,6 +4,7 @@ from time import monotonic
 from .codec import ROOT, atomic, canonical, hash_bytes, write_json
 from .replays import build_replays
 from .runtime import Budget, exclusive, working_set_peak
+from .stress import analyze as stress_analysis
 from .tables import make_tables
 
 
@@ -13,7 +14,7 @@ def render(payload, web):
     document = source("index.html")
     chunks = {
         "CSS": "\n".join(source(n) for n in ("style.css", "research.css")),
-        "JS": "\n".join(source(n) for n in ("flight.js", "charts.js", "report.js")),
+        "JS": "\n".join(source(n) for n in ("flight.js", "charts.js", "stress.js", "report.js")),
         "ICONS": source("icons.svg"), "SCENE": source("scene.svg"),
         "PAD": source("pad.svg"), "LANDER": source("lander.svg"),
         "DATA": canonical(payload).decode("utf-8").replace("<", "\\u003c").replace(">", "\\u003e")
@@ -34,6 +35,9 @@ def build_report(primary="009", secondary="010", *, minutes=10, start=None, root
     result = make_tables(primary, secondary, minutes=minutes, start=start, root=root, dest=out)
     with exclusive(root):
         replay, diagnostics = build_replays(root, result["main"], result["alternate"], timer, progress=True)
+        have_stress = all((root/"runs"/run/"manifest.json").is_file() for run in ("003", "006", "011", "012"))
+        if have_stress and primary == "009":
+            diagnostics["stress"] = stress_analysis(root=root, timer=timer)
         timer.between()
         write_json(out/"diagnostics.json", diagnostics)
         html = render(dict(**result, replay=replay, diagnostics=diagnostics), web or ROOT/"web")

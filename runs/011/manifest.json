@@ -1,0 +1,76 @@
+{
+  "code": "efa331f114ffa99d1f0b455ca3bcfbc5bd872c92d81c51a8a03ef1b9981789c9",
+  "config": "180441771bd8fad298e1ddfee131cc13fb0879c1a71e478133299bb33e78704a",
+  "counts": {
+    "dev": [
+      107,
+      89,
+      71,
+      53,
+      35
+    ],
+    "sealed": [
+      107,
+      89,
+      71,
+      53,
+      35
+    ],
+    "shift": [
+      79,
+      120,
+      96,
+      72,
+      48
+    ],
+    "train": [
+      322,
+      267,
+      214,
+      161,
+      108
+    ]
+  },
+  "identity": "bcaaf189b2b6e43f8ced5eeb00d6f2f817722f08a56992f5b9d8f6fe23eee4b1",
+  "jobs": [
+    "shock-uniform-11",
+    "shock-fixed-11",
+    "shock-rolling-11",
+    "shock-progress-11",
+    "shock-uniform-29",
+    "shock-fixed-29",
+    "shock-rolling-29",
+    "shock-progress-29",
+    "shock-uniform-47",
+    "shock-fixed-47",
+    "shock-rolling-47",
+    "shock-progress-47",
+    "shock-uniform-67",
+    "shock-fixed-67",
+    "shock-rolling-67",
+    "shock-progress-67",
+    "shock-uniform-89",
+    "shock-fixed-89",
+    "shock-rolling-89",
+    "shock-progress-89",
+    "shock-uniform-101",
+    "shock-fixed-101",
+    "shock-rolling-101",
+    "shock-progress-101",
+    "shock-uniform-131",
+    "shock-fixed-131",
+    "shock-rolling-131",
+    "shock-progress-131",
+    "shock-uniform-151",
+    "shock-fixed-151",
+    "shock-rolling-151",
+    "shock-progress-151"
+  ],
+  "pools": {
+    "dev": "b51329ccf2c823974aaa2bb10e5f11be2c092e685e38fea39a4f1a8bfa5b4e2c",
+    "sealed": "b107af72a2bde5ae8552e592bb6f0b96630dde233440936d86083b538e176b51",
+    "shift": "f1bcc6d7eca179c34ee843290692269784a691f24d276b6ce2f93d768184f47d",
+    "train": "c3a83a4dc811461875473a5c978995809f0ec41f09d052e0fd3c9bade07a940e"
+  },
+  "schema": 1
+}
