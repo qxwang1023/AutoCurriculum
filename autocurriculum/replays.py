@@ -1,9 +1,8 @@
 """Build small interactive data from training records. Never rescore a sealed start."""
 from collections import Counter
-from statistics import fmean
 
 from .batches import load_manifest, load_pool, paths, receipt_for
-from .codec import ROOT, fingerprint, read_json, write_json
+from .codec import read_json
 from .metrics import column_means
 from .results import CORE
 from .sealed import read_lock, read_score
@@ -89,7 +88,7 @@ def visits_at_start(records, train, target, encoding):
     return visits
 
 
-def failure_diagnostics(folder, data, target, train, timer):
+def failure_diagnostics(folder, target, train, timer):
     meta, cfg = load_manifest(folder)
     lock = read_lock(folder, meta)
     held = load_pool(folder, meta, "sealed")
@@ -144,8 +143,8 @@ def build_replays(root, study, alternate, timer, *, progress=False):
         if progress:
             print("Bound flights and classroom records", m, flush=True)
     target = study["failure"]
-    before = failure_diagnostics(folder, study, target, train, timer)
-    after = failure_diagnostics(other, alternate, target, train, timer)
+    before = failure_diagnostics(folder, target, train, timer)
+    after = failure_diagnostics(other, target, train, timer)
     diagnostics = dict(target={k: v for k, v in target.items() if k != "examples"},
                        original=before, partial=after, block_overlap=overlaps)
     return dict(cases=specs, students=flights), diagnostics

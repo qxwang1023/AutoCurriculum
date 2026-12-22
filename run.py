@@ -36,10 +36,12 @@ def main():
     exp.add_argument("--max-batches", type=int)
     dev = subs.add_parser("analyze", help="rebuild a development summary")
     dev.add_argument("--run", default="003")
-    tab = subs.add_parser("summarize", help="rebuild CSV tables from saved sealed score vectors")
-    tab.add_argument("--run", default="009")
-    tab.add_argument("--sensitivity", default="010")
-    tab.add_argument("--minutes", type=float, default=10)
+    for name, help_text in (("summarize", "rebuild CSV tables from saved sealed score vectors"),
+                            ("report", "rebuild tables and self-contained interactive HTML")):
+        tab = subs.add_parser(name, help=help_text)
+        tab.add_argument("--run", default="009")
+        tab.add_argument("--sensitivity", default="010")
+        tab.add_argument("--minutes", type=float, default=10)
     for task in ("audit", "lock", "score"):
         sub = subs.add_parser(task, help=task + " the registered offline evaluation")
         sub.add_argument("--run", default="009")
@@ -60,6 +62,9 @@ def main():
     from autocurriculum.codec import read_json
     from autocurriculum.runtime import Budget
     folder = batches.run_path(args.run)
+    if args.cmd == "report":
+        from autocurriculum.report import build_report
+        return build_report(args.run, args.sensitivity, minutes=args.minutes, start=STARTED)
     if args.cmd == "summarize":
         from autocurriculum.tables import make_tables
         return make_tables(args.run, args.sensitivity, minutes=args.minutes, start=STARTED)

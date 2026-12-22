@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>AutoCurriculum · 软着陆训练场</title>
+  <style>@@CSS@@</style>
+</head>
+<body>
+@@ICONS@@
+<a class="skip" href="#flight" data-en="Skip to flight">跳到飞行回放</a>
+<header class="mast">
+  <div class="wrap mast-inner">
+    <a class="wordmark" href="#flight" aria-label="AutoCurriculum"><svg viewBox="0 0 44 44" aria-hidden="true">
+      <path d="M3 31 18 6q4-6 8 0l15 25-9 1-10-17-9 16Z" fill="currentColor"/>
+      <path d="M4 34q18 6 36-7" fill="none" stroke="#168c9c" stroke-width="3.7" stroke-linecap="round"/>
+      <circle cx="22" cy="26" r="3.3" fill="#168c9c"/>
+    </svg>AutoCurriculum</a>
+    <nav class="nav" aria-label="章节" data-label="Sections">
+      <a href="#flight" aria-current="location" data-en="Replay">飞行回放</a>
+      <a href="#learning" data-en="Training">训练对比</a>
+      <a href="#review" data-en="Review">复习实验</a>
+      <a href="#failure" data-en="Case study">失败复盘</a>
+    </nav>
+    <div class="utilities">
+      <button id="language" class="text-btn" aria-label="Switch to English">EN</button>
+      <details id="downloads">
+        <summary class="outline-btn"><svg class="ico"><use href="#i-download"/></svg><span data-en="Export">导出数据</span><svg class="ico small"><use href="#i-down"/></svg></summary>
+        <div class="download-menu">
+          <button data-export="replay" data-en="Current flight · CSV">当前飞行 · CSV</button>
+          <button data-export="seeds" data-en="Per-seed scores · CSV">逐种子成绩 · CSV</button>
+          <button data-export="curves" data-en="Learning curves · CSV">学习曲线 · CSV</button>
+          <button data-export="sampling" data-en="Lesson counts · CSV">选题次数 · CSV</button>
+          <button data-export="all" data-en="Full report data · JSON">完整报告数据 · JSON</button>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+<main class="wrap" id="content">
+  <section id="flight" class="flight-section">
+    <div class="title-line">
+      <h1 data-en="Soft landing lab">软着陆训练场</h1>
+      <div class="scenario-options">
+        <label class="field"><span data-en="Start">起点</span><span class="select-box"><select id="case" aria-label="任务起点" data-label="Starting condition"></select><svg class="ico"><use href="#i-down"/></svg></span></label>
+        <label class="field"><span data-en="Seed">种子</span><span class="select-box"><select id="seed" aria-label="训练种子" data-label="Training seed"></select><svg class="ico"><use href="#i-down"/></svg></span></label>
+      </div>
+    </div>
+    <div class="cockpit">
+      <div class="viewport" id="viewport" tabindex="0" aria-label="着陆回放，空格播放，左右箭头逐步查看" data-label="Replay. Space plays, left and right step through the flight">
+        <div class="scene" id="scene">
+          @@SCENE@@
+          <div class="flight-top">
+            <div class="flight-status" id="flightStatus" role="status"><i></i><span></span></div>
+            <span class="frame-label"><span data-en="Flight step">飞行步</span> <b id="frameNumber"></b></span>
+          </div>
+          <div class="telemetry" id="telemetry">
+            <div><span><svg class="ico"><use href="#i-height"/></svg><span data-en="Height">高度</span></span><b id="altitude">16</b></div>
+            <div><span><svg class="ico"><use href="#i-speed"/></svg><span data-en="Speed">速度</span></span><b id="speed">+1</b></div>
+            <div><span><svg class="ico"><use href="#i-fuel"/></svg><span data-en="Fuel">燃料</span></span><b id="fuel">12</b><div class="gauge"><i id="fuelFill"></i></div></div>
+            <div><span><svg class="ico"><use href="#i-burn"/></svg><span data-en="Thrust">推力</span></span><b id="burn">0</b><div class="burn-gauge"><i></i><i></i></div></div>
+          </div>
+          <div class="ruler" id="ruler" aria-hidden="true"><div id="ticks"></div><b id="needle"></b></div>
+          <div class="guide" aria-hidden="true"></div>
+          <div class="pad-shadow"></div>
+          <div class="deck" aria-hidden="true">@@PAD@@</div>
+          <div id="ship" class="ship" aria-hidden="true">@@LANDER@@</div>
+          <div class="touch-fx" aria-hidden="true"></div>
+          <div class="flight-tag" id="flightTag"></div>
+        </div>
+        <div class="transport">
+          <div class="transport-buttons">
+            <button id="repeat" aria-label="重播" data-label="Replay"><svg class="ico"><use href="#i-repeat"/></svg></button>
+            <button id="prev" aria-label="上一步" data-label="Previous step"><svg class="ico"><use href="#i-prev"/></svg></button>
+            <button id="play" aria-label="播放" data-label="Play"><svg class="ico"><use id="playIcon" href="#i-play"/></svg></button>
+            <button id="next" aria-label="下一步" data-label="Next step"><svg class="ico"><use href="#i-next"/></svg></button>
+          </div>
+          <div class="command-strip">
+            <span data-en="Thrust">逐步推力</span>
+            <div id="commands" class="commands" role="group" aria-label="跳至飞行步" data-label="Jump to flight step"></div>
+          </div>
+          <span class="select-box rate-box"><select id="rate" aria-label="播放速度" data-label="Playback speed">
+            <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+          </select><svg class="ico"><use href="#i-down"/></svg></span>
+        </div>
+      </div>
+      <aside class="lesson-panel" aria-label="课堂控制" data-label="Classroom controls">
+        <div class="panel-line">
+          <h2 data-en="Teacher">授课教师</h2>
+          <span class="select-box lite"><select id="extras" aria-label="更多教师对照" data-label="Other teacher comparisons"></select><svg class="ico"><use href="#i-down"/></svg></span>
+        </div>
+        <div id="teachers" class="teacher-choices" role="group" aria-label="主要教师" data-label="Core teachers"></div>
+        <div class="decision-box">
+          <div class="decision-head"><svg class="ico"><use href="#i-note"/></svg><strong id="decisionTitle"></strong><span id="drawOdds"></span></div>
+          <p id="reason"></p>
+          <button id="actual" class="inline-btn"></button>
+        </div>
+        <div class="checkpoint">
+          <div class="panel-line">
+            <label for="checkpoint" data-en="Training step">训练检查点</label>
+            <output id="stepLabel" for="checkpoint"></output>
+          </div>
+          <input type="range" id="checkpoint" min="0" max="20" value="20" step="1">
+          <div class="step-ticks" aria-hidden="true"><span>0</span><span>10,000</span><span>20,000</span><span>30,000</span><span>40,000</span></div>
+        </div>
+        <div class="compare-label" data-en="Same start, early and late policies">同一起点的早晚策略</div>
+        <div class="early-late"><button id="early"></button><button id="late"></button></div>
+      </aside>
+    </div>
+    <div class="flight-foot"><span id="startNote"></span><span data-en="Up is positive. A touchdown at −1 or slower is safe.">向上为正，触地速度达到 −1 或更高即为软着陆。</span></div>
+  </section>
+
+  <section id="learning" class="research">
+    <div class="section-head">
+      <div><h2 data-en="How fast do students learn?">哪种课程学得更快？</h2><p id="resultLead"></p></div>
+      <label class="field"><span data-en="Focus">观察教师</span><span class="select-box"><select id="focus" aria-label="观察教师" data-label="Focus teacher"></select><svg class="ico"><use href="#i-down"/></svg></span></label>
+    </div>
+    <div class="plots">
+      <article class="plot learning-plot">
+        <div class="plot-title">
+          <h3 id="curveTitle" data-en="Held-out success">未见起点成功率</h3>
+          <div class="toggle" role="group" aria-label="指标" data-label="Metric">
+            <button id="rateMetric" aria-pressed="true" data-en="Success">成功率</button>
+            <button id="forgetMetric" aria-pressed="false" data-en="Forgetting">遗忘</button>
+          </div>
+        </div>
+        <div class="legend" id="legend"></div>
+        <div class="curve-area" id="plotArea"><svg id="curve" role="img"></svg></div>
+        <div class="readout"><span id="curveInfo"></span>
+          <span class="select-box lite"><select id="bucket" aria-label="查看任务桶" data-label="Select bucket"></select><svg class="ico"><use href="#i-down"/></svg></span>
+        </div>
+        <p class="note" id="curveNote"></p>
+      </article>
+      <article class="plot heat-plot">
+        <div class="plot-title"><h3 data-en="What did the teacher sample?">各桶选题比例</h3><span class="focus-label" id="heatTeacher"></span></div>
+        <p class="heat-desc" data-en="Share of starts per 2,000 steps. Rows show fuel margin.">每 2,000 步内新开回合的比例，行标为燃料余量</p>
+        <div class="heat" id="heat"></div>
+        <div class="heat-scale"><span>0%</span><i></i><span>100%</span></div>
+        <p id="cellInfo" class="cell-info"></p>
+        <p class="note" data-en="B1 has the largest fuel margin and B5 the smallest. On development probes, success did not decrease monotonically.">B1 燃料余量最多，B5 最少。开发集成功率并不随桶号单调下降。</p>
+      </article>
+    </div>
+    <div class="results-block">
+      <div class="plot-title"><h3 data-en="Equal-budget results">等步数实测</h3>
+        <div class="toggle" role="group" aria-label="状态表示" data-label="Representation"><button id="mainTable" aria-pressed="true" data-en="Original bins">原分箱</button><button id="altTable" aria-pressed="false" data-en="Partial sharing">部分共享</button></div>
+      </div>
+      <p class="note" id="tableLead"></p>
+      <label class="field compact-options"><span data-en="Show">查看指标</span>
+        <span class="select-box"><select id="columns">
+          <option value="primary" data-en="Area and end score">曲线面积和末值</option>
+          <option value="bucket" data-en="B5 and worst bucket">B5 和最差桶</option>
+          <option value="retention" data-en="Forgetting and goal">遗忘和达标</option>
+          <option value="practice" data-en="Training and length">训练内和回合步数</option>
+          <option value="cost" data-en="Shift and teacher time">偏移和教师耗时</option>
+          <option value="full" data-en="All columns · scroll">全部列，横向滑动</option>
+        </select><svg class="ico"><use href="#i-down"/></svg></span>
+      </label>
+      <div class="scroll-table" tabindex="0" role="region" aria-label="教师结果表" data-label="Teacher results"><table id="resultsTable"></table></div>
+      <p class="note" id="tableNote"></p>
+      <div class="paired-detail">
+        <div><h3 data-en="Paired differences">配对差异</h3>
+          <span class="select-box"><select id="pair" aria-label="配对方法" data-label="Paired comparison"></select><svg class="ico"><use href="#i-down"/></svg></span>
+        </div>
+        <div id="pairedText"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="review" class="research">
+    <div class="section-head">
+      <div><h2 data-en="Do difficult lessons erase earlier skills?">集中练难题，会忘记基本功吗？</h2>
+      <p data-en="A separate intervention, with the same 40,000-step budget for every student.">独立干预实验。每名学生的总预算仍为 40,000 步。</p></div>
+      <label class="field"><span data-en="Teacher">教师</span><span class="select-box"><select id="interventionTeacher" aria-label="干预实验教师" data-label="Intervention teacher"></select><svg class="ico"><use href="#i-down"/></svg></span></label>
+    </div>
+    <div class="review-panel">
+      <div class="timeline-panel"><h3 id="reviewTitle"></h3><div id="phases"></div><div id="timeline"></div><p class="note" id="interventionNote"></p></div>
+      <div class="review-finding"><b id="dropRatio"></b><h3 data-en="students lost B1 accuracy immediately">B1 成功率即时下降的学生数</h3><p id="reviewFinding"></p></div>
+    </div>
+  </section>
+
+  <section class="research" id="failure">
+    <div class="section-head">
+      <div><h2 data-en="One state, two fuel encoders">同一起点，换一种燃料分箱</h2><p id="failureLead"></p></div>
+      <button class="outline-btn" id="comparePlay"><svg class="ico"><use href="#i-repeat"/></svg><span data-en="Replay both">同步重播</span></button>
+    </div>
+    <div class="contrast-panel">
+      <div id="comparison"></div>
+      <p id="whyFailure"></p>
+      <p class="note" id="failureNote"></p>
+    </div>
+  </section>
+  <details class="method-notes" id="methods">
+    <summary><span data-en="Measurement and reproducibility">实验口径与复现</span><svg class="ico"><use href="#i-down"/></svg></summary>
+    <div id="methodCopy"></div>
+  </details>
+  <footer><span>AutoCurriculum</span><span data-en="Discrete teaching model · No flight control use">离散教学模型，仅用于学习实验</span><a href="#flight" data-en="Back to replay ↑">回到飞行回放 ↑</a></footer>
+</main>
+<noscript>请启用 JavaScript 打开离线交互报告。Enable JavaScript for the offline replay.</noscript>
+<script id="data" type="application/json">@@DATA@@</script>
+<script>@@JS@@</script>
+</body>
+</html>

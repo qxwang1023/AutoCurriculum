@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 80" style="overflow:visible" width="100%" height="100%">
+<defs>
+  <pattern id="hazard" patternUnits="userSpaceOnUse" width="19" height="10" patternTransform="skewX(-28)">
+    <path fill="#24324b" d="M0 0h19v10H0z"/><path fill="#ffb454" d="M0 0h9v10H0z"/>
+  </pattern>
+  <linearGradient id="plate" x2="0" y2="1"><stop stop-color="#bcd8e5"/><stop offset="1" stop-color="#6f90a8"/></linearGradient>
+  <radialGradient id="beacon"><stop stop-color="#fff8cd"/><stop offset=".28" stop-color="#ffbb6d" stop-opacity=".88"/><stop offset="1" stop-color="#ffae63" stop-opacity="0"/></radialGradient>
+  <g id="lamp">
+    <path d="M15 15v36" stroke="#253853" stroke-width="6"/><path d="M14 15v36" stroke="#87afc7" stroke-width="2"/>
+    <path d="M10 14v-4a5 5 0 0 1 10 0v4" stroke="#ff9d56" fill="#ffdc83"/>
+    <circle cx="15" cy="11" r="20" fill="url(#beacon)"/>
+    <circle cx="15" cy="10" r="3.3" fill="#fff4d0"/>
+  </g>
+</defs>
+<ellipse cx="190" cy="66" rx="197" ry="10" fill="#081526" opacity=".55"/>
+<path d="M47 45h286l-23 21H70Z" fill="#15253c"/>
+<path d="M67 50h19l-9 15H54Zm227 0h19l13 15h-23Z" fill="#43617b"/>
+<use href="#lamp"/><use href="#lamp" transform="translate(350)"/>
+<path d="M6 33h368v18l-12 5H18L6 51Z" fill="#354862" stroke="#17253a" stroke-width="3"/>
+<path d="M41 19h298l35 14H6Z" fill="url(#plate)" stroke="#577489" stroke-width="2"/>
+<path d="M6 33h368" stroke="#d2e9ed" stroke-width="3"/>
+<path d="M23 39h334v11H23Z" fill="url(#hazard)"/>
+<path d="M149 40h82v14h-82z" fill="#1d314a"/>
+<path d="M165 47h50" stroke="#63e5d7" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="190" cy="26" rx="78" ry="5.7" fill="none" stroke="#f5fbfd" stroke-width="1.7"/>
+<path d="M187 21v10m-14-4h32" stroke="#fcfeff" stroke-width="3"/>
+<path d="M42 25h61m175 0h60" fill="none" stroke="#deecf1" stroke-dasharray="9 6" stroke-width="3"/>
+</svg>
