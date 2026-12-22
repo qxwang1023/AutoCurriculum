@@ -183,6 +183,10 @@ def origin_block(origins, zh):
     block += ["", t(
         f"Relative to uniform, 031 improves area on {good:,} starts, ties on {tied:,} and loses on {poor:,}. The larger gains on B5 outweigh many smaller losses. Try [changing the B5 weight](report/multisplit.html?lang=en#origins), inspect [two neighboring starts](report/multisplit.html?lang=en&origin=15,0,6#atlas) or see the [calculation](docs/origins.md) and [full grid](report/split_origins.csv).",
         f"031 相对按桶均匀，面积在 {good:,} 个起点上升、{tied:,} 个持平、{poor:,} 个下降。B5 较大的收益抵消了许多较小的回落。可以[改变 B5 评测权重](report/multisplit.html#origins)，对照[两个相邻起点](report/multisplit.html?origin=15,0,6#atlas)，或查看[计算方法](docs/origins.md)和[完整起点表](report/split_origins.csv)。")]
+    flights = sum(cell["n"] * len(cell["totals"]) for cell in origins["cells"])
+    block += ["", t(
+        f"The map gives access to all {flights:,} saved final flights. Pick a start, partition and seed, or [replay the 007 example](report/multisplit.html?lang=en&flight=4,1,2&split=S07&contrast=uniform-original#flight). Only the eight preselected starts per partition have the entire timeline.",
+        f"起点图可以回放全部 {flights:,} 条封存末次轨迹。选择起点、拆分和种子，或直接[回看 007 的旧案例](report/multisplit.html?flight=4,1,2&split=S07&contrast=uniform-original#flight)。每个拆分预留的八个起点有完整时间轴。")]
     return "\n".join(block)
 
 

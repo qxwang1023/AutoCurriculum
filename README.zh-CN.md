@@ -58,6 +58,8 @@
 |031 − 按桶均匀|+0.00569|+0.732|+0.00181|+0.363|
 
 031 相对按桶均匀，面积在 350 个起点上升、682 个持平、709 个下降。B5 较大的收益抵消了许多较小的回落。可以[改变 B5 评测权重](report/multisplit.html#origins)，对照[两个相邻起点](report/multisplit.html?origin=15,0,6#atlas)，或查看[计算方法](docs/origins.md)和[完整起点表](report/split_origins.csv)。
+
+起点图可以回放全部 318,080 条封存末次轨迹。选择起点、拆分和种子，或直接[回看 007 的旧案例](report/multisplit.html?flight=4,1,2&split=S07&contrast=uniform-original#flight)。每个拆分预留的八个起点有完整时间轴。
 <!-- origin-measured-end -->
 
 <!-- matched-measured-begin -->

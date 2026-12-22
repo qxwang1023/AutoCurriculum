@@ -35,7 +35,11 @@ const setRange=async(page,id,n)=>page.locator(id).evaluate((e,n)=>{
 const select=(page,id,z)=>page.locator(id).selectOption(String(z));
 const value=(page,id)=>page.locator(id).first().inputValue();
 async function validNumbers(page){
-  assert.doesNotMatch(await page.locator("body").innerText(),/NaN|undefined|Infinity/);
+  const body=await page.locator("body").innerText();
+  assert.doesNotMatch(body,/NaN|undefined|Infinity/);
+  for(const rate of body.matchAll(/(\d+(?:\.\d+)?)%/g)){
+    assert.ok(Number(rate[1])<=100,"displayed percentage out of range "+rate[0]);
+  }
   const probabilities=await page.evaluate(()=>[ui.left,ui.right].map(m=>{
     const rec=D.replay[ui.split].seeds[ui.seed][m].lessons[ui.cp];
     return rec ? (rec[5]*100).toFixed(1)+"%" : null;
@@ -338,11 +342,15 @@ async function originsChecks(page){
   assert.match(await text("#oLegend"),/709/);
   assert.match(await text("#oReadout"),/32 students per method/);
   assert.match(await text("#oPair"),/26 \/ 32/);
+  assert.match(await text("#oPair"),/81\.25%/);
+  assert.match(await text("#oPair"),/37\.50%/);
   assert.match(await text("#oPair"),/\+43\.75 pp/);
   const cursor="#oGrid [tabindex='0']";
   await page.locator(cursor).press("ArrowUp");
   assert.match(await text("#oReadout"),/S08/);
   assert.match(await text("#oPair"),/−37\.50 pp/);
+  assert.match(await text("#oPair"),/75\.00%/);
+  assert.match(await text("#oPair"),/37\.50%/);
   await select(page,"#oMetric","end");
   assert.match(await text("#oLegend"),/1,652/);
   await setRange(page,"#oWeight",0);
@@ -360,6 +368,8 @@ async function originsChecks(page){
   assert.equal(await value(page,"#contrast"),"uniform-original");
   await click(page,"[data-start-pick='4,1,2']");
   assert.match(await text("#oPair"),/\+100\.00 pp/);
+  assert.match(await text("#oPair"),/100\.00%/);
+  assert.match(await text("#oPair"),/\s0\.00%/);
   assert.equal(await value(page,"#oFuel"),"2");
   const states=await page.evaluate(()=>{
     let n=0,seen=0,wrong=0;
@@ -383,8 +393,129 @@ async function originsChecks(page){
   assert.match(await text("#oReadout"),/Speed \+1/);
   await page.locator(cursor).press("ArrowDown");
   assert.match(await text("#oReadout"),/Height 16/);
+  const previous=await page.locator("#oReadout").innerText();
+  await page.goto(url+"?lang=en&origin=15,0,6#atlas",{waitUntil:"load"});
+  assert.equal(await page.locator("#oReadout").innerText(),previous,"fragment navigation should retain the selected cell");
   await validNumbers(page);
   console.log("Origin weights, missingness, 2,400 map positions and both keyboard layouts passed.");
+}
+
+async function endpointChecks(page){
+  await page.setViewportSize({width:1366,height:860});
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto(url+"?lang=en&origin=15,0,6&originMetric=auc#atlas",{waitUntil:"load"});
+  const census=await page.evaluate(()=>{
+    let paths=0,rows=0;
+    for(const cell of origins.cells){
+      if(!cell.n)continue;
+      for(const m of cfg.order){
+        let count=0,success=0;
+        for(const s of cell.splits){
+          const group=D.replay[s],i=startIndex(cell,s);
+          for(const key of cfg.splits[s]){
+            const commands=group.seeds[key][m].endpoints[cell.b][i];
+            const end=trajectory(cell.state,commands).at(-1);
+            success+=Number(end.status==="soft");count++;
+          }
+        }
+        const [,area,percent,ratio]=originMethodRow(cell,m);
+        if(count!==cell.n || ratio!==success+" / "+count || !(Number(area)>=0&&Number(area)<=1)
+          || percent!==(success/count*100).toFixed(2)+"%")throw Error("wrong rate "+[cell.state,m,percent,ratio].join(" "));
+        rows++;paths+=count;
+      }
+    }
+    return {rows,paths};
+  });
+  assert.deepEqual(census,{rows:1741*7,paths:318080});
+  console.log("Recounted every visible end rate from 318,080 archived flight paths.");
+  assert.equal(await page.locator("#oStudent option").count(),32);
+  const key=await page.evaluate(()=>{
+    const cell=originMap.get("15,0,6");
+    for(const s of cell.splits){
+      if(!D.replay[s].starts.some(([,,x])=>x.join(",")==="15,0,6")){
+        return s+"-"+cfg.splits[s][0];
+      }
+    }
+  });
+  assert.ok(key);
+  await select(page,"#oStudent",key);
+  await click(page,"#oPlay");
+  const [s,seed]=key.split("-");
+  assert.equal(await value(page,"#splitID"),s);
+  assert.equal(await value(page,"#seedID"),seed);
+  assert.equal(await page.locator("#endpointNote").isVisible(),true);
+  assert.equal(await page.locator("#checkpoint").isDisabled(),true);
+  assert.equal(await page.locator("#launch option").count(),9);
+  const check=async()=>{
+    const good=await page.evaluate(()=>{
+      const [b,i,state]=flightStart();
+      const data=D.replay[ui.split].seeds[ui.seed];
+      return ui.cp===20&&state.join(",")==="15,0,6"&&[ui.left,ui.right].every((m,j)=>
+        data[m].endpoints[b][i]===track.paths[j].slice(1).map(f=>f.a).join(""));
+    });
+    assert.equal(good,true);
+  };
+  await check();
+  if(snap){await frames(page);await capture(page,"en-endpoint");}
+  await select(page,"#lane1 .method","fixed");
+  const next=await page.locator("#seedID option").nth(1).getAttribute("value");
+  await select(page,"#seedID",next);
+  await click(page,"#language");
+  await check();
+  await click(page,"#downloads summary");
+  const saving=page.waitForEvent("download");
+  await click(page,"#exportFlight");
+  const dl=await saving,chunks=[];
+  for await(const block of await dl.createReadStream())chunks.push(block);
+  const content=Buffer.concat(chunks).toString().trim().split(/\r?\n/).slice(1).map(row=>row.split(","));
+  const [b,i]=await page.evaluate(()=>flightStart().slice(0,2));
+  assert.ok(content.every(r=>r[2]===s&&r[3]===next&&Number(r[4])===b+1&&Number(r[5])===i&&r[6]==="40000"));
+  assert.deepEqual(content[0].slice(8,11),["15","0","6"]);
+  await dl.delete();
+  await page.setViewportSize({width:360,height:800});
+  await frames(page);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=360));
+  if(snap)await capture(page,"zh-CN-small-endpoint");
+  await click(page,"#returnTimeline");
+  assert.equal(await page.locator("#launch option").count(),8);
+  assert.equal(await page.locator("#checkpoint").isEnabled(),true);
+  await setRange(page,"#checkpoint",2);
+  assert.equal(await page.evaluate(()=>ui.cp),2);
+  await page.goto(url+"?lang=en&flight=15,0,6&split="+s+"&seed="+seed+"&step=0#flight",{waitUntil:"load"});
+  await check();
+  await click(page,".back-grid");
+  await click(page,"#oPicks button:last-child");
+  assert.equal(await page.locator("#oReplay").isVisible(),false);
+  const reserved=await page.evaluate(()=>D.replay.S01.starts[0][2].join(","));
+  await page.goto(url+"?flight="+reserved+"&split=S01#flight",{waitUntil:"load"});
+  assert.equal(await page.locator("#checkpoint").isEnabled(),true);
+  assert.equal(await page.evaluate(()=>ui.task),0);
+  await page.locator("#oContrast").selectOption("uniform-original");
+  await click(page,"[data-start-pick='4,1,2']");
+  await click(page,"#oPlay");
+  assert.deepEqual(await page.evaluate(()=>[ui.left,ui.right,...track.paths.map(p=>p.at(-1).status==="soft")]),
+    ["original","uniform",false,true]);
+  await click(page,"[data-case='gain']");
+  assert.equal(await page.locator("#checkpoint").isEnabled(),true);
+  await click(page,"[data-loss-example='s08']");
+  await click(page,"#replayIssue");
+  assert.equal(await page.evaluate(()=>{
+    const issue=inspection.rows[inspection.at];
+    return ui.split===issue.split&&String(ui.seed)===String(issue.seed)&&!ui.playing&&
+      ui.frame===issue.step&&flightStart()[2].join(",")===issue.start.join(",")&&
+      [ui.left,ui.right].every((m,n)=>track.paths[n].slice(1).map(f=>f.a).join("")===
+        (m===issue.method?issue.actions:issue.peer_actions));
+  }),true);
+  assert.equal(await page.locator("#presets .back-grid").getAttribute("href"),"#failures");
+  await click(page,"#presets .back-grid");
+  await select(page,"#contrast","uniform-original");
+  if(!(await page.locator("#supplement").evaluate(e=>e.open)))await click(page,"#supplement summary");
+  await click(page,"#priorCase a");
+  await page.waitForURL(u=>u.searchParams.get("flight")==="4,1,2"&&u.searchParams.get("split")==="S07",{waitUntil:"load"});
+  await page.waitForFunction(()=>typeof ui!=="undefined"&&ui.split==="S07"&&flightStart()[2].join(",")==="4,1,2");
+  assert.deepEqual(await page.evaluate(()=>track.paths.map(p=>p.at(-1).status==="soft")),[false,true]);
+  await validNumbers(page);
+  console.log("Arbitrary endpoint selection, CSV provenance, direct links and return to full history passed.");
 }
 
 async function layouts(page){
@@ -413,7 +544,8 @@ async function layouts(page){
           ".reason",".presets",".section-head",".effect-score",".split-info","#pairs",".legend",".finalist",".short-table",".compare-links",
           ".inspect-browse",".inspect-controls","#lossKinds","#actionValues>div",".alloc-cell","#allocationPlot",".heat-title",
             ".profile-head",".profile-body",".m-effect",".m-probe","#mRead","#mGaps",".m-downloads",
-            ".o-atlas",".o-two",".o-map-head","#oWeighted","#oGrid","#oLegend","#oPicks",".o-what","#oReadout"]){
+            ".o-atlas",".o-two",".o-map-head","#oWeighted","#oGrid","#oLegend","#oPicks",".o-what","#oReadout",
+            ".o-replay-controls","#oReplay"]){
           for(const el of document.querySelectorAll(selector)){
             if(el.scrollWidth>el.clientWidth+2)bad.push(selector+" overflow");
           }
@@ -501,7 +633,7 @@ async function deepLinks(page){
     page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
     if(!process.argv.includes("--layout-only")){
       await flight(page);await plots(page);await downloads(page);await inspectionChecks(page);await profileChecks(page);
-      await originsChecks(page);
+      await originsChecks(page);await endpointChecks(page);
     }
     await layouts(page);await deepLinks(page);
     assert.deepEqual(errors,[]);

@@ -291,6 +291,7 @@ function renderSensitivity(){
     });
     const lead=tr(`回看 007 的起点 4 · +1 · 2。它在 ${prior.splits.length} 组拆分中属于封存池。`,
                   `The 007 start 4 · +1 · 2 appeared in ${prior.splits.length} held-out partitions. `);
-    $("priorCase").innerHTML=`<p><strong>${lead}</strong>${pairs.join(tr("。",". "))}${tr("。",".")}</p>`;
+      $("priorCase").innerHTML=`<p><strong>${lead}</strong>${pairs.join(tr("。",". "))}${tr("。",".")}
+        <a class="back-grid" href="?lang=${ui.en?"en":"zh-CN"}&flight=4,1,2&split=S07&contrast=uniform-original#flight">${tr("回放这对学生","Replay this pair")}</a></p>`;
   }
 }

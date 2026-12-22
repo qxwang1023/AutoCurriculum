@@ -41,6 +41,14 @@ The slider assigns weight `w` to B5 and divides the rest equally among B1–B4. 
 
 [Height 15, speed 0, fuel 6](../report/multisplit.html?lang=en&origin=15,0,6&originMetric=end#atlas) improved from 12/32 to 26/32 final successes. At [speed +1](../report/multisplit.html?lang=en&origin=15,1,6&originMetric=end#atlas), final successes dropped from 6/8 to 3/8. These after-the-fact examples are from different partitions, with different students and sample sizes. They illustrate heterogeneity and cannot isolate a causal effect of changing speed. The [earlier fuel example](../report/multisplit.html?lang=en&contrast=uniform-original&origin=4,1,2&originMetric=end#atlas) compares the two representations with the teacher held fixed.
 
+## Replay one of the 318,080 endpoint paths
+
+Open the [map](../report/multisplit.html?lang=en#atlas), choose a fuel level, then select a height and speed. Arrow keys move in the direction shown on screen. The mobile grid swaps axes. Select a partition and training seed in the pair menu. A denotes the reference and B the first method in the selected difference. The menu gives priority to a pair with different outcomes when available. Both students share the same starting state. The figures above the menu retain all students.
+
+The [direct link for height 15, speed +1 and fuel 6](../report/multisplit.html?lang=en&flight=15,1,6&split=S08#flight) selects a saved S08 trial. Use `flight=h,v,f` with a valid `split` and an optional `seed` or `contrast`. The link for the [original fuel example](../report/multisplit.html?lang=en&flight=4,1,2&split=S07&contrast=uniform-original#flight) shows what representation changed under uniform sampling.
+
+The offline HTML contains all 896 students’ final action sequences at all 355 held-out starts. Earlier action sequences are available for eight predetermined positions per partition. The timeline is available for those eight. A start with only a final path has a message and a switch back to a full timeline. The interface never invents earlier trajectories. Exporting a pair retains the exact bucket, held-out index, seed and checkpoint.
+
 ## Reconstruct and verify
 
 ```sh

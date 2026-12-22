@@ -46,17 +46,18 @@ function selection(){
     "每组从同一个有限网格重新分层随机洗牌，1,072 个训练起点、355 个开发起点、355 个封存起点在本组内互斥。同一起点可以出现在其他组，也可能在训练飞行途中经过。结论仅适用于这个整数世界。",
     "原燃料分箱按每三格一组，最高一组合并剩余区间。部分共享把 0、1、2 单独保留，再分成 3–5、6–8 和至少 9。只有原分箱均匀组使用原表示。",
     "每名学生从零开始，采用相同学习率、探索进度和动作约束。封存成功率先分桶计算，再对五桶等权平均。面积按每 2,000 步的曲线做梯形积分，除以 40,000。",
-    `独立复核了 ${fmt(cold.held_end)} 条封存末次轨迹和 ${fmt(cold.shift_end)} 条高空轨迹。回放取每组 B1、B3 的中位起点及 B5 的 6 个等距序位，共 ${fmt(cold.replay_paths)} 条轨迹。动画按保存的动作展示，飞行器在相邻整数帧之间平滑移动。`
+    `独立复核了 ${fmt(cold.held_end)} 条封存末次轨迹和 ${fmt(cold.shift_end)} 条高空轨迹。起点图可查看所有封存末次动作。每组 B1、B3 的中位起点及 B5 的 6 个等距序位还保留了全部检查点，共 ${fmt(cold.replay_paths)} 条轨迹。动画在相邻整数帧之间平滑移动。`
   ],[
     "Every partition reshuffles the same finite grid within each bucket. The 1,072 training, 355 development and 355 held-out starts are disjoint inside a split. A state can appear in another split or along a training flight. The conclusions are specific to this integer world.",
     "Original fuel bins have width three and a pooled top bin. Partial sharing preserves 0, 1 and 2 separately, then uses 3–5, 6–8 and at least 9. Only the original uniform reference uses the original bins.",
     "Every student starts from zero with the same learning rate, exploration schedule and action constraints. Each score equally weights five bucket rates. Area uses trapezoids at 2,000-step intervals divided by 40,000.",
-    `Independent arithmetic checks cover ${fmt(cold.held_end)} held-out and ${fmt(cold.shift_end)} higher-start endpoint paths. The median B1 and B3 starts plus six spaced B5 ranks provide ${fmt(cold.replay_paths)} saved flights. Animation interpolates vehicle height between discrete observations.`
+    `Independent arithmetic checks cover ${fmt(cold.held_end)} held-out and ${fmt(cold.shift_end)} higher-start endpoint paths. The grid links to every held-out endpoint. The median B1 and B3 starts plus six spaced B5 ranks provide ${fmt(cold.replay_paths)} saved flights across all checkpoints. Animation interpolates height between observations.`
   ]);
   $("limits").innerHTML=limitations.map(s=>`<p>${s}</p>`).join("");
 }
 
 function goFlight(s,k){
+  leaveGridFlight();
   [ui.right,ui.left]=methodsFor();
   ui.split=s;ui.seed=String(k);
   ui.cp=20;
@@ -79,7 +80,7 @@ function downloadFile(name,body,type){
 }
 function downloadFlight(){
   let text="side,method,split,seed,bucket,held_index,training_step,flight_step,height,speed,fuel,thrust,status\r\n";
-  const [b,i]=D.replay[ui.split].starts[ui.task];
+  const [b,i]=flightStart();
   track.paths.forEach((p,n)=>p.forEach((f,j)=>{
     text+=["AB"[n],n?ui.right:ui.left,ui.split,ui.seed,b+1,i,ui.cp*cfg.stride,j,f.h,f.v,f.f,f.a,f.status].join(",")+"\r\n";
   }));
@@ -91,6 +92,7 @@ function showAll(){
   translate();drawFlight(false,true);renderEvidence();renderTable();renderLearning();renderInspection(current);renderProfile();selection();
 }
 function openCase(name){
+  leaveGridFlight();
   Object.assign(ui,D.examples[name]);
   ui.comparison=ui.right+"-"+ui.left;
   drawFlight(true);
@@ -98,18 +100,33 @@ function openCase(name){
   renderBucketBars();
 }
 function seek(t){
+  if(ui.endpoint)return;
   ui.cp=Math.max(0,Math.min(20,t));
   drawFlight(false);
 }
 function changeSplit(s){
+  leaveGridFlight();
   ui.split=s;
   ui.seed=String(cfg.splits[s][0]);
   drawFlight(false);renderPairs();
   all("[data-split]").forEach(e=>active(e,e.dataset.split===ui.split));
 }
 $("splitID").onchange=e=>changeSplit(e.target.value);
-$("seedID").onchange=e=>{ui.seed=e.target.value;drawFlight(true);renderPairs();};
-$("launch").onchange=e=>{ui.task=Number(e.target.value);drawFlight(true);};
+$("seedID").onchange=e=>{
+  ui.seed=e.target.value;
+  if(ui.fromGrid&&ui.fromGrid.join(",")===startView.state.join(",")){
+    startView.student=ui.split+"-"+ui.seed;
+    $("oStudent").value=startView.student;
+  }
+  drawFlight(true);renderPairs();
+};
+$("launch").onchange=e=>{
+  const choice=Number(e.target.value);
+  if(choice<D.replay[ui.split].starts.length){leaveGridFlight();ui.task=choice;drawFlight(true);}
+};
+$("returnTimeline").onclick=()=>{
+  leaveGridFlight();drawFlight(false);$("checkpoint").focus({preventScroll:true});
+};
 lanes.forEach((lane,i)=>{
   lane.pick.onchange=e=>{
     const newName=e.target.value,here=i?"right":"left",other=i?"left":"right";

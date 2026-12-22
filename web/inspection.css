@@ -98,3 +98,5 @@
   #actionValues span,#actionValues small { font-size: 12px; }
   .metric-pick button { font-size: 12px; padding-inline: 9px; }
 }
+#replayIssue { display: inline-block; padding-block: 7px; color: var(--link); font-size: 13px; font-weight: 620; }
+#replayIssue:hover { text-decoration: underline; }

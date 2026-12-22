@@ -1,7 +1,7 @@
 // Only paired, archived 041 outcomes enter this descriptive calculation.
 const origins=D.origins;
 const originMap=new Map((origins?.cells??[]).map(row=>[row.state.join(","),row]));
-const requestedStart=params.get("origin");
+const requestedStart=params.get("flight")??params.get("origin");
 const startView={
   state:originMap.has(requestedStart)?[...originMap.get(requestedStart).state]:[15,0,6],
   metric:accept(params.get("originMetric"),["auc","end"],"auc"),
@@ -56,8 +56,13 @@ function drawOriginGrid(){
   $("oGrid").innerHTML=html;
   renderOriginCell();
 }
+function originMethodRow(cell,k){
+  const [area,landed]=cell.totals[k],n=cell.n;
+  return [colorDot(k)+label(k),fixed(area/(n*origins.denominator),5),pct(landed/n),landed+" / "+n];
+}
 function renderOriginCell(){
   const state=startView.state,cell=originMap.get(state.join(","));
+  showOriginPairs(cell);
   const [h,v,f]=state,info=$("oReadout");
   const heading=tr(`高度 ${h}　速度 ${sign(v,0)}　燃料 ${f}`,`Height ${h} · Speed ${sign(v,0)} · Fuel ${f}`);
   const status=cell?"B"+(cell.b+1):tr("不可解","Infeasible");
@@ -80,10 +85,9 @@ function renderOriginCell(){
   info.insertAdjacentHTML("beforeend",`<p>${aid}<br>${cell.splits.join(" · ")}</p>
     <div class="scroll-table" tabindex="0"><table id="oPair"></table></div>`);
   const size=cell.n,denom=size*origins.denominator;
-  const single=k=>[colorDot(k)+label(k),fixed(cell.totals[k][0]/denom,5),pct(cell.totals[k][1]),cell.totals[k][1]+" / "+size];
   const a=cell.totals[m],b=cell.totals[n];
   table("oPair",tr(["方法","面积","末值","成功次数"],["Method","Area","Final","Landed"]),
-    [single(m),single(n),[tr("配对差","Difference"),sign((a[0]-b[0])/denom,5),
+    [originMethodRow(cell,m),originMethodRow(cell,n),[tr("配对差","Difference"),sign((a[0]-b[0])/denom,5),
     sign(100*(a[1]-b[1])/size)+tr(" 点"," pp"),sign(a[1]-b[1],0)]]);
 }
 function selectOrigin(h,v,focus=false){
@@ -96,6 +100,87 @@ function selectOrigin(h,v,focus=false){
   startView.state=[h,v,startView.state[2]];
   if(focus)next.focus({preventScroll:true});
   renderOriginCell();
+}
+
+// All starts have scored endpoint paths. Only the eight designated ranks have
+// complete paths for earlier checkpoints, so only those enable the time slider.
+function startIndex(cell,split){
+  return D.replay[split].held[cell.b].findIndex(s=>s.every((v,i)=>v===cell.state[i]));
+}
+function showOriginPairs(cell){
+  $("oReplay").hidden=!cell?.n;
+  if(!cell?.n)return;
+  const [right,left]=methodsFor();
+  const choices=[];
+  for(const split of cell.splits){
+    const i=startIndex(cell,split),group=D.replay[split];
+    for(const seed of cfg.splits[split]){
+      const success=m=>trajectory(cell.state,group.seeds[seed][m].endpoints[cell.b][i]).at(-1).status==="soft";
+      const a=success(left),b=success(right);
+      choices.push({value:split+"-"+seed,distinct:a!==b,
+        label:`${split} · ${seed}　A ${a?"✓":"×"}　B ${b?"✓":"×"}`});
+    }
+  }
+  const same=startView.previous===cell.state&&startView.comparison===ui.comparison;
+  const requested=same||ui.fromGrid&&ui.fromGrid===cell.state?startView.student:null;
+  const first=choices.find(c=>c.value===requested)??choices.find(c=>c.distinct)??choices[0];
+  startView.previous=cell.state;
+  startView.comparison=ui.comparison;
+  startView.student=first.value;
+  $("oStudent").innerHTML=choices.map(c=>option(c.value,c.label)).join("");
+  $("oStudent").value=first.value;
+  $("oSides").textContent=`A ${label(left)}　B ${label(right)} · `+
+    tr("✓ 软着陆，× 未成功。优先展示结局不同的学生对。","✓ landed, × missed. A pair with different outcomes is selected first when available.");
+}
+function leaveGridFlight(){
+  ui.endpoint=null;
+  ui.fromGrid=null;
+  ui.fromIssue=false;
+}
+function setGridFlight(cell,split,seed){
+  if(!cell?.n||!cell.splits.includes(split)||!cfg.splits[split].includes(Number(seed)))return false;
+  const i=startIndex(cell,split);
+  if(i<0)return false;
+  const rank=D.replay[split].starts.findIndex(([b,index])=>b===cell.b&&index===i);
+  ui.split=split;
+  ui.seed=String(Number(seed));
+  ui.cp=cfg.steps/cfg.stride;
+  [ui.right,ui.left]=methodsFor();
+  ui.fromGrid=cell.state;
+  ui.fromIssue=false;
+  ui.endpoint=rank<0?[cell.b,i,cell.state]:null;
+  if(rank>=0)ui.task=rank;
+  startView.student=split+"-"+ui.seed;
+  return true;
+}
+$("oStudent").onchange=e=>{startView.student=e.target.value;};
+function openRecordedFlight(cell,s,k,step=0){
+  if(!setGridFlight(cell,s,k))return;
+  startView.state=[...cell.state];
+  ui.fromIssue=step>0;
+  drawFlight(!step);
+  if(step)jump(step);
+  renderEvidence();renderBucketBars();
+  $("flight").scrollIntoView({block:"start",behavior:"instant"});
+  $("viewport").focus({preventScroll:true});
+}
+$("oPlay").onclick=()=>{
+  const [s,k]=$("oStudent").value.split("-");
+  openRecordedFlight(originMap.get(startView.state.join(",")),s,k);
+};
+$("replayIssue").onclick=()=>{
+  const r=inspection.rows[inspection.at];
+  if(!r)return;
+  ui.comparison=comparisons.find(key=>key===r.method+"-"+r.peer||key===r.peer+"-"+r.method);
+  openRecordedFlight(originMap.get(r.start.join(",")),r.split,r.seed,r.step);
+};
+if(params.has("flight")){
+  const cell=originMap.get(params.get("flight"));
+  if(cell?.n){
+    const split=accept(params.get("split"),cell.splits,cell.splits[0]);
+    const seed=accept(params.get("seed"),cfg.splits[split].map(String),String(cfg.splits[split][0]));
+    setGridFlight(cell,split,seed);
+  }
 }
 function originLegend(){
   const effect=origins.effects[ui.comparison][startView.metric];

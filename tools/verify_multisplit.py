@@ -313,6 +313,7 @@ def score_archive(timer,roster,tables,data,replay):
         if prior is not None:
             old_splits.append(s)
         samples = replay[s]["starts"]
+        require(replay[s]["held"] == held, "endpoint browser has different held-out starts")
         positions = [(0,53),(2,35),*((4,j) for j in [0,6,13,20,27,34])]
         require(samples==[[b,i,held[b][i]] for b,i in positions],"preselected ranks")
         for b,bucket in enumerate(held):
@@ -348,6 +349,7 @@ def score_archive(timer,roster,tables,data,replay):
                     old[m][actions,outcome([4,1,2],actions)=="1"]+=1
                 exhibit = replay[s]["seeds"][str(seed)][m]
                 require(exhibit["actions"]==vals["examples"],"page has different examples")
+                require(exhibit["endpoints"] == curve[-1]["traces"], "page has different endpoint commands")
                 for row,texts in zip(curve,vals["examples"],strict=True):
                     for (b,i,state),text in zip(samples,texts,strict=True):
                         require(outcome(state,text)==row["bits"][b][i],"illustrative outcome")
@@ -392,6 +394,7 @@ def score_archive(timer,roster,tables,data,replay):
         if n%112==0:
             print(f"Verified {n}/896 S records, endpoint paths and web replays.",flush=True)
     require(n==896,"wrong number of students")
+    print(f"All {n * sum(EVAL):,} embedded endpoint paths match the archive.", flush=True)
     retrospective.finish()
     grid.finish(data["origins"], tables, data["comparisons"])
     case = data["prior_case"]

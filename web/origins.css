@@ -1,4 +1,22 @@
 #origins, #atlas { scroll-margin-top: 0; }
+.endpoint-only #checkpoint, .endpoint-only .milestones { display: none; }
+#endpointNote { grid-column: 1/-1; font-size: 13px; margin-top: 10px; line-height: 1.5; color: var(--quiet); }
+#returnTimeline, .back-grid { color: var(--link); font-size: 13px; font-weight: 600; }
+#returnTimeline { display: block; margin-top: 4px; text-align: left; }
+#returnTimeline:hover, .back-grid:hover { text-decoration: underline; }
+.o-replay-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
+.o-replay-controls .field { flex: 1 1 275px; min-width: 0; }
+.o-replay-controls .field>span:first-child { white-space: nowrap; }
+.o-replay-controls .select-box { flex: 1; min-width: 0; }
+#oStudent { width: 100%; font-size: 13px; }
+#oPlay { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 38px; background: var(--link);
+  color: white; font-size: 13px; font-weight: 600; padding: 8px 15px; border-radius: 9px; }
+#oPlay:hover { background: #2544c2; }
+#oPlay .ico { width: 15px; height: 15px; }
+@media (max-width: 490px) {
+  .o-replay-controls .field { flex-direction: column; align-items: stretch; gap: 5px; }
+  #oPlay { width: 100%; }
+}
 #origins .scroll-table table { width: 100%; }
 #origins th, #origins td { padding-block: 9px; font-size: 13px; }
 #origins th:first-child { padding-left: 0; }

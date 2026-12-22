@@ -2,6 +2,8 @@
 
 This retrospective analysis follows the saved terminal actions at 40,000 steps. It was added after the [primary results](../report/split_effects.csv) were known. Its use of reachability is limited to diagnostics. No decision, score or teacher changed.
 
+In the [error browser](../report/multisplit.html?lang=en&error=s08#failures), select a failure and choose **See this decision in the paired replay**. The two vehicles stop at the recorded first irreversible command. Use the previous step to inspect the state before the mistake. The return link leads back to the same error.
+
 ## One launch with little coverage
 
 At height 14, velocity −4 and fuel 8, every unit of fuel is needed. The only viable initial command is 1. Command 0 leads to `9, −5, 8`, from which the vehicle cannot brake in time. On this start 031 and partial uniform both landed once in 40 trials spanning five partitions. All 39 failures per group began with 0. The successful sequence in each group was `1 1 2 2 2`.

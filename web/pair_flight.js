@@ -211,31 +211,40 @@ function toggle(){
   else play();
 }
 
+function flightStart(){
+  return ui.endpoint??D.replay[ui.split].starts[ui.task];
+}
 function drawFlight(autoplay=false,retain=false){
   stop();
   track.painted=null;
   const frame=retain?ui.frame:0;
   const group=D.replay[ui.split], pair=group.seeds[ui.seed];
-  const [,,origin]=group.starts[ui.task];
+  const [bucket,index,origin]=flightStart();
+  const endOnly=Boolean(ui.endpoint);
+  if(endOnly)ui.cp=cfg.steps/cfg.stride;
   const sides=[ui.left,ui.right];
   setSelect($("splitID"),ids,x=>x,ui.split);
   setSelect($("seedID"),cfg.splits[ui.split],String,ui.seed);
-  setSelect($("launch"),group.starts.map((_,i)=>i),i=>{
-    const [b,,s]=group.starts[i];
+  const choices=endOnly?[...group.starts,ui.endpoint]:group.starts;
+  setSelect($("launch"),choices.map((_,i)=>i),i=>{
+    const [b,,s]=choices[i];
     return `B${b+1}  ${vector(s)}`;
-  },ui.task);
+  },endOnly?group.starts.length:ui.task);
   $("launch").title=tr("高度 · 初速度 · 燃料","Height · Initial speed · Fuel");
   $("tick").textContent=fmt(ui.cp*cfg.stride)+tr(" 步"," steps");
   $("checkpoint").value=ui.cp;
   $("checkpoint").style.setProperty("--done",ui.cp*5+"%");
   $("checkpoint").setAttribute("aria-valuetext",$("tick").textContent);
-  all("[data-at]").forEach(btn=>active(btn,Number(btn.dataset.at)===ui.cp));
+  $("checkpoint").disabled=endOnly;
+  $("endpointNote").hidden=!endOnly;
+  $("endpointNote").parentElement.classList.toggle("endpoint-only",endOnly);
+  all("[data-at]").forEach(btn=>{btn.disabled=endOnly;active(btn,Number(btn.dataset.at)===ui.cp);});
   track.paths=sides.map((m,i)=>{
     setSelect(lanes[i].pick,methods,label,m);
     const rec=pair[m].lessons[ui.cp];
     const tiny=rec ? `B${rec[1]+1} · ${tr("抽取概率","Chance")} ${probs(rec[5])}` : tr("未训练","Untrained");
     $("reason"+i).innerHTML=`<strong><span class="lane-letter">${"AB"[i]}</span>${label(m)}<small>${tiny}</small></strong><p>${lesson(m,rec)}</p>`;
-    return trajectory(origin,pair[m].actions[ui.cp][ui.task]);
+    return trajectory(origin,endOnly?pair[m].endpoints[bucket][index]:pair[m].actions[ui.cp][ui.task]);
   });
   track.end=Math.max(...track.paths.map(p=>p.length-1));
   track.height=Math.max(8,Math.ceil(Math.max(...track.paths.flat().map(p=>p.h))/4)*4);
@@ -245,9 +254,13 @@ function drawFlight(autoplay=false,retain=false){
   $("burns").scrollLeft=0;
   explainLesson(pair.adaptive.lessons[ui.cp]);
   $("presets").innerHTML=`<span>${tr("示例","Examples")}</span>`+examples.map(k=>{
-    const on=Object.keys(D.examples[k]).every(field=>ui[field]===D.examples[k][field]);
+    const on=!endOnly&&Object.keys(D.examples[k]).every(field=>ui[field]===D.examples[k][field]);
     return `<button data-case="${k}" aria-pressed="${on}">${ico("play")}${tr(...caseLabels[k])}</button>`;
   }).join("")+`<span class="why">${tr("示例按飞行结局选取，统计包含全部起点","Cases selected by outcome. Estimates use all starts.")}</span>`;
+  if(ui.fromGrid){
+    const back=ui.fromIssue?tr("← 返回失误分析","← Back to error"):tr("← 返回起点图","← Back to start grid");
+    $("presets").insertAdjacentHTML("afterbegin",`<a class="back-grid" href="#${ui.fromIssue?"failures":"atlas"}">${back}</a>`);
+  }
   jump(frame);
   if(autoplay && !reduced.matches)play();
 }

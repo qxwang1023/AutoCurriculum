@@ -58,6 +58,8 @@ The 16 confirmation partitions assessed 1,741 of 1,782 feasible starts. This pos
 |031 minus uniform|+0.00569|+0.732|+0.00181|+0.363|
 
 Relative to uniform, 031 improves area on 350 starts, ties on 682 and loses on 709. The larger gains on B5 outweigh many smaller losses. Try [changing the B5 weight](report/multisplit.html?lang=en#origins), inspect [two neighboring starts](report/multisplit.html?lang=en&origin=15,0,6#atlas) or see the [calculation](docs/origins.md) and [full grid](report/split_origins.csv).
+
+The map gives access to all 318,080 saved final flights. Pick a start, partition and seed, or [replay the 007 example](report/multisplit.html?lang=en&flight=4,1,2&split=S07&contrast=uniform-original#flight). Only the eight preselected starts per partition have the entire timeline.
 <!-- origin-measured-end -->
 
 <!-- matched-measured-begin -->

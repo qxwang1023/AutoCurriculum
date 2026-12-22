@@ -22,7 +22,7 @@ def reconstruct(number,root,timer):
     rows,failures,replay,checked = collect(root,folder,cfg,meta,assignment,digest,timer)
     results = analyze(rows,cfg,reg["confirmation"],timer.between)
     sensitivity = supplementary(root,folder,cfg,assignment,digest,rows,results,timer)
-    sensitivity["origins"] = origin_summary(root,folder,cfg,assignment,digest,results,timer)
+    sensitivity["origins"] = origin_summary(root,folder,cfg,assignment,digest,results,timer,replay=replay)
     retrospective = diagnose(root,folder,cfg,meta,assignment,digest,failures,timer,rows)
     design = design_rows(reg,root,timer.between)
     validation = validation_rows(reg,root)

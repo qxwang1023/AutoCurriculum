@@ -76,7 +76,7 @@ def describe(entries, size, denominator, comparisons):
                 observed=list(map(len, groups)), appearances=[histogram[i] for i in range(max(histogram)+1)])
 
 
-def summarize(root, folder, cfg, assignment, digest, results, timer):
+def summarize(root, folder, cfg, assignment, digest, results, timer, *, replay=None):
     first = next(iter(cfg["splits"]))
     entries = index_grid(load_pool(root, assignment, first, role) for role in ("train", "dev", "sealed"))
     index = read_json(folder / "scores.json")
@@ -85,6 +85,8 @@ def summarize(root, folder, cfg, assignment, digest, results, timer):
     for split, seeds in cfg["splits"].items():
         timer.between()
         held = load_pool(root, assignment, split, "sealed")
+        if replay is not None:
+            replay[split]["held"] = held
         sizes = (len(seeds), *map(len, held))
         if counts is None:
             counts = sizes
@@ -104,6 +106,11 @@ def summarize(root, folder, cfg, assignment, digest, results, timer):
                 curve = saved(folder, key, digest, index["files"][key])["curve"]
                 if [r["step"] for r in curve] != checkpoints:
                     raise ValueError("uneven training clock")
+                if replay is not None:
+                    # The first 20 snapshots have paths only for the eight
+                    # preregistered ranks. At the endpoint all paths were saved.
+                    item = replay[split]["seeds"][str(seed)][method]
+                    item["endpoints"] = curve[-1]["traces"]
                 accumulate(entries, held, method, curve)
     return describe(entries, len(held), 2 * (len(checkpoints)-1), results["comparisons"])
 

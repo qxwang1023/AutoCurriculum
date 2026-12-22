@@ -47,6 +47,16 @@
       <div>
         <div id="oPicks" class="o-picks"></div>
         <div id="oReadout" aria-live="polite"></div>
+        <div id="oReplay" hidden>
+          <div class="o-replay-controls">
+            <label class="field">
+              <span data-en="Pair">学生对</span>
+              <span class="select-box"><select id="oStudent"></select><svg class="ico"><use href="#i-down"/></svg></span>
+            </label>
+            <button id="oPlay" type="button"><svg class="ico"><use href="#i-play"/></svg><span data-en="Replay pair">双机回放</span></button>
+          </div>
+          <p class="quiet" id="oSides"></p>
+        </div>
         <p class="quiet" data-en="These starts were chosen after scoring. Each cell averages all students tested at this start. The number of observations varies. A few large changes can outweigh many small ones.">示例按已有结果挑选。格内取该起点所有受测学生的均值，各格样本量不同。少数较大的提升可能超过许多小幅回落。</p>
         <a class="o-export" href="split_origins.csv" download><svg class="ico"><use href="#i-download"/></svg><span data-en="Export all starts · CSV">导出全部起点 · CSV</span></a>
       </div>
