@@ -1,0 +1,1651 @@
+{
+  "digest": "c177984cf0f69834a4f3c9e88e9b064f0aeea27c28dc5889e14709ad55e9f860",
+  "locked_at": "2026-12-22T23:47:29+08:00",
+  "material": {
+    "files": {
+      "base-deficit-503": {
+        "dev": "ceb0087e75e3ca64fcd8094007474f0afdfee11d9b19515e0c3f2082fd494e40",
+        "learning": "f95b8e286f0d16e9d77d7de7f1015334c40d49248e4e4055af640f8da9fdf0cc",
+        "raw": "5d75e3185c7b95a1af7fe56931dbef9f2b0a298f802a70dc6445ae79a1068970"
+      },
+      "base-deficit-521": {
+        "dev": "21d67939f5523d323adabda4751c4b5ce2a5517af310da82be71edfc0c5317a2",
+        "learning": "b59f76e1018ef00de0ba2e101a5ecb43234af5a8a779aaa1f4c6301a3d7b0a48",
+        "raw": "405c5bedf074e6799d7cdbfbbf59c91a49058f4e3932443c336b5279d1563413"
+      },
+      "base-deficit-541": {
+        "dev": "b6f96db5b5ef18b58a97b6ae6b7b5d1fd705e9c275224dc360e35b7776eaf4a8",
+        "learning": "c7a436ea2590933127b9de6713da002ad43829671649fedbe84d6caa0ffb7369",
+        "raw": "511241eb3cc94ee4736a6cf450ee73ffa7cfebfbab577638f8aad3ae7e5371ef"
+      },
+      "base-deficit-557": {
+        "dev": "d76096da6b661e352023153d2e0b89db2cf78debe4a24fadac5e7f04284d5e8b",
+        "learning": "6292d1deb6e234f96ab719e2cd4c6c0e3069fbc835ab8a250387640e4aa03f10",
+        "raw": "8e2969e2fec5fe7bff13cfea660d32dd21770ffe2ca87a13b384e3ef5ced82d9"
+      },
+      "base-deficit-571": {
+        "dev": "2eeeb8f71bdf7336624070a71c13030e3671c5425bd3aa9fcbbddd5e3671fd7e",
+        "learning": "25e0d85530e9d8f4e54ae378bbc710f979f70d55a6ed8c5bfa03856c5773909d",
+        "raw": "770b023bfe8f8edb7ccbefb39849a7de51970aada1f4e74099bb7bf07effa004"
+      },
+      "base-deficit-587": {
+        "dev": "eb24cd3044fa2137f3b584c98addc2aaa18f81d7a565e44c73e6e20dcd8f9b57",
+        "learning": "119a6c60862931fee31bf733b97810a2810cbe635d3b34c8bfa0fe86ad147d14",
+        "raw": "51f9f362a159aaadc230e99932da8d7d7948971447ecf7a7d7fa062d1d9b9eef"
+      },
+      "base-deficit-601": {
+        "dev": "35d56f114c63bf1cf52cfa6ff2ec8895aec567120236ba988ba40801afa1e1ac",
+        "learning": "1f484427c4211dc2cb4a4ac72fc43347d7fbe6f62114f4f90bc0e04652ca0ae6",
+        "raw": "08a2dcbe7859763de15d291d6c0fa64f8d570cdfcde0d3256a9dafa66b7c270d"
+      },
+      "base-deficit-617": {
+        "dev": "f85ff8c4574987f9034dcab8d08df1b9de326271f4ee2ab29619ce6389a1eb19",
+        "learning": "8e0a89919eeb5d86e5486f2863aee5af9ec0ef8139c1550a22da8d615f9e1485",
+        "raw": "1739b83dc7b47f7e25cca7594430226d80ed3c34c6a5d3a03089269d9191d185"
+      },
+      "base-deficit-631": {
+        "dev": "65c9f37715f582ab19ed1c89f356c88a87c6097eeb76bb5a44a4398783484e77",
+        "learning": "edee87a01c59fe7005c050b64d02669ba0f43593419f83ffc9f736d9462c57e3",
+        "raw": "a80aafa1b5054ec7290f12a40c7f0a342f0400d02b6a1d30c55945f2fd57e78c"
+      },
+      "base-deficit-647": {
+        "dev": "43a0994d3e57d48449b49dc05dbb668e67e5e837b2e9655fe496efb00237afa6",
+        "learning": "135cdc54cb76dd827ae193a1393aa86e797b3cf428c68735a1e52a3d9c51253e",
+        "raw": "72e6a2a0d5b93b057bc1ef71d0c27060bacba22515446136b08ff62b12fe2353"
+      },
+      "base-deficit-661": {
+        "dev": "31824eb55977bd60e3032f51f0bf350a566a563df03a7cc34fc2d71ec538a0f8",
+        "learning": "9645817b3d497a01fa70ba335e90c4934521416fcf60e5e71c3593ec2a6f1960",
+        "raw": "53df8da461a0b9a7390c1a8e8b845368db168271670bac3d56530c057ddadf7b"
+      },
+      "base-deficit-677": {
+        "dev": "301f1a8acc9926cfbc7c68e01f8cb43852d28629028607dd11a112981b81a824",
+        "learning": "00c4c62ad42e482b431d3a4a12e188afd21769640eb5b315831fac0f1142cc9e",
+        "raw": "7cc35e97929ca9d43eb9b2d7b9a5434c932745907d10c4b58ba978eda5b948f4"
+      },
+      "base-deficit-691": {
+        "dev": "dc6c595fa9ae5be9d49f2c759b0c3e56a6a3d6c56c8d8c14e5807d3653476111",
+        "learning": "3b1688bd129ea74b95adf6acf5dcfb9d30406ddbcaa0727209eb5c31da69cfc1",
+        "raw": "8b6766a232e167c1efa7ff62b67df54bb00abe9c4225094a64845a8b64d7de8a"
+      },
+      "base-deficit-709": {
+        "dev": "f6919d021e7017dedfb365d53a36d68d3590464407efeea6e8dd3050811c8f55",
+        "learning": "13f48eac5b121a2c3eac48a3e95d88871f8a407a59b6fef89c3646cc028849fc",
+        "raw": "285b558fda954ee2fcc1cea946a2b1d7f63023f866611d6d5f0bc4720dec3cc9"
+      },
+      "base-deficit-727": {
+        "dev": "ae5d0f0a5cbf50c6bd7d123c85ace5218695ccabe43167ef1e67e245756e3b70",
+        "learning": "dabcfc713a1e0ab0055ac9d6fbda6f0afa9bffa3d81c1078b38cf5358f4106fa",
+        "raw": "72f5ab5bf0375983c8fb47b2dcb4e3ceb03215bc0fb8c7128e4805830f2545e4"
+      },
+      "base-deficit-743": {
+        "dev": "a2aae76e56b3d99adcb27741fa0382ee21990b21b04c973d47a719a7535c48b8",
+        "learning": "cc412c3ef10c10630a46c71d4e2cb08c6f6315f23b3ef0adfcae89abe35d896b",
+        "raw": "585971dbfc66257ef1c14426da09f176983ab7db1d75d7785f56bc032cb48034"
+      },
+      "base-fixed-503": {
+        "dev": "adfe8fdd0f0aef844833c31c36177c1975476e1a725e8298f150424df95182e0",
+        "learning": "cd9b41c46bc3b3ac524bae7d3e5bf0d6a1973672f1f1d320323f1cec4f981111",
+        "raw": "fec9c2e1566ceda286b50258756d919ac700e75308e375e87be7ab93f6521869"
+      },
+      "base-fixed-521": {
+        "dev": "e9dfaa11c7364acc16dfda0b9a9533598e0b673e9d846770137d7c776c754bf3",
+        "learning": "255e6d577ea3fd1c27bd3a055707bd41fe5e84c152a830fdfe842edd9ce5c5dd",
+        "raw": "5426bc618ef01e4ef2bdcc7c0d7975950d909978ff06b7dba80a0ed3df4c45dc"
+      },
+      "base-fixed-541": {
+        "dev": "573ca20105975d430522acea43093666a04a26bc69f7b8269365565f77a1514b",
+        "learning": "402de0c04c899de23f0456a91b54fd5735989fc7950d43aeec5dbf2cf97dc955",
+        "raw": "8a960abd8e3bc35adc5bef7e5f05556e0cdc40f6d065718c09d22e32b35a7595"
+      },
+      "base-fixed-557": {
+        "dev": "c0cc732e30a65926d282806bec223c064f5bc8ba3056b1a75a0a9b20303c1fc1",
+        "learning": "50fc93e790b4fc37530a7dd5335828dd765c62fe82af9b1999d0c3dd2acf435e",
+        "raw": "88250b92f31398b463a3e4c0cdd9947ed57dc64a7386bbeb11ed349f67641179"
+      },
+      "base-fixed-571": {
+        "dev": "6de938d4848c6ecff8141ee97df4a7d099c28c8d8ff0e51590f72c896cfcab02",
+        "learning": "04971a35605c1f91d1b8ac5f1897065de6f4e8ba3266fecba627a5dbd3b02273",
+        "raw": "d8e190091d760c02426ab754a4f1fa527ff37436b40953aca47282910101467e"
+      },
+      "base-fixed-587": {
+        "dev": "2fa95ee7485098f94eb35ddfc761e46bd88ed684351183a301e70231f7b331ec",
+        "learning": "403db69481a2d3c6a963fabc2a58b69aca58c0b8cd61f81a41df99262e12f69d",
+        "raw": "830b7f54aeb8ada3527f2f3cea279dc74b01cf9e23528e1403af599a2381492f"
+      },
+      "base-fixed-601": {
+        "dev": "f9fd5b05c9d4fc683b1825a12c906867813bd374fdc6570953ae5a06c954b911",
+        "learning": "586c6a71f70a9712403fe0833a32a8717246de0f6ca50308b59cd6fd8d46f4bb",
+        "raw": "261120287a15f48bcd30a196935d41f36cc4b040f58d0d0de0966bdb3b0c1427"
+      },
+      "base-fixed-617": {
+        "dev": "79a5c523009d8495337bec06f823b8799006de3661f188da1bda206379e9274a",
+        "learning": "c9d9dad94bf597c9042d952194b0bec1760595804a581219a9eb80c567c0aee0",
+        "raw": "e272d3091bde2dc8dede70ee9c8b5863f805125e96c55fa35eacc288008b2901"
+      },
+      "base-fixed-631": {
+        "dev": "d66878f1064c4925e6a39b48aed931dcafb2b259baf503ea9444cbbe0eaf4b3b",
+        "learning": "5c91972c2c35dbfbd552adfdec401b91e24ce978dc5de95204f9bc5d2fdc7120",
+        "raw": "7edceed718b66156bd306b3cf5b91a6537b219019a97f4c2ad5d70e3c4e05fb4"
+      },
+      "base-fixed-647": {
+        "dev": "9396d2bbc14510a94f2692ad0665ed0813014fe0d83d7e1e2426b9b189f02bf0",
+        "learning": "f03ae4c81ba71534b3fa24f0baa6f03f5e7588d7e38b6b0675993a62be1df9e0",
+        "raw": "831123b989586706d81f3813bb15f528f52634c266d15cb442b42547351d4559"
+      },
+      "base-fixed-661": {
+        "dev": "50f64a55b637174f407a187386b80f5fec955b6397a5d12b7a97774a2ea91588",
+        "learning": "aa1b5e7a4ca2c43e0a198bc2b8442d470c6cdff0cf226467057a8065ebc58370",
+        "raw": "da62077d6273ba2ec31eac098ab81c5f766b4718367d0460f54208977ca76658"
+      },
+      "base-fixed-677": {
+        "dev": "92fc8733abfdb7898031d00d391a2ed862b0986e7f65bea8cce1afdd0e0690e8",
+        "learning": "91af0627fe4b41eda024abc2e1b03ce02229671ac07b7cc626e85af0d4a5b434",
+        "raw": "acc1d033fbeb768cf34c121fdd3b2cb9ade8648522edef49042abc9cf260c1bf"
+      },
+      "base-fixed-691": {
+        "dev": "e7b77e1bfc2abd579ef9f32eb317b17e9dc543b28e5d2256c48203fed12e6a83",
+        "learning": "734382003f462f9a32c5fd9ad523157e7d587a4bb5913ee1d42a5af52058e5d4",
+        "raw": "e9fdd57ae162bb40c5e4be007aec0c4fec58343d2add76abe362095a7e12a331"
+      },
+      "base-fixed-709": {
+        "dev": "8090dcfcd09efa01a9f98eba3dd3a6cfa6ede091d7d851f52e53a7094e80a933",
+        "learning": "15435bec0754f6ee5134c6a4075eb87548d452cd4722327f265fdaf9f04e905e",
+        "raw": "7f60ca301026d44ea9f649c471f40a802e8ef1e79b1528b8fe1c562d5096701d"
+      },
+      "base-fixed-727": {
+        "dev": "90398cc051c53bf2f751c424d0e1277835129e955038228040626d187da258b3",
+        "learning": "3328d2a13fb579797bc559b5ae107afe2a9f3800a769d29dfcf53b3ab416243e",
+        "raw": "8e62f27f168279c739cd5d1f946c50a37295be1dfab81f8e6403f07652813a1e"
+      },
+      "base-fixed-743": {
+        "dev": "149e366583b3de17023134d815bc614d06cd2461daeb6fc9046bf98d77cba090",
+        "learning": "1096358d5cf71b74ef96075e0c287cc94ce6900b78543af705155e77fbf4c1d5",
+        "raw": "efe59323d978a374c348cf5c6ff57f86efa44167ca110cd6c5e2ecfd16421912"
+      },
+      "base-middle-503": {
+        "dev": "74c9713ef2f67ba266c2e97c4d23172e7659c8c794ca14da352408518e897cf6",
+        "learning": "e49bb0e3db2f24c101c6ceb4395dec309c2667d79d7ad74fbf491d9b782506c0",
+        "raw": "69d30b1a370d51dbc778005369a0dacb1cdf5988dae567a82f0ad2584171c1a4"
+      },
+      "base-middle-521": {
+        "dev": "c6df40db597d6856c96e189f8c5429f8a40d31c74833d3095bf6ccc3d3a33727",
+        "learning": "f28f331fb32e910eeee76a737931905af7a07c5e805189a89e97b9e644bfb3f4",
+        "raw": "5d9c53c833642541f741e1db72554457edef4d0aa9d135c4088f207d9d0109b6"
+      },
+      "base-middle-541": {
+        "dev": "a8dea438a7479d9909846d12619c245c82e00c69535e23acb860b9d0681719a5",
+        "learning": "077daffeee357998cc7ce65597583a18e099a2fad74a5b2c679e740379b81c15",
+        "raw": "963859c249390e9350dd3c6225ff8f380645cfa774374290547e67c3ef6b7c8d"
+      },
+      "base-middle-557": {
+        "dev": "cb0290b53f8f12b685d6b976bc190bea5fecce24dda415a97cbc0bd001c6b2e8",
+        "learning": "371f86979226c2b07c9b466f10a25927f6f813d0926e68482cf5b2e555862c23",
+        "raw": "515783a587256dd3dae6f23392759b58470cd35b019b6a5297a38039ecbbf8af"
+      },
+      "base-middle-571": {
+        "dev": "72fa362b00a62752eb1221654381204d53192380636492c9d1e5a3d00f6cf59e",
+        "learning": "232d9a44fceca161f20d3c2f848c0f488748e7b7e7bc511f1dff98b43e8c8466",
+        "raw": "f320658c98a37e942545b619934b34ffd318089b245b2308f55f5143717c6f18"
+      },
+      "base-middle-587": {
+        "dev": "6422b5a5cd999d68903e2533ef0cf52d45f2ca1b093c0b4a70945cd1732ee64f",
+        "learning": "fcdfd7e9f7d43b400a28773ff1ea8c3aec90edbc0e5a45605a40e703eb32e350",
+        "raw": "42e6348d48fded341a294a91afb551809fd06bf016ea7677b5d3b4925046e291"
+      },
+      "base-middle-601": {
+        "dev": "93cccc1f6a690a4785722a74e10a7d583ab28b9afe40afd15374034463305137",
+        "learning": "493e55563c51d6e0b0b50773f00058c16cbcc4443f480a69a4b51526fdda54d7",
+        "raw": "8397a9ec9d01c444157253088328612f5735321c9315d95e3edc361586ea2df5"
+      },
+      "base-middle-617": {
+        "dev": "13b135a9c432c37a9ea65d4b37f0964d8eac5a36b2d71700ee36ce8c978fc16c",
+        "learning": "a5a7ee448dea15962b570a4c70e5f4d6b8bab5f9e44ffa18f364e1e5a0444065",
+        "raw": "ea2448bf4adf3392ac82ef4ebcd2cd258363436366a4cd787eacea3842174669"
+      },
+      "base-middle-631": {
+        "dev": "0168b398099ca53cc18fe4850095190a51e3d58ebbb1903e086b1c93b456ac9e",
+        "learning": "04c99d5dd0dfe47858d062776b711c3ccb88f7a374fec2077adb07af7e1bd654",
+        "raw": "3266370e375a231ea6127aef386841c374f566af023d66e190958f64891be502"
+      },
+      "base-middle-647": {
+        "dev": "fab38c21e8516a2976b0d129785a7b9ed113dfea62291c52b18873102384381f",
+        "learning": "2315432a9a663b133d53c498c4a8ff635f99c600269efd625fce1259ba24da30",
+        "raw": "8662ed591a8e64361cac70818564a4f79928bee29680e7b8b312b92f55d5481d"
+      },
+      "base-middle-661": {
+        "dev": "9954e8ceed95a03a1787ab8593da80d4770026c28bf12a528d76a60b86d9b376",
+        "learning": "4c9dbd9e45af370325d8fea0a3639e25e90f9faea2f7c810ed316bf3047392c1",
+        "raw": "f957e40fc9ff7d5737efb52010b583ca1f068d91ae70c50fb46ee7932cf0af35"
+      },
+      "base-middle-677": {
+        "dev": "8ca64a82496e66974270990f166b75b1ad86ac548abb476d82b7b18669904ae8",
+        "learning": "71d9bf61fd82d914651a804aaba519f04a0208af859fa80cc657625439d16154",
+        "raw": "b9ebf6d05c499f5b166cfa34d865717015d947986dd4bf8a07df746e67a229a6"
+      },
+      "base-middle-691": {
+        "dev": "15ea0e06e35dd775fce6aea05fde333d4a3e4eccdd42793f1c977418e7913b0e",
+        "learning": "06efebeec98a49e2a418597443310a561944047b5a732da76d1d5e439d7c48ed",
+        "raw": "560d0164ca2dbc4f44dd364a573bfe31d2df9403a6190fde16ff62ee615de23c"
+      },
+      "base-middle-709": {
+        "dev": "7fd509117d8cb01b31fc6c39b01be0a2e144dace1cbc378c106055e9482fa79b",
+        "learning": "0b8b5410305c161bf012fbde52b997b7fbef2308fdd5a1c1eec42fb020a9501c",
+        "raw": "8ed4b669d8d6f72cd818fdbcbc0e0905a87f81b77894dcfe3897fbb9a5918e1b"
+      },
+      "base-middle-727": {
+        "dev": "0e044c71b481d6a8b295c3e6af1751895737c76ee29872aa48b69325de7b86b5",
+        "learning": "49c687ae2e3aac19740a3002ea2aeaf241ecc2e31485762937d89c7bb8be4671",
+        "raw": "6db1f7a09be40cdb50a86364291b467af530e1cd9a01e960b62ba38329fd1cbd"
+      },
+      "base-middle-743": {
+        "dev": "4ebd5bd2bb02eeee40bec66281f1fc135e948d0625811b8336b741b3cac6b978",
+        "learning": "fa69aae1fdca52137bbcf5629cc33a7594e1da505365f390315c47a45787a57c",
+        "raw": "608de710f0a8fd468f032ea1f04c29349b40cb7570436e5896b7ad82811282f7"
+      },
+      "base-no_review-503": {
+        "dev": "b8d80f256bd5f63a152011cf4224d58222f08787cd5870232bc45115476c46f5",
+        "learning": "77d7ba64e9944b507b8810d41e8351f6796818fce09e3092a989bf127fc14a1c",
+        "raw": "9859a75b23ea8117e7f3236d8383515cbbae596cafc2074fc4b494294703112c"
+      },
+      "base-no_review-521": {
+        "dev": "7148e04275acb4f4c08b361eb0e2554c10844729c4d2061169230f19e8b4887f",
+        "learning": "635629685bb72a761b6fa7be6417a61f5d0b721966402ed286ba6847bee19891",
+        "raw": "9e44066eb96e04b4d07995207617905c5e33084cbf42ef9f53933b60425ddd7e"
+      },
+      "base-no_review-541": {
+        "dev": "a1ef771616d282c1b7208e949eb92462004d2af638797f36993f0663e84c6828",
+        "learning": "8505c9371e27efb20a68e4f2302a0386e873e41075e059bafafe91e305fc77a1",
+        "raw": "9edf39adf49881c40914791a19fa53657b8aa4b264ce5167d0954a1375b7231c"
+      },
+      "base-no_review-557": {
+        "dev": "cefd58d31686f73003f4c7c3accc2a81ee27ebfff66ea2d31bd8e8c0ac9bfbd6",
+        "learning": "48435cee8c0deda5bbf85502eba818e4fd30cac36a7ddb253f36720946bb7463",
+        "raw": "4d4415c5dfa0e29ab4d55ef9cdbf9972190e954f25ab628329c0227a69751fc3"
+      },
+      "base-no_review-571": {
+        "dev": "c1097f03d30d0b88fa703d8c32174e04416f86437989dcd1585db3b24d3b2122",
+        "learning": "2a80a0dfbf5756b7d257d867eeb58d275bc5d1951273eb5afa9901570c2da343",
+        "raw": "c722e03481854bd9c8c6162930c3f9ac88d48b6a0dbecfcee00e405676ed5052"
+      },
+      "base-no_review-587": {
+        "dev": "362de750064ed3874fe016947eba0390ad7c9978ddbee38bfdfc08c550ed5cd1",
+        "learning": "f21583abeeb3d9bdc446aaee9b8d5d9631fe73b4eeb03ce438e6414a7aa1e873",
+        "raw": "bdd418c400ca0166913bc29f825bcb3d3c603e1dbfa605d0bc0506e5a824eb2d"
+      },
+      "base-no_review-601": {
+        "dev": "3d63f6385e988c8ef78b17ca8320e3fbab436e64c09eda70a073ab3c3930438d",
+        "learning": "b101aaeddf145bf74888d703caac6e6bb688419c109f7a5b2d3e72a0c7ac9541",
+        "raw": "da4e0cfaaaa68ed75a5c4268f49fb5f3c3bf36e6b47e51868ccc944866c6efc7"
+      },
+      "base-no_review-617": {
+        "dev": "4127e4c8ee971e0f5297a0442132c1a5e3c71dfd62edc1661083c570c4dc4377",
+        "learning": "028e3b5fb64f6b7d96fd89600ecbbd51dbbebdb390f6f974eb8eab069d3a29f6",
+        "raw": "0d9b6d1d55f5f39f2d8a25a3aab0e68a98b1fab863146580c2f41f7ad805fb02"
+      },
+      "base-no_review-631": {
+        "dev": "fa7357a348a53c041e066993d0bd9598b96ca3b65568b89a40cb6d0c43230c1d",
+        "learning": "dd644b15138a46b5423f746e867f933edc596e1e375840f68a7ac234aa2860b0",
+        "raw": "236478286ded6d8041acce4de9c82a0595e217a67b9c1ddc416cd6d82763e479"
+      },
+      "base-no_review-647": {
+        "dev": "c20932ba5cfa49ce0b877332bdd85525ede2b889797bfd54ee8f440ad918c30b",
+        "learning": "b4467a8fc5d660e40175a2d28f1c52686cf800d8262fe1774ca6734a357063b5",
+        "raw": "857e63722547558c92016f1b7f3c8c30da2bba6a4dadc7b981fef11077524821"
+      },
+      "base-no_review-661": {
+        "dev": "17630012bb0097e91c188458fb07d28bc9fd0e8d4031112f809f43dc030230b7",
+        "learning": "2719d46e1b3e82f4db5a0a41129b83671f1a9ecb04117043026f695314d90959",
+        "raw": "9ddee9b828de13db785ff8d18409e839c2afb813aed2f647842b985fab15b01e"
+      },
+      "base-no_review-677": {
+        "dev": "a064d83a34323aedac7a717341c981e512da43dc418e64c1fd6ed364b524eaaf",
+        "learning": "062d18322a56aa9a47a99548c7b72bb5f41de534072a9c3a518b7c87306beb5b",
+        "raw": "2be1b0b67a43bde2259c00f85e6f3b965d2f5a82a920326dd18b113a4b51ef67"
+      },
+      "base-no_review-691": {
+        "dev": "4aaeabc0f7680ba52cceb66346576b9fee15b77f01ab41b5bb442c1a55b45f95",
+        "learning": "9fdabfa274bb38f5e3aca96830c2235745ac90e11fbaa5dd3034a8052e717301",
+        "raw": "28d7a8dcfaab944295bdb5c04d06452211af20cff897d90d353690ec15dea60a"
+      },
+      "base-no_review-709": {
+        "dev": "34049accf04fdbef452393bbf2aff05d1de37589c5bbd90e3603562183eb8bc3",
+        "learning": "470abc4d8b4729372371734f0831370f3915e630f7f961acb0232c4cb2265bc3",
+        "raw": "519f81d00f0036ce803ca7582df8d0048f29ca8a0186e3084017d23cce3cf48a"
+      },
+      "base-no_review-727": {
+        "dev": "ed41c356e7d518603c1c97b6fff5b62c25dac72f5bcf9b5be589eeac6f38cb72",
+        "learning": "439a8194b446223881826d58151ee6fe686db23987eaa0e65ca53b01521c857a",
+        "raw": "efe9aed4344b2835f2cb78cf7511f8a3ecebd5e513b63d472df02103646f75d2"
+      },
+      "base-no_review-743": {
+        "dev": "638a72cc2f84d461ae3092caede4055d15cc4945227e84d5dfb65a2e6c2a350a",
+        "learning": "a375a978883cd50481dbb58a81bce991ffb403498bad77d992e114e5f854dc3a",
+        "raw": "27a050a7a98387e780fdc1d2833f6e9266621f3904c50ff00c08f6906c5339a1"
+      },
+      "base-positive-503": {
+        "dev": "7cfe35def77ef4844b57942da3fd38923facbb7fc7ef2c2382d085c206d90a87",
+        "learning": "5c9078090423f7ed0f5e1957fca4bd4b68e3bed049a437bd7cc4e1269b8ce036",
+        "raw": "884e4952a7a5c4cb4ad2f478a0f745f9293ff1e622ae44ce4724bbc439baaa31"
+      },
+      "base-positive-521": {
+        "dev": "46a5a396b8fd9a0fd8eb6322a31867cafea8554d33d30d07b58a9db91b7552db",
+        "learning": "d923356c42a8c7b3216d952d4cbb53df380ff6fb6e920c9500a1f0969e916594",
+        "raw": "f67820de9a37ee69064c3386079ebc6bcd0566a1abc3347909b4c1fdf3b36478"
+      },
+      "base-positive-541": {
+        "dev": "e1dc19889a65370ba3e04d18fad5670b02bf75f6283aadb94051ff67f366523d",
+        "learning": "5f09f036142a5ead510249838d355281784ea433cc01893f1d6d452ea1ec3c21",
+        "raw": "a5d3184da4b5e9602b27cc1bebfecc25d0a1b8bbf956f8f9b37e4b89832f5636"
+      },
+      "base-positive-557": {
+        "dev": "ad486ad1941469d0c354e3bb0f50bba6ba36832d4bf5e3230fbdf1ce830c8256",
+        "learning": "58b8aac5a2e0118c729f10b204eaadd10cf830794433b9cf2d6c98fe1ee6ee39",
+        "raw": "01fc5be68e0496930c84051b871503cf3faaf1512777322490f90d81ba5c0500"
+      },
+      "base-positive-571": {
+        "dev": "b159ec4431cfcdfbd1441beb25b23b8e2bd876d07312720f8bba8ebc87bfb243",
+        "learning": "9957bce83be89021f446a870ffabab4c90e1bb2d47ca22e55cf36b18ae29582f",
+        "raw": "07c7f23dc97789a9d71199702c3652f1ddbbf9a60cc9dc992ad8f236c712068a"
+      },
+      "base-positive-587": {
+        "dev": "c020db90884d087bd70b59b20fdf928e6e7dcd117100b3434533d8e27f2cb755",
+        "learning": "44681f7efa6720623943384af69f3dca703e6b123d52179c200516d860b74cc9",
+        "raw": "c7c1e6e7b9420b00b59527ecaa372113814c74c3dbeab6933c9649eea3d88ce6"
+      },
+      "base-positive-601": {
+        "dev": "8a7c80f2c1a33351400e5162fc7f7951be6223327c1116696c22399706b75fde",
+        "learning": "7824bea07bc19b373a88ed3977693043480cff9c6d266b5dd5ddb99bd35700f7",
+        "raw": "dd038f0f035dc11d688f4a35c9a64c63c64978b447aad71cf32c726f8b93cd55"
+      },
+      "base-positive-617": {
+        "dev": "27efb1bdd973726b84c4f94bf7aad0ced8fdfad6e418df641439be4f00b57a9f",
+        "learning": "2149aaa6af1c9f6db69a746183d318dc84766ceeac89bdc5e7535d90c561793a",
+        "raw": "eefcf83b1aba9f505a367d900072431b2f76a3f7005ab2fe68707ef49d569444"
+      },
+      "base-positive-631": {
+        "dev": "e15af0cbe3366dc26d77272bd80fcef43005bf6b0cb6ccc94b72db060679bbad",
+        "learning": "0cf4f22419a0ea4b089ba4ec791a0d76e84ca0eaea2f8fd74f3918193bf66fc0",
+        "raw": "7136fa7146c22408d06c2425e26413d128af3326ffbd5b95a02d1afcbd3132d7"
+      },
+      "base-positive-647": {
+        "dev": "b3ab33970c97d8378941899092910d65dd5dac2af4d691f0e14b64a926f85c74",
+        "learning": "61d1c09519d58a5e9bcc94b3d4ed2dfc8a7b1d152c06b1771f80200a0bd8b5a2",
+        "raw": "238e2a60f2c5a22b74a1d7374bbe982cafe8630338fb654e83682df7d3612c60"
+      },
+      "base-positive-661": {
+        "dev": "28e4abdce5a16c32f95492cf0bac499a8d46940833cdc7392f0f9d6bb6a69edd",
+        "learning": "7f55630e96753e8deebba13b9b04fb146493c8d84278b711b86697f9a3b14831",
+        "raw": "36c2eb10bbf1d5f30ddaa32bc7e5a83924fbab4f240fda9b5c70bcd432e2d43c"
+      },
+      "base-positive-677": {
+        "dev": "3d791c7dd3b7205ec64c395ad56a58da931dcf6d2587f4997973f3f6f8f54c93",
+        "learning": "27eb86f30de50e5952290e5005e49e30817d053d2b4201c2d05e06f52304f15f",
+        "raw": "875535e723df0143f2fecb6e433800bc570267067c1966d836a09475a24c4fbf"
+      },
+      "base-positive-691": {
+        "dev": "a25471db7bb6575e2d12318b18f2239413baf70ef9be202f0d22488bd75b6375",
+        "learning": "26542ce1c8f333c5295e42aa788190f295867708de7666c6e538adbd5a4568c5",
+        "raw": "067e114528f98697b6ce6aa8a35a029a98eb2b78738031ad77b1cf7abc6dc4f0"
+      },
+      "base-positive-709": {
+        "dev": "75ec6263e4197baf16add774a86f15d3f6e321847f5327aa15334d0303db789f",
+        "learning": "f59af77a2b184d1f89a34d8efd4c69cb4e89bdc41b522ced7c02ef2331e75c75",
+        "raw": "26ca86961b6f8e5179ff13f66572fb9d31ed89249705a034d588aac71f351ea1"
+      },
+      "base-positive-727": {
+        "dev": "a359e4a062865183064c3235bb812c9a658d34a3b0d66f3e607d656cbc517c9b",
+        "learning": "0fd557f470964f48ca9f023c335ba30117f0e81e071b5259ea71de999a42ff76",
+        "raw": "a7f609c316fb3c729e9dbb5f9fd7ade20dbdb08984adf283a76fb178fc652ea0"
+      },
+      "base-positive-743": {
+        "dev": "2a937763d633dbd4ec13f72092a97344685a958c955e1139e2d96cba29d7a481",
+        "learning": "aab091c489843adbadadd9664c7cc7a2757e2cb8380ae1cc2eac4ae56310d7a5",
+        "raw": "b1f3f4b21483400a3178112ab1b22629a00a45def1a5db14a468ce0be8ef8573"
+      },
+      "base-preview-503": {
+        "dev": "ef1da5bf6bfc40ddcee068d804933c1c3d0677da678473e0b4423718a2e2ee82",
+        "learning": "a9366dca8f3f45704596dad1da1278d6d36e85698cdf2c9476e5b3ebd334352d",
+        "raw": "96091a824d22899298a646a666204fa1c7b812c3a6d40d3212c7d771c85ceff6"
+      },
+      "base-preview-521": {
+        "dev": "891dd10b344462b415daefe192ad81a7c270bb2d3ac8f1525fab6dd08cf62ad7",
+        "learning": "937f37d2dd07d7f70ce310421cbe6cd77eb3ee4675eb1686cb33f558ee201c9a",
+        "raw": "fa39ff18a9283d4dfa8113e9a0ef081afd9c2c11c9c0f161d04dbd2dbbc8e498"
+      },
+      "base-preview-541": {
+        "dev": "0de0617cd1e02f97ad49555572b620845bf026c6fa365cbf27bb8fab469bfe79",
+        "learning": "db3b90875868f3335a313c2ecf43d99d38bbe773d3515d4d80cadf9b74459381",
+        "raw": "e3e28c885505b1ae325dd0f6399b7653a3383ac9de5696922fac92ded8457ba3"
+      },
+      "base-preview-557": {
+        "dev": "a5aa1d68af71e2e81964e8cfd30f432bc3a6c76613da4c474dbf7007c830750d",
+        "learning": "e45c68e452a3c570e9dc5eed583ebaec8e555536d690c0bfc1ecdf198096e236",
+        "raw": "d49ff6b603b5074f18acb5eef28dfc38e50d2851257997245032b8cb7b4f3b13"
+      },
+      "base-preview-571": {
+        "dev": "c6e6b9d2a1302e8ea5d0d53e8ca687f442d2a6614aaeb5757224acbee2b876d4",
+        "learning": "1392354425ee0f521e6f8155b3f261a73077dfe43dbb9a6cb61f2aa8c2dd8b8f",
+        "raw": "023ffa49275f339a4dbd880bc451adc3292a96838e765314d2f9a6182b7da1a8"
+      },
+      "base-preview-587": {
+        "dev": "1d4a1617a3cc597d82be847a16f5a27c457a8c770b2d52fb7eb722c52625ccae",
+        "learning": "bd166b73e72f4355d001772dd255049040cd459bcf47fb4d1d4f79dedc0b2a04",
+        "raw": "7fd5d5cdb525e218b64c7e793f1f9a356fe69e567ca4c56d4c43f5bc3a26893a"
+      },
+      "base-preview-601": {
+        "dev": "6f40ebc6669e04cd0c4456b398202de4de7401f2f65c25af6ea90235fd02603b",
+        "learning": "424abf524f1ddb0e69e04bd092992cf8e867261449cdc854a57806100c051296",
+        "raw": "c98877829989a2ead1b1ebd5e03dac7df9c3f14a0b3d633cda92f34642003259"
+      },
+      "base-preview-617": {
+        "dev": "56fe199f55ae5397b5b3edd43532d9ff3d635637b1fbc558be80ccc8d742800a",
+        "learning": "0ebb23c71aa0350483753bc752001ab72791855fac4356a022287d4da927c1e4",
+        "raw": "669c7044d499690ade6b538009ee2e0a1f6e81c71ba43269d3d6eeaf89ae3613"
+      },
+      "base-preview-631": {
+        "dev": "2c52ff4dae2f20bdb09637ec8b2d1e2c02367564a943bc8deb67098d222d88e9",
+        "learning": "6a9d4211ad85817942fda4a47ff8523c4d0c8df5342d631f1cc3665e31c55e89",
+        "raw": "a28d61885193bd3f82412e8ff5276c93342456a58acc84859932ad4be74d51a9"
+      },
+      "base-preview-647": {
+        "dev": "609de9b4857c7f0820a9c5bb9d7a55d3f552884ce3b40317ff9883c6eaa9edec",
+        "learning": "1b66cc2b0172b2cb2788fcf7456c4271967f88b1005ecff9779cc7d9337ec065",
+        "raw": "f62e34411e89acb88db44688a8509e0b014fafc3493a363d07702300d9cc800a"
+      },
+      "base-preview-661": {
+        "dev": "a21a88ecfaeb27965d42838b3f1717df430f6b51ce1113a201712e40b0fbf7a7",
+        "learning": "d6d67dff6affa19dfaf076869e6e60f48fb8baf6063e1792765efc90e321945a",
+        "raw": "075c75539dfbef61e1fb40f7e776f59a15c2737bd89f6864b34ac112af725243"
+      },
+      "base-preview-677": {
+        "dev": "8ae68adfb1812d0eb3005a431656596daf3e3076a5b181bf3aaefb49491bf3e4",
+        "learning": "d4dddb523a91abbe2fcec30abe6a8f15b1347a99fff91f8e8ed593dd36cf4085",
+        "raw": "afc48e83ee28983eece760d06e97cf39d260d6c8b9c745b39eff697609740818"
+      },
+      "base-preview-691": {
+        "dev": "3dd889374aa20c207f5803758003b523a11c51f11c674dccbbf0a4c8241e7e2b",
+        "learning": "46dcb2783781a15605dddb195b857ef0e8fba6e2c7eecc628a2a93003d7b1313",
+        "raw": "5e26a86af62730e8f5bfa492e7eb7c2da3666afb52dd8c9d963b8aab0ead4ee1"
+      },
+      "base-preview-709": {
+        "dev": "3ba1d3762e6d46d303854d781c2dc37eb6e52d1a752909207a8277ff922c08fe",
+        "learning": "6c67e21c099c00368aa11c1f24c90762149803960ac4f62e593036863f84b76f",
+        "raw": "fd3dd3bd9ab4c6d25cf2b57b42a4b29f79503c49e5b2444ad9f958ab501c92a8"
+      },
+      "base-preview-727": {
+        "dev": "0dc5fe072df012d9cbeb881e05d788baea8ee313fd2602a556b6389bfea0b68a",
+        "learning": "725b3ee087f1ab89139facfc4f143e590273731a4f417074e2746c8e2b608b2c",
+        "raw": "5c49671889eb2fdd39ccbb88bf9cef428530cb64bdcc2d306909be2f041a26e5"
+      },
+      "base-preview-743": {
+        "dev": "eb8f2668e52e82739471ea681a40b1488ed9383df1e045ffda2b6cc1fc67cb99",
+        "learning": "edad02992edb85a0fe44056f07f276a7c03498dbb7966e3972c65a2b5e50cafc",
+        "raw": "0a8096933629da7892bd3c344c90da21ddb48a7340d5ebf7169dfa5d8b0d5614"
+      },
+      "base-progress-503": {
+        "dev": "1483420d1b22e7d66ffa6a9539f9b486c018de253776a4ea3fbb99771346c8e7",
+        "learning": "bc8476b8a19bd888e74e2dfafef5ff3586a8fd4b5723ceb5ed93aef9e5c70a11",
+        "raw": "97e4167d6ba4d37361cb87128fba148ae2592541ee4e630c87141f0fd315993e"
+      },
+      "base-progress-521": {
+        "dev": "68eafcfbc57712798b87a0dbb4133dc5475cb14ddc61604fb84ad42526faeed8",
+        "learning": "5349b86c12b8a9ed31164e3dbb05d395e38d59d9d5f820a38f44a8b63d5a2a2b",
+        "raw": "538e3a75abf715e04c8bc48384535229c495aaf690ef89c4e4948d2677101134"
+      },
+      "base-progress-541": {
+        "dev": "87cfa8970b2f7af86ea1118faff378a85af3d29433e6b6ce3ad93b78cdd4af58",
+        "learning": "54a4cf729bfb1c3b125db05cbd193fcd6f401cd9200926d43d4ca60f66a7d88a",
+        "raw": "d21f001b6add0d31ca16952413c465552cb66c4dde99255322d29d215ebd4661"
+      },
+      "base-progress-557": {
+        "dev": "0575a90e828ecfb07d6050be8b75cb652a288e54a38de6ab435336ff6580ab3e",
+        "learning": "deff9d612c65475b62e751c74f58aa326f43545680f9a5a09c7bd57948d0c93e",
+        "raw": "6907f75a82259630f5fc2d6c5a8a04f2324f0fa4953b92895035d0529216b1a5"
+      },
+      "base-progress-571": {
+        "dev": "39b26a8209e025e3da46c8b364aad09e5dc5e8c02807cec31d4ad10c35d52ae5",
+        "learning": "bb029d549fa8873f5acc25c617f8b152ae8c604462e60993738a6ed69b8a7703",
+        "raw": "b56475e1e8e0913cfec8d140f4d60105855b7d4c9526264464f51c905918bec8"
+      },
+      "base-progress-587": {
+        "dev": "cdaeeff08ac65624be29242710df9630000b1b4c40e8168bea654706c0c80dce",
+        "learning": "63555a35243d86434a6184241aca9887fbadcf841c687dd786eaee3ee498e5a6",
+        "raw": "f7be7b090a883d7ae6edbe4dd978280e35ee78f61406d2395c22835cbd54720b"
+      },
+      "base-progress-601": {
+        "dev": "808954d6fe5886df862cd58ec4b4172c794630f5cda1c8cb13260fa0bd621280",
+        "learning": "ff83b935b35b8600fac1030576359adafa11516bf21ff7fda2c1a980e664afa4",
+        "raw": "02e0dfeb10bd370ccd890ad128bc2f0f938dd5269ab88568c49c4711552ec0e0"
+      },
+      "base-progress-617": {
+        "dev": "5dcb5d52ee1f74a0d9fa678de61d61b70a9b86b9a5614556fef6ff9c5a7d72c1",
+        "learning": "e5833e4eae126b0b9c4d1df30d219dfc54ce535fef0bbcc84228e9354df3406b",
+        "raw": "c52eeb8602a52e39b7a20461c139049fbda899aa3b52d1a46dbed82cb39cd8b3"
+      },
+      "base-progress-631": {
+        "dev": "9320d44464f6a0250390748242d7c638a8d69886d23ed55cce15390685128d01",
+        "learning": "f6018362840ce62cd1c20348a3d56ad8a24601e69cf5f1c66502df28557a0b74",
+        "raw": "747afbfc1404633e3ad85bff36bdd947119f5a5855ee37d4aeae75289bb3ba55"
+      },
+      "base-progress-647": {
+        "dev": "b6f1ba8fa1b4f2170d9f8d7ba78e735abc31e1dea7be40dfae4980be52cfc88c",
+        "learning": "4efaa6ea186ddcedb190efe021b1d2675290f315921fd063e0b1e51b0cfe5991",
+        "raw": "7234bb5a4bdb8119f9ace880fa8a3e90984f291337caa1532cf0f39aab1ed6af"
+      },
+      "base-progress-661": {
+        "dev": "60253e6f68fe0be290dda9ccc8608bed6ff9720372bcf22ab2bc42b1f73a221e",
+        "learning": "5bdd029274cf2ab45ea850f2b9e6e982891d86bbb2a13df89a53ca72639b6a40",
+        "raw": "47d531787133690dfab12093e7168c2032c3cf07436d718ecbd434231d9d32a9"
+      },
+      "base-progress-677": {
+        "dev": "a3922f37e5c697697d8ad73175026ac541a29074c452e827882f14edd2db10a9",
+        "learning": "90223386711bf038c6430ec62f9b19f01313c4eb438945fe3ee0cebf0499ffed",
+        "raw": "5a557b81e662c53f227396dc1f11a259956418678d784a10282e0bcfec449aa0"
+      },
+      "base-progress-691": {
+        "dev": "55377ac6beac3989d6cf9fb46b45892171833ba9287f2978f3a19f729b90eafd",
+        "learning": "e0e120e92aa01ce280f3e63ec6badf81ebe7af9c10d3fd81eab0ed186cb760ff",
+        "raw": "c9948d2df891bfc95dbf465acc39cb93f3ade46c99d5a931436df472bb9c2925"
+      },
+      "base-progress-709": {
+        "dev": "c309343127f51ba04d851f0b492f7eaf874d714bc98c876c9d22b85728930efe",
+        "learning": "757409d2375b9cbfba4d218c50ef9625b1a1d321781d88e3002a4a906a4b8a43",
+        "raw": "55a27a83237952a92ef79f54d90ec32ad9fc5bc2db7409e8d00601bc3aa7dea2"
+      },
+      "base-progress-727": {
+        "dev": "7b22adb8b2d1edc63103763226958d76c611e82a2372895ffd6045ee4eaaf3b9",
+        "learning": "4410099ea47c51d96173760f3aaa5bc6af29a5a687b40345ea2ac50ab4480546",
+        "raw": "ee38009f645d023e31ffadb765c94add085a77ae875e5e82204f9117abeda996"
+      },
+      "base-progress-743": {
+        "dev": "4e3a49e8990d65e296f1f2b33901d47abd79b88adb8616e7b6a6b4ec2e5a56d8",
+        "learning": "c9aaece0dbf1bd93a734bd914416cae8f23ebf9fbfd3a56f750bfafec95bf517",
+        "raw": "c94968801985d99812053d4a9f81e7bab656c30eafab3bcea2c36b7d6973f96a"
+      },
+      "base-rolling-503": {
+        "dev": "73f2f5ae2edc73bc3f89a67e5da8c383eb2388d24c29ca14304eae9dd19a3ae7",
+        "learning": "13e5bd3c090e9e77ed83e8072d6bfc83baf0cb0ba542db2f54be320badb449e3",
+        "raw": "84fecfbfff7b442464e435fe647071fc91cdf804fdafadf04bf1178dbeb4b2fc"
+      },
+      "base-rolling-521": {
+        "dev": "7540ee85933d3d09240134d205803b74787bfefe450f75a424ecd0f54daadc12",
+        "learning": "12c02aac91486a7d10a7134d4025274683007b2d86146a5459ba98997dc85df0",
+        "raw": "3911994dda8bb3a55122571d7dab20102d724a2e5332648d4f2a8bfab70cc278"
+      },
+      "base-rolling-541": {
+        "dev": "098332c8c3b9b1eed753c2ede8619a491c6534ae36ad692ad9962892ae864b9f",
+        "learning": "b2b1036111c6b72ab1f98693a6c4dee0135ddd3ba53abe4da07fc379bd6b8c5d",
+        "raw": "244784fedecd562f83d27fb12b9722b2ba67b03eabf0cdea7321206813816c64"
+      },
+      "base-rolling-557": {
+        "dev": "9927bc8abb32343782b5970705e268adc602928f40269b53188c78556b1c80d8",
+        "learning": "373ef30c02c7dce46218dc171e5631f59f6d5c71560b8a84e293f153987fcec1",
+        "raw": "6a9c62d35dbd9b5549738928e82ae91f875df3ca739b346e24707779f87532ae"
+      },
+      "base-rolling-571": {
+        "dev": "5cc4b8bec67499587ea0c46519c3dd4c7bae09c43d6089389d1b821288639797",
+        "learning": "4bef8e398fcea73aca77b13c6a35bcd3cc876b14c7db850e947370605751e662",
+        "raw": "12d5a95221e966cc74125d4a93a54ee9c45c3a9ed0e0ab05215f742fa48873b2"
+      },
+      "base-rolling-587": {
+        "dev": "d5575593ba781d36b617bff2343f7318156015f68918772ed12d867d34b919ce",
+        "learning": "a3e5791f18f2300f6e33623a77661ec6e1655ed3e85e45c210e0ea4e2cd680cb",
+        "raw": "c62243ab6bbcdde845466c56a9f1bd635133489c3abf42be09679815e0636130"
+      },
+      "base-rolling-601": {
+        "dev": "98d7eba32d140eb4f74ac2683851e85588c5fe164b5061bd952c7a8a8ed4bf56",
+        "learning": "4edfd723e34f9cfe88795e0ee7d22d8da3a25dd1abbd36254f58f8cd77c19de8",
+        "raw": "4ec7c1739b211a59d85756f8ad771a294be7ba9c89de9b3f8811712d041c30a6"
+      },
+      "base-rolling-617": {
+        "dev": "f70b9d137855bd7a991e509eb12ca098a600a46cbf62bc15304a4f966bc8a0c7",
+        "learning": "8f5e942be6c7e00589db2623423fd0d241d84b22a9c56fdade077abc70cfb4d1",
+        "raw": "dcc364e9d29af3b0f258f4d24d9995e6ce8e86aaf5b6040ad6d6bea426082b71"
+      },
+      "base-rolling-631": {
+        "dev": "74aecc12ffc6b8f508d456ffcd209231bd2b82e7458787eabcab6c0c0725030a",
+        "learning": "626b700c3cb0e6874b25af2e9ca7c3f3d5c15b0459e314bbd4fa2a28fbb63af9",
+        "raw": "26f916fc1d2c249fcd0a368841b2a9f460808d681880b4eee23818fd26662925"
+      },
+      "base-rolling-647": {
+        "dev": "570941b47fd452fd2298def89d085ad7b2d4c1b95a6d24117f23b85555a339aa",
+        "learning": "354d6f69bc8657de2eff2beae2a25140f0edc56d6e9a9ebc9c23abbc21a601cf",
+        "raw": "f0c5706c65d46d48389243bd038da1ee1a884c5667ff30a2fb3153b5524db255"
+      },
+      "base-rolling-661": {
+        "dev": "7d85bd5f2a97ed1eaddf396c3cc082cde84924e4c5d046958e627e9923ca49c5",
+        "learning": "212a32ad4c42e033629e0710ada99ac03739220d7d547ba3fd2b9acd1432593b",
+        "raw": "4e2ca2a7ec55143b627bda88e4b6923eaa1769a0f21332cc4c698c557537b4fa"
+      },
+      "base-rolling-677": {
+        "dev": "5ad7677227bc019d3259db94eb58f802593dc4fb36c384dd8f405bdedac37c96",
+        "learning": "3068dc05b019898c1c08aac09b102c0060788ca89098987e2abf3f224b6caade",
+        "raw": "6709c7de4a28f60bd0340770afa9e9237df83287d889f9e975056d63350b05fc"
+      },
+      "base-rolling-691": {
+        "dev": "78829c278abf059259d221c0839a6d14b18f531ae023388de6b9b8ca928c3076",
+        "learning": "9c387b5b17fe56e13a78dc39778175516f8bb2fa080eccc8ccded98f7095b335",
+        "raw": "03840ee8053b99e14b89f3c29b354f2981a3a775db181dc0ac1d52f67b54d72e"
+      },
+      "base-rolling-709": {
+        "dev": "093b7d833fee45e932c7ca33a1b4e1c8ea4e2ce3e8217eaf7e7b06b89ecc91de",
+        "learning": "ec3e0811c88dd1b6bc4cd6f60e007617c10320ee2c32328025eac39367bb2109",
+        "raw": "e0edf8b57b0034b4e1fa7508a727acde9987e4779c12ad650cec314d7c64c789"
+      },
+      "base-rolling-727": {
+        "dev": "025fb2ab251eff228c9252f4f6eec0a5c66788d8ab167a35ebf9b36f9eec4a7d",
+        "learning": "8933e69a9ca7379db100528cc05205578b7deed48e18b8bc18b83c369a5ec4e8",
+        "raw": "a9c734d5b7c91b2e442d64a5ded0b1b304fd0900e73964a782550ceb1233bbe4"
+      },
+      "base-rolling-743": {
+        "dev": "b0c9519b8b34c28e27c4486bb35b94cf3f93c0f0ef0c98c9b0b93092b99c7b5d",
+        "learning": "8acc6b85ad51640c6897ddc858fea1ffd57cb6bcac4631573b0a805537b1f00b",
+        "raw": "cb0e0c9c4bcec4e274aa8a1afac92c6b07e4388699d36e156cb11b69091d35ee"
+      },
+      "base-task-503": {
+        "dev": "994e3571fd549e86e6146f14896626af0aaf59706a588cac7269cf2bade376da",
+        "learning": "37fc0ced6cf4b1167ef7406a61c9f54cfdf55b43b16acedd6d0b68bd2894e7a7",
+        "raw": "15936154f4c65143a3f03dddf4ea202fa001718f29fe020d8648bdb17343dd60"
+      },
+      "base-task-521": {
+        "dev": "d3638faa4af46b478773c48932caf9091e1e924dfc7012766f7f255bbaf4e0a5",
+        "learning": "c269aa73ca88e5f6e1bf1a7fbc07ea0b22cede4fb92aaa44ab23719ae47d5ddc",
+        "raw": "10d1a17f0e2ecfd5ca79f9538a9453399bfb88565db9d36b5e989833c810913e"
+      },
+      "base-task-541": {
+        "dev": "f56f0c8aa0b301c61bbc31e1affdcd8de0cc812d47fcb7737bb4b1cdacd86398",
+        "learning": "382a1ea7f4fb862ec7a215e6d4bca9f2ca98b50a6498a83866278659e0044bd3",
+        "raw": "9cba6f73c393b49188b3cf80b674bdf64d96c16e1c6b6f252b0b9b4ddd19609a"
+      },
+      "base-task-557": {
+        "dev": "4aa59b09624b62de2512d60aa3123b8de9a833a5550a0f45ebbf7ff5040c854d",
+        "learning": "682e45a842cb8fda763d7b097d9162ec852f96f946339004a7ca2872be452c20",
+        "raw": "b1039ac5fe99e2e5fa867fff611f3d3e2958ffc427f5692077c3d6cb79ae9563"
+      },
+      "base-task-571": {
+        "dev": "71db1b14d8ced4c3c114f024372b9bc61645e49219c48cdc563ce1fe2588cba3",
+        "learning": "373d62a57fbf039aed6e2420e9b7cb620b6392420438b72e5ed224743099f5fd",
+        "raw": "5107f690a19c3e457cf8d96b3855a8274a84798202c3e54fdb1a10923aaedfc2"
+      },
+      "base-task-587": {
+        "dev": "58bb718a98b95a7da4748238a49e0c9281c47614298c29f278cc978e190531af",
+        "learning": "fb8569d4c105438401f60a6f04b92d01e4fa76251318339046b8effa3281296e",
+        "raw": "5f9ba141f730f20b17127389de84e1006b777dc21a9db9e8865602e36437f8d2"
+      },
+      "base-task-601": {
+        "dev": "12fc193470acb4afeb88475f3afa3e7842f6d4a3f4d6960d7a8d1b26f6a7d8b8",
+        "learning": "9679c551747f9378963511855e62cb79adf52b1c5886c1a02774c5831fc83c0b",
+        "raw": "eae85f5d61dfd741329ac7f73d574e9243c31f648f72a9f540f78ce3053e3177"
+      },
+      "base-task-617": {
+        "dev": "c02fa988fae5de407d8ac9eeb527302ced3e9852fc75133fd279a8bdf285c5dc",
+        "learning": "30dc32423d228e920a1cd2064628c3681f6d356edfbe97e3a1ce3302177283f0",
+        "raw": "71e275c792533f7c7c1b0abddc6f94a52b5f8feed8a6f74e3f447f9da95981d5"
+      },
+      "base-task-631": {
+        "dev": "0e5a7c031f2a0a5bd8562e29c875322cb3cf36f51fca4f98c098b568f5d6fa79",
+        "learning": "c31094ce888e5dc0e96824cc2d800c3b4ddbcd1b81eaa4f4c34d7589706c1f78",
+        "raw": "41c019a1291a3f3da579d7eaedf78687bb0b54db9529c83d209eb56c733e43e1"
+      },
+      "base-task-647": {
+        "dev": "56d46d8d02cc5bd9ff50c6208e7819d70feeb37f7082002156587db269e5f029",
+        "learning": "108fcf0d2b9793cd2b69e8ccab1293e82174a039cd6b897de4f6266e37c245f6",
+        "raw": "36ad0ad464dad564b9b8de4d5226bf7a27fe930cc1699303a52319f1ceca7dba"
+      },
+      "base-task-661": {
+        "dev": "7459a3ccb9f646d35a06e78077c151583363bfbd84385d1ee40f83fbfec1c6b4",
+        "learning": "14b2a85e7324b817305d3174c30f94af12529591209e2553770ef852b76129f8",
+        "raw": "cd1273d1c8515eb6665acb8bf2d5f7a5de8ac46c5fb18864c89433ee144e53e2"
+      },
+      "base-task-677": {
+        "dev": "218e57d9a04f148ccced53df41575decce96558438b53a28896249070ce173f3",
+        "learning": "ba8f01554bc202efde4e2b74f64e248a7718ea7c9456a57a636ed5a7f3e3f410",
+        "raw": "d20cf100c583b78d811fa9992f06ad243b65bef5cf9afbf55471fdf00cbfb6a4"
+      },
+      "base-task-691": {
+        "dev": "0d3c190fd39ffe3fcd2b89a12c63f84ac6f9e683b2d96dd17fea59bf48afe812",
+        "learning": "4c72bb168c7fc8fd9ece354b69e0e6adff93fa3b6469b4c17f3c56fb8baae3ff",
+        "raw": "f2b5117439a5385879b6fd5df3de1f0c7273909a25e53474c6ce590ffdfdacda"
+      },
+      "base-task-709": {
+        "dev": "167c9b9ee4b14c4dd3666fbda666534c68fc9782e1c6149a47b6f31f64eb7113",
+        "learning": "5ba85703d394550026e6bcde25ad3f804eef9150231f9c3cec4abbff4e7159b6",
+        "raw": "147bebe7a23db6a328b04fe7ce0e32f2504b5f00526ad7da5673d9242237eb63"
+      },
+      "base-task-727": {
+        "dev": "6a896f3145c65c30356c2745ef9410681ff866266f8fd8d55f8ae7e0ffbac45b",
+        "learning": "bba862996a2736ea57d5a21213a52221990a057b9b29b264ec4d135f328224e4",
+        "raw": "23f0e0e6cf22ea176ff9b3827d9e58782ec26c6ec85fb835b5a400493dab4c25"
+      },
+      "base-task-743": {
+        "dev": "8f3f0531145674a85ce044c9d0cfdc037be13020a34718e34e236c8227fdefaf",
+        "learning": "1c84c7c8c968faebbed8dcd5e52f0f8f4f88ae16b2007fab915321eb1c60e140",
+        "raw": "f79759e23f2435c81266752d3c7112737e102247aa327be924253d4c188a16fa"
+      },
+      "base-uniform-503": {
+        "dev": "ed055f05c596c1ea2efb70fd6eeefffe009ab092544b6b23dfb53fd136b50919",
+        "learning": "89bda35b833bd8c6d4f99f328e9ac27dbbf6c87bcb28582f81f37ad5b95216bf",
+        "raw": "e9a7a002e3a5392733b81c2eef2375a6688e556142f25bcd95517ee450c0b534"
+      },
+      "base-uniform-521": {
+        "dev": "ab765fd4681343f253b0150f607e0bf151166cb0d5e5602827a1ca612f34f515",
+        "learning": "4a65f9311d329b7c52ea6b28fb34ff11464ecb13669c6114cd4a7194192a0059",
+        "raw": "d32b5c88b77a22ea9b97135f07e79728fbb9255abc9939980c16fd8ffa86eb1a"
+      },
+      "base-uniform-541": {
+        "dev": "6061dd2a0ba0e8adaf7ef8795ef4c712fac24f87cc56f7c602e6f6e16d51f847",
+        "learning": "d75d5ab129be0961c7f8c47626e2e2ac6333660c749c894957cca00923b1313e",
+        "raw": "bacaec6cf0f867f73482ef98d159720f0379c82ee6a146aac4f1ef8fec6c99e9"
+      },
+      "base-uniform-557": {
+        "dev": "b904a961bd1c9b6d0047dcacb42e49ffcb955eb6f45541983320d6c5af0baf61",
+        "learning": "0c36977ab9391b7f827191eba32f0051b60dad3d69fb0959c7edb177144de27c",
+        "raw": "d6e6c5b04a12ee7e779e6d8dbb33b396b8fbd131cd92109f4864e2d5d420f0d5"
+      },
+      "base-uniform-571": {
+        "dev": "910f728aca1026c34e7e2796c4a8945e99b3ce92f2f3973a99f48e4d31e37f16",
+        "learning": "b9bf64248dd0e48397aab6e5769e7489104974c4be9e9d26ecd81f954c05fb18",
+        "raw": "2aa2fe3d32160e6869146776b018decf655710053da85a14792383adac6549a9"
+      },
+      "base-uniform-587": {
+        "dev": "dea4484a8b00b499fb3da241e8f31ffd30441806959aec6c6d2ea5d749e39288",
+        "learning": "6bc9b0e69c83428169b0ddc6645a6943a8e779738d55752a084c87b18a2e26fb",
+        "raw": "b1b793ad07a55662b8c9cfccab8bb72d3ee072c4d4c42750d12d11d4595840ff"
+      },
+      "base-uniform-601": {
+        "dev": "68794eff768118adc0ae1f270d3b45813436c28d0e5330bed06a460144b7e05b",
+        "learning": "22679c6a44042cb188ecdbaed3044cac301f04bd0f6a3f16af66df5eca38c97e",
+        "raw": "318c442ba9d93546ddcd9db8ca2dcf58600b722de39b7d03950843de75a37ecf"
+      },
+      "base-uniform-617": {
+        "dev": "e259b0af1658d54119453cd5177048146a8353dfbdf8ccecd174eee6a4619a7a",
+        "learning": "920e3c6bf9e9c020ab90f4b4530ce8a84431fd0abb4cf1008f6ff336639f3ee4",
+        "raw": "f53405126c039540905e0f95361f44ea5559a5cbd4e7e2403f2b2d557ab38b75"
+      },
+      "base-uniform-631": {
+        "dev": "c47df9cbb5342cec76465abb0ddf4fbafbec58247cb0d3c0e96935d890d59678",
+        "learning": "8716f1a2ce79c0ea9ae1ef4bac901694f28913f938e7b7f6f7d8913761e9b5e3",
+        "raw": "7ff459a155def68a0554c5253c1bd80d0db680c084bffc46228e7f03a6012a32"
+      },
+      "base-uniform-647": {
+        "dev": "b4fa1ea220117d6bf1fd6ddc631816d72fd7266920b36da5ddff865444317824",
+        "learning": "538dd24ba47ab431627ee06a4e8620910f33df885c1442a17fce430f0ad73200",
+        "raw": "68e67b0cad86573c45b28c5f8667acbcb88abce5987f4198d063a15c219525e2"
+      },
+      "base-uniform-661": {
+        "dev": "b3bf408af85a4fc86dea9dadd14cef0c7278f9cd710f14d98810daa88b217f10",
+        "learning": "a998fc80b1d299aa14ac8e45e58ef7f83ecb1a545731583637df58105cf7e077",
+        "raw": "41835e98b824d3786cd57f73d44b5a2718d95bdc13c22cd5bf0eeabcb224177b"
+      },
+      "base-uniform-677": {
+        "dev": "38598b355510c0cd958eda27e6658a34920f9d0808bed678a78c860a170e9743",
+        "learning": "57769be3b7ef4e3364eca84767cbc7befdfbd451b44424067cd6cc059de48dd6",
+        "raw": "a22392b34b7760d763be99653295bbc5942c54a851b844cadfc1d206c24f4c7c"
+      },
+      "base-uniform-691": {
+        "dev": "ccf0629df8f6a3f92c91fe9e7b67a091d0c4c9cb3c1f8dd79a6f542646a1d883",
+        "learning": "751cc3000a12230cf2c8f8d39d71e2ed63bd3dc1a9c1f8b9d2a75b0eb1e95515",
+        "raw": "093d679c0cfb9f2211300c34c49a6ae5e419f2e50de8a165a05dd618c1996e2b"
+      },
+      "base-uniform-709": {
+        "dev": "0674d8ee4a347681543793183d8897a215439fdafe7b99587ce8556d29ed496f",
+        "learning": "18dff0275b0352d03d2e075b53b9544037512d491e0958be4f4dd4fc07cfde81",
+        "raw": "0976c00c07116142c624792e74ab617f0c943a4f1e14aa75675716c8c41e6c78"
+      },
+      "base-uniform-727": {
+        "dev": "de1a2f90784e19c95a5cd1c117de34da8b470e22a3bf733a141995f990244c76",
+        "learning": "068eb520ded1f4ce3c4b82edf232e753c025dc04ed21b44ed9dccf73f2bfe1ba",
+        "raw": "7c73a56f18bd9e64416b75e2f7f08f9478094ced21381ac2560cbbeea90d61e8"
+      },
+      "base-uniform-743": {
+        "dev": "31a689ffd2375c25071fea5e1820a1a61fefcdb999c3a158a3d3fc57ae22310c",
+        "learning": "2c642898c855d945a3dd6f853b97ebccda8ef47d48130cd64d1069d3b2eaa1a1",
+        "raw": "4d0b2dbc82af71f7b9d35ae107ff8f843f65c3ee8148b02da956e0bed71abe21"
+      },
+      "shock-deficit-503": {
+        "dev": "dcd99239110c2820abcc6b62f70824ebe6928fcd4308baece0cb40b2f86cac77",
+        "learning": "8174998c32efdf6206aaa0880f63b737353c978d841abd8468dd59db8f76c575",
+        "raw": "1c5ee60c9ec4377757c3ca7e47ece8a237110169cda00ae56da05c88c5940f67"
+      },
+      "shock-deficit-521": {
+        "dev": "efd6d4bfedcf36c0fd08b691b4a7cb44c6274ea38958952c80cfdaf124fe1983",
+        "learning": "ecaa2aa646cad0a3a8d5f362a906ab8f08bbe0c29063228a294f4eda1a9451ef",
+        "raw": "c5d707c214d7b0bdd7141072c203d2183de4d8c2317880296f28f9c718f32f93"
+      },
+      "shock-deficit-541": {
+        "dev": "9fe61ce8a42bfb89379e4287069d55f93537a352961d628baa20fb43dc6bcbf8",
+        "learning": "ca5a204052a8c0f4b7dd69af5e2b4faab9de9d116e9646f8788a46d6614b1bdf",
+        "raw": "ed119afd579acae66967734c0eb1f6b2849fe6cbd6d87f1faa8e9d5d0be69cd3"
+      },
+      "shock-deficit-557": {
+        "dev": "d0ecfdfaa8ee0ede88de763378568ec5def8fa6913417cdf99e988b6bc5e98dd",
+        "learning": "9c4b5d10fb28cf5fcf05149c69c4e4d4eb107bf22155ed369a8ed487bcba0a5e",
+        "raw": "1e5b7e92346aa6b15b742713898ee9837c497e66ace11f3b19ee7a5fc9e6d1b8"
+      },
+      "shock-deficit-571": {
+        "dev": "afca7ebcc5cd0621c2b651797ba139bee3e98354f85a06e18259abd9399e0856",
+        "learning": "4726a5587b814b53e73f44fa9b325b1b635b451ed1ad52b4c027ec1153f6b589",
+        "raw": "1e6ddb3b9c6fb5d5b8e430d6438713093ad824f1eace166ece970a27a8c77e92"
+      },
+      "shock-deficit-587": {
+        "dev": "9772000ac6387eb24c18b13c03dfcd4db2a3c1c1a1573dcbc55e39c346e48aa5",
+        "learning": "7df7a1e05915e415bcb6923766ce0a5895efca0b10e919b5a3549549c922751d",
+        "raw": "984fcd68dbdd82c909893e9d1f27cda8da690a7a0edee4773ed86a926af2ce21"
+      },
+      "shock-deficit-601": {
+        "dev": "e57c6e8e7f0b0ce7dccd034f79cc2d0921c27dce2e661c7af8098f508ea60ee6",
+        "learning": "2766f3cf534e8b3674181f4d969c08f997afe6e050d004e38d93973ffc02a6a8",
+        "raw": "f6248884e65f5f853058b1644e85a4ca69ec57b418dc2fd53a86f1dd4757c5c2"
+      },
+      "shock-deficit-617": {
+        "dev": "fbeaf4b088b12dddd0dcc1f269b442d3e6925883c82acc1c1c47134e9d9df778",
+        "learning": "2cede93dec25c049049d6b392f318cebe16962291198aad006fdaa8a2fbf66a8",
+        "raw": "8b06c36f52f9da3b06ddf1813eaf2702a34f5630746d83569b4d8efe0f188f94"
+      },
+      "shock-deficit-631": {
+        "dev": "3ce32bdeaa075c1e171c47588252506bd34539c1ae2f3b2af0525faefcdf06bf",
+        "learning": "c6545b81b08dc163e5d34b1ebc1fc86443ba87433bb827b0433736d8d21108c4",
+        "raw": "643ee219b1d93919348d28843381e4fc49c09646d4ae63076cfe37030f3f2b7b"
+      },
+      "shock-deficit-647": {
+        "dev": "c44c972c1a5fe7a395302735224a6e9d7a25cbdfb635384efd42c0e4eb915ab2",
+        "learning": "88e72b23081adc0097b335d4e3fc5702ee7e6fc18ec59c96f9d54f121d71399c",
+        "raw": "92bfa025e4f898788047d4c62a21daf5e71ef94c49a27f06a91df7ab605e6505"
+      },
+      "shock-deficit-661": {
+        "dev": "ee3d2b7ddfcfc1002e6a42de537fddfe226520d7e3ee01d2ab2a870888c8cf71",
+        "learning": "40e7214fe49bc87b717dc7cd7104bb393c917f96116586b4354e0e0aa87ba34b",
+        "raw": "806afc646befeb65f46ddb2dd808437f9128aa2cd044ea486e4d3c7f3973b19e"
+      },
+      "shock-deficit-677": {
+        "dev": "00a35f3066e64e9cc0ddef6275a07ccdf2b37e18e2ea87f81a29b98fa587ce92",
+        "learning": "d4b170964bd5f3e2f2c00cd7de80d0cc735523ce628cb8554dd4d4fbda365999",
+        "raw": "d2b7bc1cc3e8159143b78bbcaeb2cf8bbbf5909a3a8b5b72e01f1dc0cbc96162"
+      },
+      "shock-deficit-691": {
+        "dev": "53ad5a90e4304a05c6dedfff1a49f12b4a7072baa263b53cbbb8cc5a5c22f8c3",
+        "learning": "371847c186f8df9f2bb81fe45cd04130241b40091e7cc71dd375264f0e4e4b63",
+        "raw": "f6cfc4ca7a90f5f82c2e6d9aeb440fa690522dc1d6f51920bb3a8fa7c906f8b0"
+      },
+      "shock-deficit-709": {
+        "dev": "2dd4d80e97b939521833aa3db86525f424320fd5a3c1bfc29b1d60b2bd7b24d8",
+        "learning": "d18ee4cb2df9660480a236cdfe7063b5b4fae9f6169a498e457f0a6869a6ed10",
+        "raw": "96db227234d427718c4d8dca20855a4fe30dfaa63ad920b20e17b14c6a67892b"
+      },
+      "shock-deficit-727": {
+        "dev": "c38cb0b6dfff1f8864631dbc526b297dd280f88549f73d7e6c960dbb9157020d",
+        "learning": "1b460b89cf51667b879ed38721a6a8def2869c13861d27c78e497301de4a4e37",
+        "raw": "de11f71c086993aa4d4b07e154208ea2964f6f1914b226e580530b5ed3405c6b"
+      },
+      "shock-deficit-743": {
+        "dev": "bfae1e413fe08ddefb3b52b64dc53c4ccb737fa3446469a27e5742b06f8b2bda",
+        "learning": "73906b8f43dace1057edd9046bfbdfaa95d0ec37a8f385d36ae152b21e8d50a1",
+        "raw": "aeec5a41724429214fc170dd04d3041b73c2abd91971ba51fc65efcd7f19cde7"
+      },
+      "shock-fixed-503": {
+        "dev": "79e6efc4f7ebfdffbd5e6135b7b612b078936b2b5d97abfc3397321ea0fe89bd",
+        "learning": "07422f427d796f1868f0ab7aeb97189d398ec3e0feb20d0f6843cf13441a2f22",
+        "raw": "1a2bbe609af069f2aef79f2f4fc77030097723460c373b3b155f9b32ebc83f60"
+      },
+      "shock-fixed-521": {
+        "dev": "af2dec36cfd988ba977b6d283a552b0237e6de5cd8a2fb6a7c18b1666fe38119",
+        "learning": "5f1b1d070b6b1af4a6a46abb2aa185b5f7d9eff2750fd7ca0089321cafe6e5e4",
+        "raw": "164fd0e361554b1201084c3773ad945e459b6ae66cdca22515b8e44bd2caebe7"
+      },
+      "shock-fixed-541": {
+        "dev": "4650104f9a8a019178c58834b253316d66ddea6d0d4d9f100abaaac6125a5599",
+        "learning": "ac6a3e1135fc7aa73f6dd69a9312b83e9d09a6d2edf4bd4368cd147d7a1ee900",
+        "raw": "6c8fc05ed9161a38380b658642ea44f187bd3674be4123c736c2ca381fbe98aa"
+      },
+      "shock-fixed-557": {
+        "dev": "4e43754f0cd6fc6bf7a8fcd9779f0762b9337ae71252e9bf79fabd14c87de14a",
+        "learning": "0bb00ed5ab7d743979ad69d94153698c7007059a36b4dfcc94f2d1b61cee8e46",
+        "raw": "1733baa48fdf8543750c3a1d874f2fb75d74bed05722e28c3114a76cbb2c4752"
+      },
+      "shock-fixed-571": {
+        "dev": "f34374ad7b73b2965895492b89359ab88cb5d6ed71b1a7c9101073042759b78b",
+        "learning": "29bd91a63a129afdc103d97098515d9cb5f05536f697af6c84868b9bbf7526e8",
+        "raw": "eaec5705c83adff77ec671a3a9ed1a5cfff1ba7b738b746d75aada9e8d4f2428"
+      },
+      "shock-fixed-587": {
+        "dev": "a00ec303d8c2ff5a0e9796343380d4af279a23090b8826737857e3059c2d1a32",
+        "learning": "20d522b213199d2ee843a7e4357cbb9dd406428c7aa2b634e6ccadadb7e65dfc",
+        "raw": "046f44959d077c2188444a0b0addb171e49916fe93f03033852c8171dd5d3e44"
+      },
+      "shock-fixed-601": {
+        "dev": "5c26f12f1f0a6b516f07866169e9f0bdb6b86d8ff511ae94b4f35ad81feccb3b",
+        "learning": "37c23ac9624055ef64f792f1c1919faf2e58c15e76ebbb8dd7de90e28963da0b",
+        "raw": "0fbdd11f891272e08aab86fac8be68c3a64b0128002aba25f8e9d5cb09da4a85"
+      },
+      "shock-fixed-617": {
+        "dev": "3d64a577bfb3181baf45cf2c6ee921e57c375fbb9a8c59bbd272c73fb46e4f01",
+        "learning": "b77abcf34ef86b1815e3c3c95470a2f1a4718e8287f33662484c8a05b1d08730",
+        "raw": "6cd61aabd0dc227a92fd48b991db037e0fe4fc06fdb78cb14d5b397ecaec43f4"
+      },
+      "shock-fixed-631": {
+        "dev": "2e7653c2d72c1e54be6088c334ca7d08cc00cf2434101dafbb70a5a4d181802a",
+        "learning": "b1c02538eb68fb0d391047fcf9b33836039a1d5d1d681cd26ad56191fb251447",
+        "raw": "3dad72a5f037ea493fe0cfced67d839a81190d3728dbaff575a1746fa017bf4e"
+      },
+      "shock-fixed-647": {
+        "dev": "17723eb919126257ccb5497f0aa4cfdc5828e1e2833fb123361859ec0c609328",
+        "learning": "9a329d747f9e55f8a40fa1a0454b64754ed241c3e699ccf953eccf978e65fe5b",
+        "raw": "86c76e152fe59c3f37efe565669e18ede82ce1d52cbc56e25c631455e691fea1"
+      },
+      "shock-fixed-661": {
+        "dev": "59671a631b1eab9077417d5df5383e6ab2617fbe44310bb0d0c290f52c5a2ab3",
+        "learning": "5c199b409fb060fdea7c237a0993373aba5dc70afda6258491f98339169105cf",
+        "raw": "ef4dfb22c64b5fe7dd800ffb9d275aed802572b43632e75de2d6dab16e57962f"
+      },
+      "shock-fixed-677": {
+        "dev": "84687f501fe860193556396d773d89c444fb2161014293ee5370c2717c367a72",
+        "learning": "1e8f5868a1b409bcb688002da872667ca2456234be6318b7adee77786d25ccc6",
+        "raw": "f65cc49f87a4a4bd47d1b4c0b2406d3987f5309e9e2a42a20cbaefca8dfe32ee"
+      },
+      "shock-fixed-691": {
+        "dev": "ad4d787ced156dae99d40b54c290929d35d7c0250261b6c26083e4621dd4d234",
+        "learning": "e8312183b0b77132a5cd7190aac5075cbecb56389b3c573c383b5314aa92b7de",
+        "raw": "a22bf8bd95badfdcb1e38a86d872cb2636d70942d16e3670e93fde40766ecfd5"
+      },
+      "shock-fixed-709": {
+        "dev": "bfc636eb90946a7cd10ec4653804ae45a1e9fbcba8ff6dca65ac723b27b91033",
+        "learning": "186d3ebb81efa51328b425e3941e0c7abacfffb1c5767bdb2c36521333b3a9d3",
+        "raw": "2378b243a5e29b941e756d383378078b4d1367311aa302d3b27060bcd5592597"
+      },
+      "shock-fixed-727": {
+        "dev": "6abf1611e195b277d0d08948da577520f63773506d7c9e0d54b4ae6b0f656596",
+        "learning": "8fb6dd887f922f5abbc5a23ea18be91bd389e834fdb5b65b6292e18ec2f2ca51",
+        "raw": "1ff41eab00aff5f77b7288eaa730097587753890c2fd95b5120d8ac3154d3896"
+      },
+      "shock-fixed-743": {
+        "dev": "fb982651f0f5f2ef0cee8df3b4d56cf099e887b6a96b5e2b93608b0ff07fb399",
+        "learning": "167edbe91262de240383869481c01f3c65e4a1bbbe710a44979a5ce51dd3e9fe",
+        "raw": "d2d4a7dd72c8c275d9bfd3f62b6d9c82e3a4e5896a5b7b8db3bc25beef273c3d"
+      },
+      "shock-middle-503": {
+        "dev": "29286e9cd3b6bef6fb15ea53e9989829be05258e820f806dbb4f035c0c1fa35e",
+        "learning": "0043119a5d5d2af1ea4240d305c5c25f05a93393eb16d8e9884e95abb170e472",
+        "raw": "d3957b46036c589c4966ab9d633d9ea74e6aec23646d493bda0db0b755e11b27"
+      },
+      "shock-middle-521": {
+        "dev": "59522ffb15505ae130d818bb645f876a42e2ab8840effcd5b4b476d2cca0ef42",
+        "learning": "d0d2eae9a50133666b9c17926a4dbeb70551a8b225b85668c2ec0915940bae39",
+        "raw": "1fb840cdf3f6545cd01c8f09cc3a720d68f505c6d1cf65b5a4a7f9b14fab1402"
+      },
+      "shock-middle-541": {
+        "dev": "42bd3be3e67acd9793e23d7d8a1d1b65f31052a94efe86d2b2a29f28fc5663a9",
+        "learning": "d30b8bf3471be3676164f4419d0c28c106b98c8ee333d456eb06966870bf7f39",
+        "raw": "3b019e3f9ba7fdc90dbe31bfe82738b0e94ab30b812289e176b989f0afab059a"
+      },
+      "shock-middle-557": {
+        "dev": "9ddd2d92ecee8d8ab89b757ff79a2729ee8391ab8f85319bb2cd3fae18e28584",
+        "learning": "0c3b28cf1e1e4f18a7e3d908f04a2c8529133b3ebc32d4e6f9d4521591ed6e9c",
+        "raw": "76b5a76d8a74f049d1e7f91bbabcfd751f8be57d5918a3937636ced4f8366fe6"
+      },
+      "shock-middle-571": {
+        "dev": "194eda6a2af84eee8f82548c3c74d05179c3d7a2399a37d70b26032bd2446be9",
+        "learning": "1513f62ffa0d1ab3e0111c557bc8498d715ce750bba779b53302ab841088b7a7",
+        "raw": "475dcd74eacf0c69cea9a0f7f4187da5ca71c55c446c4fc06f459c119c3380ac"
+      },
+      "shock-middle-587": {
+        "dev": "ccd3a769b11864c036499acd5e83415e6059cd39f7e8c6c1536c60b14ba0ddcc",
+        "learning": "8eda2699854ad3daea059ee92c9942e4785b1aef005e2173972e977ad704558c",
+        "raw": "ead7ab1afa17aee6f507225d6a865f85e8c7fb6cebe058ad3bcb730e93e49d84"
+      },
+      "shock-middle-601": {
+        "dev": "09531a99f11295a56d06ed6f1f548dbbca7581a95ecbf18108f8af27f457954a",
+        "learning": "34e835d46562a3b512ecda887f2d02d1a1e9329fab998f8c49332ca03d7c64eb",
+        "raw": "6162e67a4d8929800457422cd93ce2dfdb4e83fec0e2a27966bd6eaa0849f809"
+      },
+      "shock-middle-617": {
+        "dev": "e05f4a730cd88b983d6d8e0348a1bd3c2e85380b38cbf1dc2a95e693bdd7db18",
+        "learning": "0af8fa370728e132e631b33c693b3038f838124c64920c6be2c1cc21c0e75c0c",
+        "raw": "ad5628c0e05a0e816edc7662a44bd413d1a46bd16fba045d05d89b841d53ebfb"
+      },
+      "shock-middle-631": {
+        "dev": "c8783198ff080d0d93bf3b7dae81c57ca44df0e4185698195163c858880ef4b6",
+        "learning": "66eca0ca9e82c7d1992c187286f20f58664959b8fbc65d83ee123e805a503542",
+        "raw": "ea26411f750bc4c1ac3f3efa41806a6bfbfbefd17db66237a2bf7adfb47fa160"
+      },
+      "shock-middle-647": {
+        "dev": "0d1e70ed18069789a2bf1e3255fb94e6e9338be16b9025b0d8f30a8162be7176",
+        "learning": "1f0f2e8997ee1915264f00c33e2b8e93e24ce3f2020b11d76668676a3a473e35",
+        "raw": "6ccca087598e9d935ea02d6e142a7f7ad11aec1aa9aebee8f6b4278e086492b5"
+      },
+      "shock-middle-661": {
+        "dev": "52309298282baa2924f97247f5c49fd793a5c2334e9288af0d0e6a82ddc00e05",
+        "learning": "44730deceee10da6c7a2faf9f3a13951cd7959f1d6097058ebc8b336692010cd",
+        "raw": "0e60df0696fde45e696ba64c3cb618b865c26e51373758d047e2794904ac6209"
+      },
+      "shock-middle-677": {
+        "dev": "338e6946d57999182fb79080290f9b046a627195dca2e8aded45e54dc4a0b90a",
+        "learning": "9eccad93a6dec77161074bfbf32eaa79e1f9d75d9b78a7229a4c2a9e4a4783b2",
+        "raw": "2df81af89294c0838a7971eaa92358e1a75cfac3c3bc9153058a85f54bfcd322"
+      },
+      "shock-middle-691": {
+        "dev": "98e8591262c1e26ccd45261be1688eaf1d9c0fbfe547c949d79b3e167e33c6b4",
+        "learning": "302a7d5df3c4c518f5d4aa98f9764dff15fca5b8e3aa60bdfd54125151136cfd",
+        "raw": "b30585d58cc6ee421422410da76b4bf87883b55e4f837a144afe37b823b43950"
+      },
+      "shock-middle-709": {
+        "dev": "3bf93fe539f1bcece5100e07faa4e33f033f77be15423ab5a2bddfa083911e56",
+        "learning": "01e62738f707cd83fdfc9b8161b47d8ac8b1b3b7d61fa571edf2d685d62901f3",
+        "raw": "7534ff5cda0a943ee60e566f5e201243e3739f155bf9c025f7b87f765d2eeba3"
+      },
+      "shock-middle-727": {
+        "dev": "5f636ea90e79715c9bdbc027632f70fa058df17f82361c3ee981f42168967c23",
+        "learning": "ff39781a13ca2631e68694179cd97b3fe5262c2ec1977d8b8a374759043cc503",
+        "raw": "85522f7674b9f0f3854e4fcb0e23a1fab048ae0efd105115f156ec2d40b578c4"
+      },
+      "shock-middle-743": {
+        "dev": "ea3052747171b127d3df09b8a6c48be2712c8d4ea5e9f443a5e470bf75bba7e6",
+        "learning": "7a2299f0ea88931b6068126fb95793cb1695936a796a6e43ade7a88760688b00",
+        "raw": "deffefef8534464a6820f6908002a3e39f414bb173f6d0a010a7407771045494"
+      },
+      "shock-no_review-503": {
+        "dev": "10106d34429badcee51eee680a85e0d4f14daf17dd743615bfbcf165e92d948f",
+        "learning": "2bee7cba362ee288db42644a38122220281499b4135aef4081ffa5c58fb8c07a",
+        "raw": "428312876c791c8676ecde5a35569ecaa6cc0f9272f41f5c9ee38e2321eba302"
+      },
+      "shock-no_review-521": {
+        "dev": "244d0efb02d110199ca1e5ff590db47abb384865b84af552d1f28d16c597fefb",
+        "learning": "dc65e5a7f27d84078132f2f1124a3f7b71152a836bc2bb9e36abec8b901ed5e5",
+        "raw": "0cd5a9f5b141993355fcb8cf3bea55f4f6885a8253d36f10251948bedcfd2b6d"
+      },
+      "shock-no_review-541": {
+        "dev": "5208f29842dd0a21a4ea427794662a6bec880f847f27280a0d6e71ff338133ba",
+        "learning": "7df9af8470ce71f1b5f5edd538f9e7a7ee2056fda01dee1618cdaba9f53e841c",
+        "raw": "39e8aec034dd354b356eeabc6a76106f4dd2ac264ddd1a4e465a8b10d2bd2c67"
+      },
+      "shock-no_review-557": {
+        "dev": "d93cbba74e9f626216c01da6feeab982a20922d4925c59ca5a08663c1b312e28",
+        "learning": "3a1f8c5ca3dc499241e6879987f9cd299ed7f5f7cc653329cb016e53fe357bec",
+        "raw": "e4a6e57501c9458b1f08eb3dea2abf80b3d951ddc9b36cc0df56892ae58cd6d1"
+      },
+      "shock-no_review-571": {
+        "dev": "3836692a641dd445ff49859a6fc80b44405f171c6df55650f04a67966b0b93e0",
+        "learning": "dba8b2f1d03863e3880f87e6a9761ffd5de070a90f113d1378d701e350c5455f",
+        "raw": "b551ffcfa131b510823b0e8bbd1e321adcf1ffd9016171e5ff623a54ab283508"
+      },
+      "shock-no_review-587": {
+        "dev": "3bdd9393948fac912ebf634321f586f029874113cf511201f25e1476ba64b355",
+        "learning": "c7597baf9c9f246e538336ffcc80bdc877ec6afb7b8655a4d6942875733b6ab9",
+        "raw": "e0881b80812e87b67d9e55a849e5ba70e5884d1de365cfc974ff267929288e5e"
+      },
+      "shock-no_review-601": {
+        "dev": "de94d60d583d683aff8710e45242dba5586be336ab2aade4faacb87ef0174774",
+        "learning": "2e7f90c632d827e379c1f5c7384fc3f2a8beb92ff317c574ca4619056b643066",
+        "raw": "b9461091c1eafff75c2e403051a0a1cff91a82c5fcbc41228c6c890396586059"
+      },
+      "shock-no_review-617": {
+        "dev": "0fa89a46650a5326335ec408850ecfaab3808cf666d827515ff73c34b43499fe",
+        "learning": "c5172f2f73c169e28ac8dffe0d633c5c69f9c8a300b2d04cf6dfd64a9921141a",
+        "raw": "968800b27c00babf5b22fb84105fcdb0f02b207b3a1afed3c302434d3832ab1f"
+      },
+      "shock-no_review-631": {
+        "dev": "a53cdf2952960bc9016af205a0cf83434e21483e10c8660e6ddbcdc8dfed161e",
+        "learning": "3a1dc68865dec0215fed2ce2f6b07c29557321cb32a81192de5c8d7ca7b1b0f4",
+        "raw": "98f52d5a7f7840ae7da26f71c0ecaccd57d10197f86ffc9849edccb4ce8fd027"
+      },
+      "shock-no_review-647": {
+        "dev": "c257b1cb2881d81b52e1b23e293943840372a39f0e179107a5f399a6577a5e1e",
+        "learning": "419606f9d2af65223bd84decd0542c43488a082ca11cef55a853778c29124285",
+        "raw": "5ad88c8c4b43c0dfa2e275d06bd9b7f4dd1669dbe970c0ad991d1d01cba228bc"
+      },
+      "shock-no_review-661": {
+        "dev": "9dfed629316cfe02af5a6de5802723a730fc48f9941e87f3989715a1edb8849e",
+        "learning": "1bf258080eb8494c503620569a1b1997e2f152a0704bce1b297e36abe8fe34cb",
+        "raw": "9432ed5eda42baa35323cd1f45af2eb57f0c061c7f58b57fbbde12b9a3d0a558"
+      },
+      "shock-no_review-677": {
+        "dev": "783729ed09c63d8b2c57540ea09c6e5ba9bdf27b177f81f3215a84efc62b03bf",
+        "learning": "fa482885b3a9bd19463c14e084598728cd296d98bd8692d4c63bf0137237c34b",
+        "raw": "e0811d9882f490e32b41063458cb75cc96dcc5ae51670035df14d36816e25436"
+      },
+      "shock-no_review-691": {
+        "dev": "490ee4da8901ce452aab9404aa432d44eef2544ffc9ff6011afe88a3b4383d6b",
+        "learning": "1ba0f54f8b4931d6aa7d11e3940b9462f509513b205fdc691fd4a8ae76fbc996",
+        "raw": "a9b8475d50e4fde12b033ff78157068b8d019b2e7be1b4cda20da688dd2093fa"
+      },
+      "shock-no_review-709": {
+        "dev": "35702cb9d83a656f27617dc0060c3fb707b65a4d5578ce605a270c95e644bd95",
+        "learning": "5e52816071e645f0b7461b2101c860be9e26bfabede95f09e03109371d51fa3f",
+        "raw": "80d7e33f2c5a1d927c6e8dee3d892ab66e1587bd962d800c4856c7a721d0bdc0"
+      },
+      "shock-no_review-727": {
+        "dev": "0972fe7a6ccffaad605f75d48549b36515ee2092b361e40c307ff4e0a9e349ec",
+        "learning": "c45f3792dd9edd8bf69c5e82d4b7d094fe40167af504d7158e47a379b6b91533",
+        "raw": "9265ba08d5c43798fcb77008de834e00b376d171166ab8a508f202334cabecd1"
+      },
+      "shock-no_review-743": {
+        "dev": "b685f04107a8862c0ccc1997e85e9d1bd692ce93d325237932e0fdf142524906",
+        "learning": "03309b61aec76e7444c4901e608eb9fa6393b67a4898b49982b827d4466b73e1",
+        "raw": "e3e474fc17583d27c8f3573e6a465ff2a7ea1f9d469a86dcbe969faa3d3cacfe"
+      },
+      "shock-positive-503": {
+        "dev": "c473cd4ffd17df60eba59631485c178861afc720dc96e937766559e20c9fe228",
+        "learning": "b30050088564ffc6a389878ff6960b3b9039a32edbbdb91ae84d09d257ac4889",
+        "raw": "c6abf85f647ef890498dfc5515b4530f9a9b9c0ba99071d7a029e9814530bc1c"
+      },
+      "shock-positive-521": {
+        "dev": "26dc6bc89d0e73e56713acf11b28f30fa5640539476941601bcd6bd1bbeaaf9f",
+        "learning": "06355c3279d1e85d0716d6cc13d491e440655ed882ab9669da3b67c2361913d6",
+        "raw": "4e672d67c0f32d7c295638009ca7f51f87a17e976b5981c118edcc2c13fc257b"
+      },
+      "shock-positive-541": {
+        "dev": "e2eac83f78904f671871ef0d99e2761659e37cb8fe38a775118503d112534cb1",
+        "learning": "2b7f298e621e4577b550d9f97d3a609949e506e310e2e4dd8e97869661d75ebf",
+        "raw": "ec40ef6a934ec6aaa03211d4597b94dc24446bbd7a1f33fc584b1cc3c22b4119"
+      },
+      "shock-positive-557": {
+        "dev": "550fe51c9754cf5fb89d1087fe18df19865e500963a5ec716317a4dbcf8a9e8e",
+        "learning": "f348265ea54c6421563a21defc665a8bac9d11bb4d91ec89383674ce4b4d7396",
+        "raw": "98a6c151ae9727dea7a28d8931e61d9e0947bc7e51b595b54b163cf09936740a"
+      },
+      "shock-positive-571": {
+        "dev": "20323e1e56feb1eb999b27b150b452d151457570409036a0c069b6727d39ed65",
+        "learning": "b1c62a30a4f840bc139a9f439d7d8c42c6226634f5d0a058039ceaf43f6a9437",
+        "raw": "d6f3abee204d7b7c3afe843a82e24ef8537a0a877e4ed753e47a5c579aa3808b"
+      },
+      "shock-positive-587": {
+        "dev": "cccfe65d0cafebc5afa1ab839bab70bc32bd14c1a35ca4834d7a9e1520579f59",
+        "learning": "003f7aadd75661feb68f3ebb89c47ae77bdad9c284c549451d4f948ec629b33f",
+        "raw": "0328bdc15a0b9dc463b96b8d2d10819130d793de94c0f60dfe9cd982449e45dc"
+      },
+      "shock-positive-601": {
+        "dev": "7209c663b52a326a7d381a5d246865de4bf9320ae4d9c6735278a791b4e5091d",
+        "learning": "cc6579e266a7633b366c638b700785a9dea42cb29db209db20225722c277ac14",
+        "raw": "1c5afea9533002c2e2d0438d79f92898f699d4be41d9d4dfae22835fcabaadd2"
+      },
+      "shock-positive-617": {
+        "dev": "438c9d4c4a1c41277fefe44137033de448ded0c396aeaa5438214c3bf2c2268b",
+        "learning": "a642e5bce7fcc0bddb095b944c6100ce4581074250ff44899e43d00be1287af9",
+        "raw": "4748a3df2e85ebcd0f1b3e1da7375584484b7fdb3425c17dd35c6f4133cea189"
+      },
+      "shock-positive-631": {
+        "dev": "115826d403f1c994f9689213bcc50188ecd6dfb028011cde73b09cdae2eac1d9",
+        "learning": "3d190a1095b000dbd2a93cfc2d740a5a7e5092446e337cd0b5af1007960b5681",
+        "raw": "bb44e638c5434bb0262f64a2fa6159de78cded0321dbb51813f5728d57bd679b"
+      },
+      "shock-positive-647": {
+        "dev": "cb110507b9ea9391a0997f00d87a1565a4482fdbb75ecd1c2a4b71267dfd1a7b",
+        "learning": "df7523edc67f018fa7f9969556876243ec9e63dfc011fd24a854e4b97c80ca3b",
+        "raw": "6139e16dda37567a2b5635ed7b1bf76f84b4ed81488f4ce8a0c0e23d46c33b31"
+      },
+      "shock-positive-661": {
+        "dev": "d8437e2f0e835ff52ae79fb3537be08ddd3107139a4cbab52a15e47e8f2ee297",
+        "learning": "3443330c277e71c350be0fcff604f85fde44f8909225d17588cca3606b3e7c61",
+        "raw": "fd03280ca4de3c96024002a5c4c5bec6a20f19e4369ee64bcb3117ee0d141857"
+      },
+      "shock-positive-677": {
+        "dev": "2e2cfde12a6e75f6a862d97ce0a94efea2d68b6c6829e13f8394d80b9a153bf0",
+        "learning": "d6d6567a92f0c73f8739bdc0af2742b538ba1f7ad73b3a488e881e1892e06b96",
+        "raw": "2eb0bc74b755f00a621ec370d7fb8c9e5651aacdb4bfb696b7b14300743c128e"
+      },
+      "shock-positive-691": {
+        "dev": "edbbf89424e41a29f3c9f6179cb2d1a9c2669c5c78e07e4420f8c9ebfaf0a778",
+        "learning": "5489a6c5f2e47166549b514b7e16d3a730a75073d23f1a1acbf14a5796b64318",
+        "raw": "e07cd57e77c719134a68c7e23d4f5fc339ade6b730478fa61b3729ee2b4dc92a"
+      },
+      "shock-positive-709": {
+        "dev": "82fa88c319db8f5c14da3951b8cf12f43848343a2499d454f9c05354e69ab389",
+        "learning": "663511eb1446db397e724c8ebd71a2e8efaa286d722a4805fba74ed00644ef2e",
+        "raw": "8ff4497f6bf5d1554c9db5a5f0faaceb7d9aadc10355c8a19f17eab6fbc2be1d"
+      },
+      "shock-positive-727": {
+        "dev": "29ae06c86236a731fce451be7210989ce67cb9899beea94f3fa4cafc438e8b05",
+        "learning": "8fa32a884f0401fd2c00f2c995430c772c3a84a38497ef3a914c1c6f6d93e2cc",
+        "raw": "657357b590513faf7d282b474923d933ecff40680b06e1d0c5e97cea8dfc1527"
+      },
+      "shock-positive-743": {
+        "dev": "e927607ae1b36f7b8bd4f4b4c3311d94f60bcfb3ad291aecc4a727a28180ae74",
+        "learning": "c9ed6b53024714fd0aa130c2716d47d107c3613f97febdc1dd05d667f8675335",
+        "raw": "67248b6ca33b06c316b0018bb84359fa4ef942b7875062d13b13366c645dc53b"
+      },
+      "shock-preview-503": {
+        "dev": "109c85fc3d3d1cb8190fd32d3ed22e0e46f1011b2c1a5bc252f405b6055d86da",
+        "learning": "e17da6ce4c5b4b7a96f0ac013fff071949d40d0fc7f062525ccc6afe239376aa",
+        "raw": "7d091d092c51eef17cd7274155e79c2bc0ff758f2cd2923ef05d4e50d2579d26"
+      },
+      "shock-preview-521": {
+        "dev": "3c7b491efad1745ed60673327e5814cf1487f87a18e0d35a9e1dbaba1d8d9eb1",
+        "learning": "19236ac5ffe8a82c41ab348ae08b0dfce6d359da250f35b74ab3cdffb1a2b6d3",
+        "raw": "f9f161e044ce98e36d984d66c8cef2864f8aae89d4294821eed36eb8cb8aefa7"
+      },
+      "shock-preview-541": {
+        "dev": "6f41952467ec34ba58dc820af3fcd6da3537c5db43a502fea3888d68d1356e8a",
+        "learning": "1df279e10619674935f98b98ffb2d991722f0dd811955971ae426cdaeada4910",
+        "raw": "d7846ccae059b93bf0ed48d128354277a7100d2f998a664a99b6e861c4982835"
+      },
+      "shock-preview-557": {
+        "dev": "3ac01307faf58466466744623bf068ea4355d50d89677931c03201b04bf1bed0",
+        "learning": "6312916a6b1a2bc11c2c354291cd7bdeebdac8ce669b56c12c2a862003b993f8",
+        "raw": "09726751dd0c9508c58f72da2655d4080a8da7e154394a570c17984ebad671da"
+      },
+      "shock-preview-571": {
+        "dev": "fb78560f9f8575d9b689f62c86b65d2a02800f931ec5543403490fd533c8a7cb",
+        "learning": "39b0dd417ca1d7780b78d9443dfaeccbce64bfdca0289bc0fdf50269402f002b",
+        "raw": "8dc26f5b5305c36e126fe76c3a7a90520d81dbc1936eb702d888309c2bf110aa"
+      },
+      "shock-preview-587": {
+        "dev": "9583d5634016694c1df8d93354c5988ab6a679c0cb4d1066212a829d58331880",
+        "learning": "17b3c0892e428fbd92023944cb998b0f7e05155cb05206579d37f032b8ddc6a4",
+        "raw": "6597638c4ae7c9f218bd24f393b7e70054425e4b2b5dc632d306177639fd2969"
+      },
+      "shock-preview-601": {
+        "dev": "922e5e7947f03fe94f20b6f5c84ac736b439248730efe8570983af96871d3e6e",
+        "learning": "a8e170678a65a56d43129c23874e3b35539c45e4e97bc61f2c3fc3a6013e7121",
+        "raw": "d0d6cdbb625141a15764bd476c498ac2284b555afec0dfd8ce45a4d5ac554967"
+      },
+      "shock-preview-617": {
+        "dev": "847588ff04ac2a857d64633b7477c798be5a196c72d8d5a61bd68c1624fd67b6",
+        "learning": "12a0f9ef9cf430ce77da4b254e49de29effd967a1350d20670157b4810f0ce46",
+        "raw": "80df9bc7966279ebf91d2b90edf0c4d1301ce548a5c4a240d0b0a3291334fbee"
+      },
+      "shock-preview-631": {
+        "dev": "ff44f06c771119f5625b47346211c2cdb51b3fb8e2103d614477af9a6ee6d420",
+        "learning": "b4ed94aa3be398de70492921a0384539e787eacb02e1bae887931f53bfcd9671",
+        "raw": "df0118d1f3bd3e706aa66d82f3114351940e81cc416fc9aa19b4869bc135f644"
+      },
+      "shock-preview-647": {
+        "dev": "e3223d4347755d598ba1f43347b62f6d8e6a7745210d98f2417d0193b6c726a0",
+        "learning": "2f607e0e8715d1788df004d5c5e7e32c33a784a4f489749ae464470f0654f8c4",
+        "raw": "897b34153a709b777a2ed1c945c39e149165b8c08c0486bf3a44769b8dfcc846"
+      },
+      "shock-preview-661": {
+        "dev": "37ede0c0b4d988a9c824dab24af7daee6fab85e70baff984499cb38b5171cb45",
+        "learning": "9c6a07da0f91042c6a501c634cce8a29f65446341c0b646e57af9b0a5db1c773",
+        "raw": "172e2435f232ef9e091bfae38f4d557ea7cf90b4967514128e988c9d61885b32"
+      },
+      "shock-preview-677": {
+        "dev": "07670aa3152f5986cfa6ce54ff6aad66eadb3a039a0e48fdf87a4690ac6613b8",
+        "learning": "ab5e471696a81b581ad91e02335937af662ad970e5bda82894a16d2a3a0eb3a7",
+        "raw": "3de38d2470a9c570117a32b0fbad332ff82a0a39cb6815f7a6c266805e3f61ca"
+      },
+      "shock-preview-691": {
+        "dev": "e659e59e6b00891871c3f435bd55b7e5c11724603759960431da2f76da23f7a3",
+        "learning": "7fe7fb1773c79a3c7fcd824a005ca7070b9a941737b1d1c093b8c973698eb7d7",
+        "raw": "31cdacbac2923a5715ab31205f79da145201f2f3f77515a410fcfe5da98249b4"
+      },
+      "shock-preview-709": {
+        "dev": "80314734a18fec71f58984cbc62bd87bdb25b16699859c29c3da31e2442a442e",
+        "learning": "44ae1fdfaa86b602dc55af4febbeb3e0e819b831319df7026f3c390c35d84db1",
+        "raw": "7997fe60529c6a8bd3e7eb6722df502d96ef587aa73a17ff2e300bd0ff995910"
+      },
+      "shock-preview-727": {
+        "dev": "7da4066d2d58bba64c036465d55723ff919a35830522e96499d2565f4ee0e58c",
+        "learning": "97a0a609c3fc21c4cf29ed277dafd3e3c8b3d5eb55e391271f31b5740b14ea12",
+        "raw": "60519dc7544f5585821d87fbf59a31e7e8033e2000fb38f2bfea85bd9288d7bf"
+      },
+      "shock-preview-743": {
+        "dev": "b5ec18cca45118acb8ab9f84f8b4f7f9ef7d614833a4d670094ddde7926d0384",
+        "learning": "c905ea659700858117323f92fc20677876af5e50f60c41242378369cd3855488",
+        "raw": "b521bcd2adaf6c2b82d1ac7b9616aa59719fbefbc749634ebe6e479016fb6a34"
+      },
+      "shock-progress-503": {
+        "dev": "17d4e87b6b3318a74403a3e35b60b6869f62b04594cb0e10176f06894e642c41",
+        "learning": "a89d71a226fc36efd9fd1b24af6cc969dc74745b2f6ec88293e4d9936c7aab48",
+        "raw": "946f31c27b4dac6971579ed807568e17f8c920a90e2d04ff65bea9236585d7d9"
+      },
+      "shock-progress-521": {
+        "dev": "1b16969c6a60d4a46b35e75a196cddeeaf2173ec299ca65d9042224f86319ee4",
+        "learning": "96cce30cb94fd06331027b1cff8182552c59419bbc4d18133a168635b943ae97",
+        "raw": "17a7e2509195d0a58c58e4dafcdf49e9429ed977095c1dabe6c281139bc14ba7"
+      },
+      "shock-progress-541": {
+        "dev": "537d5c64c0169d4a7da3654951ebb768a33c56cba00951a87be6b59c509376ba",
+        "learning": "0ddf20aea6549f68a2368cebe8dd1a18a86b8a2e9e50aef66b7b22e521c8344d",
+        "raw": "f9c3f7df616427044abbb265ca3716a3de6ecb56cc1a52d511737f1d2d1a23f7"
+      },
+      "shock-progress-557": {
+        "dev": "9dd27088fe00462340e3464ea311f7d4274a8bf8c4e498765fbf56405c3cccea",
+        "learning": "f4f53fa4a51d209e4bf2553b266f48fb8cf1c4d9cbc840d7419afe8c725435bd",
+        "raw": "201920f8c8ea795e250eae7ebbaf0463f30652a3bee68bd8752899dd244915dc"
+      },
+      "shock-progress-571": {
+        "dev": "600e5a8b1c70031e3406413e19b021d6285212dc3e76f44f4f5f45f64b2db5ef",
+        "learning": "094d1a6b73828880f9c5b392438456c9c738c9cf072d6766b5acd1a999c47b4f",
+        "raw": "54eacc4839bdc6dc84dd8a98c1b794b07828d196fda8d6b5b3c5f414d49e2cee"
+      },
+      "shock-progress-587": {
+        "dev": "65c157d3dbd14d5b750b2b5bbc05a12961485080ed8d8f8608b7be56f8557872",
+        "learning": "bd53c2348841be637179c389f30676c3102df551103573390d30002b9acc3dfa",
+        "raw": "9b10b9f2984c26539b8cae7a5e4dc0c506999e9f09eb4714d1f5b9d8cb96cd6d"
+      },
+      "shock-progress-601": {
+        "dev": "539dbe6c74425c83084c724d5fa6d9e797aab82f55f2f12fb1cbf238b8ed4afc",
+        "learning": "b479bca403d470002111a902bc871d7ffd2a6122ec4130acded50d120707b286",
+        "raw": "04c14d982fa8a59ca94d509936a9a5711007a79aa3a0125479285a54d30d904c"
+      },
+      "shock-progress-617": {
+        "dev": "87777cfcfe89bda93e313f103c9c1d35435a212c0d0a10de5b59342df34a0413",
+        "learning": "a02d16eb5bea5d04578c2e92ad072e9d843ec946653d9f0db01031cc764d217d",
+        "raw": "b44feb17ef504387e1fc2308d457609f8324e837c7a0188c481255a07959b4c8"
+      },
+      "shock-progress-631": {
+        "dev": "38bb6190462a9323804da125658dfa1e76b9b982ebcc541af90bf5dcc3965630",
+        "learning": "f24193fcd8cb650e8f433af8ecbb9ec8a27a9538b75c588a41f6cadb6b7e579f",
+        "raw": "b721d5ee351fe158ff2fc2d82b1a2e9448a726269c8678c240e614fed07ee79e"
+      },
+      "shock-progress-647": {
+        "dev": "74d971577db1b4b48c175d0e3f17e73d115cc8f1f7c2d75ba02bc46d143c36d1",
+        "learning": "0c88c59cfc785edd1c5e3c192b8ed0573c8e03887321adb0e6f6e66adf67adea",
+        "raw": "da6be96e520546e00f61192996ff65d015c0e8a298c6c2fe8a327dfde2904027"
+      },
+      "shock-progress-661": {
+        "dev": "189d54ed9f4c6f1127a023423ffa544eb6d98478824d86ca3e6cf4e26845ccde",
+        "learning": "f27425a7c393e06f0c761424238589ded560d9cbe8214d80a3f4d84916737170",
+        "raw": "cfff10867455049328f2fa0c6f9ad4bc86ece58b623bf65d59a74cefcb50742d"
+      },
+      "shock-progress-677": {
+        "dev": "dbd9bcea871e5dd45e8b151d30111a4a9dae8c9bfb7cd7fc0c543ae8943ffe7b",
+        "learning": "cb35b9dcfa7c20d074aa11ce38242dcacab302c879b6246d563d6ee44021b2b8",
+        "raw": "5e9a836e5ca0c50a3d57d5524f98877bddb6985cb45f9539b2a1d39dfff0e1b8"
+      },
+      "shock-progress-691": {
+        "dev": "866341717e113f1903f0ef499e237ade1d25abdaf552631fb4ec14a95484f9ac",
+        "learning": "227ef226e88ab809decc01f64f82bed0e3386801bcaaf5e16b697a4b63e9c559",
+        "raw": "a07fdbb34b4f4ff0a0bdd1b3027372d3405d240266806f2b0141917fd8d4bb2e"
+      },
+      "shock-progress-709": {
+        "dev": "e212a253d47c2d446ba0078aa5dbbb40eb48e85126aa6b0717cf7779577e75b5",
+        "learning": "30f80ecef09cb41e2e1e052b8132dfcc9933e248c917c738366ef1506e79a54f",
+        "raw": "230085488a5042eb93daf29019047d5a1877f5e08e6a504d52d5ed0f48269c13"
+      },
+      "shock-progress-727": {
+        "dev": "67ec0b9c9781f2ee5c11c20a18957bccc9ac8d04ca73301d1bb4d29905e62345",
+        "learning": "d2abf148f53739546542fc3f13d75fd4c6adcd3322bc65c9399f2cc1d10b5ba7",
+        "raw": "64dddd2cb7795ab1f221335493327ca7f22f11d0f226d4ab0392291aec66d862"
+      },
+      "shock-progress-743": {
+        "dev": "b88e3d2bccfdd40244e1ff73e65eb595d8b9a51f4b8de1e6e64e79b6f0a836ac",
+        "learning": "c3e67804e4afbeac0a0dd5f2100c32cff89590227332d30a0726bcb1c6f7f49c",
+        "raw": "6b19fbae9a0c1721282e84b7aa4f613788233fd251604626c8101d44b32496c8"
+      },
+      "shock-rolling-503": {
+        "dev": "6db12dedcdc7fc1c6eb800a77554f36f640ba7bfa7b330bf5b74561dcd06b0eb",
+        "learning": "6a9e9d393a12920ae066402d8a3217a7112e6135fef9783d9eb7494889674728",
+        "raw": "31023234f38fbf551a1699a8afcc71d52d3fab12ba189496da791e7350371ad0"
+      },
+      "shock-rolling-521": {
+        "dev": "0d66bf3e5e59e52da2b7e18b02889b3bd36c05563b0981e6e72541ea3b3c5a87",
+        "learning": "4b405725c6f1ff227cfb469ee994a567909bb27c08fe9b35bad2748060c58b0e",
+        "raw": "5c9017c96fc642593cb06cbf250f4c5e3fb403419e4534af3d76e164204931c6"
+      },
+      "shock-rolling-541": {
+        "dev": "4a5f649b17a3a51fa0c4682669db68a60cfb993e1bd5fe3ec9e34a1af07bc11b",
+        "learning": "5eb6a6d6226bb99c0fb3f90a7bd85b099e513148221df5449680348502190b34",
+        "raw": "cea1d4f54814c2cd2d0ba73a7cf3923d99463ca53f8759e3a28284593b6e8f32"
+      },
+      "shock-rolling-557": {
+        "dev": "b1dfd35821968af880b1cdf1a130d5e4090aadc7dcb2feef2597f106747769f4",
+        "learning": "9558d62d23a55c12b10c760b59305cd8c823011146e5df31dc491f98a8fde6b3",
+        "raw": "41dc6bed7b10f966a2a9a0335582a60b3bbc105cc52b44d38fd0bbef87686c9e"
+      },
+      "shock-rolling-571": {
+        "dev": "ee355e263e49daeada172aaad672568f160ba634e7e934e1bea59d57cbab45e4",
+        "learning": "2efb0f2be2810c73cd5964978bf9199190874b836536536d50bb70ebfc37a144",
+        "raw": "35ca7abe4f7beb52de1b0420c868d434893fe188315bbdeb28174b8e48c8ba31"
+      },
+      "shock-rolling-587": {
+        "dev": "09e4fbf7c2f59b74aa32416126bfc397209598804848e3ca47a9c859e4aba123",
+        "learning": "af221939f842ad54415ce6f04abe409132478f4b3cc33b7eccd1ef52e8c59f40",
+        "raw": "c51806cf7e7ce1bdda024456a2fa0fc1b18aaa939a223a5156ed3b2c5dc22ee0"
+      },
+      "shock-rolling-601": {
+        "dev": "1c1fcb341fcdb08c827f6d818e848576e27711d3847e8a14f788c63dd8cd0a11",
+        "learning": "3952c23ceecbe2b03b138479d0e6b508224a4adec6e08f6b301c10c0777a7f53",
+        "raw": "9a01c98f657c10567068ff83e65baf7a5e43392e2ac3e64261b9f7bf155e4af0"
+      },
+      "shock-rolling-617": {
+        "dev": "53be3ea793620aab6496da6df02be0e1d286dd894ebb9fc791035a7ada0b39b7",
+        "learning": "0d3331692f31bc4f62e75ad7615a3c4e028f5cfef676535d595bc54da67eec96",
+        "raw": "ea1fd360c40aaf0a1a58b081090c26879a6ab2af8d98bf71077af01452d25aad"
+      },
+      "shock-rolling-631": {
+        "dev": "cb9f68419139edfa6670b1d01da7017bd5aeba0d7517e18e1cc6095113945f8d",
+        "learning": "9d1eaf67d62b64585a145e73a0e780c6a977d94c41b17078017c3d6e2fa6f603",
+        "raw": "c4fea2c03e35ec8704f95bbdc191ac973efc969a9f6ecde540bb56dc8e3ca9ab"
+      },
+      "shock-rolling-647": {
+        "dev": "2e4ee4dbdc24e5707b0241088a79309247f5b67fa87bd3ebc716321681d9866c",
+        "learning": "a300db02fafc58853ef2ddf50a3c722d10d5b23fcbc8e5ced7433d1c7057a5dc",
+        "raw": "27ce5e472c3df6c4ee64d08ea5a8bac7a63b6248dd601e03d9dcc771c598e04e"
+      },
+      "shock-rolling-661": {
+        "dev": "7a5e0a45ef02170bb44c5ff45c5b28beb05f229b422a4827d584afa3552202cb",
+        "learning": "19d225169a23a4ba2bbafe85765733c0f287813e2da711364e3de48bdd3979ba",
+        "raw": "58462817cc1152798700e2c2e5980ab32200d0aacc560fef5b3c0195c6b8fa26"
+      },
+      "shock-rolling-677": {
+        "dev": "98e83d56fad03eaf49c1ea8d86ab81746cb5a40aa9c5b2a6a5c98c6ff0302b7d",
+        "learning": "f89a0565c8bedee77536e3ec46c8ca956a38bf06e7c152f981ee0608ed128fc7",
+        "raw": "6d77544644389af7a43ad29bd563d52274195e7fbc08ed73326724f854954a8c"
+      },
+      "shock-rolling-691": {
+        "dev": "a6000310ebab8761c5529d75556376d5011f046e2c5c2dc4529f5eee9ee55968",
+        "learning": "2ba14f2aa961a31b0b8d4887be8533ec5b8b7be4379d36badee68090209e7450",
+        "raw": "7e6478fca157257e9c8fd33c08f406d1a1b7e06cd3f6c58db4e244f7eff8e398"
+      },
+      "shock-rolling-709": {
+        "dev": "b2dffb1996c1660099e6603beba9d233a097be328d65ec3989ba0f7eee05e4ac",
+        "learning": "4d0513d68d8f06d0178e4f3867feae0a79697a3b7f3eecdcf04121693a08d7b7",
+        "raw": "1e77478db50bc7c2a320001f1df6e9e8a1e72ef24676b03361cceea43b55d12a"
+      },
+      "shock-rolling-727": {
+        "dev": "b108b7ea8fbf3844a62b6648bfbc7de69e150cf408fa11c39e0d1b117bcb6a87",
+        "learning": "4b14b89d7a27a95db64c7d9a14c27be9c4eec0f93930d2e9806254df92e350ba",
+        "raw": "7cf97da17f03e08cfd7dae5d3fa8f279aceb44945e954a310751a6b48025c59c"
+      },
+      "shock-rolling-743": {
+        "dev": "5b2c9940ca4c9af4e382d6bff3a4e389300d31460130795e84db20fd43674304",
+        "learning": "e67621217ea57a7a3adf1e60699db426f1f1bb3879844fe8bd2247df8347d0e2",
+        "raw": "8ff3ec1c5940aafa56b640c3cf10dbee1440ade8f4749445a26ad90b981cb493"
+      },
+      "shock-task-503": {
+        "dev": "ef0324aa6f97116d7394c626849a66802b46f7f18e713fc9d62dbf33b58f5425",
+        "learning": "9d5cdf990202b3a310cdbb0bb1b97f9682db87be95d391ee9970fe9f409c514d",
+        "raw": "3637890662e97bb8171a42f2e3b9d92ac31ff7b8bea86fc114ebd6ce0547e7c6"
+      },
+      "shock-task-521": {
+        "dev": "ad662ecaa6f4181a12dbf71eef594c16492f6d1567f0208fd1cd7fa236ca0191",
+        "learning": "96821ed1c2aff45d1632114d1c18463bee919c6399f8e1651c6cf3e0e17994e4",
+        "raw": "ade5d04325d77bc1ae658146337ec0daa7d74e991b3f116c4236bf9448999f7d"
+      },
+      "shock-task-541": {
+        "dev": "6102ca889956737108c3139f0147298fed65ea042447a2d1f6dff20957778b26",
+        "learning": "af88bc5b2fca66874e745a0acae49e5fe1f733c858ce80df73be580b12a2865c",
+        "raw": "ad106c57c1f92b795dcc6f6a9c1c084396c7d13316e13200b797f867ec4e26fe"
+      },
+      "shock-task-557": {
+        "dev": "ae52101bccf02f89ee77430f05807a063733a05ecf9e5992373d1c9bf8294887",
+        "learning": "d0df2adda14bcaf2add22ad639c7e3e2681f3d82f460e0165bbfc75d87c6841a",
+        "raw": "9922a1c7af6b703656b978d572b47e324cd30762a26861e3c22a37ccd0dce669"
+      },
+      "shock-task-571": {
+        "dev": "b0c66375802d716f079f38c80238c865cbdef04e2598fbec58c6b38888d8ce0a",
+        "learning": "72de6a832017eea182230d04556d8c09889b5e1ad0587c989edc02f9ba152f3b",
+        "raw": "854b0648219b8c163bb637229ed1788ae7494e716790124242db7a21d96b267b"
+      },
+      "shock-task-587": {
+        "dev": "0dc96819055fbb6b898556e40c193fb6b7c84f86a3e01c92a9323d18786ef212",
+        "learning": "7267cf648887ca0791ef57c4a3bcc19a7820c8238544ff77cfd350f54ac8a3eb",
+        "raw": "73375490a19bdf8e29466a3355dff35629832e08916fe38c5c8a995374e96c93"
+      },
+      "shock-task-601": {
+        "dev": "ac3f25a8e84845eed580749281105072156b9d76eba5d4b3ae72a3d42e363df3",
+        "learning": "1ee0f135f96e6002449c9d2e8bbf42d56d1f82980efcac6e9352422388b8c57b",
+        "raw": "7a33e31b0969840de0cd46c060118337c58d29a3a00c000f70a983c5b370f882"
+      },
+      "shock-task-617": {
+        "dev": "38d4187b606fa3424d92c58eec6c3b86d51a03d1df37cff51606c8c97329bada",
+        "learning": "2796de9f826c4c7574bbcd4511ed23010f619e080167f8283e975dd2784dfe10",
+        "raw": "49ab71ff0aa595adb4860af03741a52599ee9cd977b725c626b171b4d716b846"
+      },
+      "shock-task-631": {
+        "dev": "bc5bd08b33fc141590849b5c0e13ab4c6c563198b10121fa0e3a3bc9543363aa",
+        "learning": "94235601797a3de382ee8a27959aa28850df36fa39d1e004d81c176708e76e4e",
+        "raw": "bf969b4b1e21ea3e8268c80eaec12ed168099a2d4294eb8fd59400ba24dbb556"
+      },
+      "shock-task-647": {
+        "dev": "6af28d6409e32b781a2c82c92660da31cb81a4fd8ca0ed26304e6a92067fd038",
+        "learning": "bb2a0a4bb257052fa4be3fc70d39b6f99281e4878ef37423b5de836caef2c66e",
+        "raw": "3a4afc8f59ab4576ceb0cd009e3ee921a966d67b8b60189984620b0533c014f3"
+      },
+      "shock-task-661": {
+        "dev": "a5afc3dbb2aa0dd797cbd19f1ffb308945bfce934d5074606702a61e7792c176",
+        "learning": "24493e7eaf86ff868a04e0d3d7b4fed9a4d76990fd9df1f5a6abde1de551a732",
+        "raw": "0a74ed116c37253cce84c926732eb20696fabfe0c59fce2a5dd8872324348b27"
+      },
+      "shock-task-677": {
+        "dev": "d2ab7a1b4f8ee7ac9b0873d5621c89381ff6716ea2dad2f0ab7ce2f58e14354b",
+        "learning": "65e8c900930f8abbd0ac8baa592b723e109696924e20b0ab94cbb9174d75cdd7",
+        "raw": "de1343c0efcc03c9d6164c0453c094b6497cfb7ba4fe0b8656adac6e5138c57b"
+      },
+      "shock-task-691": {
+        "dev": "15f601e09d493c7e6ec99839ca609f2bf99f72692eed510149fc009434aeba57",
+        "learning": "0570378007d7e1c398f0f6a657de0660b5444d552acfcd03651e676fa23d4f3d",
+        "raw": "08e816b1ac1983f28196d128b2cb60727f18e3b7039b38a8e0e282646ca26573"
+      },
+      "shock-task-709": {
+        "dev": "6882c04d9bca874755ef1d1f8d6fdd09d94ef520e22ff528901a59e1bf540330",
+        "learning": "62e7bc5c621272e6892cf30369c0263ea5f398c2b9d1f40de48def3a1e5b448b",
+        "raw": "fa83d63240443d9997b1c1d84e55cf93a36b1fda87d1b8263f4082721b917ac0"
+      },
+      "shock-task-727": {
+        "dev": "05399ec48ac2c10020050182206dd16c7f7569ddbb69934c5bcba34837e04392",
+        "learning": "062fcd688ac5be575567e2e2a9da71ed374d92256f583ed42dfe50f3af9030e9",
+        "raw": "37b7f1c0c7ab56a428ef2adb2029378536a36ba800fca4e9906e44078966d9f5"
+      },
+      "shock-task-743": {
+        "dev": "03feda9f03842e3dbf9e04bcb1f2109e224f557dac6860296cb342282e3c0367",
+        "learning": "0c11aecfec9af247e8cbc6d4887333c0064d21f4e50481003eb26dce4822271e",
+        "raw": "21365e03feff3f42db68dc53f28f6e45312f61d9649827d5061dc829c5ee0c80"
+      },
+      "shock-uniform-503": {
+        "dev": "da12eec1899e7a418de3b1ca3b41968b2218a638c2df4fa8b4d4123d013ae19f",
+        "learning": "e17c7efedf74e980ca7b6cab6b942db01895fc02ad659f7797b1dac9cd8fc45d",
+        "raw": "85cbd47afb8b5578b233ea8e56a35ba28ddd3c407b8be70bb34622d37eff815a"
+      },
+      "shock-uniform-521": {
+        "dev": "cb0a4051b3b56b961dc503ab6035d217f17351eb8485c0028cd6890b7da371f6",
+        "learning": "a2c451fb3119d5ad23bfaf0aeeb617831fca099c7b0a28c543a8b47071149524",
+        "raw": "8fb3644ce71c553c0b67899183bb55811c76e3a1b5e7982c86edd0d8e2800219"
+      },
+      "shock-uniform-541": {
+        "dev": "3095d6cb2127e091f5a8cfe2e94e91270b5e236e92189c3b2e139b1a39e45f7b",
+        "learning": "5c30212db914ea72550fcb7810548822909943704a99cfcec8bfc56ef67bab9e",
+        "raw": "c604339c1854c6b2cff774bc58757bea997e47cff933f3673c59c62d8741e242"
+      },
+      "shock-uniform-557": {
+        "dev": "4b95879dc97d908507e21d61c98e55524d6e1efc18b09af5a8389f796eeafe69",
+        "learning": "12da01ca4dd5f9096af3029b217de4e859d4c1574330efe8728455e7617e8a90",
+        "raw": "bd00222b8d4e524fc458a7dd2b721b023dc84213611bca759296e4698ce71118"
+      },
+      "shock-uniform-571": {
+        "dev": "989613db418c837f300fc6a90f674320f1bc9cb121a440d5ee3eca171c3955c3",
+        "learning": "f5a0e6603fbdfefb1ae33f21043093be6fdfa7fb616dc6eba15b9abb391c5865",
+        "raw": "2e8de6d6d8251f6a8317ccb916b722a677e573812e00d26bc91593f4791f5d32"
+      },
+      "shock-uniform-587": {
+        "dev": "79808b0f427572e45a71d6ff60d2fa2fcaf9ac40b1098572d72b927ae459905d",
+        "learning": "6983e99b8e86ee568af3ef6627e958a9f2a0f6188ac31a39394700f5b2be9ba7",
+        "raw": "e5bb40416d7c199fa56e0231cab20b4b901246e6b038112763de7dc0462a7333"
+      },
+      "shock-uniform-601": {
+        "dev": "98975b4d6a5f28926b482485693bfaee82b0295274a4b79024569e2e98444255",
+        "learning": "dcd5df18804c5e52469b31493bf2439beb0fb7c02f9014a63643f54f2cad0e3f",
+        "raw": "22ca706f961e0bfa3ed2a17772d7e38dccbe507e8c024965b7ff1879a09cf868"
+      },
+      "shock-uniform-617": {
+        "dev": "4e6e8cfcb8758c68718e5a432155c4f64d40340bc28d0851dc6c82dab279b211",
+        "learning": "b3837f5ca14384af0de39908a6101095eb137092cbe35dafdaf45241b554d940",
+        "raw": "18204807105924c4de64121c3427b4c20b5b82c31714fb8607862c09bccbdccf"
+      },
+      "shock-uniform-631": {
+        "dev": "f7dfe14519b4cd3d8d0bf07e189b8bd4e4fa9c7e89f3089309c8f6641be046e0",
+        "learning": "c4d2e8184287c10b5f960e7e24759ca4e4022c0e6d919e09c26d14ebc11f7572",
+        "raw": "6d492984b2db0873a67ab3b7415826e826be2243a399a15e73c1c7167185582b"
+      },
+      "shock-uniform-647": {
+        "dev": "4231ff58b6f4593e6bfd03f634ba92a89704a544bbbfebf9a4296051126e7e2c",
+        "learning": "5bfe8bdd07b6169d8e33cb4c263bd01252293b131a761100859c49238d750a75",
+        "raw": "a5f4e62d6df6f84cbfddfaf59aec9537788c866e3070d1a228f31cbe8a6d4074"
+      },
+      "shock-uniform-661": {
+        "dev": "73515b900e0670b891e37ae962215feed9f7411eb48756d5d10c6ac420fafe9f",
+        "learning": "fd0626aa1d0676d1163b04942e1707689687d279668d7e2c927996575bf8610d",
+        "raw": "456c8e0f8f98a50a197b62429714dadb058f8e570b49e7280c425b84ca1b6c12"
+      },
+      "shock-uniform-677": {
+        "dev": "5c13ab4701ce9b16a8951bfb3e5541bdb9c9f9569318c75c4fc747e2b259d96d",
+        "learning": "e6602450be2cca7d84a975926107d75a9bb2ab1359e91a56e13681f240440261",
+        "raw": "749625f4299dacb3bc794fecd91d594efa0a29e8645387be418dceb52ead936d"
+      },
+      "shock-uniform-691": {
+        "dev": "566ea5acb500dc6005d39e027a2947f33db9121dc4b2362d2e2aa02a3c0a94cf",
+        "learning": "3dc29bde70eb3e5d62d74791c2391fba69cf8f5121c611ff0bbdc4b4fdbb6108",
+        "raw": "82681a18055fd29549c70712e10865a66d3927f42650124d6869676754ce3727"
+      },
+      "shock-uniform-709": {
+        "dev": "6511ad8f5fd3dcbab0a288491d54fd5c28674e6f1d2eb7efa78ee7188c39ea8f",
+        "learning": "a12379dda958fbb821e3c6fdf41e411cc7dc8da8787f523fc8b5c3d713c0f4d9",
+        "raw": "d7ffb2cd8e8085efe34ae7be7353380e37440c28bbd2c816142f177fb3519f4e"
+      },
+      "shock-uniform-727": {
+        "dev": "b362042dcfffef7b60562d194b444939a67acfe77ec74d35fe2cdef5631f308d",
+        "learning": "dc40cdd429d6d55b4ae86fd9c5dd51716087703cacbc8dd5f5928d0d2f0c246c",
+        "raw": "0f26f1ffe749fb65464de255e9be35aef23a5003ddb8d171b766da2df9d2cbb1"
+      },
+      "shock-uniform-743": {
+        "dev": "4718a9002f136f86eaed8acf51940fdb2ba3b44d152b57bd18543f718131e174",
+        "learning": "ce96a20b8becf518206244f0d1f78f2e26c55c2436f6fb080ecbe6c62f2b65d4",
+        "raw": "d34a766659830feaf81ad5e9b5fe88d3cf5f4111e6d1cb2040635015891f80e8"
+      }
+    },
+    "identity": "97960278f31a0731e066b9059e00de03682facb9eeea8180e0010a485c1fe486",
+    "methods": [
+      "uniform",
+      "fixed",
+      "rolling",
+      "progress",
+      "preview",
+      "deficit",
+      "positive",
+      "middle",
+      "no_review",
+      "task"
+    ],
+    "pools": {
+      "dev": "b51329ccf2c823974aaa2bb10e5f11be2c092e685e38fea39a4f1a8bfa5b4e2c",
+      "sealed": "b107af72a2bde5ae8552e592bb6f0b96630dde233440936d86083b538e176b51",
+      "shift": "f1bcc6d7eca179c34ee843290692269784a691f24d276b6ce2f93d768184f47d",
+      "train": "c3a83a4dc811461875473a5c978995809f0ec41f09d052e0fd3c9bade07a940e"
+    },
+    "protocol": "9c827b49e69c04153c4554fffd20af49d5686e1b8af69c12b7b60e5b59ae5667",
+    "scoring": "538ab91644331f6ceeb198ca412be3eb8838ca24b6fc8059ba084ba253d2ddfa",
+    "seeds": [
+      503,
+      521,
+      541,
+      557,
+      571,
+      587,
+      601,
+      617,
+      631,
+      647,
+      661,
+      677,
+      691,
+      709,
+      727,
+      743
+    ],
+    "variants": [
+      "base",
+      "shock"
+    ]
+  }
+}

@@ -5,6 +5,7 @@ import unittest
 from unittest.mock import patch
 
 from autocurriculum.batches import experiment, load_manifest
+from autocurriculum.audit import audit, audit_flight
 from autocurriculum.codec import ROOT
 from autocurriculum.evaluation import rates
 from autocurriculum.sealed import complete_scores, lock_run, read_lock, read_score, score_run
@@ -49,6 +50,17 @@ class LockedScoring(unittest.TestCase):
         (self.root/"docs/protocol.md").write_text("change", encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "changed"):
             self.score()
+
+    def test_audit_uses_action_log_and_clock(self):
+        self.train()
+        result = audit("013", 1, root=self.root, verbose=False)
+        self.assertEqual(result["total_steps"], 2400)
+        self.assertEqual(result["paired_hard_seeds"], 1)
+        self.assertEqual(result["jobs"]["shock-uniform-9"]["block"],
+                         result["jobs"]["shock-progress-9"]["block"])
+        for actions, outcome in [("00", "soft"), ("2", "soft"), ("0", "crash")]:
+            with self.assertRaises(ValueError):
+                audit_flight((1, 0, 0), actions, outcome)
 
     def test_only_compute_missing_and_record_actions(self):
         self.train()

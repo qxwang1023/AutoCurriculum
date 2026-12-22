@@ -1,0 +1,14 @@
+{
+  "dev": "82fa88c319db8f5c14da3951b8cf12f43848343a2499d454f9c05354e69ab389",
+  "finished": "2026-12-22T23:44:41+08:00",
+  "identity": "97960278f31a0731e066b9059e00de03682facb9eeea8180e0010a485c1fe486",
+  "key": "shock-positive-709",
+  "learning": "663511eb1446db397e724c8ebd71a2e8efaa286d722a4805fba74ed00644ef2e",
+  "peak_bytes": 46993408,
+  "probe_steps": 0,
+  "python": "3.14.6",
+  "raw": "8ff4497f6bf5d1554c9db5a5f0faaceb7d9aadc10355c8a19f17eab6fbc2be1d",
+  "seconds": 0.5581533999647945,
+  "teacher_s": 0.10745369881624356,
+  "training_s": 0.3715123999863863
+}

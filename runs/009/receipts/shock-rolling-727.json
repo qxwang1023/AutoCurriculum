@@ -1,0 +1,14 @@
+{
+  "dev": "b108b7ea8fbf3844a62b6648bfbc7de69e150cf408fa11c39e0d1b117bcb6a87",
+  "finished": "2026-12-22T23:44:44+08:00",
+  "identity": "97960278f31a0731e066b9059e00de03682facb9eeea8180e0010a485c1fe486",
+  "key": "shock-rolling-727",
+  "learning": "4b14b89d7a27a95db64c7d9a14c27be9c4eec0f93930d2e9806254df92e350ba",
+  "peak_bytes": 46993408,
+  "probe_steps": 0,
+  "python": "3.14.6",
+  "raw": "7cf97da17f03e08cfd7dae5d3fa8f279aceb44945e954a310751a6b48025c59c",
+  "seconds": 0.41262730001471937,
+  "teacher_s": 0.026607800042256713,
+  "training_s": 0.23874579998664558
+}

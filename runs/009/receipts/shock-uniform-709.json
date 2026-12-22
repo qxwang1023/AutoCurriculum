@@ -1,0 +1,14 @@
+{
+  "dev": "6511ad8f5fd3dcbab0a288491d54fd5c28674e6f1d2eb7efa78ee7188c39ea8f",
+  "finished": "2026-12-22T23:44:38+08:00",
+  "identity": "97960278f31a0731e066b9059e00de03682facb9eeea8180e0010a485c1fe486",
+  "key": "shock-uniform-709",
+  "learning": "a12379dda958fbb821e3c6fdf41e411cc7dc8da8787f523fc8b5c3d713c0f4d9",
+  "peak_bytes": 46993408,
+  "probe_steps": 0,
+  "python": "3.14.6",
+  "raw": "d7ffb2cd8e8085efe34ae7be7353380e37440c28bbd2c816142f177fb3519f4e",
+  "seconds": 0.40050350001547486,
+  "teacher_s": 0.011670501495245844,
+  "training_s": 0.21331050002481788
+}

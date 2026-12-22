@@ -1,0 +1,14 @@
+{
+  "dev": "4650104f9a8a019178c58834b253316d66ddea6d0d4d9f100abaaac6125a5599",
+  "finished": "2026-12-22T23:43:39+08:00",
+  "identity": "97960278f31a0731e066b9059e00de03682facb9eeea8180e0010a485c1fe486",
+  "key": "shock-fixed-541",
+  "learning": "ac6a3e1135fc7aa73f6dd69a9312b83e9d09a6d2edf4bd4368cd147d7a1ee900",
+  "peak_bytes": 46993408,
+  "probe_steps": 0,
+  "python": "3.14.6",
+  "raw": "6c8fc05ed9161a38380b658642ea44f187bd3674be4123c736c2ca381fbe98aa",
+  "seconds": 0.385100900020916,
+  "teacher_s": 0.018595500383526087,
+  "training_s": 0.21058610000181943
+}

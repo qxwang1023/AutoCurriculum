@@ -1,0 +1,14 @@
+{
+  "dev": "38598b355510c0cd958eda27e6658a34920f9d0808bed678a78c860a170e9743",
+  "finished": "2026-12-22T23:43:00+08:00",
+  "identity": "97960278f31a0731e066b9059e00de03682facb9eeea8180e0010a485c1fe486",
+  "key": "base-uniform-677",
+  "learning": "57769be3b7ef4e3364eca84767cbc7befdfbd451b44424067cd6cc059de48dd6",
+  "peak_bytes": 46788608,
+  "probe_steps": 0,
+  "python": "3.14.6",
+  "raw": "a22392b34b7760d763be99653295bbc5942c54a851b844cadfc1d206c24f4c7c",
+  "seconds": 0.45002390001900494,
+  "teacher_s": 0.010791200096718967,
+  "training_s": 0.21804090001387522
+}

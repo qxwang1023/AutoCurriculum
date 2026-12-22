@@ -1,0 +1,14 @@
+{
+  "dev": "09531a99f11295a56d06ed6f1f548dbbca7581a95ecbf18108f8af27f457954a",
+  "finished": "2026-12-22T23:44:04+08:00",
+  "identity": "97960278f31a0731e066b9059e00de03682facb9eeea8180e0010a485c1fe486",
+  "key": "shock-middle-601",
+  "learning": "34e835d46562a3b512ecda887f2d02d1a1e9329fab998f8c49332ca03d7c64eb",
+  "peak_bytes": 46993408,
+  "probe_steps": 0,
+  "python": "3.14.6",
+  "raw": "6162e67a4d8929800457422cd93ce2dfdb4e83fec0e2a27966bd6eaa0849f809",
+  "seconds": 0.5955556000117213,
+  "teacher_s": 0.10988480172818527,
+  "training_s": 0.3770601999713108
+}

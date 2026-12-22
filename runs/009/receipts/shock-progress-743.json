@@ -1,0 +1,14 @@
+{
+  "dev": "b88e3d2bccfdd40244e1ff73e65eb595d8b9a51f4b8de1e6e64e79b6f0a836ac",
+  "finished": "2026-12-22T23:44:50+08:00",
+  "identity": "97960278f31a0731e066b9059e00de03682facb9eeea8180e0010a485c1fe486",
+  "key": "shock-progress-743",
+  "learning": "c3e67804e4afbeac0a0dd5f2100c32cff89590227332d30a0726bcb1c6f7f49c",
+  "peak_bytes": 46993408,
+  "probe_steps": 0,
+  "python": "3.14.6",
+  "raw": "6b19fbae9a0c1721282e84b7aa4f613788233fd251604626c8101d44b32496c8",
+  "seconds": 0.5444355999934487,
+  "teacher_s": 0.10673639620654285,
+  "training_s": 0.3489498000126332
+}

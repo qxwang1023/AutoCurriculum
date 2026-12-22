@@ -1,0 +1,14 @@
+{
+  "dev": "ee3d2b7ddfcfc1002e6a42de537fddfe226520d7e3ee01d2ab2a870888c8cf71",
+  "finished": "2026-12-22T23:44:24+08:00",
+  "identity": "97960278f31a0731e066b9059e00de03682facb9eeea8180e0010a485c1fe486",
+  "key": "shock-deficit-661",
+  "learning": "40e7214fe49bc87b717dc7cd7104bb393c917f96116586b4354e0e0aa87ba34b",
+  "peak_bytes": 46993408,
+  "probe_steps": 0,
+  "python": "3.14.6",
+  "raw": "806afc646befeb65f46ddb2dd808437f9128aa2cd044ea486e4d3c7f3973b19e",
+  "seconds": 0.5007697000401095,
+  "teacher_s": 0.09757269988767803,
+  "training_s": 0.3129881000495516
+}

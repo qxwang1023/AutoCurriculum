@@ -36,7 +36,11 @@ def main():
     exp.add_argument("--max-batches", type=int)
     dev = subs.add_parser("analyze", help="rebuild a development summary")
     dev.add_argument("--run", default="003")
-    for task in ("lock", "score"):
+    tab = subs.add_parser("summarize", help="rebuild CSV tables from saved sealed score vectors")
+    tab.add_argument("--run", default="009")
+    tab.add_argument("--sensitivity", default="010")
+    tab.add_argument("--minutes", type=float, default=10)
+    for task in ("audit", "lock", "score"):
         sub = subs.add_parser(task, help=task + " the registered offline evaluation")
         sub.add_argument("--run", default="009")
         sub.add_argument("--minutes", type=float, default=20)
@@ -56,9 +60,15 @@ def main():
     from autocurriculum.codec import read_json
     from autocurriculum.runtime import Budget
     folder = batches.run_path(args.run)
+    if args.cmd == "summarize":
+        from autocurriculum.tables import make_tables
+        return make_tables(args.run, args.sensitivity, minutes=args.minutes, start=STARTED)
     if args.cmd == "analyze":
         from autocurriculum.development import display
         return display(folder)
+    if args.cmd == "audit":
+        from autocurriculum.audit import audit
+        return audit(args.run, args.minutes, start=STARTED)
     if args.cmd == "lock":
         from autocurriculum.sealed import lock_run
         print("locked", lock_run(args.run, args.minutes, start=STARTED))

@@ -1,0 +1,14 @@
+{
+  "dev": "0dc96819055fbb6b898556e40c193fb6b7c84f86a3e01c92a9323d18786ef212",
+  "finished": "2026-12-22T23:43:59+08:00",
+  "identity": "97960278f31a0731e066b9059e00de03682facb9eeea8180e0010a485c1fe486",
+  "key": "shock-task-587",
+  "learning": "7267cf648887ca0791ef57c4a3bcc19a7820c8238544ff77cfd350f54ac8a3eb",
+  "peak_bytes": 46993408,
+  "probe_steps": 0,
+  "python": "3.14.6",
+  "raw": "73375490a19bdf8e29466a3355dff35629832e08916fe38c5c8a995374e96c93",
+  "seconds": 0.4740383999887854,
+  "teacher_s": 0.02810219844104722,
+  "training_s": 0.2654419000027701
+}

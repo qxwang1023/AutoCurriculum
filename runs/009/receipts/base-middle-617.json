@@ -1,0 +1,14 @@
+{
+  "dev": "13b135a9c432c37a9ea65d4b37f0964d8eac5a36b2d71700ee36ce8c978fc16c",
+  "finished": "2026-12-22T23:42:41+08:00",
+  "identity": "97960278f31a0731e066b9059e00de03682facb9eeea8180e0010a485c1fe486",
+  "key": "base-middle-617",
+  "learning": "a5a7ee448dea15962b570a4c70e5f4d6b8bab5f9e44ffa18f364e1e5a0444065",
+  "peak_bytes": 45854720,
+  "probe_steps": 0,
+  "python": "3.14.6",
+  "raw": "ea2448bf4adf3392ac82ef4ebcd2cd258363436366a4cd787eacea3842174669",
+  "seconds": 0.6156223999569193,
+  "teacher_s": 0.09943539998494089,
+  "training_s": 0.3471222000080161
+}
