@@ -94,3 +94,12 @@ class TeacherTests(unittest.TestCase):
                 b = choose(p, rng)
                 self.assertGreater(p[b], 0)
                 t.record(b, rng.random() < 0.4)
+
+    def test_persistent_errors_prioritized(self):
+        t = new("deficit", window=4, warm_each=1)
+        for b in range(5):
+            for _ in range(8):
+                t.record(b, b < 4)
+        p, _, _ = t.plan(160, 600)
+        self.assertGreater(p[4], p[0])
+        self.assertGreaterEqual(min(p), 0.02)

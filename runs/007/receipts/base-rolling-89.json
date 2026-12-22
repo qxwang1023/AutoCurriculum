@@ -1,0 +1,14 @@
+{
+  "dev": "589da72d6d6649bc41cca9d47c67ea2c407394e74c87b2810650d8776f4bb301",
+  "finished": "2026-12-22T23:36:01+08:00",
+  "identity": "3036f9d68f49a60af59234138b635095edac2f6156b6523045f1fbc392bbb2a5",
+  "key": "base-rolling-89",
+  "learning": "6225208098782e4d94ab339e4f943f3c80995d2de2888fb9a49d0ca040ddf63f",
+  "peak_bytes": 37478400,
+  "probe_steps": 0,
+  "python": "3.14.6",
+  "raw": "d7becebe247bf13fedf10b1232f64309c3974ad024e6a692f6fd7a0d4d97a1d2",
+  "seconds": 0.47905129997525364,
+  "teacher_s": 0.036452102358452976,
+  "training_s": 0.2912446999689564
+}

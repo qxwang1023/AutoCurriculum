@@ -1,5 +1,9 @@
 # Change log
 
+## 004 · Representation checks and persistent errors
+
+Added legal-action and partial fuel pooling variants, a persistent-error term, lossless Q deltas and seed-level statistics. Runs 006–008 retain the improvements and the regression in retention from aggressive sharing.
+
 ## 003 · Preview and ablations
 
 Added uniform preview to the rolling gate, paired comparison across compatible runs and component ablations. Runs 004 and 005 isolate early exposure, progress scores, uniform review and task weighting.

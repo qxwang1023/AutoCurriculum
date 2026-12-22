@@ -38,6 +38,11 @@ class Dynamics(unittest.TestCase):
     def test_last_tick_braking(self):
         self.assertEqual(world.step((1, -2, 2), 2, 1), ((0, -1, 0), 1, "soft"))
 
+    def test_discrete_state(self):
+        for state in ((1.1, 0, 0), (1, 0.0, 2), (1, 1, 2.5), (2, -1, -2)):
+            with self.assertRaises(ValueError):
+                world.step(state, 0, 24)
+
     def test_fast_exact_impact(self):
         self.assertEqual(world.step((2, -3, 2), 2, 3), ((0, -2, 0), -1, "crash"))
 
@@ -72,6 +77,18 @@ class Dynamics(unittest.TestCase):
         self.assertEqual(s.q[encode(before)][1], 0.5)
         s.update(before, 1, -1, after, True)
         self.assertEqual(s.q[encode(before)][1], -1)
+
+    def test_legal_fuel_encoder(self):
+        self.assertEqual(encode((3, 0, 0)), encode((3, 0, 2)))
+        self.assertNotEqual(encode((3, 0, 1), "legal"), encode((3, 0, 2), "legal"))
+        s = Student(encoding="legal")
+        s.update((3, 0, 20), 2, 1, (0, -1, 18), True)
+        self.assertEqual(Student.restore(s.snapshot(), "legal").greedy((3, 0, 2)), 2)
+        self.assertEqual(s.greedy((3, 0, 1)), 0)
+
+    def test_partial_bins(self):
+        self.assertEqual([encode((3, 0, f), "partial")[2] for f in range(13)],
+                         [0, 1, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 5])
 
 
 class Feasibility(unittest.TestCase):

@@ -1,0 +1,52 @@
+{
+  "code": "9a9b55875218f1622468c00cc0e011f9162b70790b5977bbef5b85d6fd509c53",
+  "config": "bebd9bfa102a812dac2c684c6ac05f6d67aa8275884a389b8cf763c63ec13f39",
+  "counts": {
+    "dev": [
+      107,
+      89,
+      71,
+      53,
+      35
+    ],
+    "sealed": [
+      107,
+      89,
+      71,
+      53,
+      35
+    ],
+    "shift": [
+      79,
+      120,
+      96,
+      72,
+      48
+    ],
+    "train": [
+      322,
+      267,
+      214,
+      161,
+      108
+    ]
+  },
+  "identity": "389bdf8ef78a38fa5fb7ec6b7f86fa317cd6f7d77890794569586fd77500be1d",
+  "jobs": [
+    "base-deficit-11",
+    "base-deficit-29",
+    "base-deficit-47",
+    "base-deficit-67",
+    "base-deficit-89",
+    "base-deficit-101",
+    "base-deficit-131",
+    "base-deficit-151"
+  ],
+  "pools": {
+    "dev": "b51329ccf2c823974aaa2bb10e5f11be2c092e685e38fea39a4f1a8bfa5b4e2c",
+    "sealed": "b107af72a2bde5ae8552e592bb6f0b96630dde233440936d86083b538e176b51",
+    "shift": "f1bcc6d7eca179c34ee843290692269784a691f24d276b6ce2f93d768184f47d",
+    "train": "c3a83a4dc811461875473a5c978995809f0ec41f09d052e0fd3c9bade07a940e"
+  },
+  "schema": 1
+}

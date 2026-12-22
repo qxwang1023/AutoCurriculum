@@ -1,6 +1,5 @@
 """Versioned experiments with one committed method/seed/condition at a time."""
 from datetime import datetime
-import json
 from pathlib import Path
 import sys
 from time import perf_counter
@@ -8,7 +7,8 @@ from time import perf_counter
 from .codec import ROOT, fingerprint, hash_file, read_json, source_id, write_json
 from .evaluation import evaluate
 from .pools import build, height_shift
-from .runtime import Budget, Pause, checkpoint, exclusive, working_set_peak
+from .runtime import Budget, checkpoint, exclusive, working_set_peak
+from .snapshots import pack, unpack
 from .teachers import REGISTRY
 from .training import job_id, jobs, learning_digest, train
 from .world import HORIZON
@@ -17,7 +17,7 @@ SCHEMA = 1
 
 
 def code_id():
-    return source_id("codec", "world", "student", "training", "teachers", "pools", "evaluation")
+    return source_id("codec", "world", "student", "training", "teachers", "pools", "evaluation", "snapshots")
 
 
 def run_path(number, root=ROOT):
@@ -32,6 +32,11 @@ def validate(config):
         raise ValueError("check stride or budget")
     if steps % stride or steps // stride > 64:
         raise ValueError("use up to 64 equally spaced intervals")
+    if type(config["split_seed"]) is not int:
+        raise ValueError("invalid split seed")
+    goal = config["target"]
+    if not (0 <= goal["rate"] <= 1 and type(goal["consecutive"]) is int and goal["consecutive"] > 0):
+        raise ValueError("invalid attainment criterion")
     for k in ("seeds", "methods", "variants"):
         if not config[k] or len(config[k]) != len(set(config[k])):
             raise ValueError("empty or duplicate " + k)
@@ -42,16 +47,22 @@ def validate(config):
     if not set(config["variants"]) <= {"base", "shock"}:
         raise ValueError("unknown experiment variant")
     s = config["student"]
+    if s.get("encoding", "width3") not in {"width3", "legal", "partial"}:
+        raise ValueError("invalid fuel encoder")
     if not (0 < s["alpha"] <= 1 and 0 <= s["gamma"] <= 1 and 0 < s["anneal_fraction"] <= 1
             and 0 <= s["epsilon_end"] <= s["epsilon_start"] <= 1):
         raise ValueError("invalid student parameters")
     t = config["teacher"]
+    if type(t["window"]) is not int or type(t["warm_each"]) is not int:
+        raise ValueError("window and warmup must be integers")
     if not (0 <= t["retreat"] < t["promote"] <= 1 and t["window"] >= 1 and t["warm_each"] >= 0
             and 0 <= t["uniform_mix"] <= 1 and t["smooth"] >= 0 and t["forget_weight"] >= 0
-            and 0 <= t.get("preview_mix", 0.2) <= 1):
+            and 0 <= t.get("preview_mix", 0.2) <= 1 and t.get("deficit_weight", 0.5) >= 0):
         raise ValueError("invalid teacher parameters")
     if "shock" in config["variants"]:
         a = config["shock"]
+        if any(type(a[k]) is not int for k in ("at", "episodes", "stride", "until")):
+            raise ValueError("invalid intervention clock")
         if not (0 < a["at"] and a["episodes"] > 0 and a["stride"] > 0 and a["until"] > 0
                 and a["until"] % a["stride"] == 0 and a["until"] // a["stride"] <= 64
                 and a["at"] + HORIZON * a["episodes"] + a["until"] < steps):
@@ -130,7 +141,10 @@ def execute(folder, meta, config, job, train_pool, dev_pool, budget, hook=None):
         raise AssertionError("environment budget mismatch")
     curve = evaluate(raw, dev_pool, guard=budget.check)
     budget.check()
-    raw_hash = write_json(raw_path, raw)
+    stored = pack(raw)
+    if learning_digest(unpack(stored)) != digest:
+        raise ValueError("snapshot compression changed a result")
+    raw_hash = write_json(raw_path, stored)
     if hook is not None:
         hook(key)
     dev_hash = write_json(dev_path, curve)

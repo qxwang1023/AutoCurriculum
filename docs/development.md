@@ -53,3 +53,15 @@ None of the first three component comparisons resolves an area difference here. 
 All 32 original students in run 003 failed the development start `[3, 0, 2]` at 40,000 steps. The original state encoder pools fuel 0, 1 and 2, even though each admits different actions. Another possible source of error is sparse updates across seven fuel bins.
 
 **Prediction for a separate representation check.** Replacing the fuel bins by three legal-action sets should improve area by at least 0.03 for the bucket-uniform baseline through stronger sharing. B5 may suffer because two and twenty units of fuel now look alike. All four core teachers get the same change. Compare separately with run 003, retain the original representation for the main teacher comparison, and keep both sets of results.
+
+[Run 006](../runs/006/development.json) confirmed the area prediction. With uniform buckets it rose by 0.0526 [0.0420, 0.0619]. All 32 students landed from `[3, 0, 2]` with actions 0, 1, 1. The original table instead chose 2, 0, 0, 0, 0 in 29 cases and 1, 1, 0, 0 in three. The new representation also raised mean per-bucket forgetting by 4.16 percentage points [1.84, 6.51] with uniform sampling. Its B5 end rate fell by 8.93 points [−18.21, 0.36]. The gain on one state cannot justify ignoring those costs.
+
+**Test of partial sharing.** Keep 0, 1 and 2 distinct, retain the 3–5 and 6–8 bins, and share higher fuel in a single bin. The prediction is a gain of at least 0.02 in uniform area over run 003 with a smaller average peak-to-end loss than run 006. Evaluate all four methods on the original eight seeds. This check uses simple fixed bin edges throughout training.
+
+[Run 007](../runs/007/development.json) produced area 0.9171 for bucket-uniform training, up 0.0608 [0.0445, 0.0755] over run 003. Its mean forgetting fell from 4.44% in run 006 to 0.71%. Again all 32 policies passed the shared failure case. These changes improved early learning across all four teachers. A separate registered sensitivity analysis will check this result on new seeds. The original seven-bin comparison stays primary.
+
+## Persistent errors
+
+With the original progress teacher, B5 received 19.4% of lessons even though it was the worst endpoint on average. A window with consistently poor results can have near-zero change. Before testing, add only 0.5 times the recent failure fraction to the progress score. Predict a B5 end gain of at least 0.02 over progress at an area cost below 0.01. Keep the same warm-up, 10% review, student and training budget.
+
+[Run 008](../runs/008/development.json) increased the B5 draw share to 23.8%. B5 success rose from 84.29% to 90.00%, a 5.71-point difference with a paired interval of [0.00, 12.86]. Area rose by 0.0135 [0.0039, 0.0245] relative to progress and by 0.0099 [−0.0010, 0.0209] relative to uniform. The two development point predictions held. The comparison with uniform remains unresolved. This extension is secondary in the locked experiment.

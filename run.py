@@ -30,15 +30,21 @@ def main():
     subs.add_parser("smoke", help="check arithmetic and task separation")
     exp = subs.add_parser("experiment", help="advance a numbered run in bounded atomic batches")
     exp.add_argument("--minutes", type=float, default=20)
-    exp.add_argument("--run", default="002")
+    exp.add_argument("--run", default="009")
     exp.add_argument("--resume", action="store_true")
-    exp.add_argument("--config", help="JSON configuration, defaults to the saved run or pilot")
+    exp.add_argument("--config", help="JSON configuration, defaults to the saved run or study")
     exp.add_argument("--max-batches", type=int)
     dev = subs.add_parser("analyze", help="rebuild a development summary")
     dev.add_argument("--run", default="003")
+    for task in ("lock", "score"):
+        sub = subs.add_parser(task, help=task + " the registered offline evaluation")
+        sub.add_argument("--run", default="009")
+        sub.add_argument("--minutes", type=float, default=20)
+        if task == "score":
+            sub.add_argument("--max-batches", type=int)
     for action in ("export", "replay"):
         sub = subs.add_parser(action, help=action + " a teaching schedule")
-        sub.add_argument("--run", default="002")
+        sub.add_argument("--run", default="009")
         sub.add_argument("--file", default="exports/schedule.json")
         if action == "export":
             sub.add_argument("--job", required=True)
@@ -53,12 +59,21 @@ def main():
     if args.cmd == "analyze":
         from autocurriculum.development import display
         return display(folder)
+    if args.cmd == "lock":
+        from autocurriculum.sealed import lock_run
+        print("locked", lock_run(args.run, args.minutes, start=STARTED))
+        return
+    if args.cmd == "score":
+        from autocurriculum.sealed import score_run
+        new = score_run(args.run, args.minutes, start=STARTED, max_batches=args.max_batches)
+        print(new, "new sealed evaluations")
+        return
     if args.cmd == "experiment":
         cfg = folder/"config.json"
         if args.config:
             cfg = local_file(args.config)
         elif not cfg.is_file():
-            cfg = ROOT/"configs"/"pilot.json"
+            cfg = ROOT/"configs"/("sensitivity.json" if args.run == "010" else "study.json")
         return batches.experiment(args.run, read_json(cfg), resume=args.resume, minutes=args.minutes,
                                   max_batches=args.max_batches, start=STARTED)
     if args.cmd == "export":

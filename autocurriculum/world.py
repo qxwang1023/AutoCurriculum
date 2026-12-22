@@ -14,15 +14,17 @@ class Transition(NamedTuple):
 
 
 def legal(fuel: int) -> tuple[int, ...]:
-    if fuel < 0:
-        raise ValueError("negative fuel")
+    if type(fuel) is not int or fuel < 0:
+        raise ValueError("fuel must be a nonnegative integer")
     return ACTIONS[min(2, fuel)]
 
 
 def step(state: State, action: int, left: int) -> Transition:
     """Take one step with 'left' ticks including this one. Clip height on impact."""
     h, v, f = state
-    if not (1 <= h <= CEILING and f >= 0 and left >= 1):
+    if type(h) is not int or type(v) is not int or type(left) is not int:
+        raise ValueError("integer height, speed and tick count required")
+    if not (1 <= h <= CEILING and left >= 1):
         raise ValueError("cannot step this state")
     if action not in legal(f) or type(action) is not int:
         raise ValueError("unaffordable or invalid thrust")

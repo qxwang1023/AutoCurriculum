@@ -95,7 +95,7 @@ def summary(values):
 
 def paired(left, right, *, draws=5000):
     """Paired percentile interval from resampled seed indices, with fixed RNG."""
-    if left.keys() != right.keys() or not left:
+    if left.keys() != right.keys() or not left or draws < 1:
         raise ValueError("need the same nonempty seed set")
     seeds = sorted(left)
     diff = [left[s] - right[s] for s in seeds]

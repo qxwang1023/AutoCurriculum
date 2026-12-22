@@ -9,6 +9,7 @@ from autocurriculum.codec import ROOT, read_json, write_json
 from autocurriculum.evaluation import evaluate
 from autocurriculum.pools import build
 from autocurriculum.runtime import Budget, Pause
+from autocurriculum.snapshots import read_raw
 from autocurriculum.student import Student
 from autocurriculum.training import epsilon, train, learning_digest
 from autocurriculum.world import step, HORIZON
@@ -184,7 +185,7 @@ class BatchSafety(unittest.TestCase):
         sealed.write_bytes(b"deliberately inaccessible data")
         self.launch()
         other, _ = train(self.config, build()["train"], "progress", 9)
-        raw = read_json(d/"raw/base-progress-9.json.gz")
+        raw = read_raw(d/"raw/base-progress-9.json.gz")
         self.assertEqual(other["records"], raw["records"])
         self.assertEqual(learning_digest(other), learning_digest(raw))
         with self.assertRaisesRegex(ValueError, "checksum"):

@@ -1,0 +1,63 @@
+{
+  "title": "Registered sensitivity to fuel pooling",
+  "version": 2,
+  "split_seed": 36209,
+  "steps": 40000,
+  "stride": 2000,
+  "seeds": [
+    503,
+    521,
+    541,
+    557,
+    571,
+    587,
+    601,
+    617,
+    631,
+    647,
+    661,
+    677,
+    691,
+    709,
+    727,
+    743
+  ],
+  "methods": [
+    "uniform",
+    "fixed",
+    "rolling",
+    "progress"
+  ],
+  "variants": [
+    "base"
+  ],
+  "student": {
+    "alpha": 0.18,
+    "gamma": 0.97,
+    "epsilon_start": 0.8,
+    "epsilon_end": 0.05,
+    "anneal_fraction": 1,
+    "encoding": "partial"
+  },
+  "teacher": {
+    "window": 24,
+    "warm_each": 24,
+    "promote": 0.75,
+    "retreat": 0.35,
+    "smooth": 0.02,
+    "forget_weight": 0.8,
+    "uniform_mix": 0.1,
+    "preview_mix": 0.2,
+    "deficit_weight": 0.5
+  },
+  "shock": {
+    "at": 20000,
+    "episodes": 256,
+    "stride": 500,
+    "until": 6000
+  },
+  "target": {
+    "rate": 0.8,
+    "consecutive": 3
+  }
+}

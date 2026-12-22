@@ -17,7 +17,8 @@ def digest(path):
 
 
 def sources():
-    paths = ["run.py", "LICENSE", "README.md", "README.zh-CN.md", "CHANGELOG.md", ".gitignore"]
+    paths = ["run.py", "LICENSE", "README.md", "README.zh-CN.md", "CHANGELOG.md", ".gitignore",
+             ".gitattributes", "run.ps1"]
     for name in paths:
         if (ROOT/name).is_file():
             yield ROOT/name

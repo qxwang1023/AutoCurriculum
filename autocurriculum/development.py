@@ -1,6 +1,4 @@
 """Analyze development probes without access to sealed outcomes."""
-from statistics import fmean
-
 from .batches import load_manifest, paths, receipt_for
 from .codec import read_json, write_json
 from .metrics import column_means, evaluate_curve, training_stats, summary, paired

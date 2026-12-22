@@ -40,7 +40,7 @@ def train(config, train_pool, method, seed, variant="base", *, guard=None, sched
     params, shock = config["student"], config["shock"]
     treatment = variant == "shock"
     teacher = make(method, size, config["teacher"]) if schedule is None else None
-    student = Student(params["alpha"], params["gamma"])
+    student = Student(params["alpha"], params["gamma"], params.get("encoding", "width3"))
     policy_rng = stream(seed, "student")
     teacher_rng = stream(seed, "teacher")
     task_rng = [stream(seed, f"start-{i}") for i in range(len(size))]
@@ -125,6 +125,8 @@ def train(config, train_pool, method, seed, variant="base", *, guard=None, sched
         raise ValueError("insufficient steps for controlled recovery")
     raw = dict(method=method, seed=seed, variant=variant, steps=ticks, records=records,
                snapshots=snapshots, decisions=checkpoints, released=released)
+    if student.encoding != "width3":
+        raw["encoding"] = student.encoding
     return raw, teacher_time
 
 

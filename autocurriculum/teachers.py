@@ -155,6 +155,14 @@ class NoReview(Progress):
     review = False
 
 
+class Deficit(Progress):
+    """Give persistent errors weight even in a window with little net change."""
+    statistic = "deficit"
+
+    def score(self, earlier, recent):
+        return super().score(earlier, recent) + self.options.get("deficit_weight", 0.5) * (1 - recent)
+
+
 REGISTRY = {
     "uniform": Teacher,
     "task": UniformTask,
@@ -165,6 +173,7 @@ REGISTRY = {
     "positive": Positive,
     "middle": Middle,
     "no_review": NoReview,
+    "deficit": Deficit,
 }
 
 
