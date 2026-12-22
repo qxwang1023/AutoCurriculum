@@ -46,6 +46,8 @@ def main():
         tab.add_argument("--run", default="009")
         tab.add_argument("--sensitivity", default="010")
         tab.add_argument("--minutes", type=float, default=10)
+        if name == "report":
+            tab.add_argument("--original-only", action="store_true", help="rebuild study 007 alone")
     for task in ("audit", "lock", "score"):
         sub = subs.add_parser(task, help=task + " the registered offline evaluation")
         sub.add_argument("--run", default="009")
@@ -68,7 +70,12 @@ def main():
     folder = batches.run_path(args.run)
     if args.cmd == "report":
         from autocurriculum.report import build_report
-        return build_report(args.run, args.sensitivity, minutes=args.minutes, start=STARTED)
+        build_report(args.run, args.sensitivity, minutes=args.minutes, start=STARTED)
+        if (not args.original_only and (args.run,args.sensitivity)==("009","010") and
+                (ROOT/"runs/041/scores.json").is_file()):
+            from autocurriculum.multi.report import build
+            build("041",minutes=args.minutes,start=STARTED)
+        return
     if args.cmd == "summarize":
         from autocurriculum.tables import make_tables
         return make_tables(args.run, args.sensitivity, minutes=args.minutes, start=STARTED)
@@ -109,7 +116,9 @@ if __name__ == "__main__":
     try:
         main()
     except (KeyboardInterrupt, Pause) as exc:
-        print("Paused.", str(exc) or "Interrupted.", "Re-run with --resume.")
+        needs_flag = sys.argv[1:2]==["experiment"] or sys.argv[1:3]==["multi","train"]
+        hint = "Re-run with --resume." if needs_flag else "Repeat this command to continue."
+        print("Paused.", str(exc) or "Interrupted.", hint)
         sys.exit(130 if isinstance(exc, KeyboardInterrupt) else 0)
     except (ValueError, OSError, KeyError) as exc:
         print(f"Error: {exc}", file=sys.stderr)

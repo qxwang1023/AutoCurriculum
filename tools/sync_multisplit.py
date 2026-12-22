@@ -1,0 +1,133 @@
+"""Generate both public confirmation tables from the same archived report."""
+import os
+for name in ("OMP_NUM_THREADS","MKL_NUM_THREADS","OPENBLAS_NUM_THREADS","NUMEXPR_NUM_THREADS"):
+    os.environ[name] = "1"
+
+import argparse
+from pathlib import Path
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from autocurriculum.codec import ROOT, atomic, read_json
+
+START = "<!-- split-measured-begin -->"
+STOP = "<!-- split-measured-end -->"
+NAMES = {
+    "original":("Uniform · original bins","按桶均匀 · 原分箱"),
+    "uniform":("Uniform · partial","按桶均匀 · 部分共享"),
+    "adaptive":("Adaptive 031","自适应 031"),
+    "static":("No feedback","关闭反馈"),
+    "progress":("Learning progress","学习进展"),
+    "fixed":("Fixed stages","固定课程"),
+    "rolling":("Rolling","滚动升降"),
+}
+
+
+def signed(x,digits):
+    return f"{x:+.{digits}f}".replace("-","−")
+
+
+def interval(r,kind,main):
+    k = "adjusted_" if main else ""
+    d,m = (5,1) if kind=="auc" else (2,100)
+    v,a,b = [signed(r[z]*m,d) for z in ("mean",k+"low",k+"high")]
+    return f"{v} [{a}, {b}]"
+
+
+def render(data,zh=False):
+    def t(en,cn):
+        return cn if zh else en
+    def name(m):
+        return t(*NAMES[m])
+    table,comp = data["table"],data["comparisons"]
+    def win(contrast):
+        return all(comp[contrast][metric]["verdict"]=="gain" for metric in ("auc","end"))
+    if win("uniform-original") and win("adaptive-uniform"):
+        headline=t("Partial fuel sharing improved both learning area and final success. With that representation fixed, teacher 031 improved both again over uniform sampling.",
+                   "部分共享分箱稳定提高了学习曲线面积和末值。在相同分箱下，自适应教师 031 的两项指标又都稳定超过按桶均匀。")
+    elif win("uniform-original"):
+        headline=t("Partial fuel sharing passed both stability tests. Teacher 031 did not establish a stable advantage on both endpoints over uniform.",
+                   "部分共享分箱通过两项稳定性检验。教师 031 相对按桶均匀的两项指标未同时达到标准。")
+    elif win("adaptive-uniform"):
+        headline=t("Teacher 031 improved both endpoints over uniform with the same student. The benefit of partial sharing remains uncertain on at least one endpoint.",
+                   "在相同分箱下，教师 031 的两项指标均稳定超过按桶均匀。部分共享分箱至少有一项收益尚不确定。")
+    else:
+        headline=t("Neither primary comparison established a stable gain for both endpoints.",
+                   "两组主比较都未能同时确立面积和末值的稳定提升。")
+    paragraphs=["**"+headline+"**","",t(
+        "The confirmation study uses 16 new starting partitions with eight paired training seeds each. Each of the seven methods trains 128 students for 40,000 interactions each. Every row except the original reference uses partial sharing. The 355 held-out starts in each split are scored greedily at 21 checkpoints. Training success includes exploration.",
+        "正式验证使用 16 组新起点拆分，每组 8 个配对种子。七种方法各训练 128 名学生，每人 40,000 步。除原分箱对照外，所有方法都用部分共享。每组有 355 个封存起点，在 21 个检查点做贪心试飞。训练内成功率包含探索。"),"",
+        t("|Teacher|Area|End %|B5 %|Worst %|Drop, pp|High %|Train %|",
+          "|教师|面积|末值 %|B5 %|最差桶 %|遗忘百分点|高空 %|训练内 %|"),
+        "|---|---:|---:|---:|---:|---:|---:|---:|"]
+    for m in NAMES:
+        g=table[m]
+        def entry(k,scale=100,d=2,sd=False):
+            val=f"{g[k]['mean']*scale:.{d}f}"
+            if sd:
+                val+=f" ± {g[k]['sd']*scale:.{d}f}"
+            return val
+        paragraphs.append("|"+"|".join([name(m),entry("auc",1,5,True),entry("end",sd=True),
+                                         *[entry(k) for k in ("b5","worst","forget","shift","train_success")]])+"|")
+    best_area,best_end,most_drop=[name(max(table,key=lambda m:table[m][k]["mean"])) for k in ("auc","end","forget")]
+    paragraphs+=["",t(
+        f"The largest area was for **{best_area}**, highest end success for **{best_end}** and largest mean drop for **{most_drop}**. These are descriptive ranks. The ± values are sample standard deviations of split means. Drop averages each bucket's peak-to-end decline. High uses the 415 starts at heights 17–20.",
+        f"面积均值最高的是**{best_area}**，末值最高的是**{best_end}**，平均遗忘最多的是**{most_drop}**。这些排名只描述样本均值。± 后为拆分均值之间的样本标准差。遗忘指各桶从峰值到末值的平均回落。高空使用高度 17 至 20 的 415 个起点。"),"",
+        t("### Prespecified comparisons","### 预先登记的两组比较"),"",
+        t("A stable gain needs a positive lower bound in the adjusted 98.75% interval and at least 12 positive splits. The 20,000 bootstrap draws resample whole partitions. A gain on one endpoint does not establish an overall win.",
+          "稳定提升要求校正后 98.75% 区间的下界严格大于零，且至少 12 组拆分为正。自助法按完整拆分重采样 20,000 次。两项都通过才判断整体胜出。"),"",
+        t("|Difference|Endpoint|Mean and adjusted interval|Positive / tied / negative|Lowest split|Decision|",
+          "|差值|指标|均值及校正区间|正 / 平 / 负|最小差值拆分|判断|"),
+        "|---|---|---:|---:|---|---|"]
+    for pair in ("uniform-original","adaptive-uniform"):
+        label=t("Partial − original","部分共享 − 原分箱") if pair=="uniform-original" else t("Adaptive − uniform","自适应 − 按桶均匀")
+        for k in ("auc","end"):
+            r=comp[pair][k]
+            word={"gain":t("Gain","稳定提升"),"loss":t("Loss","稳定下降"),
+                  "unresolved":t("Unresolved","尚不能区分")}[r["verdict"]]
+            kind=t("Area","面积") if k=="auc" else t("End, pp","末值百分点")
+            val=r["splits"][r["worst"]]
+            lowest=signed(val,5) if k=="auc" else signed(val*100,2)
+            paragraphs.append(f"|{label}|{kind}|{interval(r,k,True)}|{r['positive']} / {r['ties']} / {r['negative']}|{r['worst']} · {lowest}|{word}|")
+    feedback = comp["adaptive-static"]
+    fixed = comp["adaptive-fixed"]
+    a,e=interval(feedback["auc"],"auc",False),interval(feedback["end"],"end",False)
+    fa,fe=interval(fixed["auc"],"auc",False),interval(fixed["end"],"end",False)
+    dose=table["adaptive"]["share"][4]
+    control=table["static"]["share"][4]
+    paragraphs+=["",t(
+        f"**What feedback added.** Against its own feedback-free schedule, 031 changed area by {a} and end success by {e} percentage points. The two schedules allocated {dose:.1%} and {control:.1%} of starts to B5. This comparison combines real-time adaptation and the resulting shift in average practice frequency.",
+        f"**开启反馈的影响。** 031 相对关闭反馈的同一时段安排，面积差为 {a}，末值差为 {e} 个百分点。两组实际分给 B5 的起点占比分别为 {dose:.1%} 和 {control:.1%}。这个对照同时包含实时调整和由此引起的平均练习配比变化。"),"",t(
+        f"**Against fixed stages.** The respective gains were {fa} in area and {fe} percentage points at the endpoint. These two additional contrasts use descriptive 95% intervals.",
+        f"**相对固定课程。** 面积差为 {fa}，末值差为 {fe} 个百分点。以上两组补充比较都给出描述性的 95% 区间。"),""]
+    main=table["adaptive"]
+    b=data["failures"]["adaptive"]
+    if b["cases"]:
+        case=b["cases"][0]
+        key="("+", ".join(map(str,case["start"]))+")"
+        paragraphs.extend([t(
+            f"**One failure mode.** B5 accounts for {b['buckets'][4]} of 031's {b['count']} held-out endpoint misses. The most frequent failed start, `{key}`, failed on {case['misses']} of its {case['trials']} appearances. The higher-start score was {main['shift']['mean']:.2%}. A triple can appear on multiple partitions or along a training path.",
+            f"**失败案例。** 031 的 {b['count']} 次封存末值失败中，{b['buckets'][4]} 次发生在 B5。失败次数最多的起点 `{key}` 出现 {case['trials']} 次，其中 {case['misses']} 次失败。高空起步成功率为 {main['shift']['mean']:.2%}。同一起点可能跨拆分重复出现，也可能在训练飞行途中经过。"),""])
+    return "\n".join(paragraphs).strip()
+
+
+def sync(write=False):
+    data=read_json(ROOT/"report/multisplit.json")
+    for filename,zh in (("README.md",False),("README.zh-CN.md",True)):
+        path=ROOT/filename
+        text=path.read_text(encoding="utf-8")
+        if text.count(START)!=1 or text.count(STOP)!=1:
+            raise ValueError("cross-partition markers missing")
+        left,tail=text.split(START)
+        _,right=tail.split(STOP)
+        new=left+START+"\n"+render(data,zh)+"\n"+STOP+right
+        if new!=text:
+            if not write:
+                raise ValueError("outdated split results in "+filename)
+            atomic(path,new.encode("utf-8"))
+        print(filename,"checked against multisplit.json")
+
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--write",action="store_true")
+    sync(p.parse_args().write)

@@ -110,6 +110,12 @@ class ClosedStudy(unittest.TestCase):
                 self.assertEqual(payload["comparisons"],data["comparisons"])
                 self.assertEqual(payload["hashes"]["lock"],digest)
                 self.assertEqual(len(payload["exports"]),6)
+                html=(root/"report/multisplit.html").read_text(encoding="utf-8")
+                self.assertIn('type="application/json"',html)
+                self.assertNotIn("@@",html)
+                self.assertNotIn('src="http',html)
+                self.assertIn('id="A-shell"',html)
+                self.assertIn('id="B-shell"',html)
                 for filename,h in payload["exports"].items():
                     self.assertEqual(hash_file(root/"report"/filename),h)
                 self.assertEqual(calls.call_count,14)

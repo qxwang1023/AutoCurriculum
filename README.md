@@ -1,14 +1,77 @@
 # AutoCurriculum
 
-[简体中文](README.zh-CN.md) · [Interactive report](report/index.html?lang=en) · [Paired results](report/paired.csv) · [Registered protocol](docs/protocol.md)
+[简体中文](README.zh-CN.md) · [Paired flight lab](report/multisplit.html?lang=en) · [Split effects](report/split_effects.csv) · [Registration](docs/multisplit-protocol.md) · [Study 007](report/index.html?lang=en)
 
 Can a teacher that watches a student's training outcomes choose better landing problems than a uniform sampler or a fixed sequence, given the same number of interactions?
 
-**The progress teacher learned faster than the fixed sequence. It did not beat uniform sampling.** Use bucket-uniform sampling for fast learning in this benchmark. Keep the fixed schedule when a simple staged course is the priority. The end scores of progress and either baseline cannot be distinguished confidently.
+## Independent starting partitions
+
+<!-- split-measured-begin -->
+**Partial fuel sharing improved both learning area and final success. With that representation fixed, teacher 031 improved both again over uniform sampling.**
+
+The confirmation study uses 16 new starting partitions with eight paired training seeds each. Each of the seven methods trains 128 students for 40,000 interactions each. Every row except the original reference uses partial sharing. The 355 held-out starts in each split are scored greedily at 21 checkpoints. Training success includes exploration.
+
+|Teacher|Area|End %|B5 %|Worst %|Drop, pp|High %|Train %|
+|---|---:|---:|---:|---:|---:|---:|---:|
+|Uniform · original bins|0.85839 ± 0.01059|96.09 ± 1.17|83.48|83.46|0.36|77.11|48.92|
+|Uniform · partial|0.92539 ± 0.00916|97.47 ± 1.24|87.41|87.41|0.52|78.80|50.36|
+|Adaptive 031|0.93198 ± 0.00938|98.29 ± 0.97|91.52|91.48|0.36|80.08|46.66|
+|No feedback|0.92736 ± 0.00956|97.73 ± 1.08|88.71|88.71|0.46|78.93|49.57|
+|Learning progress|0.92129 ± 0.00994|97.40 ± 1.21|87.01|87.01|0.48|78.51|50.39|
+|Fixed stages|0.81461 ± 0.01091|96.93 ± 1.20|84.78|84.78|0.29|80.08|49.15|
+|Rolling|0.79724 ± 0.00907|97.28 ± 0.88|86.54|86.54|0.43|81.71|51.35|
+
+The largest area was for **Adaptive 031**, highest end success for **Adaptive 031** and largest mean drop for **Uniform · partial**. These are descriptive ranks. The ± values are sample standard deviations of split means. Drop averages each bucket's peak-to-end decline. High uses the 415 starts at heights 17–20.
+
+### Prespecified comparisons
+
+A stable gain needs a positive lower bound in the adjusted 98.75% interval and at least 12 positive splits. The 20,000 bootstrap draws resample whole partitions. A gain on one endpoint does not establish an overall win.
+
+|Difference|Endpoint|Mean and adjusted interval|Positive / tied / negative|Lowest split|Decision|
+|---|---|---:|---:|---|---|
+|Partial − original|Area|+0.06701 [+0.06095, +0.07280]|16 / 0 / 0|S05 · +0.04882|Gain|
+|Partial − original|End, pp|+1.39 [+0.86, +1.98]|16 / 0 / 0|S05 · +0.13|Gain|
+|Adaptive − uniform|Area|+0.00659 [+0.00381, +0.00957]|16 / 0 / 0|S02 · +0.00026|Gain|
+|Adaptive − uniform|End, pp|+0.81 [+0.40, +1.31]|15 / 0 / 1|S08 · −0.31|Gain|
+
+**What feedback added.** Against its own feedback-free schedule, 031 changed area by +0.00462 [+0.00219, +0.00686] and end success by +0.55 [+0.27, +0.85] percentage points. The two schedules allocated 41.3% and 25.5% of starts to B5. This comparison combines real-time adaptation and the resulting shift in average practice frequency.
+
+**Against fixed stages.** The respective gains were +0.11738 [+0.11363, +0.12116] in area and +1.36 [+1.01, +1.74] percentage points at the endpoint. These two additional contrasts use descriptive 95% intervals.
+
+**One failure mode.** B5 accounts for 380 of 031's 386 held-out endpoint misses. The most frequent failed start, `(14, -4, 8)`, failed on 39 of its 40 appearances. The higher-start score was 80.08%. A triple can appear on multiple partitions or along a training path.
+<!-- split-measured-end -->
+
+[![Replay two archived policies under the same launch conditions](docs/pair-en.png)](report/multisplit.html?lang=en)
+
+Open [the paired lab](report/multisplit.html?lang=en) locally. Switch either teacher, drag the checkpoint control or step through individual commands. The two students face the same held-out start. The sidebar explains separate **training** draws. Try a [successful case](report/multisplit.html?lang=en&example=gain) and a [counterexample](report/multisplit.html?lang=en&example=miss). The examples were chosen after scoring and do not determine the estimates.
+
+The [split plots](report/multisplit.html?lang=en#splits) link each partition to its eight training pairs. Use the [practice heatmap](report/multisplit.html?lang=en#learning) to inspect an individual bucket and time window. The [teacher selection](report/multisplit.html?lang=en#selection) lists all 18 adaptive designs, including regressions. Four development splits, four selection splits and 16 confirmation splits have separate roles. All partitions share one finite population of possible starts.
+
+### Running and verifying
+
+Python 3.10 or newer with its standard library is enough. From the full checkout run the following commands. Windows users can substitute `.\run.cmd` for `python run.py`.
+
+```sh
+python run.py demo
+python run.py smoke
+python run.py multi report --run 041
+python tools/verify_multisplit.py
+python tools/sync_multisplit.py
+```
+
+The [reproduction guide](docs/multisplit-records.md) covers new training, recovery, schedule replay and archive verification. [Per-student outcomes](report/split_students.csv), [checkpoint counts](report/split_checkpoints.csv), [partition means](report/split_means.csv), [bucket effects](report/split_buckets.csv) and [design results](report/split_design.csv) can be inspected without a browser.
+
+### What 031 sees
+
+For each bucket, [teacher 031](configs/design/031.json) uses up to 64 completed training flights. With `w` wins in `n` flights, its smoothed success estimate is `p = (w + 8) / (n + 16)`. Its weight is `prior × exp(8 × (0.5 − p))`. Priors are equal until step 8,000. After that B5 has prior 1.5 and each other bucket has prior 1. The sampling probability is `0.02 + 0.90 × weight / sum(weights)`. All methods keep the same reward, step budget, student exploration and learning rates. The teacher sees no Q values, evaluation outcomes or solver advice.
+
+## Earlier single-partition study · 007
+
+The original progress teacher learned faster than fixed stages, but failed to establish an advantage over uniform sampling. The results below use the original partition and study protocol. They remain separate from the new confirmation study.
 
 [![A real checkpoint flight at step five, with telemetry, lesson history and early and late policies](docs/flight-en.png)](report/index.html?lang=en)
 
-## Open the lab
+### Original lab
 
 Download the project and open [report/index.html](report/index.html) locally. The page includes its scripts, data and vector graphics. Switch to English with the **EN** button. There is no server or external font. Playback starts once unless reduced motion is enabled.
 
@@ -26,7 +89,7 @@ The demo trains for 2,400 steps. From height 4, velocity −1 and fuel 9, it app
 
 Try the [low-fuel replay](report/index.html?lang=en&task=low&teacher=progress&seed=503&step=6000). The same student lands at training step 2,000, crashes at 6,000 and lands again at 40,000. Use the checkpoint slider or the early and late buttons. The flight controls move through individual actions. Focus the scene for Space and the arrow keys. The recorded lesson includes exploration. The checkpoint replay uses the saved greedy policy. The reason panel reconstructs the last completed draw of that exact training start before the selected checkpoint.
 
-## What the measurements show
+### Original measurements
 
 <!-- measured-begin -->
 Each of 16 paired seeds trained a separate student per teacher for 40,000 interactions. Training includes exploratory actions. The other columns use 355 held-out starts and equal bucket weights. Values after ± are sample standard deviations across seeds.

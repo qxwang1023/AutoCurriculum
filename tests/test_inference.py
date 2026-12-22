@@ -4,6 +4,18 @@ from autocurriculum.multi.inference import complete_roster,effect,resamples
 
 
 class SplitInference(unittest.TestCase):
+    def test_influence_and_rescued_orientation(self):
+        from collections import Counter
+        from autocurriculum.multi.diagnostics import leave_one_out, changes
+        result=leave_one_out({"a":.03,"b":.04,"c":-.01})
+        self.assertEqual(result["omit_for_low"],"b")
+        self.assertAlmostEqual(result["high"],.035)
+        self.assertAlmostEqual(result["low"],.01)
+        freq=changes(Counter({"11":15,"10":3,"01":1,"00":1}))
+        self.assertAlmostEqual(freq["rate"],.1)
+        self.assertEqual(freq["rescued"],3)
+        self.assertEqual(freq["lost"],1)
+
     def test_exact_ties_after_averaging_two_different_proportions(self):
         from autocurriculum.multi.tables import exact_scores
         from autocurriculum.multi.inference import delta

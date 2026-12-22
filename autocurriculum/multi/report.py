@@ -5,11 +5,14 @@ from tempfile import TemporaryDirectory
 from ..codec import ROOT, atomic, canonical, hash_bytes, hash_file, read_json
 from ..runtime import Budget, exclusive, working_set_peak
 from .design import study
+from .diagnostics import supplementary
 from .evidence import design_rows, validation_rows
 from .exports import tables, csv_bytes
+from .failure import diagnose
 from .inference import analyze
 from .seal import checked_lock
 from .tables import collect
+from .view import page
 
 
 def reconstruct(number,root,timer):
@@ -17,6 +20,8 @@ def reconstruct(number,root,timer):
     reg,_ = study(root)
     rows,failures,replay,checked = collect(root,folder,cfg,meta,assignment,digest,timer)
     results = analyze(rows,cfg,reg["confirmation"],timer.between)
+    sensitivity = supplementary(root,folder,cfg,assignment,digest,rows,results,timer)
+    case = diagnose(root,folder,cfg,meta,assignment,digest,failures,timer)
     design = design_rows(reg,root,timer.between)
     validation = validation_rows(reg,root)
     choice = read_json(folder/"decision.json")
@@ -24,7 +29,7 @@ def reconstruct(number,root,timer):
     hashes = dict(lock=digest,scores=hash_file(folder/"scores.json"),
                   identity=meta["identity"],assignment=meta["assignment"],protocol=assignment["protocol"])
     payload = dict(config=cfg,analysis=reg["confirmation"],counts=assignment["counts"],
-                   hashes=hashes,checked=checked,failures=failures,**results,
+                   hashes=hashes,checked=checked,failures=failures,failure_case=case,**results,**sensitivity,
                    development=design,validation=validation,choice=choice,selection=selection)
     return payload,rows,replay
 
@@ -49,7 +54,10 @@ def build(number,minutes=20,*,root=ROOT,start=None):
                                        payload["validation"]).items():
                 write(name+".csv",csv_bytes(records))
             payload["exports"] = checksums.copy()
+            if payload["failure_case"]:
+                write("split_failure.json",canonical(payload["failure_case"])+b"\n")
             write("multisplit.json",canonical(payload)+b"\n")
+            write("multisplit.html",page(ROOT,payload,replay,stage))
             timer.between()
             for name in names:
                 if hash_file(stage/name)!=checksums[name]:

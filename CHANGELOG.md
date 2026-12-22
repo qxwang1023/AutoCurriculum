@@ -1,5 +1,9 @@
 # Change log
 
+## 011 · Held-out confirmation across 16 partitions
+
+Locked 896 complete training histories before scoring, then saved the [score index](runs/041/scores.json) for all 128 paired seeds per method. Partial sharing improved both primary measures under uniform sampling. Teacher 031 improved both again with that representation held fixed. S08 had a lower final mean for 031. The [bilingual report](report/multisplit.html) shows both favorable and contrary flights, the 18 candidates and each split. Added an independent count-based verifier for the tables, selections, uncertainty intervals and replay evidence. The [007 report](report/index.html) stays available.
+
 ## 010 · Independent validation and confirmation plan
 
 Ran the three finalists, their matched controls and bucket-uniform training on 24 new validation pairs. The [frozen decision](runs/041/decision.json) selects 031. The [preflight record](runs/041/preflight.json) fixes seven methods, the 128 confirmation pairs, the analysis, illustrative replay ranks and source fingerprints before confirmation training.

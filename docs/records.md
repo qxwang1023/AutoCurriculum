@@ -1,6 +1,8 @@
-# Reproducing the measurements
+# Reproducing the single-partition measurements
 
 [English guide](../README.md) · [中文使用说明](../README.zh-CN.md) · [Study design](protocol.md) · [Recorded outcomes](../report/summary.json)
+
+This page covers the first study through 007 and runs 001–012. The [independent partition guide](multisplit-records.md) covers the additional runs. The two studies use separate training and score archives.
 
 Python 3.10 or later and its standard library are enough. Run commands at the project root. On Windows the prefix `python run.py` can be replaced with `.\run.cmd`. No network request, download or local server is needed. The data describe a synthetic classroom with discrete physics. There are no real flight logs.
 
@@ -13,7 +15,7 @@ python -m unittest discover -v
 python run.py experiment --minutes 20 --resume
 python run.py audit --run 009
 python run.py audit --run 010
-python run.py report
+python run.py report --original-only
 python tools/verify.py
 ```
 

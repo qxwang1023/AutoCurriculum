@@ -1,0 +1,314 @@
+"use strict";
+/* Optional local browser tests. No server or network is required. */
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+const {pathToFileURL}=require("node:url");
+const root=path.resolve(__dirname,"..");
+const folder=path.join(root,"report");
+const url=pathToFileURL(path.join(folder,"multisplit.html")).href;
+const dir=path.join(root,".work","browser");
+const snap=process.argv.includes("--screenshots");
+const guide=process.argv.includes("--guide-images");
+const edge=process.argv.includes("--edge");
+if(process.argv.includes("--help")){
+  console.log("node tools/check_multisplit.js [--screenshots] [--edge] [--guide-images]");
+  process.exit(0);
+}
+fs.mkdirSync(dir,{recursive:true});
+for(const name of ["TEMP","TMP","TMPDIR"])process.env[name]=dir;
+for(const k of ["OMP_NUM_THREADS","MKL_NUM_THREADS","OPENBLAS_NUM_THREADS","NUMEXPR_NUM_THREADS","UV_THREADPOOL_SIZE"])
+  process.env[k]="1";
+const {chromium}=require("playwright");
+const exe=process.env.AC_BROWSER || (process.platform==="win32" ?
+  (edge ? path.join(process.env["ProgramFiles(x86)"],"Microsoft","Edge","Application","msedge.exe") :
+    path.join(process.env.ProgramFiles,"Google","Chrome","Application","chrome.exe")) : undefined);
+const flags=["--disable-gpu","--disable-background-networking","--disable-extensions","--no-first-run",
+  "--no-default-browser-check","--disable-logging","--no-pings","--disable-breakpad","--num-raster-threads=1",
+  "--renderer-process-limit=1","--js-flags=--single-threaded","--disk-cache-size=1048576",
+  "--disable-features=OptimizationHints,MediaRouter,Translate"];
+const frames=async page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))));
+const click=(page,selector)=>page.locator(selector).first().click();
+const setRange=async(page,id,n)=>page.locator(id).evaluate((e,n)=>{
+  e.value=n;e.dispatchEvent(new Event("input",{bubbles:true}));
+},n);
+const select=(page,id,z)=>page.locator(id).selectOption(String(z));
+const value=(page,id)=>page.locator(id).first().inputValue();
+async function validNumbers(page){
+  assert.doesNotMatch(await page.locator("body").innerText(),/NaN|undefined|Infinity/);
+  const probabilities=await page.evaluate(()=>[ui.left,ui.right].map(m=>{
+    const rec=D.replay[ui.split].seeds[ui.seed][m].lessons[ui.cp];
+    return rec ? (rec[5]*100).toFixed(1)+"%" : null;
+  }));
+  for(const [i,p] of probabilities.entries()){
+    const text=await page.locator("#reason"+i+" small").textContent();
+    if(p)assert.ok(text.endsWith(p),text+" expected "+p);
+    else assert.doesNotMatch(text,/%/);
+  }
+}
+const capture=(page,file)=>page.screenshot({path:path.join(dir,"split-"+file+".png"),animations:"disabled"});
+const move=async(page,id)=>{await page.locator("#"+id).evaluate(e=>e.scrollIntoView({block:"start",behavior:"instant"}));await frames(page);};
+
+async function flight(page){
+  await page.goto(url,{waitUntil:"load"});
+  assert.equal(await page.evaluate(()=>typeof DecompressionStream),"function");
+  await page.waitForFunction(()=>ui.playing&&ui.frame>=1);
+  await click(page,"#play");
+  await validNumbers(page);
+  const step=await page.evaluate(()=>ui.frame);
+  await page.waitForTimeout(870);
+  assert.equal(await page.evaluate(()=>ui.frame),step);
+  await click(page,"#prev");
+  assert.equal(await page.evaluate(()=>ui.frame),step-1);
+  await click(page,"#next");
+  assert.equal(await page.evaluate(()=>ui.frame),step);
+  assert.equal(await value(page,"#lane0 .method"),"uniform");
+  assert.equal(await value(page,"#lane1 .method"),"adaptive");
+  await select(page,"#rate","2");
+  await click(page,"#repeat");
+  await page.waitForFunction(()=>!ui.playing && ui.frame===track.end);
+  assert.notEqual(await page.locator("#lane0 .result").textContent(),"软着陆");
+  assert.equal(await page.locator("#lane1 .result").textContent(),"软着陆");
+  await page.locator("#viewport").press("Home");
+  assert.equal(await page.evaluate(()=>ui.frame),0);
+  await page.locator("#viewport").press("ArrowRight");
+  assert.equal(await page.evaluate(()=>ui.frame),1);
+  await page.locator("#viewport").press("End");
+  assert.equal(await page.evaluate(()=>ui.frame===track.end),true);
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await click(page,'[data-case="miss"]');
+  await page.locator("#viewport").press("End");
+  const [a,b]=await page.locator(".result").allTextContents();
+  assert.equal(a,"软着陆");assert.notEqual(b,"软着陆");
+  for(const name of ["fuel","signal","gain"]){
+    await click(page,'[data-case="'+name+'"]');
+    assert.equal(await page.evaluate(()=>ui.playing),false);
+    await page.locator("#viewport").press("End");
+    assert.equal(await page.locator("#lane1 .result").textContent(),"软着陆");
+    assert.notEqual(await page.locator("#lane0 .result").textContent(),"软着陆");
+  }
+  const getBurn=()=>page.locator("#burns [data-lane='1']").allTextContents().then(v=>v.join(""));
+  const late=await getBurn();
+  await setRange(page,"#checkpoint",0);
+  assert.notEqual(await getBurn(),late);
+  assert.match(await page.locator("#reason1").innerText(),/尚未训练/);
+  await validNumbers(page);
+  for(const name of ["fixed","rolling","progress","static","original","adaptive"]){
+    await select(page,"#lane1 .method",name);
+    assert.equal(await value(page,"#lane1 .method"),name);
+    await setRange(page,"#checkpoint",7);
+    assert.match(await page.locator("#reason1").innerText(),/训练起点/);
+    await validNumbers(page);
+    assert.equal(await getBurn(),await page.evaluate(()=>D.replay[ui.split].seeds[ui.seed][ui.right].actions[7][ui.task]));
+  }
+  await click(page,"#lane1 .method");
+  await page.keyboard.press("Escape");
+  await select(page,"#splitID","S16");
+  await select(page,"#launch","4");
+  const chosen=await page.evaluate(()=>cfg.splits.S16[7]);
+  await select(page,"#seedID",chosen);
+  await click(page,'[data-at="10"]');
+  await click(page,'[data-lane="0"][data-frame="1"]');
+  assert.equal(await page.evaluate(()=>ui.frame),1);
+  assert.deepEqual(await page.evaluate(()=>[ui.split,ui.seed,ui.cp,ui.task]),["S16",String(chosen),10,4]);
+  const matches=await page.evaluate(()=>{
+    const txt=s=>document.querySelector(s).textContent;
+    for(let i=0;i<2;i++){
+      const f=track.paths[i][1];
+      for(const [selector,expected] of [[".altitude",f.h],[".v",sign(f.v,0)],[".fuel",f.f],[".cmd",f.a]]){
+        if(txt("#lane"+i+" "+selector)!==String(expected))return false;
+      }
+    }
+    return true;
+  });
+  assert.ok(matches);
+  console.log("Synchronized replay, all seven teachers, timing, keyboard, fuel, speed and frame controls passed.");
+}
+
+async function plots(page){
+  for(const name of ["uniform-original","adaptive-static","adaptive-uniform"]){
+    await click(page,`[data-compare="${name}"]`);
+    assert.equal(await value(page,"#contrast"),name);
+    assert.equal(await page.locator(".bar-btn").count(),32);
+    assert.equal(await page.locator('[data-split="S16"]').count(),2);
+    assert.equal(await page.locator("#primaryCharts .verdict").count(),2);
+    const interval=(await page.locator(".interval").first().textContent());
+    assert.ok(interval.includes(name.endsWith("static")?"95%":"98.75%"));
+  }
+  await select(page,"#contrast","adaptive-fixed");
+  await click(page,'[data-split="S06"][data-metric="end"]');
+  assert.equal(await value(page,"#splitID"),"S06");
+  assert.equal(await page.locator("#pairs button").count(),8);
+  await click(page,"#worst");
+  assert.equal(await value(page,"#splitID"),await page.evaluate(()=>D.comparisons[ui.comparison].end.worst));
+  await click(page,'[data-compare="uniform-original"]');
+  await click(page,"#supplement summary");
+  assert.match(await page.locator("#priorCase").innerText(),/007/);
+  assert.equal(await page.locator("#changes tbody tr").count(),5);
+  await select(page,"#contrast","adaptive-fixed");
+  await click(page,"#pairs button:nth-child(2)");
+  assert.equal(await value(page,"#lane0 .method"),"fixed");
+  assert.equal(await value(page,"#lane1 .method"),"adaptive");
+  await select(page,"#scope","S03");
+  assert.equal(await page.locator("#methods tbody tr").count(),7);
+  assert.ok(!(await page.locator("#methods").innerText()).includes("±"));
+  await select(page,"#scope","all");
+  assert.ok((await page.locator("#methods").innerText()).includes("±"));
+  await click(page,".totals summary");
+  assert.equal(await page.locator("#resources tbody tr").count(),7);
+  const paths=await page.locator("#curve path[fill=none]").count();
+  await click(page,'[data-series="progress"]');
+  assert.equal(await page.locator("#curve path[fill=none]").count(),paths+1);
+  await setRange(page,"#probe",12);
+  assert.match(await page.locator("#probeAt").textContent(),/24,000/);
+  await select(page,"#heatMethod","fixed");
+  await validNumbers(page);
+  assert.equal(await page.locator("#heatmap button").count(),100);
+  await click(page,'[data-col="5"][data-row="1"]');
+  assert.equal(await value(page,"#bucket"),"1");
+  assert.equal(await value(page,"#probe"),"6");
+  await click(page,'[data-bucket="4"]');
+  assert.equal(await value(page,"#bucket"),"4");
+  await click(page,"#allDesign summary");
+  assert.equal(await page.locator("#designTable tbody tr").count(),18);
+  assert.equal(await page.locator(".chosen").count(),1);
+  await click(page,"#language");
+  assert.equal(await page.locator("html").getAttribute("lang"),"en");
+  assert.equal(await value(page,"#scope"),"all");
+  assert.equal(await value(page,"#probe"),"6");
+  assert.match(await page.locator("#policyHeading").innerText(),/031/);
+  console.log("Paired charts, seed links, method scope, heatmap, legends, all designs and language switch passed.");
+}
+
+async function downloads(page){
+  const links=await page.locator("#downloads a").evaluateAll(els=>els.map(el=>el.getAttribute("href")));
+  assert.equal(links.length,6);
+  for(const key of ["#exportFlight",...links,"#exportAll"]){
+    await click(page,"#downloads summary");
+    const event=page.waitForEvent("download");
+    await click(page,key.startsWith("#")?key:`#downloads a[href="${key}"]`);
+    const dl=await event;
+    const chunks=[];
+    for await (const block of await dl.createReadStream())chunks.push(block);
+    const buf=Buffer.concat(chunks);
+    if(key==="#exportAll"){
+      const doc=JSON.parse(buf.toString());
+      assert.equal(Object.keys(doc.replay).length,16);
+      assert.equal(doc.table.adaptive.n,128);
+    }else if(key==="#exportFlight"){
+      const lines=buf.toString().trim().split(/\r?\n/);
+      assert.ok(lines[0].includes("flight_step"));
+      assert.equal(lines.length,await page.evaluate(()=>1+track.paths[0].length+track.paths[1].length));
+    }else{
+      assert.equal(dl.suggestedFilename(),key);
+      assert.ok(fs.readFileSync(path.join(folder,key)).equals(buf),"download differs "+key);
+    }
+    await dl.delete();
+  }
+  console.log("Eight downloads verified, including exact copies of all six CSV tables.");
+}
+
+async function layouts(page){
+  await page.emulateMedia({reducedMotion:"reduce"});
+  const sizes=[[320,710],[360,800],[390,844],[540,800],[610,860],[720,920],[768,1024],
+               [875,795],[876,795],[960,730],[1024,768],[1190,740],[1366,768],[1440,900]];
+  const problems=[];
+  for(const lang of ["zh-CN","en"]){
+    await page.goto(url+"?lang="+lang,{waitUntil:"load"});
+    await page.waitForFunction(()=>typeof ui!=="undefined" && track.paths.length===2);
+    await click(page,"#allDesign summary");
+    await validNumbers(page);
+    await move(page,"flight");
+    for (const [width,height] of sizes){
+      await page.setViewportSize({width,height});
+      await frames(page);
+      const issues=await page.evaluate(()=>{
+        const bad=[];
+        const rect=sel=>document.querySelector(sel).getBoundingClientRect();
+        if(document.documentElement.scrollWidth>innerWidth+1)bad.push("page overflow");
+        const planet=rect(".planet circle:nth-child(2)");
+        if(planet.bottom>rect(".scale span:last-child").top || planet.top<rect("#scene").top)bad.push("planet cropped");
+        for(const selector of [".mast-inner",".nav",".scenario-options",".lane-top",".dual-bar",".transport-buttons",".pair-controls",
+          ".reason",".presets",".section-head",".effect-score",".split-info","#pairs",".legend",".finalist",".short-table",".compare-links"]){
+          for(const el of document.querySelectorAll(selector)){
+            if(el.scrollWidth>el.clientWidth+2)bad.push(selector+" overflow");
+          }
+        }
+        for(const i of [0,1]){
+          const lane="#lane"+i;
+          const ship=rect(lane+" .ship");
+          if(ship.top<rect(lane+" .lane-top").bottom-2)bad.push("lander near label");
+          const data=rect(lane+" .lane-data");
+          if(i===0 && ship.left<data.right-1 || i===1 && ship.right>data.left+1)bad.push("instrument overlap");
+          if(ship.bottom>rect(lane+" .deck").bottom)bad.push("ship below surface");
+        }
+        if(rect(".matrix button").width<26)bad.push("missing heatmap");
+        if(rect("#curve svg").width>rect(".learning-sheet").width)bad.push("chart too wide");
+        if(document.querySelector("#lane1 .result").textContent!==(ui.en?"Ready":"待起飞"))bad.push("motion preference");
+        return bad;
+      });
+      if(issues.length)problems.push([lang,width,...issues]);
+      if(snap && [360,390,876,1024,1366].includes(width))await capture(page,lang+"-"+width);
+    }
+    if(snap||guide){
+      await page.setViewportSize({width:1366,height:860});
+      await frames(page);
+      await page.evaluate(()=>jump(Math.min(3,track.end-1)));
+      await page.mouse.move(0,0);
+      await move(page,"flight");
+      if(snap)await capture(page,lang+"-pair");
+      if(guide){
+        const bottom=await page.locator("#presets").evaluate(e=>Math.ceil(e.getBoundingClientRect().bottom+10));
+        await page.screenshot({path:path.join(root,"docs","pair-"+lang+".png"),clip:{x:0,y:0,width:1366,height:bottom},animations:"disabled"});
+      }
+      if(snap){
+        for(const section of ["splits","learning","selection"]){
+          await move(page,section);await capture(page,lang+"-"+section);
+        }
+        await page.setViewportSize({width:390,height:844});
+        await move(page,"splits");await capture(page,lang+"-small-results");
+      }
+    }
+  }
+  assert.deepEqual(problems,[],"responsive layout errors "+JSON.stringify(problems));
+  console.log("Two languages at",sizes.length,"viewport sizes and reduced motion passed.");
+}
+
+async function deepLinks(page){
+  await page.setViewportSize({width:1280,height:800});
+  await page.goto(url+"?lang=en&split=S08&task=7&step=8000&right=progress&left=rolling&contrast=uniform-original#splits",{waitUntil:"load"});
+  await page.waitForFunction(()=>document.querySelector("#splits h2").getBoundingClientRect().bottom<innerHeight);
+  assert.equal(await value(page,"#checkpoint"),"4");
+  assert.equal(await value(page,"#splitID"),"S08");
+  assert.equal(await value(page,"#launch"),"7");
+  assert.equal(await value(page,"#contrast"),"uniform-original");
+  assert.equal(await value(page,"#lane0 .method"),"rolling");
+  assert.equal(await value(page,"#lane1 .method"),"progress");
+  assert.equal(await page.evaluate(()=>ui.playing),false);
+  await page.goto(url+"?step=-5&split=oops&seed=bad&task=99&left=missing",{waitUntil:"load"});
+  assert.equal(await page.locator(".method").count(),2);
+  assert.equal(await page.evaluate(()=>ui.cp>=0 && ui.cp<=20 && track.paths.length===2),true);
+  console.log("Direct links and invalid parameter fallback passed.");
+}
+
+(async()=>{
+  const browser=await chromium.launch({headless:true,executablePath:exe,args:flags});
+  const errors=[];
+  try{
+    console.log(edge?"Edge":"Chrome",browser.version(),"| synthetic, file-only | CPU");
+    const context=await browser.newContext({offline:true,serviceWorkers:"block",locale:"zh-CN",acceptDownloads:true,
+      reducedMotion:"no-preference",viewport:{width:1366,height:768},deviceScaleFactor:1});
+    const page=await context.newPage();
+    page.setDefaultTimeout(16000);
+    page.on("pageerror",e=>{errors.push(e.message);console.error(e.message);});
+    page.on("request",r=>{if(/^https?:/i.test(r.url()))errors.push("external request");});
+    page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
+    if(!process.argv.includes("--layout-only")){
+      await flight(page);await plots(page);await downloads(page);
+    }
+    await layouts(page);await deepLinks(page);
+    assert.deepEqual(errors,[]);
+    await context.close();
+    console.log("No network requests or page errors.");
+  }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

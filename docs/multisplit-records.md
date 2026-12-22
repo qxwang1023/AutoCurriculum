@@ -69,3 +69,38 @@ python run.py multi replay --run 017 --file exports/lesson-017.json
 The raw `batches/*.bin.gz` format is defined by [the lossless codec](../autocurriculum/multi/storage.py). Use `load_run` and `load_batch` to read a verified record. Full snapshots are retained for the pilot and S. D and V retain the learning history, Q digests, pre-flight decisions and development bit vectors. A last episode may stop at the step budget. Its actions count toward the 40,000 transitions. Its missing outcome does not count toward completed training success or mean episode length.
 
 Uncertainty is across partition means. A 95% interval is descriptive. The decision on each primary endpoint uses the 98.75% interval and sign threshold. The same flight can occur in multiple partitions and an evaluation start can have appeared as an intermediate training state. These results apply to the finite grid and the specified Q-learning student.
+
+## Output dictionary
+
+Open [the two-flight viewer](../report/multisplit.html) directly. The default language is Chinese. Use the EN button or the [English entry](../report/multisplit.html?lang=en). The page embeds all eight illustrative paths per student at all 21 checkpoints. Choosing a column in the split plot shows the eight paired seeds. Selecting a seed loads one of its eight preset examples. If a start with different outcomes is available in that subset, the viewer selects the first such start. Aggregate statistics cover all 355 rather than these illustrative choices.
+
+|File|One record per|Contents|
+|---|---|---|
+|[Students](../report/split_students.csv)|Method, split, student seed|Endpoint and area, shift, training record counts, timing, B1–B5 rates|
+|[Checkpoints](../report/split_checkpoints.csv)|Student and step|Bucket and macro rates, drop and training starts in the preceding interval|
+|[Means](../report/split_means.csv)|Method and split|Mean of the eight paired training seeds|
+|[Paired effects](../report/split_effects.csv)|Comparison and metric|All 16 split differences, uncertainty and the four primary decisions|
+|[Bucket effects](../report/split_buckets.csv)|Comparison, metric and bucket|Unadjusted within-bucket area or endpoint differences|
+|[Design and selection](../report/split_design.csv)|Phase and teacher|Development probes, prior choices, parent and changed factor|
+|[Aggregate evidence](../report/multisplit.json)|Study|Full precision summaries, clocks, decisions, failure counts and provenance|
+|[Retrospective case](../report/split_failure.json)|Most frequent adaptive miss|Saved actions, reachable thrusts, training visits and the last Q row at that start|
+
+Rates in the tables use fractions. `auc` is normalized to a unit interval. `end` and `shift` are equal-bucket means. `worst` takes each student's lowest endpoint bucket before averaging. `forget` averages five separate peak-to-end drops. `peak_drop` instead tracks the macro curve. `reached` is the third checkpoint in the first consecutive run at or above 80%. A missing time stays blank. `restricted_steps` charges the full budget to those students. `train_success` uses only completed exploratory flights. `interval_draws_B1` through `interval_draws_B5` count starts in the preceding half-open window and are zero at step zero. Timing columns ending in `_s` are wall seconds, including any local scheduling delay. Training time includes the teacher.
+
+In the paired tables each difference is the first method minus the second. Positive values for elapsed time or forgetting mean a larger cost. `low` and `high` are descriptive 95% limits. Adjusted limits apply only to the four registered tests. The outcome vectors, terminal actions and the original pre-flight teacher evidence are stored in the run folder. [Extra descriptive checks](multisplit-checks.md) cover omitted splits, same-start changes and a failure seen in 007.
+
+## Independent checks
+
+The most frequent failure analysis is retrospective. At each recorded step it asks which affordable commands could still end in a soft landing within the remaining time and fuel. A missing Q row and a row with three equal values both select zero under the low-thrust tie rule. The diagnostic reads stored flights and training exposures without modifying the scores.
+
+```sh
+python tools/verify_multisplit.py
+python tools/sync_multisplit.py
+python tools/multi_resources.py
+```
+
+The verifier reads the binary lesson stream and stored outcomes directly. It regenerates the partition ledger, recomputes the D and V rankings, uses integer-weighted counts to check paired effects, and checks the HTML payload and all six CSV exports. The guide checker reads the two generated Markdown blocks. The resource command reports training receipt sizes, measured batch times and remaining run-directory space. To test the viewer with an existing local installation of Node.js, Playwright and Chrome or Edge, use `node --single-threaded tools/check_multisplit.js` and optionally `--edge`. The Python commands have no browser dependency.
+
+For a reproducibility check with the pre-confirmation snapshot, extract source 010 once with `python tools/package.py 010 --restore`. With that source present in `.work/restore-010`, run `python tools/check_split_source.py`. This command uses only the first registered training seed in the first partition of each recorded design, validation and confirmation run. It compares actions, every Q digest and all saved pre-flight decisions. It creates no new experiment and never reads a held-out result.
+
+Once both studies are present, `python run.py report` rebuilds both sets from archived records. `python run.py report --original-only` rebuilds only the unchanged 007 outputs. `python run.py multi report --run 041` limits the operation to this replication. In all three cases the previous files stay in place while new ones are prepared.

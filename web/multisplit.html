@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>AutoCurriculum · 跨拆分实验</title>
+  <style>@@CSS@@</style>
+</head>
+<body>
+@@ICONS@@
+<a class="skip" href="#flight" data-en="Skip to flights">跳到飞行回放</a>
+<header class="mast">
+  <div class="wrap mast-inner">
+    <a class="wordmark" href="#flight"><svg viewBox="0 0 44 44" aria-hidden="true">
+      <path d="M3 31 18 6q4-6 8 0l15 25-9 1-10-17-9 16Z" fill="currentColor"/>
+      <path d="M4 34q18 6 36-7" fill="none" stroke="#168c9c" stroke-width="3.7" stroke-linecap="round"/>
+      <circle cx="22" cy="26" r="3.3" fill="#168c9c"/>
+    </svg>AutoCurriculum</a>
+    <nav class="nav" aria-label="章节" data-label="Sections">
+      <a href="#flight" aria-current="location" data-en="Replay">双机回放</a>
+      <a href="#splits" data-en="Evidence">拆分结果</a>
+      <a href="#learning" data-en="Learning">学习轨迹</a>
+      <a href="#selection" data-en="Selection">教师筛选</a>
+    </nav>
+    <div class="utilities">
+      <a class="old" href="index.html" data-en="Study 007">实验 007</a>
+      <button id="language" class="text-btn" aria-label="Switch to English">EN</button>
+      <details id="downloads">
+        <summary class="outline-btn"><svg class="ico"><use href="#i-download"/></svg><span data-en="Export">导出</span><svg class="ico small"><use href="#i-down"/></svg></summary>
+        <div class="download-menu">
+          <button id="exportFlight" data-en="Current pair · CSV">当前双机回放 · CSV</button>
+          <a href="split_effects.csv" download data-en="Paired effects · CSV">拆分配对差 · CSV</a>
+          <a href="split_buckets.csv" download data-en="Bucket effects · CSV">各桶配对差 · CSV</a>
+          <a href="split_means.csv" download data-en="Split means · CSV">各拆分均值 · CSV</a>
+          <a href="split_students.csv" download data-en="All students · CSV">逐学生指标 · CSV</a>
+          <a href="split_checkpoints.csv" download data-en="All checkpoints · CSV">逐检查点曲线 · CSV</a>
+          <a href="split_design.csv" download data-en="Design and selection · CSV">开发与筛选 · CSV</a>
+          <button id="exportAll" data-en="Embedded evidence · JSON">内嵌数据和回放 · JSON</button>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section id="flight">
+    <div class="title-line">
+      <h1 data-en="One start, two teachers">同一起点，两种教法</h1>
+      <div class="scenario-options">
+        <label class="field"><span data-en="Split">拆分</span><span class="select-box"><select id="splitID"></select><svg class="ico"><use href="#i-down"/></svg></span></label>
+        <label class="field"><span data-en="Seed">种子</span><span class="select-box"><select id="seedID"></select><svg class="ico"><use href="#i-down"/></svg></span></label>
+        <label class="field task-field"><span data-en="Held-out start">封存起点</span><span class="select-box"><select id="launch"></select><svg class="ico"><use href="#i-down"/></svg></span></label>
+      </div>
+    </div>
+    <div class="cockpit dual">
+      <div class="viewport" id="viewport" tabindex="0" aria-label="双机回放，空格播放，左右方向键逐步查看" data-label="Two flights. Space plays, left or right steps.">
+        <div class="scene" id="scene">
+          @@SKY@@
+          <div class="runway runway-a" id="lane0">@@LEFT@@</div>
+          <div class="runway runway-b" id="lane1">@@RIGHT@@</div>
+          <div class="scale" id="scale" aria-hidden="true"></div>
+        </div>
+        <div class="dual-bar">
+          <div class="transport-buttons">
+            <button id="repeat" aria-label="同步重播" data-label="Replay both"><svg class="ico"><use href="#i-repeat"/></svg></button>
+            <button id="prev" aria-label="上一步" data-label="Previous step"><svg class="ico"><use href="#i-prev"/></svg></button>
+            <button id="play" aria-label="播放" data-label="Play"><svg class="ico"><use id="playIcon" href="#i-play"/></svg></button>
+            <button id="next" aria-label="下一步" data-label="Next step"><svg class="ico"><use href="#i-next"/></svg></button>
+          </div>
+          <div id="burns" aria-label="两名学生的推力" data-label="Both thrust sequences"></div>
+          <div class="transport-end">
+            <span id="frameNumber"></span>
+            <span class="select-box rate-box"><select id="rate" aria-label="播放速度" data-label="Playback speed">
+              <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+            </select><svg class="ico"><use href="#i-down"/></svg></span>
+          </div>
+        </div>
+      </div>
+      <aside class="pair-controls">
+        <div class="controls-head">
+          <label for="checkpoint" data-en="Training step">训练检查点</label>
+          <output for="checkpoint" id="tick"></output>
+        </div>
+        <input type="range" id="checkpoint" min="0" max="20" step="1" value="20">
+        <div class="milestones">
+          <button data-at="0" data-en="Initial">初始</button>
+          <button data-at="5">10k</button>
+          <button data-at="10">20k</button>
+          <button data-at="15">30k</button>
+          <button data-at="20">40k</button>
+        </div>
+        <div class="rule-heading">
+          <h2 data-en="Why this lesson">最近一课</h2>
+          <span data-en="Training only">仅训练池</span>
+        </div>
+        <div id="reason0" class="reason"></div>
+        <div id="reason1" class="reason"></div>
+        <p class="quiet note" data-en="The two flights use the same held-out start. The lessons show what teachers drew in training at this checkpoint.">两架飞行器从同一封存起点试飞。这里列出到达检查点时，教师在训练池抽取的题目。</p>
+      </aside>
+    </div>
+    <div class="presets" id="presets"></div>
+  </section>
+  <section id="splits" class="report-section">
+    <div class="section-head">
+      <div><h2 data-en="How consistent are the gains?">提升在多少个拆分上成立？</h2>
+        <p data-en="16 partitions · 8 paired seeds each · 40,000 transitions per student">16 个起点拆分 · 每组 8 对种子 · 每名学生训练 40,000 步</p>
+      </div>
+      <label class="field contrast-field"><span data-en="Difference">配对差</span><span class="select-box"><select id="contrast"></select><svg class="ico"><use href="#i-down"/></svg></span></label>
+    </div>
+    <div class="compare-links" id="switches"></div>
+    <div class="sheet">
+      <div class="test-grid" id="primaryCharts"></div>
+      <div class="test-notes">
+        <p id="decision" aria-live="polite"></p>
+        <p id="adjustment" class="quiet"></p>
+      </div>
+      <div class="counterpart">
+        <div class="pair-header">
+          <h3 id="splitHeading"></h3>
+          <button class="link-btn" id="worst"></button>
+        </div>
+        <div id="pairs"></div>
+        <p class="quiet" data-en="Select a seed to replay its two students. Area and end scores use all 355 held-out starts. The replay illustrates one of eight preset starts.">点种子回看这对学生。面积和末值按全部 355 个封存起点计算，回放只演示预留的 8 个起点之一。</p>
+        <details class="more" id="supplement"><summary data-en="Same-start outcomes and partition sensitivity">同起点成败与拆分敏感性</summary>
+          <div id="influence"></div>
+          <div class="scroll-table" tabindex="0"><table id="changes"></table></div>
+          <div id="priorCase"></div>
+        </details>
+      </div>
+    </div>
+    <div class="sheet totals">
+      <div class="sheet-title"><h3 data-en="What each student learned">各组学生学得怎样</h3>
+        <label class="field"><span data-en="Scope">范围</span><span class="select-box"><select id="scope"></select><svg class="ico"><use href="#i-down"/></svg></span></label>
+      </div>
+      <div class="scroll-table" tabindex="0"><table id="methods"></table></div>
+      <div class="notes" id="tableNotes"></div>
+      <details class="more"><summary data-en="Budget, attainment and training cost">训练成本、达标与步数核对</summary>
+        <div class="scroll-table" tabindex="0"><table id="resources"></table></div>
+        <p id="costNotes" class="quiet"></p>
+      </details>
+    </div>
+  </section>
+  <section id="learning" class="report-section">
+    <div class="section-head">
+      <div><h2 data-en="Practice and retention">练了哪些题，学会了多少？</h2>
+        <p data-en="Held-out greedy scores and the distribution of actual training starts">封存试飞采用贪心策略，训练选题含探索</p></div>
+      <label class="field"><span data-en="Bucket">任务桶</span><span class="select-box"><select id="bucket"></select><svg class="ico"><use href="#i-down"/></svg></span></label>
+    </div>
+    <div class="sheet learning-sheet">
+      <div class="legend" id="legend"></div>
+      <div class="plot-grid">
+        <div><h3 id="metricName"></h3><div id="curve" class="chart"></div></div>
+        <div><h3 data-en="Mean drop from bucket peaks">各桶较历史峰值的平均回落</h3><div id="forget" class="chart"></div></div>
+      </div>
+      <div class="probe">
+        <label for="probe" data-en="Read checkpoint">读取检查点</label><input type="range" id="probe" min="0" max="20" value="4">
+        <output for="probe" id="probeAt"></output>
+      </div>
+      <div id="probeText"></div>
+      <div class="sheet-title heat-title"><h3 data-en="Training starts by bucket">各桶训练起点占比</h3>
+        <label class="field"><span data-en="Teacher">教师</span><span class="select-box"><select id="heatMethod"></select><svg class="ico"><use href="#i-down"/></svg></span></label>
+      </div>
+      <div id="heatmap"></div>
+      <div id="heatDetail" class="notes" aria-live="polite"></div>
+      <div class="bucket-analysis">
+        <div><h3 data-en="Where area changed">哪些桶贡献了面积差</h3><div id="bucketBars"></div></div>
+        <div><h3 data-en="Where the final policy failed">末次试飞的失败起点</h3><div id="misses"></div></div>
+      </div>
+    </div>
+  </section>
+  <section id="selection" class="report-section">
+    <div class="section-head">
+      <div><h2 data-en="How the teacher was selected">如何选出这位教师</h2>
+        <p data-en="Four design partitions, four for selection and sixteen for confirmation">4 组开发拆分、4 组独立筛选拆分、16 组正式拆分</p></div>
+    </div>
+    <div class="sheet selection">
+      <div class="finalists" id="finalists"></div>
+      <div class="selection-body">
+        <h3 id="policyHeading"></h3><p id="policy"></p>
+        <details class="more" id="allDesign"><summary data-en="Inspect all 18 candidate recipes">查看全部 18 个候选</summary>
+          <div class="scroll-table" tabindex="0"><table id="designTable"></table></div>
+          <p id="designNotes" class="quiet"></p>
+        </details>
+        <details class="more"><summary data-en="Reading the estimates and their limits">怎样理解数字和局限</summary><div id="limits"></div></details>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <span>AutoCurriculum</span>
+    <div>
+      <a href="../docs/multisplit-protocol.md" data-en="Protocol">预注册方案</a>
+      <a href="../docs/multisplit-records.md" data-en="Reproduction">复现实验</a>
+      <a href="index.html" data-en="Study 007">实验 007</a>
+    </div>
+  </footer>
+</main>
+<script id="tables" type="application/json">@@FILES@@</script>
+<script id="evidence" type="application/json">@@DATA@@</script>
+<script>@@JS@@</script>
+</body>
+</html>
