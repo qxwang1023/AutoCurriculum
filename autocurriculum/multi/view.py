@@ -3,7 +3,7 @@ from base64 import b64encode
 import re
 import zlib
 
-from ..codec import canonical
+from ..codec import canonical, hash_file, read_json
 
 
 def illustrate(replay,steps,stride):
@@ -45,7 +45,36 @@ def illustrate(replay,steps,stride):
     return {key:keep[key][1] for key in ("gain","miss","fuel","signal","sample") if key in keep}
 
 
-def page(root,payload,replay,stage):
+def matched_assets(study):
+    """Optional supplementary cohort. Never merge its rows into the S estimates."""
+    if study is None:
+        return None,{}
+    folder = study/"runs/042"
+    dest = study/"report"
+    if not (folder/"scores.json").is_file() or not (dest/"matched.json").is_file():
+        return None,{}
+    summary = read_json(dest/"matched.json")
+    hashes = summary["hashes"]
+    expected = {"matched_"+key+".csv" for key in
+                ("students","means","effects","buckets","checkpoints","exposure")}
+    if (hashes["scores"]!=hash_file(folder/"scores.json") or
+            hashes["lock"]!=hash_file(folder/"lock.json") or
+            summary["config"]!=read_json(folder/"config.json") or set(summary["exports"])!=expected):
+        raise ValueError("matched report differs from its registered source")
+    compressed = {}
+    for name,digest in summary["exports"].items():
+        file = dest/name
+        if hash_file(file)!=digest:
+            raise ValueError("supplementary table differs: "+name)
+        compressed[name] = b64encode(zlib.compress(file.read_bytes(),6)).decode("ascii")
+    return summary,compressed
+
+
+def safe_object(value):
+    return canonical(value).decode("utf-8").replace("<","\\u003c").replace(">","\\u003e")
+
+
+def page(root,payload,replay,stage,*,study=None):
     folder = root/"web"
     def asset(name):
         return (folder/name).read_text(encoding="utf-8")
@@ -64,15 +93,17 @@ def page(root,payload,replay,stage):
                 .replace("@@PAD@@",unique(asset("pad.svg"),letter))
                 .replace("@@SHIP@@",unique(lander,letter)))
     cfg = payload["config"]
+    extra,extra_files = matched_assets(study)
     data = dict(payload,replay=replay,examples=illustrate(replay,cfg["steps"],cfg["stride"]))
     attachments = {name:b64encode(zlib.compress((stage/name).read_bytes(),6)).decode("ascii")
                    for name in payload["exports"]}
-    blocks = dict(CSS="\n".join(asset(n+".css") for n in ("style","multisplit","inspection")),
+    blocks = dict(CSS="\n".join(asset(n+".css") for n in ("style","multisplit","inspection","profile")),
                   FILES=canonical(attachments).decode("ascii"),
                   ICONS=asset("icons.svg"),SKY=asset("scene.svg"),LEFT=lane("A"),RIGHT=lane("B"),
-                  JS="\n".join(asset(n+".js") for n in ("pair_flight","split_plots","inspection","split_guide")),
+                  JS="\n".join(asset(n+".js") for n in ("pair_flight","split_plots","inspection","profile","split_guide")),
                   INSPECTION=asset("inspection.html"),
-                  DATA=canonical(data).decode("utf-8").replace("<","\\u003c").replace(">","\\u003e"))
+                  PROFILE=asset("profile.html"),MATCHED=safe_object(extra),ADDITIONAL=safe_object(extra_files),
+                  DATA=safe_object(data))
     template = asset("multisplit.html")
     for tag,body in blocks.items():
         token = "@@"+tag+"@@"

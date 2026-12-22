@@ -57,7 +57,7 @@ def build(number,minutes=20,*,root=ROOT,start=None):
             if payload["failure_case"]:
                 write("split_failure.json",canonical(payload["failure_case"])+b"\n")
             write("multisplit.json",canonical(payload)+b"\n")
-            write("multisplit.html",page(ROOT,payload,replay,stage))
+            write("multisplit.html",page(ROOT,payload,replay,stage,study=root))
             timer.between()
             for name in names:
                 if hash_file(stage/name)!=checksums[name]:

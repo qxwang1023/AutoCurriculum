@@ -4,6 +4,8 @@
 
 训练步数相同，观察学生训练成绩再出题，能否超过均匀抽题和固定的由易到难课程？
 
+直接双击[离线页面](report/multisplit.html)，或运行 `python run.py demo` 查看小例子。两项新研究分别检验能否超过按桶均匀，以及[实时反馈是否带来额外收益](report/multisplit.html#profile)。
+
 ## 多组独立起点拆分
 
 <!-- split-measured-begin -->
@@ -45,6 +47,24 @@
 在首次失去软着陆机会的那一步，031 有 105 次没有 Q 行，35 次最高分并列，246 次选择了唯一最高分的错误动作。可直接[复盘 S08](report/multisplit.html?error=s08#failures)，查看[事后分析](docs/multisplit-failures.md)及[四组失败明细](report/split_misses.csv)。
 <!-- split-measured-end -->
 
+<!-- matched-measured-begin -->
+### 练习份额接近时，实时反馈还有额外优势吗？
+
+[补充实验 042](docs/matched-protocol.md)另外预注册了 16 组新拆分，每组 5 对种子。用 031 在开发阶段的 24 份训练记录，按每 2,000 步内各桶选题占比的均值生成固定课表。拟合复用 96 万个历史交互。240 名新学生每人训练 40,000 步。
+
+|方法|面积|末值 %|B5 起点 %|B5 步数 %|教师毫秒|
+|---|---:|---:|---:|---:|---:|
+|自适应 031|0.93825 ± 0.00603|98.70 ± 0.46|42.20|39.71|74.9|
+|按时段匹配的课表|0.93738 ± 0.00932|98.75 ± 0.91|42.26|39.66|16.7|
+|按桶均匀 · 部分共享|0.92573 ± 0.00816|97.78 ± 0.76|19.95|18.65|12.1|
+
+练习份额通过预设的匹配检查。窗口平均总变差距离为 0.0208，B5 选题份额相差 0.065 个百分点。教师用时是本组每名学生的平均值。
+
+031 减去时段课表，面积差 +0.00088 [−0.00232, +0.00395]，末值差 −0.054 [−0.369, +0.323] 个百分点。两项均按整组重采样，使用 97.5% 校正区间。**尚不能判定哪种方法两项都更强，也不能据此宣称等效。**
+
+[交互对照](report/multisplit.html#profile) · [时段占比](report/matched_exposure.csv) · [配对结果](report/matched_effects.csv) · [复现步骤](docs/matched-records.md)
+<!-- matched-measured-end -->
+
 [![同一起点两位教师的封存快照回放](docs/pair-zh-CN.png)](report/multisplit.html)
 
 在本地双击[双机回放](report/multisplit.html)。切换任一侧的教师，拖动检查点滑块，或逐步查看两名学生的推力。两机从同一个封存起点出发，旁边的选题依据对应各自的**训练回合**。可以先看[自适应成功](report/multisplit.html?example=gain)，再看[自适应失手](report/multisplit.html?example=miss)。示例按结局选取，统计使用全部起点。
@@ -58,8 +78,10 @@
 ```sh
 python run.py demo
 python run.py smoke
+python run.py matched report
 python run.py multi report --run 041
 python tools/verify_multisplit.py
+python tools/verify_matched.py
 python tools/sync_multisplit.py
 ```
 

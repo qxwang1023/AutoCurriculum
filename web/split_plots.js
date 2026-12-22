@@ -91,6 +91,8 @@ function renderEvidence(){
       <b>${terms[i]}</b><span>${gains}</span></button>`;
   }).join("");
   const data=D.comparisons[ui.comparison];
+  if(M)$("switches").insertAdjacentHTML("beforeend",'<a class="profile-link" href="#profile">'+
+    tr("对照练习份额相近的课表 →","Compare with a fixed practice profile →")+"</a>");
   const primary=data.auc.primary;
   const verdicts=[data.auc.verdict,data.end.verdict];
   const both=verdicts.every(v=>v==="gain");

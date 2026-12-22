@@ -1,0 +1,52 @@
+<div class="sheet profile-study" id="profile" hidden>
+  <div class="profile-head sheet-title">
+    <div>
+      <div class="profile-overline" data-en="Separate study 042 · M01–M16 · 5 paired seeds each">独立补充实验 042 · M01–M16 · 每组 5 对种子</div>
+      <h3 data-en="Does live feedback beat a fixed practice profile?">练习份额接近时，实时反馈还有额外优势吗？</h3>
+    </div>
+    <label class="field">
+      <span data-en="Difference">配对差</span>
+      <span class="select-box"><select id="mContrast"></select><svg class="ico"><use href="#i-down"/></svg></span>
+    </label>
+  </div>
+  <p class="quiet profile-intro" data-en="A fixed schedule reuses the bucket shares of 24 development students trained by 031. Every 2,000 steps it changes probabilities using only the clock. The new 240 students across three methods each train for 40,000 steps. These results use separate partitions.">时段课表复用 031 在开发阶段的 24 份训练记录，每 2,000 步按历史选题份额调一次概率，不看当前学生的成绩。三个方法共 240 名新学生，每人 40,000 步。结果与上方主实验分开统计。</p>
+  <div id="mEffects"></div>
+  <div id="mConclusion" aria-live="polite"></div>
+  <div class="profile-body">
+    <div>
+      <div class="sheet-title">
+        <h4 data-en="Training starts by window">各时间段的选题占比</h4>
+        <label class="field"><span data-en="Bucket">任务桶</span><span class="select-box"><select id="mBucket"></select><svg class="ico"><use href="#i-down"/></svg></span></label>
+      </div>
+      <div id="mLegend"></div>
+      <div class="chart" id="mCurve"></div>
+      <div class="probe m-probe">
+        <label for="mWindow" data-en="Window">时间段</label>
+        <input type="range" id="mWindow" min="0" max="19" step="1" value="9">
+        <output for="mWindow" id="mTime"></output>
+      </div>
+      <div id="mRead"></div>
+    </div>
+    <div class="profile-side">
+      <div class="sheet-title"><h4 data-en="How close was the match?">两种选题安排有多接近？</h4><b id="mMatch"></b></div>
+      <div id="mGaps"></div>
+      <p class="quiet" id="mGapNote"></p>
+      <div class="scroll-table" tabindex="0"><table id="mTable"></table></div>
+      <p class="quiet" id="mBenchmark"></p>
+    </div>
+  </div>
+  <details id="profileDownloads" class="more">
+    <summary data-en="Protocol, training cost and six CSV tables">预注册、训练成本和六张数据表</summary>
+    <p data-en="The fixed profile used 960,000 earlier development steps. No additional probes were used on these students. Timing compares means in this study only. Each interval resamples 16 whole partitions 20,000 times. Both primary measures require the adjusted interval to exclude zero and at least 12 partitions in the same direction.">拟合课表复用了开发阶段 96 万步的日志。新学生都没有额外探测回合。耗时只在本实验内比较。按 16 个完整拆分重采样 20,000 次，两项主指标都要求校正区间排除零并且至少 12 个拆分方向一致。</p>
+    <div class="scroll-table" tabindex="0"><table id="mCost"></table></div>
+    <div class="m-downloads">
+      <a href="../docs/matched-protocol.md" data-en="Registration">预注册方案</a>
+      <a href="matched_exposure.csv" download data-en="Exposure">选题占比</a>
+      <a href="matched_effects.csv" download data-en="Effects">配对差</a>
+      <a href="matched_buckets.csv" download data-en="Buckets">任务桶</a>
+      <a href="matched_means.csv" download data-en="Split means">拆分均值</a>
+      <a href="matched_students.csv" download data-en="Students">学生</a>
+      <a href="matched_checkpoints.csv" download data-en="Checkpoints">检查点</a>
+    </div>
+  </details>
+</div>

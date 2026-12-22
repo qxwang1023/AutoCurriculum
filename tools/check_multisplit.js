@@ -275,6 +275,7 @@ async function downloads(page){
       const doc=JSON.parse(buf.toString());
       assert.equal(Object.keys(doc.replay).length,16);
       assert.equal(doc.table.adaptive.n,128);
+      if(fs.existsSync(path.join(folder,"matched.json")))assert.equal(doc.matched.table.adaptive.n,80);
     }else if(key==="#exportFlight"){
       const lines=buf.toString().trim().split(/\r?\n/);
       assert.ok(lines[0].includes("flight_step"));
@@ -286,6 +287,44 @@ async function downloads(page){
     await dl.delete();
   }
   console.log("Nine downloads verified, including exact copies of all seven CSV tables.");
+}
+
+async function profileChecks(page){
+  if(!fs.existsSync(path.join(folder,"matched.json")))return;
+  await page.goto(url+"?lang=en#profile",{waitUntil:"load"});
+  await page.waitForFunction(()=>document.querySelector("#profile h3").getBoundingClientRect().bottom<innerHeight);
+  assert.equal(await page.locator("#mMatch").textContent(),"Within limits");
+  assert.equal(await page.locator("#mTable tbody tr").count(),3);
+  assert.match(await page.locator("#mGaps").innerText(),/0\.0208/);
+  assert.match(await page.locator("#mEffects").innerText(),/97\.5%/);
+  assert.match(await page.locator("#mConclusion").innerText(),/not established/);
+  assert.equal(await page.locator("#mCurve path[fill=none]").count(),4);
+  await select(page,"#mContrast","matched-uniform");
+  assert.doesNotMatch(await page.locator("#mEffects").innerText(),/97\.5%/);
+  assert.match(await page.locator("#mEffects").innerText(),/95%/);
+  await select(page,"#mContrast","adaptive-uniform");
+  assert.ok((await page.locator("#mEffects").innerText()).includes("16 / 16"));
+  for(const bucket of [0,1,2,3,4]){
+    await select(page,"#mBucket",bucket);
+    await setRange(page,"#mWindow",bucket*4+1);
+    const data=await page.evaluate(()=>M.table.adaptive.heat[profileView.window][profileView.bucket]);
+    assert.equal(await page.locator("#mRead b").first().textContent(),(100*data).toFixed(2)+"%");
+  }
+  await click(page,"#profileDownloads summary");
+  const files=await page.locator("#profileDownloads a[download]").evaluateAll(ls=>ls.map(a=>a.getAttribute("href")));
+  assert.equal(files.length,6);
+  for(const name of files){
+    const event=page.waitForEvent("download");
+    await click(page,`#profileDownloads a[href="${name}"]`);
+    const dl=await event,parts=[];
+    for await(const block of await dl.createReadStream())parts.push(block);
+    assert.ok(Buffer.concat(parts).equals(fs.readFileSync(path.join(folder,name))),name);
+    await dl.delete();
+  }
+  await click(page,"#language");
+  assert.equal(await value(page,"#mContrast"),"adaptive-uniform");
+  await validNumbers(page);
+  console.log("Independent cohort, interval controls, five bucket views and six more file downloads passed.");
 }
 
 async function layouts(page){
@@ -312,7 +351,8 @@ async function layouts(page){
         if(planet.bottom>rect(".scale span:last-child").top || planet.top<rect("#scene").top)bad.push("planet cropped");
         for(const selector of [".mast-inner",".nav",".scenario-options",".lane-top",".dual-bar",".transport-buttons",".pair-controls",
           ".reason",".presets",".section-head",".effect-score",".split-info","#pairs",".legend",".finalist",".short-table",".compare-links",
-          ".inspect-browse",".inspect-controls","#lossKinds","#actionValues>div",".alloc-cell","#allocationPlot",".heat-title"]){
+          ".inspect-browse",".inspect-controls","#lossKinds","#actionValues>div",".alloc-cell","#allocationPlot",".heat-title",
+          ".profile-head",".profile-body",".m-effect",".m-probe","#mRead","#mGaps",".m-downloads"]){
           for(const el of document.querySelectorAll(selector)){
             if(el.scrollWidth>el.clientWidth+2)bad.push(selector+" overflow");
           }
@@ -350,11 +390,17 @@ async function layouts(page){
           await move(page,section);await capture(page,lang+"-"+section);
         }
         await move(page,"failures");await capture(page,lang+"-loss");
+        if(await page.locator("#profile").isVisible()){
+          await move(page,"profile");await capture(page,lang+"-profile");
+        }
         await click(page,"#allocation summary");
         await move(page,"allocation");await capture(page,lang+"-probabilities");
         await page.setViewportSize({width:390,height:844});
         await move(page,"splits");await capture(page,lang+"-small-results");
         await move(page,"failures");await capture(page,lang+"-small-loss");
+        if(await page.locator("#profile").isVisible()){
+          await move(page,"profile");await capture(page,lang+"-small-profile");
+        }
       }
     }
   }
@@ -392,7 +438,7 @@ async function deepLinks(page){
     page.on("request",r=>{if(/^https?:/i.test(r.url()))errors.push("external request");});
     page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
     if(!process.argv.includes("--layout-only")){
-      await flight(page);await plots(page);await downloads(page);await inspectionChecks(page);
+      await flight(page);await plots(page);await downloads(page);await inspectionChecks(page);await profileChecks(page);
     }
     await layouts(page);await deepLinks(page);
     assert.deepEqual(errors,[]);

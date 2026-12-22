@@ -120,8 +120,48 @@ def render(data,zh=False):
     return "\n".join(paragraphs).strip()
 
 
+def matched_block(data,zh):
+    def t(en,cn):
+        return cn if zh else en
+    def name(m):
+        if m=="matched":
+            return t("Fixed profile","按时段匹配的课表")
+        return t(*NAMES[m])
+    g=data["balance"]
+    title=t("### Does live feedback beat a fixed practice profile?","### 练习份额接近时，实时反馈还有额外优势吗？")
+    result={"gain":t("Both measures favor 031.","两项均支持 031 占优。"),
+            "loss":t("Both measures favor the profile.","两项均支持时段课表占优。"),
+            "unresolved":t("An advantage on both endpoints was not established. This does not show equivalence.",
+                           "尚不能判定哪种方法两项都更强，也不能据此宣称等效。")}[data["primary_verdict"]]
+    status=t("met","通过") if g["adequate"] else t("missed","未通过")
+    block=[title,"",t(
+        "A [separate registration](docs/matched-protocol.md) used 16 fresh partitions and five paired seeds each. A fixed timetable follows the mean bucket draws of the 24 earlier 031 development students in each 2,000-step window. Fitting reuses 960,000 historical interactions. Each of the 240 new students gets 40,000 steps.",
+        "[补充实验 042](docs/matched-protocol.md)另外预注册了 16 组新拆分，每组 5 对种子。用 031 在开发阶段的 24 份训练记录，按每 2,000 步内各桶选题占比的均值生成固定课表。拟合复用 96 万个历史交互。240 名新学生每人训练 40,000 步。"),"",
+        t("|Method|Area|End %|B5 starts %|B5 steps %|Teacher ms|",
+          "|方法|面积|末值 %|B5 起点 %|B5 步数 %|教师毫秒|"),"|---|---:|---:|---:|---:|---:|"]
+    for m in data["config"]["order"]:
+        x=data["table"][m]
+        block.append(f"|{name(m)}|{x['auc']['mean']:.5f} ± {x['auc']['sd']:.5f}|"
+                     f"{x['end']['mean']*100:.2f} ± {x['end']['sd']*100:.2f}|{x['share'][4]*100:.2f}|"
+                     f"{data['interaction_shares'][m]['share'][4]*100:.2f}|{x['teacher_s']['mean']*1000:.1f}|")
+    diff=data["comparisons"]["adaptive-matched"]
+    area=interval(diff["auc"],"auc",True)
+    end="{} [{}, {}]".format(*(signed(100*diff["end"][k],3) for k in ("mean","adjusted_low","adjusted_high")))
+    tv=g["mean_tv"]
+    gap=g["b5_gap"]*100
+    block+=["",t(
+        f"The profile {status} the matching criteria. The mean total variation across windows was {tv:.4f} and the B5 draw gap was {gap:.3f} percentage points. Teacher time is the mean per student in this cohort.",
+        f"练习份额{status}预设的匹配检查。窗口平均总变差距离为 {tv:.4f}，B5 选题份额相差 {gap:.3f} 个百分点。教师用时是本组每名学生的平均值。"),"",
+        t(f"031 minus the fixed profile gave an area difference of {area} and an endpoint difference of {end} percentage points. The adjusted intervals are 97.5% with whole partitions resampled. **{result}**",
+          f"031 减去时段课表，面积差 {area}，末值差 {end} 个百分点。两项均按整组重采样，使用 97.5% 校正区间。**{result}**"),"",
+        t("[Interactive comparison](report/multisplit.html?lang=en#profile) · [Exposure](report/matched_exposure.csv) · [Paired results](report/matched_effects.csv) · [Reproduction](docs/matched-records.md)",
+          "[交互对照](report/multisplit.html#profile) · [时段占比](report/matched_exposure.csv) · [配对结果](report/matched_effects.csv) · [复现步骤](docs/matched-records.md)")]
+    return "\n".join(block)
+
+
 def sync(write=False):
     data=read_json(ROOT/"report/multisplit.json")
+    mechanism=read_json(ROOT/"report/matched.json")
     for filename,zh in (("README.md",False),("README.zh-CN.md",True)):
         path=ROOT/filename
         text=path.read_text(encoding="utf-8")
@@ -130,11 +170,17 @@ def sync(write=False):
         left,tail=text.split(START)
         _,right=tail.split(STOP)
         new=left+START+"\n"+render(data,zh)+"\n"+STOP+right
+        begin,end="<!-- matched-measured-begin -->","<!-- matched-measured-end -->"
+        if new.count(begin)!=1 or new.count(end)!=1:
+            raise ValueError("matched-study markers missing")
+        left,tail=new.split(begin)
+        _,right=tail.split(end)
+        new=left+begin+"\n"+matched_block(mechanism,zh)+"\n"+end+right
         if new!=text:
             if not write:
                 raise ValueError("outdated split results in "+filename)
             atomic(path,new.encode("utf-8"))
-        print(filename,"checked against multisplit.json")
+        print(filename,"checked against multisplit.json and matched.json")
 
 
 if __name__=="__main__":

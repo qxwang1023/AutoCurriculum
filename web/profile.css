@@ -1,0 +1,73 @@
+.profile-link { display: flex; align-items: center; margin-left: auto; font-size: 13px; font-weight: 580; color: var(--link); }
+.profile-link:hover, .m-downloads a:hover { text-decoration: underline; }
+.profile-study { padding: 25px 28px; }
+.profile-overline { font-size: 13px; color: var(--link); font-weight: 600; margin-bottom: 6px; }
+.profile-head { flex-wrap: wrap; }
+.profile-head h3 { font-size: 21px; }
+.profile-intro { max-width: 96ch; }
+#mEffects, .profile-body { display: grid; gap: 34px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+#mEffects { margin-top: 20px; gap: 15px; }
+.m-effect { --band: #455fce; background: #f6f8fd; border-radius: 12px; padding: 18px 21px; }
+.m-effect:nth-child(2) { --band: #007e6f; background: #f1f9f7; }
+.m-effect .metric-line b { font-weight: 600; }
+.m-effect small { font-size: 13px; color: var(--quiet); }
+.m-point { display: flex; align-items: baseline; margin-top: 7px; color: var(--band); gap: 6px; font-size: 14px; }
+.m-point strong { font-weight: 650; letter-spacing: -.02em; font-size: 26px; }
+.m-point span { margin-left: auto; font-size: 13px; color: var(--quiet); white-space: nowrap; }
+.band-track { position: relative; margin-block: 17px; display: flex; align-items: center; height: 2px; background: #d1dcea; }
+.band-track::before { content: ""; height: 25px; border-left: 1px dashed #596e8b; position: absolute; left: 50%; }
+.band-track i { position: absolute; height: 6px; background: var(--band); opacity: .6; border-radius: 4px; }
+.band-track em { position: absolute; border-radius: 50%; width: 14px; height: 14px; border: 2px solid white; background: var(--band); transform: translateX(-50%); }
+.m-caption { font-size: 12px; color: var(--quiet); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px; }
+#mConclusion { font-size: 14px; margin-top: 14px; color: var(--ink); font-weight: 580; line-height: 1.6; }
+.profile-body { border-top: 1px solid var(--line); padding-top: 18px; margin-top: 18px; }
+.profile-body h4 { font-size: 16px; font-weight: 630; margin: 0; }
+#mLegend,.m-downloads,.m-caption,#mRead,#mLegend span { display: flex; align-items: center; flex-wrap: wrap; }
+#mLegend { gap: 8px 18px; margin-block: 8px; color: var(--quiet); font-size: 12px; }
+#mLegend span { gap: 6px; }
+#mLegend i { width: 22px; border-top: 3px solid var(--m-color); }
+#mLegend .line-target { border-top-style: dotted; }
+#mLegend .line-matched { border-top-style: dashed; }
+#mRead { gap: 12px 20px; font-size: 12px; margin-top: 12px; }
+#mRead>div { display: grid; gap: 3px; }
+#mRead b { font-size: 14px; }
+#mCurve { cursor: crosshair; }
+#mWindow { flex: 1; min-width: 0; accent-color: var(--accent); }
+#mTime { font-size: 13px; text-align: right; }
+#mMatch { font-weight: 600; background: #e6f6f2; color: #006458; border-radius: 6px; font-size: 12px; padding: 5px 9px; }
+#mMatch.outside { color: #8e410d; background: #fff2e5; }
+#mGaps { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin-block: 16px; }
+#mGaps div { display: grid; gap: 4px; }
+#mGaps small, #mGaps span { font-size: 13px; color: var(--quiet); }
+#mGaps strong { font-size: 22px; font-weight: 640; }
+.profile-side .scroll-table { margin-block: 9px; }
+#mTable th, #mTable td { padding-block: 9px; font-size: 13px; }
+.m-downloads { gap: 6px 22px; margin-top: 16px; color: var(--link); font-size: 14px; }
+.m-downloads a { padding-block: 6px; }
+@media (max-width: 1080px) {
+  .profile-body { grid-template-columns: minmax(0,1fr); gap: 22px; }
+  .profile-link { margin-left: 0; }
+}
+@media (max-width: 875px) {
+  .m-effect { padding: 14px; }
+  .m-point strong { font-size: 22px; }
+  .m-point { flex-wrap: wrap; }
+  .m-caption span:last-child { display: none; }
+}
+@media (max-width: 670px) {
+  .profile-study { padding: 18px 15px; }
+  .profile-head h3 { font-size: 18px; }
+  #mEffects { grid-template-columns: minmax(0,1fr); gap: 10px; }
+  #mRead { display: grid; grid-template-columns: 1fr 1fr; }
+  #mGaps { gap: 8px; }
+  #mGaps strong { font-size: 17px; }
+  #mGaps span, #mGaps small, #mTime, .profile-overline { font-size: 12px; }
+  .profile-side .sheet-title { flex-wrap: wrap; }
+  .m-probe { padding-inline: 8px; }
+  .m-probe label { display: none; }
+  .profile-link { padding-block: 6px; }
+}
+@media (max-width: 365px) {
+  .profile-head .field { flex-direction: column; align-items: flex-start; width: 100%; gap: 5px; }
+  .profile-head .select-box, #mContrast { width: 100%; min-width: 0; }
+}

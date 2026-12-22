@@ -4,6 +4,8 @@
 
 Can a teacher that watches a student's training outcomes choose better landing problems than a uniform sampler or a fixed sequence, given the same number of interactions?
 
+Open [the self-contained viewer](report/multisplit.html?lang=en) locally, or run `python run.py demo` for a small offline example. The two new studies separate the advantage over uniform sampling from the [effect of using live feedback](report/multisplit.html?lang=en#profile).
+
 ## Independent starting partitions
 
 <!-- split-measured-begin -->
@@ -45,6 +47,24 @@ A stable gain needs a positive lower bound in the adjusted 98.75% interval and a
 At the first irreversible action, 105 misses had no Q row, 35 had tied maximizers and 246 had a unique best action. [Inspect S08](report/multisplit.html?lang=en&error=s08#failures) or read the [retrospective analysis](docs/multisplit-failures.md) and [all four methods' misses](report/split_misses.csv).
 <!-- split-measured-end -->
 
+<!-- matched-measured-begin -->
+### Does live feedback beat a fixed practice profile?
+
+A [separate registration](docs/matched-protocol.md) used 16 fresh partitions and five paired seeds each. A fixed timetable follows the mean bucket draws of the 24 earlier 031 development students in each 2,000-step window. Fitting reuses 960,000 historical interactions. Each of the 240 new students gets 40,000 steps.
+
+|Method|Area|End %|B5 starts %|B5 steps %|Teacher ms|
+|---|---:|---:|---:|---:|---:|
+|Adaptive 031|0.93825 ± 0.00603|98.70 ± 0.46|42.20|39.71|74.9|
+|Fixed profile|0.93738 ± 0.00932|98.75 ± 0.91|42.26|39.66|16.7|
+|Uniform · partial|0.92573 ± 0.00816|97.78 ± 0.76|19.95|18.65|12.1|
+
+The profile met the matching criteria. The mean total variation across windows was 0.0208 and the B5 draw gap was 0.065 percentage points. Teacher time is the mean per student in this cohort.
+
+031 minus the fixed profile gave an area difference of +0.00088 [−0.00232, +0.00395] and an endpoint difference of −0.054 [−0.369, +0.323] percentage points. The adjusted intervals are 97.5% with whole partitions resampled. **An advantage on both endpoints was not established. This does not show equivalence.**
+
+[Interactive comparison](report/multisplit.html?lang=en#profile) · [Exposure](report/matched_exposure.csv) · [Paired results](report/matched_effects.csv) · [Reproduction](docs/matched-records.md)
+<!-- matched-measured-end -->
+
 [![Replay two archived policies under the same launch conditions](docs/pair-en.png)](report/multisplit.html?lang=en)
 
 Open [the paired lab](report/multisplit.html?lang=en) locally. Switch either teacher, drag the checkpoint control or step through individual commands. The two students face the same held-out start. The sidebar explains separate **training** draws. Try a [successful case](report/multisplit.html?lang=en&example=gain) and a [counterexample](report/multisplit.html?lang=en&example=miss). The examples were chosen after scoring and do not determine the estimates.
@@ -58,8 +78,10 @@ Python 3.10 or newer with its standard library is enough. From the full checkout
 ```sh
 python run.py demo
 python run.py smoke
+python run.py matched report
 python run.py multi report --run 041
 python tools/verify_multisplit.py
+python tools/verify_matched.py
 python tools/sync_multisplit.py
 ```
 

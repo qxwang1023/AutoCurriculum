@@ -88,7 +88,7 @@ function downloadFlight(){
 
 function showAll(){
   const current=inspection.rows[inspection.at];
-  translate();drawFlight(false,true);renderEvidence();renderTable();renderLearning();renderInspection(current);selection();
+  translate();drawFlight(false,true);renderEvidence();renderTable();renderLearning();renderInspection(current);renderProfile();selection();
 }
 function openCase(name){
   Object.assign(ui,D.examples[name]);
@@ -206,15 +206,16 @@ document.addEventListener("click",e=>{
   if(!e.target.closest("#downloads summary"))$("downloads").open=false;
 });
 $("exportFlight").onclick=downloadFlight;
-$("exportAll").onclick=()=>downloadFile("multisplit-replays.json",JSON.stringify(D),"application/json");
+$("exportAll").onclick=()=>downloadFile("multisplit-replays.json",JSON.stringify(M?{...D,matched:M}:D),"application/json");
 // Standalone pages include losslessly compressed copies. Older browsers
 // can use the sibling CSV files through the links without this handler.
 if(typeof DecompressionStream==="function"){
-  all("#downloads a[download]").forEach(link=>{
+  all("#downloads a[download],#profileDownloads a[download]").forEach(link=>{
     link.addEventListener("click",async event=>{
       event.preventDefault();
       const name=link.getAttribute("href");
-      const bytes=Uint8Array.from(atob(JSON.parse($("tables").textContent)[name]),x=>x.charCodeAt(0));
+      const store=link.closest("#profileDownloads")?"profileFiles":"tables";
+      const bytes=Uint8Array.from(atob(JSON.parse($(store).textContent)[name]),x=>x.charCodeAt(0));
       const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"));
       downloadFile(name,await new Response(stream).arrayBuffer(),"text/csv;charset=utf-8");
     });
@@ -222,7 +223,9 @@ if(typeof DecompressionStream==="function"){
 }
 document.addEventListener("visibilitychange",()=>{if(document.hidden && ui.playing)jump(ui.frame);});
 let layout;
-window.addEventListener("resize",()=>{cancelAnimationFrame(layout);layout=requestAnimationFrame(renderLines);});
+window.addEventListener("resize",()=>{
+  cancelAnimationFrame(layout);layout=requestAnimationFrame(()=>{renderLines();profileChart();});
+});
 const sections=all(".nav a");
 function updateNav(){
   const current=sections.filter(a=>document.querySelector(a.hash).getBoundingClientRect().top<=145).at(-1)??sections[0];

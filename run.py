@@ -81,6 +81,9 @@ def main():
         build_report(args.run, args.sensitivity, minutes=args.minutes, start=STARTED)
         if (not args.original_only and (args.run,args.sensitivity)==("009","010") and
                 (ROOT/"runs/041/scores.json").is_file()):
+            if (ROOT/"runs/042/scores.json").is_file():
+                from autocurriculum.matched.workflow import run
+                run("report",minutes=args.minutes,start=STARTED)
             from autocurriculum.multi.report import build
             build("041",minutes=args.minutes,start=STARTED)
         return
