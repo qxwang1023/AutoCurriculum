@@ -64,3 +64,23 @@ The [frozen ranking](../runs/040/decision.json) includes every adaptive recipe. 
 |031|+0.008986|+0.9605|0.013633|
 
 The small differences among these three development scores are not evidence of a true ordering. Each has a separate feedback-free control with identical clock boundaries, priors and mixing. The [replication guide](multisplit-records.md) describes how the validation score and locked training jobs are generated.
+
+## Independent selection
+
+The [validation pass](../runs/040/development.json) used V01–V04 with 24 fresh paired seeds and the same 40,000-step clock. The uniform reference achieved 0.92262 area and 97.44% end success. The second set of differences below compares each teacher to its own feedback-free control. All gain columns use the indicated direction. None of these 168 students enters confirmation.
+
+|ID|Area gain over uniform|End gain in points|Area gain over control|End gain in points|Selection score|
+|---|---:|---:|---:|---:|---:|
+|031|+0.014345|+1.4209|+0.008626|+0.8257|0.024467|
+|027|+0.011063|+1.1586|+0.006840|+0.5476|0.018865|
+|028|+0.010363|+0.7381|+0.006035|−0.0395|0.012071|
+
+The validation ranking reversed the design ranking. In particular, 028 gained area over its control but ended very slightly below it. The [decision](../runs/041/decision.json) freezes 031. All four V partitions showed positive area and endpoint differences between 031 and uniform.
+
+### Selected recipe
+
+[031](../configs/design/031.json) looks at up to 64 completed training flights per bucket, with eight pseudo-wins and eight pseudo-losses. At a flight's first step, let `p = (wins + 8) / (count + 16)`. Each weight is `prior × exp(8 × (0.5 − p))`. Priors are 1 except for B5, which has prior 1.5 starting at step 8,000. The final probability is `0.02 + 0.90 × weight / sum(weights)`. The initial probabilities are 20% each.
+
+The control holds the error multiplier at one. From step 8,000 the control samples B5 with probability 26.55% and each of the other buckets with probability 18.36%. A comparison with this control isolates the effect of turning on feedback under this prior. It cannot distinguish the timing of individual reactions from the change in aggregate task frequencies caused by feedback.
+
+The [preflight record](../runs/041/preflight.json) binds the training, audit, endpoint, reporting arithmetic and inference code before any S student is created.

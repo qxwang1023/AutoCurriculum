@@ -1,5 +1,9 @@
 # Change log
 
+## 010 · Independent validation and confirmation plan
+
+Ran the three finalists, their matched controls and bucket-uniform training on 24 new validation pairs. The [frozen decision](runs/041/decision.json) selects 031. The [preflight record](runs/041/preflight.json) fixes seven methods, the 128 confirmation pairs, the analysis, illustrative replay ranks and source fingerprints before confirmation training.
+
 ## 009 · Feedback selection and independent controls
 
 Completed the 18 registered design slots on four development partitions. The [shortlist](runs/040/decision.json) freezes 028, 027 and 031 and their feedback-free controls before validation. Retained the unsuccessful alternatives, including coverage, spaced retries and geometric smoothing. Added the [replication guide](docs/multisplit-records.md), path audit, score lock, whole-partition inference and six CSV exports. A separate tiny synthetic study tests interruption, exact ties, saved paths and score reuse.
