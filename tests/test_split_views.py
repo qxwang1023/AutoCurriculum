@@ -5,12 +5,13 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from autocurriculum.codec import ROOT, atomic
-from autocurriculum.multi.view import page
+from autocurriculum.codec import ROOT, atomic, hash_file, write_json
+from autocurriculum.multi.view import page, matched_assets
 from autocurriculum.multi.report import build
 from autocurriculum.multi.failure import (diagnose_path, feasible_thrusts, first_error,
                                          preference, step_counts, visits)
 from autocurriculum.runtime import Pause
+from tools.verify_multisplit import embedded, profile_attachments
 
 
 class Scan(HTMLParser):
@@ -108,6 +109,46 @@ class SplitViews(unittest.TestCase):
         self.assertEqual(json.loads(page_data)["message"],payload["message"])
         self.assertIn("connect-src 'none'",html)
         self.assertTrue({"checkpoint","probe","lane0","lane1","A-leg","B-leg"}.issubset(parser.ids))
+
+    def test_combined_page_keeps_cohorts_separate_and_checks_all_attachments(self):
+        payload = dict(exports={}, config=dict(steps=2, stride=1))
+        with TemporaryDirectory(dir=ROOT) as tmp:
+            root = Path(tmp)
+            folder, dest = root/"runs/042", root/"report"
+            def render():
+                return page(ROOT, payload, fake_replay(), None, study=root).decode("utf-8")
+            self.assertEqual(profile_attachments(render(), root), 0)
+            self.assertEqual(matched_assets(root), (None, {}))
+            config = {"number": "042"}
+            write_json(folder/"config.json", config)
+            hashes = {name: write_json(folder/(name+".json"), {}) for name in ("lock", "scores")}
+            exports = {}
+            for key in ("buckets", "checkpoints", "effects", "exposure", "means", "students"):
+                name = "matched_" + key + ".csv"
+                atomic(dest/name, ("id,value\n1," + key + "\n").encode())
+                exports[name] = hash_file(dest/name)
+            title = "</script><script>bad</script>"
+            stats = dict(config=config, hashes=hashes, exports=exports, title=title, area=0.125)
+            write_json(dest/"matched.json", stats)
+            html = render()
+            self.assertNotIn(title, html)
+            self.assertEqual(profile_attachments(html, root), 6)
+            self.assertEqual(embedded(html, "profileEvidence"), stats)
+            self.assertNotIn("area", embedded(html, "evidence"))
+            with self.assertRaisesRegex(ValueError, "payload differs"):
+                profile_attachments(html.replace('"area":0.125', '"area":0.250'), root)
+            with self.assertRaisesRegex(ValueError, "duplicated"):
+                profile_attachments(html + html, root)
+            values = embedded(html, "profileFiles")
+            wrong = html.replace(values["matched_means.csv"], values["matched_effects.csv"])
+            with self.assertRaisesRegex(ValueError, "CSV attachment"):
+                profile_attachments(wrong, root)
+            atomic(dest/"matched_means.csv", b"damaged")
+            with self.assertRaisesRegex(ValueError, "table differs"):
+                render()
+            write_json(folder/"lock.json", {"changed": True})
+            with self.assertRaisesRegex(ValueError, "registered source"):
+                render()
 
     def test_stop_during_staging_preserves_previous_multisplit_page(self):
         with TemporaryDirectory(dir=ROOT) as tmp:

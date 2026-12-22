@@ -526,22 +526,55 @@ def check_effects(timer,samples,roster,tables,data,*,matched=False):
     print(f"All {len(labels)*17} intervals, signs and {len(primary)*2} multiplicity-adjusted decisions agree.",flush=True)
 
 
+def embedded(html, tag):
+    marker = f'<script id="{tag}" type="application/json">'
+    require(html.count(marker) == 1, "missing or duplicated " + tag)
+    return json.loads(html.split(marker, 1)[1].split("</script>", 1)[0])
+
+
+def attachments(files, summary, report):
+    require(set(files) == set(summary["exports"]), "incomplete embedded exports")
+    for name, blob in files.items():
+        require(Path(name).name == name and name.endswith(".csv"), "unexpected attachment path")
+        dest = report / name
+        require(hash_file(dest) == summary["exports"][name], "export digest " + name)
+        require(zlib.decompress(b64decode(blob, validate=True)) == dest.read_bytes(), "CSV attachment " + name)
+
+
+def profile_attachments(html, root):
+    summary = embedded(html, "profileEvidence")
+    files = embedded(html, "profileFiles")
+    folder, report = root / "runs/042", root / "report"
+    if not (folder / "scores.json").is_file() or not (report / "matched.json").is_file():
+        require(summary is None and files == {}, "profile data without supporting records")
+        return 0
+    require(summary == read_json(report / "matched.json"), "supplementary payload differs")
+    require(summary["config"] == read_json(folder / "config.json"), "supplementary parameters")
+    for stage in ("scores", "lock"):
+        require(summary["hashes"][stage] == hash_file(folder / (stage + ".json")), "supplementary " + stage)
+    require(set(files) == {"matched_" + k + ".csv" for k in
+                           ("buckets", "checkpoints", "effects", "exposure", "means", "students")},
+            "supplementary attachments")
+    attachments(files, summary, report)
+    return len(files)
+
+
 def verify(minutes,start):
     timer = Budget(minutes,ROOT,start=start,allow_acceptance=True)
     timer.between()
     with exclusive(ROOT):
         data = read_json(REPORT/"multisplit.json")
         html = (REPORT/"multisplit.html").read_text(encoding="utf-8")
-        payload = json.loads(html.split('<script id="evidence" type="application/json">',1)[1].split("</script>",1)[0])
-        files = json.loads(html.split('<script id="tables" type="application/json">',1)[1].split("</script>",1)[0])
-        require(set(files)==set(data["exports"]),"incomplete embedded exports")
-        for name,blob in files.items():
-            require(zlib.decompress(b64decode(blob,validate=True))==(REPORT/name).read_bytes(),"CSV attachment")
+        payload = embedded(html, "evidence")
+        files = embedded(html, "tables")
+        attachments(files, data, REPORT)
+        extra = profile_attachments(html, ROOT)
+        print(f"Embedded evidence and {len(files)} main plus {extra} supplementary CSVs agree.", flush=True)
         replay = payload.pop("replay")
         examples = payload.pop("examples")
         require(payload==data and examples,"report payload differs")
         require("connect-src 'none'" in html and '<script src=' not in html,"page must stay offline")
-        del payload,html
+        del payload,html,files
         roster = assignment_check(timer)
         tables = Tables(data)
         development(timer,roster,tables,data)
