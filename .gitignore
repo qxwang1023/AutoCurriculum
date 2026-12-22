@@ -1,0 +1,14 @@
+# Local assignment, working notes, stop switch
+/03_AutoCurriculum.md
+/NIGHT.md
+/STATE.json
+/MORNING.md
+/QUEUE.md
+/STOP_REQUESTED
+/.work/
+/.venv/
+__pycache__/
+*.py[cod]
+*.tmp
+/runs/*/.lock
+/runs/*/scratch/

@@ -1,0 +1,23 @@
+{
+  "version": "001",
+  "change": "Integer landing demo and first development counts.",
+  "sha256": "0e07ac347a27989e8cf5501c601f3fa6d74d8606ed69fa63d3e29e4582b667b6",
+  "sources": {
+    "run.py": "9c1b6c45426672f288ce6f4f6cbf0313fe81f4f2ea18ce37dc211e7ef8fdeb56",
+    "CHANGELOG.md": "380bdd2d17ad21a3ea8d00565dda4012e951094cfec8df2f8fcc7084e324845a",
+    ".gitignore": "ba65d1c6445da657df6266869de9d9cbf1e7fe30150d37c94c81a3edc0cfab62",
+    "autocurriculum/__init__.py": "5628e2e87c3b24fc13d955945806eff906abdc452a1429958e487a337676174b",
+    "autocurriculum/example.py": "890d0a8beb72c48a32a8d90fad317ad3a22653f656fb4e808c581f460057ec83",
+    "autocurriculum/pools.py": "061ede4051722e7c717589344b147110c21264adacfe95e1c78ae472df81de1f",
+    "autocurriculum/student.py": "5b066100dbdc1bf200deb9155f358d7f0365d4e57378117d3c95b735b4be16c8",
+    "autocurriculum/world.py": "762c0828cf28af04ddc334b0bb271abf85c82ad95bf32f307d81004544387075",
+    "tools/package.py": "d91844e097bf6ce67c4f6c718b5b606c7f31121067604169e141c084d534de92"
+  },
+  "records": {
+    "runs/001/config.json": "8e4df6db6c4627a4de6dccc7228bee27f15e937b1425958dc41786e27e03b2c6",
+    "runs/001/example.json": "4c10e66301438396278753db3136aeff4d5a556b31b690f6d009b9ad8dca3dc5"
+  },
+  "runs": [
+    "001"
+  ]
+}

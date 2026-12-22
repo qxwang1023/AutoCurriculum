@@ -1,0 +1,20 @@
+{
+  "mode": "demo",
+  "budget": 2400,
+  "split": 36209,
+  "task_seed": 1001,
+  "student_seed": 1002,
+  "initial": [
+    4,
+    -1,
+    9
+  ],
+  "alpha": 0.18,
+  "gamma": 0.97,
+  "epsilon": [
+    0.8,
+    0.05
+  ],
+  "horizon": 24,
+  "ceiling": 40
+}
