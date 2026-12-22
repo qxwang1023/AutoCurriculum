@@ -14,6 +14,8 @@ All states and actions are synthetic. A split shuffles the 1,782 feasible starts
 |016–033|D01–D04|Feedback candidates and selected controls|
 |040|V01–V04|A single independent ranking of three finalists and their controls|
 |041|S01–S16|Seven methods with eight paired students per split|
+|042|M01–M16|[Separate comparison](matched-records.md) with five new paired students per split and a fixed profile learned from D|
+|043|Recorded 031 training histories|[Teacher-only replay and timing](PERF.md) with no new student or evaluation|
 
 A key such as `D01-1178781-a017` identifies partition, training seed and method. An `a` prefix means feedback is active, a `c` prefix selects its control. Each [candidate file](../configs/design/) describes its parent, proposed change, prediction and the exact recipe with and without feedback. The entry in the registered job list, configuration hash, code fingerprint, inputs and random streams must all match to reuse a batch. The original study and its two sealed archives stay separate.
 
@@ -85,6 +87,7 @@ Open [the two-flight viewer](../report/multisplit.html) directly. The default la
 |[Aggregate evidence](../report/multisplit.json)|Study|Full precision summaries, clocks, decisions, failure counts and provenance|
 |[Retrospective case](../report/split_failure.json)|Most frequent adaptive miss|Saved actions, reachable thrusts, training visits and the last Q row at that start|
 |[Failure census](../report/split_misses.csv)|Failed endpoint of four focal methods|First irreversible decision, feasible actions, Q values, training visits and paired outcome|
+|[Starting grid](../report/split_origins.csv)|Feasible height, speed and fuel|Partition membership, sample size and both metrics for all methods, blank if never assessed in S|
 
 Rates in the tables use fractions. `auc` is normalized to a unit interval. `end` and `shift` are equal-bucket means. `worst` takes each student's lowest endpoint bucket before averaging. `forget` averages five separate peak-to-end drops. `peak_drop` instead tracks the macro curve. `reached` is the third checkpoint in the first consecutive run at or above 80%. A missing time stays blank. `restricted_steps` charges the full budget to those students. `train_success` uses only completed exploratory flights. `interval_draws_B1` through `interval_draws_B5` count starts in the preceding half-open window and are zero at step zero. Timing columns ending in `_s` are wall seconds, including any local scheduling delay. Training time includes the teacher.
 
@@ -102,8 +105,10 @@ python tools/sync_multisplit.py
 python tools/multi_resources.py
 ```
 
-The verifier reads the binary lesson stream and stored outcomes directly. It regenerates the partition ledger, recomputes the D and V rankings, uses integer-weighted counts to check paired effects, and checks the HTML payload and all seven CSV exports. The guide checker reads the two generated Markdown blocks. The resource command reports training receipt sizes, measured batch times and remaining run-directory space. To test the viewer with an existing local installation of Node.js, Playwright and Chrome or Edge, use `node --single-threaded tools/check_multisplit.js` and optionally `--edge`. The Python commands have no browser dependency.
+The verifier reads the binary lesson stream and stored outcomes directly. It regenerates the partition ledger, recomputes the D and V rankings, uses integer-weighted counts to check paired effects, and verifies the [distinct-start sensitivity](origins.md). It compares the HTML data and all eight main CSV attachments with their sources. If 042 is present it also checks that study's payload and six supplementary attachments. Run `python tools/verify_matched.py` for independent checks of the supplementary results themselves.
+
+The guide checker verifies English and Chinese results against the saved summaries for 041–043 in the complete checkout. The resource command reports training receipt sizes, measured batch times and remaining run-directory space. To test the viewer with an existing local installation of Node.js, Playwright and Chrome or Edge, use `node --single-threaded tools/check_multisplit.js` and optionally `--edge`. The Python commands have no browser dependency.
 
 For a reproducibility check with the pre-confirmation snapshot, extract source 010 once with `python tools/package.py 010 --restore`. With that source present in `.work/restore-010`, run `python tools/check_split_source.py`. This command uses only the first registered training seed in the first partition of each recorded design, validation and confirmation run. It compares actions, every Q digest and all saved pre-flight decisions. It creates no new experiment and never reads a held-out result.
 
-Once both studies are present, `python run.py report` rebuilds both sets from archived records. `python run.py report --original-only` rebuilds only the unchanged 007 outputs. `python run.py multi report --run 041` limits the operation to this replication. In all three cases the previous files stay in place while new ones are prepared.
+The combined entry point `python run.py report --minutes 20` rebuilds the 007 report first and adds the 042 tables and 041 interactive report if their score archives are present. `python run.py report --original-only` limits the operation to 007. To refresh the newer page alone, use `python run.py matched report` followed by `python run.py multi report --run 041`. The latter command embeds an existing 042 summary if available. The two cohorts stay separate. Each group of outputs is staged before replacing that group's files.

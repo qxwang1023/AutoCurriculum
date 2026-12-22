@@ -39,6 +39,8 @@ The [auditor](../autocurriculum/multi/audit.py) verifies the student's choices, 
 
 The audit runs before the [lock](../runs/042/lock.json). Scoring decodes the authenticated checkpoints and passes them through the same evaluation functions as 041, once per student. The [index](../runs/042/scores.json) binds every stored bit vector, endpoint path and illustration to that lock. The original 041 records still include their original directly encoded Q snapshots.
 
+To check all 240 compressed training histories with the decoder frozen before the M experiments, run `python tools/package.py 012 --restore` once and then `python tools/check_split_source.py --matched`. The check imports the verified 012 source, reads only training records and training inputs, and validates all 5,040 Q tables and each student's learning digest. Existing restore directories are preserved. If 012 is already extracted, run just the second command.
+
 ## Reading the outputs
 
 |File|Meaning|

@@ -109,7 +109,11 @@ class ClosedStudy(unittest.TestCase):
                 payload = rebuild("041",root=root)
                 self.assertEqual(payload["comparisons"],data["comparisons"])
                 self.assertEqual(payload["hashes"]["lock"],digest)
-                self.assertEqual(len(payload["exports"]),7)
+                self.assertEqual(len(payload["exports"]),8)
+                self.assertIn("split_origins.csv", payload["exports"])
+                self.assertEqual(len(payload["origins"]["cells"]), 1782)
+                self.assertEqual(sum(i*n for i, n in enumerate(payload["origins"]["appearances"])), 710)
+                self.assertEqual(payload["origins"]["denominator"], 4)
                 self.assertEqual(len(payload["misses"]),sum(failures[m]["count"] for m in payload["initial_q"]))
                 for group in payload["interaction_shares"].values():
                     self.assertAlmostEqual(sum(group["share"]),1)
