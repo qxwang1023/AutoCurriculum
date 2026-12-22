@@ -13,4 +13,5 @@ __pycache__/
 /runs/*/.lock
 /runs/.lock
 /exports/
+/report/.build-*.tmp/
 /runs/*/scratch/

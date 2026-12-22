@@ -156,10 +156,30 @@ async function charts(page){
   await click("altTable");
   assert.equal(await page.locator("#resultsTable tbody tr").count(),4);
   assert.match(await page.locator("#resultsTable").innerText(),/0.9384/);
+  assert.equal(await val("pair"),"fuel/uniform");
+  assert.match(await page.locator("#pairedText").innerText(),/\+0.0671/);
+  await page.locator("#breakdown>summary").click();
+  assert.equal(await page.locator("#effectBuckets .effect-row").count(),5);
+  assert.equal(await page.locator("#effectSeeds button").count(),16);
+  assert.match(await page.locator("#positiveCount").innerText(),/16\/16/);
+  await page.locator("#pair").selectOption("progress-uniform");
+  assert.match(await page.locator("#positiveCount").innerText(),/5\/16/);
   await click("mainTable");
   assert.equal(await page.locator("#resultsTable tbody tr").count(),10);
+  assert.match(await page.locator("#positiveCount").innerText(),/7\/16/);
+  assert.match(await page.locator("#influence").innerText(),/−0\.0101.+−0\.0064/);
+  assert.equal(await page.locator("#effectBuckets i.below").count(),5);
+  const mean=await page.locator("#effectBuckets").innerText();
+  const seed503=page.locator('[data-effect-seed="503"]');
+  await seed503.click();
+  assert.match(await page.locator("#effectScope").innerText(),/503/);
+  assert.notEqual(await page.locator("#effectBuckets").innerText(),mean);
+  await click("allSeeds");
+  assert.equal(await page.locator("#effectBuckets").innerText(),mean);
+  if(snapshots) await page.locator("#breakdown").screenshot({path:path.join(dir,"buckets.png"),animations:"disabled"});
   await page.locator("#pair").selectOption("preview-rolling");
   assert.match(await page.locator("#pairedText").innerText(),/0.0847|0.0846/);
+  assert.match(await page.locator("#positiveCount").innerText(),/16\/16/);
   await page.locator("#interventionTeacher").selectOption("rolling");
   assert.match(await page.locator("#dropRatio").innerText(),/0 \/ 160/);
   if (await page.locator("#stress").isVisible()) {
@@ -178,7 +198,9 @@ async function charts(page){
 }
 
 async function downloads(page){
-  for(const kind of ["replay","seeds","curves","sampling","all"]){
+  const kinds=await page.locator("[data-export]").evaluateAll(items=>items.map(k=>k.dataset.export));
+  assert.equal(kinds.length,9);
+  for(const kind of kinds){
     await page.locator("#downloads summary").click();
     const event=page.waitForEvent("download");
     await page.locator('[data-export="'+kind+'"]').click();
@@ -196,12 +218,18 @@ async function downloads(page){
       assert.ok(csv.includes("flight_step"));
       assert.ok(csv.includes("rolling,503,checkpoint,20000"));
     } else {
-      const n=csv.split("\n").length;
-      assert.equal(n,{seeds:225,curves:4705,sampling:4481}[kind]);
+      const file=fs.readFileSync(path.join(root,"report",kind+".csv"),"utf8").trim();
+      const parse=raw=>{
+        const [header,...rows]=raw.split(/\r?\n/);
+        const normalized=rows.map(row=>JSON.stringify(row.split(",").map((cell,i)=>
+          i===0||cell===""||!Number.isFinite(Number(cell))?cell:Number(cell))));
+        return [header,...normalized.sort()];
+      };
+      assert.deepEqual(parse(csv),parse(file),kind+" values differ from the published CSV");
     }
     await download.delete();
   }
-  console.log("Five downloads parsed offline, row counts OK");
+  console.log("Nine offline downloads checked, all seven table exports match published cells");
 }
 
 async function captureGuide(page){
@@ -223,12 +251,24 @@ async function captureGuide(page){
 
 async function layouts(page){
   await page.emulateMedia({reducedMotion:"reduce"});
+  for(const section of ["learning","review","failure"]){
+    await page.goto(url+"#"+section,{waitUntil:"networkidle"});
+    await page.waitForFunction(id=>{
+      const box=document.getElementById(id).querySelector("h2").getBoundingClientRect();
+      const top=document.querySelector(".mast").getBoundingClientRect().bottom;
+      return box.top>=top-1&&box.bottom<=innerHeight;
+    },section);
+    assert.equal(await page.locator("#flightStatus").getAttribute("data-state"),"ready");
+  }
   await page.goto(url+"?teacher=progress&task=low&step=6000&seed=503&lang=en",{waitUntil:"networkidle"});
   assert.equal(await page.locator("html").getAttribute("lang"),"en");
   assert.equal(await page.locator("#case").inputValue(),"2");
   assert.equal(await page.locator("#checkpoint").inputValue(),"3");
   assert.equal(await page.locator("#flightStatus").getAttribute("data-state"),"ready");
   await page.goto(url,{waitUntil:"networkidle"});
+  await page.locator("#breakdown>summary").click();
+  await page.locator('[data-effect-seed="503"]').click();
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
   for (const lang of ["zh-CN","en"]){
     if(lang==="en") await page.locator("#language").click();
     for (const [width,height] of [[320,680],[360,800],[390,844],[540,720],[600,860],[721,900],[768,1024],[920,740],[921,750],[1024,768],[1140,740],[1366,768],[1440,900]]){
@@ -241,7 +281,7 @@ async function layouts(page){
         if(rect("#ship").top<rect("#scene").top-1) issues.push("cropped antenna");
         if(rect("#scene").bottom>rect(".transport").top+1) issues.push("transport overlap");
         if(rect("#heat button").height<20||rect("#heat button").width<4) issues.push("heatmap missing");
-        for (const selector of [".teacher-choices",".section-head",".panel-line",".decision-box",".scenario-options",".transport",".title-line",".nav",".mast-inner",".lesson-panel",".plot-title",".early-late"]){
+        for (const selector of [".teacher-choices",".section-head",".panel-line",".decision-box",".scenario-options",".transport",".title-line",".nav",".mast-inner",".lesson-panel",".plot-title",".early-late",".effect-row",".effect-layout","#breakdown"]){
           for(const el of document.querySelectorAll(selector))
             if(el.scrollWidth>el.clientWidth+2) issues.push(selector+" clipped");
         }
@@ -251,6 +291,8 @@ async function layouts(page){
       if(snapshots && [390,1366].includes(width))
         await page.screenshot({path:path.join(dir,`${lang}-${width}.png`),animations:"disabled"});
       if(width===390){
+        if(snapshots) await page.locator("#breakdown").screenshot({
+          path:path.join(dir,`buckets-${lang}-390.png`), animations:"disabled"});
         await page.locator("#columns").selectOption("retention");
         assert.equal(await page.locator("#resultsTable tbody tr:first-child td:visible").count(),3);
         assert.ok(await page.locator('#resultsTable th[data-col="forget"]').isVisible());
@@ -260,7 +302,7 @@ async function layouts(page){
       }
     }
   }
-  console.log("26 localized layouts from 320 to 1440 px, deep link and reduced motion OK");
+  console.log("26 localized layouts from 320 to 1440 px, section links, checkpoint link and reduced motion OK");
 }
 
 (async()=>{

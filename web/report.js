@@ -86,9 +86,35 @@ function exportData(kind) {
     lines=[["method","seed","mode","training_step","flight_step","height","speed","fuel","thrust","outcome"]];
     const source=ui.actual ? "training" : "checkpoint";
     frames.forEach((f,i)=>lines.push([ui.method,ui.seed,source,ui.actual?currentDraw[0]:clock[ui.cp],i,f.h,f.v,f.f,i?f.a:"",f.result]));
+  } else if (kind==="paired" || kind==="paired_areas") {
+    const cols=["n","mean","sd","low","high","wins","ties"];
+    if(kind==="paired") lines.push(["scope","left_minus_right","metric",...cols]);
+    else lines.push(["scope","left_minus_right","seed","auc","B1","B2","B3","B4","B5","mean_without_seed"]);
+    for(const [scope,pairs] of [[study.number,study.comparisons],
+          [data.alternate.number,data.alternate.comparisons],["sensitivity",data.sensitivity]]){
+      for(const [pair,metrics] of Object.entries(pairs)){
+        if(kind==="paired"){
+          for(const [key,stat] of Object.entries(metrics)) lines.push([scope,pair,key,...cols.map(c=>stat[c])]);
+        } else {
+          for(const row of data.breakdown[scope][pair].rows)
+            lines.push([scope,pair,row.seed,row.auc,...row.buckets,row.without]);
+        }
+      }
+    }
+  } else if (kind==="recovery" || kind==="intervention") {
+    const cols=["pre","post","drop","recovery","restricted_recovery","block_steps","easy_end","loss_area"];
+    lines.push(["run","method","seed",...(kind==="recovery"?["steps_since_release","B1"]:cols)]);
+    for(const m of study.methods){
+      for(const r of study.shock_rows[m]){
+        const prefix=[study.number,m,r.seed];
+        if(kind==="intervention") lines.push([...prefix,...cols.map(k=>r[k])]);
+        else r.recovery_steps.forEach((x,i)=>lines.push([...prefix,x,r.recovery_rates[i]]));
+      }
+    }
   } else {
     const ids=["run","method","seed"];
-    const fields=["train_success","dev_end","auc","end","b5","worst","forget","peak_drop","reached","restricted_steps","shift","overlap","episodes","length","teacher_s","extra_steps"];
+    const fields=["auc","end","b5","worst","forget","peak_drop","reached","restricted_steps","train_success",
+                  "length","episodes","censored","teacher_s","training_s","extra_steps","dev_end","dev_auc","shift","overlap"];
     const buckets=["B1","B2","B3","B4","B5"];
     if(kind==="seeds") lines.push([...ids,...fields]);
     if(kind==="curves") lines.push([...ids,"step","macro","forgetting",...buckets]);

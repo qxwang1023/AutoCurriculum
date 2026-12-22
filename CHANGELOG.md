@@ -1,5 +1,11 @@
 # Change log
 
+## 007 · Paired differences by seed and task
+
+Added a [bucket-level breakdown](report/paired_areas.csv) for 19 comparisons. Select one training seed or compare fuel representations in the offline report. Leaving one pair out describes sensitivity to individual observations. The registered analyses still use all seeds. Browser exports now cover all seven CSV tables, the current replay and the complete report data. A separate checker reconstructs all table rows from saved records.
+
+Verified all 3,000 regular and shifted launch combinations by forward search. Report generation now checks the full study lock and stages its outputs before publication, so a controlled pause keeps the previous report intact.
+
 ## 006 · Offline flight lab and interference check
 
 Added a bilingual [interactive report](report/index.html) with checkpoint replays, lesson selection evidence, sampling and forgetting charts, paired results and exports. The [development-only follow-up](docs/stress.md) recorded 23 immediate declines among 32 students with strong fuel sharing. The original representation had none. Both registered score archives are unchanged.

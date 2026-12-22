@@ -10,7 +10,7 @@ const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 const ui = {
   en: false, method: "progress", seed: config.seeds[0], task: 0, cp: clock.length - 1,
   actual: false, metric: "rate", bucket: -1, hidden: new Set(), alt: false,
-  pair: "progress-uniform", heatRow: 4
+  pair: "progress-uniform", heatRow: 4, detailSeed: null
 };
 const names = {
   uniform: ["按桶均匀", "Uniform"], fixed: ["固定课程", "Fixed"],
@@ -78,12 +78,6 @@ function controls() {
   $("bucket").value = ui.bucket;
   $("checkpoint").max = clock.length - 1;
   $("checkpoint").value = ui.cp;
-  $("pair").innerHTML = Object.keys(study.comparisons).sort((a,b)=> {
-    const preferred = ["progress-uniform","progress-fixed","preview-rolling","deficit-uniform"];
-    const rank = t => preferred.includes(t) ? preferred.indexOf(t) : 10;
-    return rank(a)-rank(b);
-  }).map(k=>opt(k,k.split("-").map(label).join(" − "))).join("");
-  $("pair").value = ui.pair;
 }
 
 // Replay only recorded commands. The animation never interpolates between policies.

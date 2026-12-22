@@ -159,11 +159,7 @@ function renderTable(){
   $("tableNote").textContent=tr(
     `绿色为本表各项最优均值。连续三次达到 80% 才计为达标，${met}/${n} 人达标，未达标按 40,000 步计。高空偏移使用高度 17 至 20 的 415 个起点。`,
     `Green marks the best mean per column. ${met}/${n} students met 80% three times in a row. Non-attainment counts as 40,000 steps. Shift uses 415 starts at heights 17–20.`);
-  const choices=ui.alt?Object.keys(block.comparisons):Object.keys(study.comparisons);
-  if (!choices.includes(ui.pair)) ui.pair="progress-uniform";
-  const pair=$("pair");
-  for(const option of pair.options) option.disabled=!choices.includes(option.value);
-  pair.value=ui.pair;
+  pairOptions(block);
   renderPair();
 }
 function chooseColumns(){
@@ -176,7 +172,7 @@ function chooseColumns(){
     el.classList.toggle("folded",!!visible&&!visible.includes(el.dataset.col)));
 }
 function renderPair(){
-  const vals=(ui.alt?data.alternate:study).comparisons[ui.pair];
+  const {stats:vals}=currentPair();
   const line=(name,stat,isArea)=>{
     const f=isArea ? v=>(v>0?"+":"")+v.toFixed(4).replace("-","−") : v=>points(v);
     const units=isArea?"":tr(" 个百分点"," pp");
@@ -190,6 +186,7 @@ function renderPair(){
   $("pairedText").innerHTML=line(tr("面积差","Area difference"),vals.auc,true)+
     line(tr("末值差","End difference"),vals.end,false)+
     `<p>${tr("按 16 个配对训练种子重采样 5,000 次。","5,000 resamples of 16 paired training seeds. ")}${text}</p>`;
+  renderBreakdown();
 }
 
 function review(){
@@ -276,15 +273,16 @@ function wireResearch(){
     const cell=$("heat").querySelector(`[data-b="${b}"][data-i="${i}"]`);
     if(cell){e.target.tabIndex=-1; cell.tabIndex=0;cell.focus();highlightCell(b,i);}
   };
-  $("mainTable").onclick=()=>{ui.alt=false;renderTable();};
-  $("altTable").onclick=()=>{ui.alt=true;renderTable();};
+  $("mainTable").onclick=()=>{if(ui.alt){ui.alt=false;ui.pair="progress-uniform";ui.detailSeed=null;renderTable();}};
+  $("altTable").onclick=()=>{if(!ui.alt){ui.alt=true;ui.pair="fuel/uniform";ui.detailSeed=null;renderTable();}};
   $("resultsTable").onclick=e=>{
     const btn=e.target.closest("[data-teacher]");
     if (!btn) return;
     switchTeacher(btn.dataset.teacher);
     $("resultsTable").querySelector(`[data-teacher="${ui.method}"]`)?.focus({preventScroll:true});
   };
-  $("pair").onchange=e=>{ui.pair=e.target.value;renderPair();};
+  $("pair").onchange=e=>{ui.pair=e.target.value;ui.detailSeed=null;renderPair();};
+  bindBreakdown();
   $("columns").onchange=chooseColumns;
   new ResizeObserver(()=>drawCurve()).observe($("plotArea"));
 }

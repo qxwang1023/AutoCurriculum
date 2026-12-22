@@ -1,12 +1,17 @@
 """Checks for self-contained data, accessible controls and trace fidelity."""
 from html.parser import HTMLParser
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from autocurriculum.audit import audit_flight
-from autocurriculum.codec import ROOT, read_json
-from autocurriculum.report import render
+from autocurriculum.codec import ROOT, atomic, read_json
+from autocurriculum.report import build_report, render
 from autocurriculum.replays import CASES
+from autocurriculum.runtime import Budget, Pause
+from autocurriculum.tables import publish
 
 
 class Page(HTMLParser):
@@ -43,6 +48,39 @@ class Page(HTMLParser):
             self.binding += data
 
 
+class ReportSafety(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory(dir=ROOT)
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.out = self.root/"report"
+        self.old = {"seeds.csv": b"old scores", "index.html": b"old page"}
+        for name, value in self.old.items():
+            atomic(self.out/name, value)
+
+    def intact(self):
+        self.assertEqual({f.name: f.read_bytes() for f in self.out.iterdir()}, self.old)
+
+    def test_late_stop_keeps_previous_page_and_tables(self):
+        def request_stop(path, value):
+            atomic(path, value)
+            (self.root/"STOP_REQUESTED").touch()
+        files = {"seeds.csv": b"new scores", "index.html": b"new page"}
+        with patch("autocurriculum.tables.atomic", side_effect=request_stop):
+            with self.assertRaisesRegex(Pause, "STOP_REQUESTED"):
+                publish(self.out, {}, files, Budget(1, self.root))
+        self.assertTrue((self.root/"STOP_REQUESTED").exists())
+        self.intact()
+
+    def test_replay_failure_does_not_publish_new_tables(self):
+        prepared = (dict(main={},alternate={}), {"seeds.csv": b"new scores"})
+        with patch("autocurriculum.report.prepare_tables", return_value=prepared), \
+             patch("autocurriculum.report.build_replays", side_effect=ValueError("bad playback")):
+            with self.assertRaisesRegex(ValueError, "bad playback"):
+                build_report(root=self.root)
+        self.intact()
+
+
 class Template(unittest.TestCase):
     def test_inline_only_and_escaping(self):
         hostile = dict(value="</script><script>not part of a program</script>")
@@ -67,7 +105,7 @@ class PublishedPage(unittest.TestCase):
 
     def test_summary_binding(self):
         table = read_json(ROOT/"report/summary.json")
-        for key in ("main", "alternate", "sensitivity"):
+        for key in ("main", "alternate", "sensitivity", "breakdown"):
             self.assertEqual(self.payload[key], table[key])
         self.assertEqual(self.payload["diagnostics"], read_json(ROOT/"report/diagnostics.json"))
         self.assertEqual(render(self.payload, ROOT/"web"), (ROOT/"report/index.html").read_bytes())

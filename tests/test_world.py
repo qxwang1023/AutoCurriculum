@@ -2,7 +2,7 @@ from itertools import product
 import unittest
 
 from autocurriculum import world
-from autocurriculum.pools import bucket, build, enumerate_pool, minimum_fuel
+from autocurriculum.pools import bucket, build, enumerate_pool, height_shift, minimum_fuel
 from autocurriculum.student import Student, encode
 
 
@@ -23,6 +23,32 @@ def brute_force(h, v, fuel, limit):
             if y > 40:
                 break
     return False
+
+
+def forward_cost(altitude, velocity):
+    """Check all launch budgets with an independent forward search.
+
+    For a given time, position and speed, keeping the least fuel spent is
+    sufficient. Any more expensive path permits a subset of its continuations.
+    """
+    front = {(altitude, velocity): 0}
+    least = 25
+    for _ in range(24):
+        following = {}
+        for (height, speed), spent in front.items():
+            for thrust in (0, 1, 2):
+                cost = spent + thrust
+                if cost >= least:
+                    continue
+                v = speed - 1 + thrust
+                h = height + v
+                if h <= 0:
+                    if v >= -1:
+                        least = cost
+                elif h <= 40:
+                    following[h, v] = min(cost, following.get((h, v), 25))
+        front = following
+    return least
 
 
 class Dynamics(unittest.TestCase):
@@ -102,6 +128,17 @@ class Feasibility(unittest.TestCase):
     def test_independent_enumeration(self):
         for h, v, f, n in product([1, 2, 3, 4, 6, 9, 39, 40], range(-4, 3), range(8), range(1, 6)):
             self.assertEqual(minimum_fuel(h, v, n) <= f, brute_force(h, v, f, n), (h, v, f, n))
+
+    def test_forward_search_covers_every_launch_and_shift(self):
+        regular = {s for s, _ in enumerate_pool()}
+        shifted = {s for group in height_shift() for s in group}
+        self.assertEqual((len(regular), len(shifted)), (1782, 415))
+        for h, v in product(range(1, 21), range(-4, 2)):
+            least = forward_cost(h, v)
+            pool = regular if h <= 16 else shifted
+            self.assertEqual(min(minimum_fuel(h, v), 25), least)
+            for f in range(25):
+                self.assertEqual((h, v, f) in pool, f >= least, (h, v, f))
 
     def test_partition(self):
         pools = build()

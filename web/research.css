@@ -54,6 +54,39 @@ td span { color: #667c8f; font-size: .9em; font-weight: 450; }
 #pairedText b { display: block; font-size: 18px; color: var(--ink); margin: 2px 0; font-weight: 650; }
 #pairedText span { font-size: 13px; }
 #pairedText p { grid-column: 1/-1; font-size: 13.5px; line-height: 1.65; }
+#breakdown { border-top: 1px solid var(--line); margin-top: 18px; }
+#breakdown summary { display: flex; align-items: center; gap: 12px; padding: 17px 0 1px; font-weight: 650; color: var(--link); }
+#breakdown[open] summary .ico { transform: rotate(180deg); }
+#positiveCount { margin-left: auto; font-size: 13px; color: var(--muted); font-weight: 550; white-space: nowrap; }
+.effect-layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.8fr); gap: clamp(28px,4vw,64px); margin-top: 12px; }
+.effect-layout h4 { font-size: 15px; margin: 0; line-height: 36px; }
+.effect-layout .text-btn { padding: 5px 0; font-size: 13px; }
+.effect-layout .text-btn:disabled { visibility: hidden; }
+#effectSeeds { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 2px clamp(10px,2vw,28px); }
+.effect-row { display: grid; align-items: center; grid-template-columns: 31px minmax(0,1fr) 65px; gap: 9px; padding: 5px 8px; font-size: 13px; text-align: left; border-radius: 7px; }
+.effect-row b { font-weight: 600; text-align: right; }
+.effect-row .scale { display: block; position: relative; height: 10px; background: #eff3f7; border-radius: 2px; }
+.effect-row .scale::after { content: ""; position: absolute; top: -3px; bottom: -3px; left: 50%; width: 1px; background: #92a2b4; }
+.effect-row .scale i { position: absolute; height: 100%; border-radius: 2px; }
+.effect-row .below { background: #bb5535; }
+.effect-row .above { background: #09857f; }
+#effectBuckets .effect-row { min-height: 42px; padding-inline: 0; }
+#effectSeeds button:hover, #effectSeeds button[aria-pressed=true] { color: var(--link); background: var(--active); }
+#effectSeeds button[aria-pressed=true] { box-shadow: 0 0 0 1px var(--accent); }
+@media (max-width: 920px) {
+  .effect-layout { grid-template-columns: 1fr; gap: 15px; }
+  #effectBuckets .effect-row { min-height: 34px; }
+  #effectSeeds button { min-height: 36px; }
+}
+@media (max-width: 600px) {
+  #breakdown summary { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 2px 6px; font-size: 14px; }
+  #positiveCount { margin-left: 0; grid-row: 2; }
+  #breakdown summary .ico { grid-area: 1 / 2 / 3; }
+  #effectSeeds .effect-row { grid-template-columns: 24px minmax(0,1fr) 54px; gap: 4px; padding-inline: 4px; font-size: 12px; }
+}
+@media (max-width: 374px) {
+  #effectSeeds { grid-template-columns: 1fr; }
+}
 .review-panel { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(260px, 1fr); overflow: hidden; }
 .timeline-panel { padding: 26px 29px; }
 #phases { display: flex; gap: 4px; margin-top: 27px; }

@@ -33,6 +33,10 @@
           <button data-export="seeds" data-en="Per-seed scores · CSV">逐种子成绩 · CSV</button>
           <button data-export="curves" data-en="Learning curves · CSV">学习曲线 · CSV</button>
           <button data-export="sampling" data-en="Lesson counts · CSV">选题次数 · CSV</button>
+          <button data-export="paired" data-en="Paired intervals · CSV">配对区间 · CSV</button>
+          <button data-export="paired_areas" data-en="Area by bucket · CSV">分桶面积差 · CSV</button>
+          <button data-export="intervention" data-en="Hard blocks · CSV">干预结果 · CSV</button>
+          <button data-export="recovery" data-en="Recovery curves · CSV">恢复曲线 · CSV</button>
           <button data-export="all" data-en="Full report data · JSON">完整报告数据 · JSON</button>
         </div>
       </details>
@@ -165,6 +169,28 @@
         </div>
         <div id="pairedText"></div>
       </div>
+      <details id="breakdown">
+        <summary>
+          <span data-en="Explore area differences by seed and bucket">按种子和任务桶查看面积差</span>
+          <span id="positiveCount"></span><svg class="ico"><use href="#i-down"/></svg>
+        </summary>
+        <p class="note" id="breakdownLead"></p>
+        <div class="effect-layout">
+          <div>
+            <div class="plot-title">
+              <h4 id="effectScope"></h4>
+              <button id="allSeeds" class="text-btn" data-en="All seeds">全部种子</button>
+            </div>
+            <div id="effectBuckets"></div>
+            <p class="note" id="effectNote" aria-live="polite"></p>
+          </div>
+          <div>
+            <h4 data-en="Choose a paired seed">选择一对训练种子</h4>
+            <div id="effectSeeds"></div>
+            <p class="note" id="influence"></p>
+          </div>
+        </div>
+      </details>
     </div>
   </section>
 

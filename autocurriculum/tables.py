@@ -1,9 +1,12 @@
 """Reconstruct portable seed tables from the committed experimental evidence."""
 import csv
 from io import StringIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from .batches import run_path
-from .codec import ROOT, atomic, write_json
+from .breakdown import breakdown
+from .codec import ROOT, atomic, canonical
 from .results import rebuild, sensitivity
 from .runtime import Budget, exclusive, working_set_peak
 
@@ -22,7 +25,7 @@ def as_csv(header, rows):
     return data.getvalue().encode("utf-8-sig")
 
 
-def tables(study, alternative, checks):
+def tables(study, alternative, checks, areas):
     ids = ("run", "method", "seed")
     bcols = ("B1", "B2", "B3", "B4", "B5")
     rows, curves, draws, shock_rows, paired_rows, recovery = [], [], [], [], [], []
@@ -47,6 +50,10 @@ def tables(study, alternative, checks):
         for pair, measures in comp.items():
             for key, stat in measures.items():
                 paired_rows.append([name, pair, key] + [stat[k] for k in PAIRED_COLS])
+    split = [[scope, pair, row["seed"], row["auc"], *row["buckets"], row["without"]]
+             for scope, items in areas.items()
+             for pair, metrics in items.items()
+             for row in metrics["rows"]]
     return {
         "seeds.csv": as_csv([*ids, *END_COLS], rows),
         "curves.csv": as_csv([*ids, "step", "macro", "forgetting", *bcols], curves),
@@ -54,7 +61,42 @@ def tables(study, alternative, checks):
         "intervention.csv": as_csv([*ids, *SHOCK_COLS], shock_rows),
         "recovery.csv": as_csv([*ids, "steps_since_release", "B1"], recovery),
         "paired.csv": as_csv(["scope", "left_minus_right", "metric", *PAIRED_COLS], paired_rows),
+        "paired_areas.csv": as_csv(["scope", "left_minus_right", "seed", "auc", *bcols,
+                                    "mean_without_seed"], split),
     }
+
+
+def prepare_tables(primary, secondary, root, timer):
+    first = rebuild(run_path(primary, root), timer)
+    second = rebuild(run_path(secondary, root), timer)
+    checks = sensitivity(first, second)
+    areas = breakdown(first, second, checks)
+    result = dict(main=first, alternate=second, sensitivity=checks, breakdown=areas)
+    timer.between()
+    files = tables(first, second, checks, areas)
+    files["summary.json"] = canonical(result) + b"\n"
+    return result, files
+
+
+def publish(out, result, files, timer):
+    """Finish all computation and staging before replacing the first public file."""
+    timer.between()
+    out.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=out, prefix=".build-", suffix=".tmp") as staging:
+        for name, payload in files.items():
+            timer.check()
+            if Path(name).name != name:
+                raise ValueError("expected a flat report filename")
+            atomic(Path(staging)/name, payload)
+        timer.between()
+        # Each replace is atomic. Finish this short sequence without a pause,
+        # publishing the self-contained HTML last when present.
+        for name in files:
+            (Path(staging)/name).replace(out/name)
+    for m, row in result["main"]["table"].items():
+        print(f"{m:12} " + " ".join(f"{k}={row[k]['mean']:.4f}" for k in
+              ("auc", "end", "b5", "worst", "forget", "shift")))
+    print("Seed tables rebuilt. Peak RSS", round((working_set_peak() or 0)/1048576, 1), "MiB")
 
 
 def make_tables(primary="009", secondary="010", *, minutes=10, start=None, root=ROOT, dest=None):
@@ -62,17 +104,6 @@ def make_tables(primary="009", secondary="010", *, minutes=10, start=None, root=
     timer.between()
     out = dest or root/"report"
     with exclusive(root):
-        first = rebuild(run_path(primary, root), timer)
-        second = rebuild(run_path(secondary, root), timer)
-        checks = sensitivity(first, second)
-        result = dict(main=first, alternate=second, sensitivity=checks)
-        timer.between()
-        files = tables(first, second, checks)
-        for name, content in files.items():
-            atomic(out/name, content)
-        write_json(out/"summary.json", result)
-        for m, row in first["table"].items():
-            print(f"{m:12} " + " ".join(f"{k}={row[k]['mean']:.4f}" for k in
-                  ("auc", "end", "b5", "worst", "forget", "shift")))
-        print("Seed tables rebuilt. Peak RSS", round((working_set_peak() or 0)/1048576, 1), "MiB")
+        result, files = prepare_tables(primary, secondary, root, timer)
+        publish(out, result, files, timer)
         return result

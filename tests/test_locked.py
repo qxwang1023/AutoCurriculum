@@ -6,7 +6,9 @@ from unittest.mock import patch
 
 from autocurriculum.batches import experiment, load_manifest
 from autocurriculum.audit import audit, audit_flight
-from autocurriculum.codec import ROOT
+from autocurriculum.codec import ROOT, read_json, write_json
+from autocurriculum.results import rebuild
+from autocurriculum.runtime import Budget
 from autocurriculum.evaluation import rates
 from autocurriculum.sealed import complete_scores, lock_run, read_lock, read_score, score_run
 from autocurriculum.world import HORIZON, step
@@ -94,3 +96,18 @@ class LockedScoring(unittest.TestCase):
         (self.folder/"sealed/base-uniform-9.json.gz").write_bytes(b"invalid")
         with self.assertRaisesRegex(ValueError, "changed score"):
             self.score()
+
+    def test_report_rejects_replaced_intervention_even_with_updated_receipt(self):
+        self.train()
+        audit("013", 1, root=self.root, verbose=False)
+        lock_run("013", 1, root=self.root)
+        self.score()
+        path = self.folder/"raw/shock-progress-9.json.gz"
+        receipt = self.folder/"receipts/shock-progress-9.json"
+        stamp = read_json(receipt)
+        record = read_json(path)
+        record["decisions"][0] = None
+        stamp["raw"] = write_json(path, record)
+        write_json(receipt, stamp)
+        with self.assertRaisesRegex(ValueError, "frozen study material"):
+            rebuild(self.folder, Budget(1, self.root))

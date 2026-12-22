@@ -6,7 +6,7 @@ from .batches import load_manifest, load_pool, paths, receipt_for
 from .codec import read_json
 from .evaluation import rates
 from .metrics import column_means, evaluate_curve, paired, shock_stats, summary, training_stats
-from .sealed import complete_scores, read_lock, read_score
+from .sealed import complete_scores, lock_material, read_lock, read_score
 from .training import job_id
 
 CORE = ("uniform", "fixed", "rolling", "progress")
@@ -88,6 +88,8 @@ def worst_case(groups, endpoints):
 def rebuild(folder, timer):
     meta, cfg = load_manifest(folder)
     lock = read_lock(folder, meta)
+    if lock_material(folder, folder.parent.parent, timer) != lock["material"]:
+        raise ValueError("frozen study material changed, restore the matching source and records")
     complete_scores(folder, meta, lock)
     train = load_pool(folder, meta, "train")
     held = load_pool(folder, meta, "sealed")
@@ -101,9 +103,8 @@ def rebuild(folder, timer):
         for seed in cfg["seeds"]:
             timer.between()
             k = job_id(m, seed, "base")
-            stamp = receipt_for(folder, meta, k)
-            if stamp["raw"] != lock["material"]["files"][k]["raw"] or stamp["dev"] != lock["material"]["files"][k]["dev"]:
-                raise ValueError("record differs from lock: " + k)
+            # The full lock check above already hashed the regular and forced files.
+            stamp = receipt_for(folder, meta, k, check_files=False)
             raw_path, dev_path, _ = paths(folder, k)
             raw = read_json(raw_path)
             train_stats = training_stats(raw, cfg)

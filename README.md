@@ -54,14 +54,20 @@ The primary comparison uses paired 95% bootstrap intervals. End differences are 
 |Progress − Fixed|+0.1188 [+0.1082, +0.1288]|+0.58 [−0.94, +1.98]|
 |Rolling + preview − Rolling|+0.0846 [+0.0737, +0.0959]|−0.15 [−1.30, +0.97]|
 
+**Exploratory breakdown.** Progress had higher area than bucket-uniform on 7 of 16 seeds. Leaving out one pair at a time gave means from −0.0101 to −0.0064. B4 and B5 accounted for 81.2% of the overall area gap under equal weighting. This describes where the gap appeared. All pairs remain in the study.
+
 Rolling first sampled the fuel-tight bucket at step 28,451 on average. A 20% preview mixture moved that to 156 and improved area on 16/16 seeds. Its end advantage remains unresolved.
 
 **Representation sensitivity.** With partial pooling, uniform sampling reached area 0.9384 and end success 98.57%. The paired area change was +0.0671 [+0.0625, +0.0717]. On the most frequently failed original start `(4, 1, 2)`, the four core teachers pooled across seeds went from 0/64 to 63/64 successful landings.
 
+**Higher launches.** In the bucket-uniform group, an average of 314.1 of the 355 held-out triples appeared as intermediate training states. At heights 17–20, success dropped to 77.90%. Partial sharing scored 80.42% on those launches, a paired change of +2.51 [+0.90, +4.26] percentage points.
+
 **Intervention.** Immediate B1 declines occurred in 0/160 matched hard blocks. In a separate exploratory check on development probes, pooling all fuel levels ≥2 produced 23/32 declines, a mean drop of 7.77 points, and 4 unconfirmed recoveries by step 6,000 after release.
 <!-- measured-end -->
 
-[Per-seed scores](report/seeds.csv) · [Learning curves](report/curves.csv) · [Lesson counts](report/sampling.csv) · [Recovery](report/recovery.csv) · [Diagnostics](report/diagnostics.json)
+[Per-seed scores](report/seeds.csv) · [Learning curves](report/curves.csv) · [Lesson counts](report/sampling.csv) · [Bucket differences](report/paired_areas.csv) · [Recovery](report/recovery.csv) · [Diagnostics](report/diagnostics.json)
+
+Open [Training](report/index.html?lang=en#learning) and expand the area differences below the table. Select a seed to see its five bucket differences. Under **Partial sharing**, the first comparison shows how changing the fuel encoder affects the same teacher.
 
 The hard block used 256 matching B5 starts from step 20,000 in a separate run. The regular and intervention Q tables match exactly at onset. B1 is checked every 500 steps after release. Two consecutive readings at or above the pre-block rate confirm recovery. When accuracy never fell, the 500-step minimum measures retention. The [exploratory follow-up](docs/stress.md) uses a different encoder from partial sharing.
 
@@ -117,7 +123,7 @@ class AdvanceOnWin(Teacher):
 REGISTRY["advance_win"] = AdvanceOnWin
 ```
 
-Copy [configs/pilot.json](configs/pilot.json) to `configs/custom.json` and append `"advance_win"` to `methods`. Use a new run ID for changed code. The development summary supports custom teachers. The interactive report uses the registered experiment and names.
+Copy [configs/pilot.json](configs/pilot.json) to `configs/custom.json` and append `"advance_win"` to `methods`. Try this in a separate copy with a new run ID. The development summary supports custom teachers. Rebuilding the registered interactive report checks that the original training source still matches the lock.
 
 ```sh
 python run.py experiment --run 103 --config configs/custom.json --minutes 5 --resume
