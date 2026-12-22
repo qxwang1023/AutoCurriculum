@@ -159,9 +159,34 @@ def matched_block(data,zh):
     return "\n".join(block)
 
 
+def cost_block(cost, zh):
+    runs = cost["histories"]
+    draws = cost["totals"]["lessons"]
+    faster, timed = cost["positive"], cost["timed"]
+    cut = cost["reduction"]["median"]
+    if zh:
+        return (
+            "### 查看教师如何选题\n\n"
+            "运行 `python run.py coach --step 8000`，逐桶查看第 8,000 步所用的训练胜场、平滑成功率、时间权重和抽样概率。"
+            "一次飞行跨过切换点时，新的权重从下一次选题生效。\n\n"
+            f"[增量计算](autocurriculum/multi/policy_cached.py)在 {runs} 份训练日志的 {draws:,} 次选题中与封存实现完全一致。"
+            f"开发日志上有 {faster}/{timed} 份更快，教师循环耗时的配对降幅中位数为 {cut:.1%}。"
+            "计时不含学生学习和环境模拟。原研究保留当时的用时。[计时与复核](docs/PERF.md)")
+    return (
+        "### Inspect a training draw\n\n"
+        "Run `python run.py coach --step 8000` to see recent wins, smoothed rates, time weights and draw "
+        "probabilities for the lesson covering step 8,000. A new weight takes effect at the next draw "
+        "if the clock changes during a flight.\n\n"
+        f"[Incremental scoring](autocurriculum/multi/policy_cached.py) matched the frozen teacher on "
+        f"all {draws:,} draws from {runs} histories. It was faster on {faster}/{timed} development logs. "
+        f"The median paired reduction in teacher-loop time was {cut:.1%}. The timings exclude student "
+        "updates and physics. The studies retain their original costs. [Timing and verification](docs/PERF.md)")
+
+
 def sync(write=False):
     data=read_json(ROOT/"report/multisplit.json")
     mechanism=read_json(ROOT/"report/matched.json")
+    cost=read_json(ROOT/"runs/043/summary.json")
     for filename,zh in (("README.md",False),("README.zh-CN.md",True)):
         path=ROOT/filename
         text=path.read_text(encoding="utf-8")
@@ -176,11 +201,17 @@ def sync(write=False):
         left,tail=new.split(begin)
         _,right=tail.split(end)
         new=left+begin+"\n"+matched_block(mechanism,zh)+"\n"+end+right
+        begin,end="<!-- cost-measured-begin -->","<!-- cost-measured-end -->"
+        if new.count(begin)!=1 or new.count(end)!=1:
+            raise ValueError("teacher-cost markers missing")
+        left,tail=new.split(begin)
+        _,right=tail.split(end)
+        new=left+begin+"\n"+cost_block(cost,zh)+"\n"+end+right
         if new!=text:
             if not write:
                 raise ValueError("outdated split results in "+filename)
             atomic(path,new.encode("utf-8"))
-        print(filename,"checked against multisplit.json and matched.json")
+        print(filename,"checked against multisplit.json, matched.json and 043/summary.json")
 
 
 if __name__=="__main__":

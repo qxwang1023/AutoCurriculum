@@ -71,6 +71,14 @@ Open [the paired lab](report/multisplit.html?lang=en) locally. Switch either tea
 
 The [split plots](report/multisplit.html?lang=en#splits) link each partition to its eight training pairs. Use the [practice heatmap](report/multisplit.html?lang=en#learning) to inspect an individual bucket and time window. The [teacher selection](report/multisplit.html?lang=en#selection) lists all 18 adaptive designs, including regressions. Four development splits, four selection splits and 16 confirmation splits have separate roles. All partitions share one finite population of possible starts.
 
+<!-- cost-measured-begin -->
+### Inspect a training draw
+
+Run `python run.py coach --step 8000` to see recent wins, smoothed rates, time weights and draw probabilities for the lesson covering step 8,000. A new weight takes effect at the next draw if the clock changes during a flight.
+
+[Incremental scoring](autocurriculum/multi/policy_cached.py) matched the frozen teacher on all 1,846,358 draws from 256 histories. It was faster on 24/24 development logs. The median paired reduction in teacher-loop time was 56.2%. The timings exclude student updates and physics. The studies retain their original costs. [Timing and verification](docs/PERF.md)
+<!-- cost-measured-end -->
+
 ### Running and verifying
 
 Python 3.10 or newer with its standard library is enough. From the full checkout run the following commands. Windows users can substitute `.\run.cmd` for `python run.py`.
@@ -82,6 +90,7 @@ python run.py matched report
 python run.py multi report --run 041
 python tools/verify_multisplit.py
 python tools/verify_matched.py
+python tools/teacher_cost.py
 python tools/sync_multisplit.py
 ```
 

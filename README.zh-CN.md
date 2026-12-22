@@ -71,6 +71,14 @@
 
 [拆分结果](report/multisplit.html#splits)中的柱形可以点选，查看该组的 8 对种子。[训练热图](report/multisplit.html#learning)能切换任务桶和时间窗口。[教师筛选](report/multisplit.html#selection)保留 18 个候选及其回落。4 组开发、4 组筛选和 16 组正式拆分各有用途，共享同一个有限起点网格。
 
+<!-- cost-measured-begin -->
+### 查看教师如何选题
+
+运行 `python run.py coach --step 8000`，逐桶查看第 8,000 步所用的训练胜场、平滑成功率、时间权重和抽样概率。一次飞行跨过切换点时，新的权重从下一次选题生效。
+
+[增量计算](autocurriculum/multi/policy_cached.py)在 256 份训练日志的 1,846,358 次选题中与封存实现完全一致。开发日志上有 24/24 份更快，教师循环耗时的配对降幅中位数为 56.2%。计时不含学生学习和环境模拟。原研究保留当时的用时。[计时与复核](docs/PERF.md)
+<!-- cost-measured-end -->
+
 ### 运行与核对
 
 只需 Python 3.10 或更新版本的标准库。在完整仓库的根目录执行。Windows 也可将 `python run.py` 换成 `.\run.cmd`。
@@ -82,6 +90,7 @@ python run.py matched report
 python run.py multi report --run 041
 python tools/verify_multisplit.py
 python tools/verify_matched.py
+python tools/teacher_cost.py
 python tools/sync_multisplit.py
 ```
 
