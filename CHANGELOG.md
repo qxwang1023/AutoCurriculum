@@ -1,5 +1,9 @@
 # Change log
 
+## 008 · Independent partitions and first feedback trial
+
+Registered 24 new stratified partitions and 176 distinct training seeds before new training. Added a compact lossless checkpoint format, interrupted pilot, independent development baseline and a first recent-error teacher. [Protocol](docs/multisplit-protocol.md) · [Development](docs/multisplit-development.md)
+
 ## 007 · Paired differences by seed and task
 
 Added a [bucket-level breakdown](report/paired_areas.csv) for 19 comparisons. Select one training seed or compare fuel representations in the offline report. Leaving one pair out describes sensitivity to individual observations. The registered analyses still use all seeds. Browser exports now cover all seven CSV tables, the current replay and the complete report data. A separate checker reconstructs all table rows from saved records.

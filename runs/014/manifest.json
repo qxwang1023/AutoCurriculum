@@ -1,0 +1,23 @@
+{
+  "assignment": "ec897cd48374be911edd490e48f59e88e7bac48b33a7c1c03eb2902f5fd98dcb",
+  "config": "bae17bf1b694ccf1e6732ffb33676afda82828194646f6f7589b2fd431d5ccc1",
+  "identity": "7a84ad03198cbad40297f0f00f755db206cd0050d9baa8942508b44d796e8af3",
+  "jobs": [
+    "D01-700001-original",
+    "D01-700001-uniform",
+    "D01-700001-fixed",
+    "D01-700001-rolling",
+    "D01-700001-progress",
+    "D01-700003-original",
+    "D01-700003-uniform",
+    "D01-700003-fixed",
+    "D01-700003-rolling",
+    "D01-700003-progress"
+  ],
+  "schema": 1,
+  "source": {
+    "baseline": "efa331f114ffa99d1f0b455ca3bcfbc5bd872c92d81c51a8a03ef1b9981789c9",
+    "engine": "81d213306cb594eb29120d48c6088a60a39769b1f66e2d3974bf85a66c04d4b9",
+    "storage": "1b11dd1cb06f7fb169bfc5a29aeed2362e85791396d43086cae1a996591be33f"
+  }
+}

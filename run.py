@@ -24,10 +24,14 @@ def local_file(name):
 def main():
     os.chdir(ROOT)
     print(f"Python {sys.version.split()[0]} {sys.executable} | data=synthetic/offline | CPU threads=1", flush=True)
+    if sys.argv[1:2] == ["multi"]:
+        from autocurriculum.multi.cli import main as multi
+        return multi(sys.argv[2:], STARTED, local_file)
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest="cmd", required=True)
     subs.add_parser("demo", help="train and replay one tiny example")
     subs.add_parser("smoke", help="check arithmetic and task separation")
+    subs.add_parser("multi", help="independent split replication, see multi --help")
     exp = subs.add_parser("experiment", help="advance a numbered run in bounded atomic batches")
     exp.add_argument("--minutes", type=float, default=20)
     exp.add_argument("--run", default="009")

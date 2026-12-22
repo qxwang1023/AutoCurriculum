@@ -1,0 +1,36 @@
+{
+  "id": "016",
+  "parent": "015/uniform",
+  "hypothesis": "B5 accounts for 76 of 77 uniform development failures. Using recent training errors should raise B5 draw share to at least 25% and macro area by at least 0.003.",
+  "change": "Apply a smoothed recent failure score to the otherwise uniform bucket choice.",
+  "recipe": {
+    "family": "balance",
+    "prior": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "window": 64,
+    "prior_count": 16,
+    "mix": 0.25,
+    "scale": 4,
+    "feedback": true
+  },
+  "control": {
+    "family": "balance",
+    "prior": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "window": 64,
+    "prior_count": 16,
+    "mix": 0.25,
+    "scale": 4,
+    "feedback": false
+  }
+}

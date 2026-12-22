@@ -1,0 +1,19 @@
+{
+  "before": 1,
+  "exit_code": 73,
+  "matching": {
+    "D01-700001-fixed": "e2ada908ba46fdae922d37d0a5706921d0a0d5f5f4fa3b21144a8fcbaf12dc38",
+    "D01-700001-original": "0fda4eda4f4505481e8e7b424b7c989b234277d2883da347a12a7b50d7d6eb5e",
+    "D01-700001-progress": "e37b4c393c508b74d0ebb83558f3b14768e2333595e3ce254384ab5a10b406f2",
+    "D01-700001-rolling": "0a89a61d32a1ca053b3c04596fd1e25b85f271abfe994c235c28d636285355ba",
+    "D01-700001-uniform": "a5cbdf3cc448890b73ae0fa3ff054c0020afe93511ec6b8dc31b9a4bce969e3a",
+    "D01-700003-fixed": "2e52700fc8669318e64d0dea98e88f9163487cbb223af9b6309c0475c7580703",
+    "D01-700003-original": "9e6d93e206868b7b0fcc43ccccf86b64aea8beade174e8007ac0ab0f16e9b6de",
+    "D01-700003-progress": "13ac69368dc3908cce4dd0d3aadc581ffeaff98660485fb2661ff4c91cf0e4bf",
+    "D01-700003-rolling": "2d0c92ec78f635d6cbceb7916978ab8436a3070925177da5437dd1ede9bc79bf",
+    "D01-700003-uniform": "d381f95b1a6f1c5988d5f978f3aed6f70792ccbe839e7ba0ab7c10e36f3bc714"
+  },
+  "recomputed": 9,
+  "reused": 1,
+  "uncommitted": 1
+}
