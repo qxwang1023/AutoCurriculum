@@ -58,14 +58,19 @@ def equals(row,expected,location):
 
 
 class Tables:
-    def __init__(self,summary):
+    def __init__(self,summary,*,matched=False):
         keys = {"design":"phase method","means":"method split","students":"method split seed",
                 "checkpoints":"method split seed step","effects":"contrast metric","buckets":"contrast metric bucket",
                 "misses":"method split seed bucket held_index"}
+        prefix = "matched_" if matched else "split_"
+        if matched:
+            del keys["design"],keys["misses"]
+            keys["exposure"] = "start bucket"
         self.views = {}
         self.count = 0
+        require(set(summary["exports"])=={prefix+k+".csv" for k in keys},"published CSV roster")
         for title,columns in keys.items():
-            path = REPORT/("split_"+title+".csv")
+            path = REPORT/(prefix+title+".csv")
             require(hash_file(path)==summary["exports"][path.name],"published CSV changed")
             rows = self.views[title] = {}
             with path.open(encoding="utf-8",newline="") as stream:
@@ -436,13 +441,13 @@ def check_agreement(samples,data):
     print("Verified all same-start changes, the historical case and omission ranges.",flush=True)
 
 
-def check_means(samples,roster,tables,data):
+def check_means(samples,roster,tables,data,*,splits=SPLITS):
     measures = ("auc","end","b5","worst","forget","peak_drop","restricted_steps","shift",
                 "train_success","length","episodes","teacher_s","training_s","extra_steps")
     for m,group in samples.items():
         summary = data["table"][m]
         blocks = []
-        for s in SPLITS:
+        for s in splits:
             stats = {k:mean(group[s,seed][k] for seed in roster[s]) for k in measures}
             blocks.append(stats)
             equals(data["by_split"][m][s],stats,"split means")
@@ -470,17 +475,19 @@ def check_means(samples,roster,tables,data):
     print("Split means, sample deviations, learning curves and allocation cells agree.",flush=True)
 
 
-def check_effects(timer,samples,roster,tables,data):
+def check_effects(timer,samples,roster,tables,data,*,matched=False):
     # Unweighted random.choices uses floor(random()*population_size).
-    rng = Random(734120)
+    rng = Random(731042 if matched else 734120)
     draws = [[int(rng.random()*16) for _ in range(16)] for _ in range(20000)]
-    alt = read_json(PARTITIONS/"inputs/shift.json")
+    alt = read_json((RUNS/"042" if matched else PARTITIONS)/"inputs/shift.json")
     scales = dict(auc=200*DEN,end=5*DEN,b5=35,worst=DEN,forget=1,
                   restricted_steps=1,shift=5*lcm(*map(len,alt)))
-    primary = {"adaptive-uniform","uniform-original"}
-    registered = data["analysis"]
+    primary = {"adaptive-matched"} if matched else {"adaptive-uniform","uniform-original"}
+    splits = [f"M{i:02d}" for i in range(1,17)] if matched else SPLITS
+    seeds,tail = (5,250) if matched else (SEEDS,125)
+    registered = data["config"]["plan"]["analysis"] if matched else data["analysis"]
     labels = ["-".join(p) for p in registered["primary"]+registered["secondary"]]
-    require(len(labels)==10 and set(labels)==set(data["comparisons"])==set(data["bucket_effects"]),
+    require(len(labels)==(3 if matched else 10) and set(labels)==set(data["comparisons"])==set(data["bucket_effects"]),
             "wrong comparison roster")
     for contrast in labels:
         x,y = contrast.split("-")
@@ -491,8 +498,8 @@ def check_effects(timer,samples,roster,tables,data):
                 value = samples[m][s,k]["units"][key]
                 return value if bucket is None else value[bucket]
             denom = scales[metric] if bucket is None else EVAL[bucket]*(40 if metric=="auc" else 1)
-            diff = {s:[unit(x,s,k)-unit(y,s,k) for k in roster[s]] for s in SPLITS}
-            points = {s:sum(row)/(SEEDS*denom) for s,row in diff.items()}
+            diff = {s:[unit(x,s,k)-unit(y,s,k) for k in roster[s]] for s in splits}
+            points = {s:sum(row)/(seeds*denom) for s,row in diff.items()}
             vec = list(points.values())
             values = sorted(sum(map(vec.__getitem__,idx))/16 for idx in draws)
             high,low = values[19500],values[500]
@@ -504,9 +511,9 @@ def check_effects(timer,samples,roster,tables,data):
                 expected.update(worst=min(points,key=points.get),best=max(points,key=points.get),
                                 primary=int(main),pair_wins=sum(v>0 for row in diff.values() for v in row))
                 if main:
-                    out = ("gain" if values[125]>0 and expected["positive"]>=12 else
-                           "loss" if values[19875]<0 and expected["negative"]>=12 else "unresolved")
-                    expected.update(adjusted_low=values[125],adjusted_high=values[19875],verdict=out)
+                    out = ("gain" if values[tail]>0 and expected["positive"]>=12 else
+                           "loss" if values[20000-tail]<0 and expected["negative"]>=12 else "unresolved")
+                    expected.update(adjusted_low=values[tail],adjusted_high=values[20000-tail],verdict=out)
                 else:
                     require("verdict" not in result,"unregistered primary claim")
                 tables.check("effects",(contrast,metric),dict(expected,**points))
@@ -516,7 +523,7 @@ def check_effects(timer,samples,roster,tables,data):
             equals(result,expected,contrast+" "+key)
             equals(result["splits"],points,"split differences")
             same(result["n"],16,"replicates must be whole partitions")
-    print("All 170 intervals, signs and the four multiplicity-adjusted decisions agree.",flush=True)
+    print(f"All {len(labels)*17} intervals, signs and {len(primary)*2} multiplicity-adjusted decisions agree.",flush=True)
 
 
 def verify(minutes,start):
