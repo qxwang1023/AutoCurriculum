@@ -32,6 +32,10 @@ def main():
     subs.add_parser("demo", help="train and replay one tiny example")
     subs.add_parser("smoke", help="check arithmetic and task separation")
     subs.add_parser("multi", help="independent split replication, see multi --help")
+    coach = subs.add_parser("coach", help="inspect a real 031 draw and verify both implementations")
+    coach.add_argument("--run", choices=("031","040","041","042"), default="041")
+    coach.add_argument("--job", default="S11-4861171-adaptive", help="031 training job in the selected run")
+    coach.add_argument("--step", type=int, default=40000, help="training step to inspect, 0 for first draw")
     matched = subs.add_parser("matched", help="independent study of a fixed historical practice profile")
     matched.add_argument("phase", choices=("register","train","audit","lock","score","report"))
     matched.add_argument("--minutes",type=float,default=20)
@@ -66,6 +70,9 @@ def main():
         if action == "export":
             sub.add_argument("--job", required=True)
     args = parser.parse_args()
+    if args.cmd == "coach":
+        from autocurriculum.coach import explain
+        return explain(args.run, args.job, args.step, STARTED)
     if args.cmd == "matched":
         from autocurriculum.matched.workflow import run
         return run(args.phase,args.minutes,start=STARTED,resume=args.resume,limit=args.max_batches)
