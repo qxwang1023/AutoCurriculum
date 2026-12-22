@@ -1,0 +1,48 @@
+<div class="sheet inspection" id="failures">
+  <div class="sheet-title inspect-title">
+    <div>
+      <h3 data-en="When did a soft landing become impossible?">哪一步失去了软着陆机会？</h3>
+      <p class="quiet" data-en="Retrospective check of saved final flights · 40,000 steps">末次试飞的事后诊断 · 训练 40,000 步</p>
+    </div>
+    <div class="inspect-controls">
+      <label class="field"><span data-en="Method">方法</span><span class="select-box"><select id="lossMethod"></select><svg class="ico"><use href="#i-down"/></svg></span></label>
+      <label class="field"><span data-en="Split">拆分</span><span class="select-box"><select id="lossSplit"></select><svg class="ico"><use href="#i-down"/></svg></span></label>
+    </div>
+  </div>
+  <div id="lossKinds" role="group" aria-label="按失误时的动作价值筛选" data-label="Filter by action values at the first error"></div>
+  <p class="quiet" id="lossCounts"></p>
+  <div class="inspect-browse">
+    <div class="inspect-controls">
+      <label class="field"><span class="sr" data-en="Saved flight">选择失败试飞</span><span class="select-box"><select id="lossPick"></select><svg class="ico"><use href="#i-down"/></svg></span></label>
+      <div class="case-step">
+        <button id="lossPrev" aria-label="上一条" data-label="Previous case">←</button>
+        <span id="lossIndex"></span>
+        <button id="lossNext" aria-label="下一条" data-label="Next case">→</button>
+      </div>
+    </div>
+    <div id="lossExamples">
+      <button data-loss-example="common" data-en="Most missed start">最常失手</button>
+      <button data-loss-example="s08" data-en="S08 setback">S08 反例</button>
+      <button data-loss-example="fuel" data-en="Shared fuel bin">同箱不同油量</button>
+    </div>
+  </div>
+  <div id="lossDetails">
+    <div class="loss-lane">
+      <h4 id="lossStart"></h4>
+      <div id="lossFlights"></div>
+      <p class="quiet" id="lossReading" aria-live="polite"></p>
+    </div>
+    <div class="loss-choice">
+      <h4 id="actionTitle"></h4>
+      <div id="actionValues"></div>
+      <p class="quiet" id="qReading"></p>
+    </div>
+  </div>
+  <details class="more" id="lossDefinition">
+    <summary data-en="How to read these errors and the most common case">怎样读这些失误，最常失手的起点发生了什么</summary>
+    <p id="frequentCase"></p>
+    <p data-en="For each saved failure we find the first command that ruled out every remaining safe path. An action is viable if a soft landing is still possible with the remaining fuel and time. This search is used only after scoring.">沿保存的失败轨迹，找到第一个使剩余时间和燃料下的所有软着陆路径都消失的推力。只要还有一种安全落地方式，就标为可行。可达性搜索只用于事后诊断。</p>
+    <p data-en="A Q row stores action values for one height, speed and fuel bin. Without a row the student uses zeros. For ties it chooses the smallest affordable maximizer. A strict preference means one affordable action ranks highest. Counts apply to failures, with no causal interpretation for a shared bin.">Q 表每行对应一个高度、速度和燃料分箱。无记录时按全零处理。并列时在合法的最高分动作中选择最小推力。唯一最高分说明学生有明确偏好。这些计数只描述失败，无法证明分箱导致失误。</p>
+    <p id="rowCoverage"></p>
+  </details>
+</div>

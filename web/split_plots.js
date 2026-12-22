@@ -195,18 +195,28 @@ function renderBucketBars(){
     }).join("")+
     `<p class="quiet">${tr("五项取均值就是总面积差。点选桶查看上方曲线。","The mean of these five effects is the overall area gain. Choose a bucket to view its curve.")}</p>`;
 }
+function heatSource(){
+  return ui.exposure==="steps"?D.interaction_shares[ui.heat]:D.table[ui.heat];
+}
 function heatCaption(i,b){
-  const g=D.table[ui.heat];
+  const g=heatSource();
   const share=g.heat[i][b];
   const from=fmt(i*cfg.stride),to=fmt((i+1)*cfg.stride);
-  return tr(`${from} 至 ${to} 步 · B${b+1} 占 ${pct(share)}，全程占 ${pct(g.share[b])}。`,
-            `Steps ${from}–${to} · B${b+1} accounted for ${pct(share)} of starts here and ${pct(g.share[b])} overall.`);
+  const units=ui.exposure==="steps"?tr("交互步数","steps"):tr("起点","starts");
+  return tr(`${from} 至 ${to} 步 · B${b+1} 占${units}的 ${pct(share)}，全程占 ${pct(g.share[b])}。`,
+            `Steps ${from}–${to} · B${b+1} accounted for ${pct(share)} of ${units} here and ${pct(g.share[b])} overall.`);
 }
 function heatRead(i,b){
-  $("heatDetail").textContent=heatCaption(i,b)+tr("按每 2,000 步内开课次数计算，显示学生比例的平均值。"," Shares are averaged across students in each 2,000-step window.");
+  $("heatDetail").textContent=heatCaption(i,b)+tr("每格取 128 名学生各自比例的平均值。"," Cells average the shares of 128 students.");
 }
 function renderHeat(){
-  const g=D.table[ui.heat];
+  const g=heatSource();
+  all("[data-exposure]").forEach(btn=>active(btn,btn.dataset.exposure===ui.exposure));
+  $("heatHeading").textContent=ui.exposure==="steps" ? tr("各桶训练步数占比","Steps by bucket") :
+    tr("各桶训练起点占比","Training starts by bucket");
+  const start=pct(D.table[ui.heat].share[4]), charged=pct(D.interaction_shares[ui.heat].share[4]);
+  $("chargeNote").textContent=tr(`${label(ui.heat)}的 B5 起点占 ${start}，使用了 ${charged} 的训练步数。跨越检查点的回合按动作所在窗口计费，末次截断也计入。`,
+    `For ${label(ui.heat)}, B5 accounted for ${start} of starts and ${charged} of training steps. Each action counts in its own window, including the last partial flight.`);
   const cols=g.heat.length;
   let out=`<div class="matrix"><b></b>`;
   for(let i=1;i<=cols;i++)out+=`<small>${i*2}k</small>`;

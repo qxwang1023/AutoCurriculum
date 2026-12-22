@@ -1,0 +1,100 @@
+#allocation { margin: 0; border: 0; scroll-margin-top: 0; }
+#allocation summary { display: inline-block; padding: 2px 0 7px; font-size: 13px; }
+#allocation[open] summary { padding: 4px 0 13px; }
+.allocation-body, .inspection { padding: 25px 28px; }
+#allocationPlot { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 12px; margin: 17px 0 8px; }
+.alloc-cell { border-radius: 11px; padding: 14px; border: 1px solid var(--line); }
+.alloc-cell.drawn { background: #f1faf8; color: #006c61; border-color: #52b7a6; }
+.alloc-cell p,.alloc-cell small { color: var(--quiet); font-size: 12px; }
+.alloc-cell.drawn small { font-weight: 650; color: var(--t1); }
+.alloc-cell p { margin: 7px 0 12px; line-height: 1.45; }
+.alloc-line { display: grid; align-items: center; grid-template-columns: 27px minmax(0,1fr) 46px; gap: 7px; margin-top: 9px; font-size: 12px; color: var(--quiet); }
+.active-rate { color: var(--t1); }
+.alloc-line b { font-weight: 590; text-align: right; }
+.alloc-line i, #lossKinds i { height: 7px; border-radius: 8px; background: #ebf0f5; display: block; }
+.alloc-line em, #lossKinds em { display: block; height: 100%; border-radius: inherit; background: #889aad; }
+.active-rate em { background: #128875; }
+.heat-title { flex-wrap: wrap; }
+.heat-title h3 { margin-right: auto; }
+.metric-pick { display: inline-flex; border-radius: 9px; font-size: 13px; padding: 3px; background: #eff3f8; }
+.metric-pick button { color: var(--quiet); padding: 6px 13px; border-radius: 7px; font-weight: 550; }
+.metric-pick button[aria-pressed=true] { color: var(--link); background: white; box-shadow: 0 1px 4px #14294921; }
+#chargeNote { margin-top: 2px; }
+.inspection { scroll-margin-top: 0; }
+.inspect-title { flex-wrap: wrap; margin-bottom: 18px; }
+.inspect-title h3 { font-size: 21px; }
+.inspect-title p { margin-top: 5px; }
+.inspect-controls, .case-step, #lossExamples, .inspect-browse { display: flex; align-items: center; gap: 10px 20px; flex-wrap: wrap; }
+.inspect-browse { margin: 20px 0; justify-content: space-between; }
+#lossKinds { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; }
+#lossKinds button { border: 1px solid var(--line); border-radius: 10px; padding: 13px 15px; display: grid; gap: 8px; grid-template-columns: 1fr auto; text-align: left; align-items: center; }
+#lossKinds button:hover:enabled, #lossKinds button[aria-pressed=true] { color: var(--link); border-color: #a9b8ee; background: #f3f6ff; }
+#lossKinds button span { font-size: 14px; font-weight: 550; }
+#lossKinds button b { font-size: 20px; font-weight: 650; }
+#lossKinds i { height: 6px; grid-column: 1/-1; }
+#lossKinds em { background: #5973d9; }
+#lossKinds [data-kind=unvisited] em { background: #7c87a0; }
+#lossKinds [data-kind=tie] em { background: #c18231; }
+#lossKinds [data-kind=strict] em { background: #ac5b51; }
+#lossCounts { margin-top: 10px; }
+#lossExamples { gap: 8px 16px; }
+#lossExamples button { font-size: 13px; font-weight: 570; color: var(--link); padding-block: 6px; }
+#lossExamples button:hover { text-decoration: underline; }
+.case-step { gap: 6px; }
+.case-step button { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); }
+.case-step span { min-width: 68px; text-align: center; color: var(--quiet); font-size: 13px; }
+#lossDetails { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 24px 42px; border-top: 1px solid var(--line); padding-top: 20px; }
+#lossDetails h4 { margin: 0; font-weight: 620; font-size: 16px; }
+#lossFlights { display: grid; gap: 12px; font-size: 14px; margin-top: 14px; }
+#lossFlights b { font-weight: 600; font-size: 13px; }
+.loss-lane .soft { color: var(--t1); }
+.loss-lane .failed { color: #a23c2a; }
+.action-strip { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.action-strip button { width: 34px; height: 30px; font-size: 13px; font-weight: 580; border: 1px solid transparent; border-radius: 6px; background: #eff3f8; }
+.action-strip button[aria-pressed=true] { color: white; background: #395dd0; }
+.action-strip .loss-point { color: #963424; background: #fff2eb; border-color: #cf765c; }
+.action-strip .loss-point[aria-pressed=true] { background: #ae422f; color: white; border-color: #ae422f; }
+.action-strip button:hover { box-shadow: 0 0 0 1px var(--link); }
+#lossDetails .quiet { margin-top: 12px; }
+#actionValues { display: grid; gap: 8px; grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: 16px; }
+#actionValues>div { padding: 14px 8px; background: #f4f6fa; color: var(--quiet); border-radius: 9px; text-align: center; }
+#actionValues .chosen-thrust { color: #a03927; background: #fff2eb; }
+#actionValues .safe-thrust { color: #006858; background: #e7f7f2; }
+#actionValues small,#actionValues span { font-size: 13px; }
+#actionValues strong { display: block; margin-block: 5px; font-weight: 640; font-size: 17px; }
+.inspection .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 1080px) {
+  #allocationPlot { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  #lossDetails { gap: 22px; }
+  .action-strip button { width: 29px; }
+}
+@media (max-width: 875px) {
+  #lossKinds { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #lossDetails { grid-template-columns: minmax(0,1fr); }
+  #allocationPlot { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 610px) {
+  #allocationPlot { display: flex; flex-direction: column; gap: 8px; }
+  .alloc-cell { padding: 10px 12px; }
+  .alloc-cell p { margin: 3px 0 0; }
+  .allocation-body,.inspection { padding: 19px 15px; }
+  .inspect-title h3 { font-size: 18px; }
+  .inspect-controls { gap: 7px 10px; min-width: 0; }
+  .inspect-controls label { gap: 5px; min-width: 0; }
+  .inspect-controls .select-box { min-width: 0; max-width: 100%; }
+  .inspect-controls .select-box select { padding-left: 9px; font-size: 12px; }
+  #lossDetails h4 { font-size: 15px; }
+  #lossKinds { gap: 7px; }
+  #lossKinds button { padding: 9px 10px; gap: 7px; }
+  #lossKinds button span { font-size: 12px; }
+  #lossKinds button b { font-size: 16px; }
+  .inspect-browse { margin: 15px 0; }
+  #lossExamples { gap: 5px 12px; }
+  #lossExamples button { font-size: 12px; }
+  .action-strip button { width: 26px; }
+  #actionValues { gap: 5px; }
+  #actionValues>div { padding: 10px 3px; }
+  #actionValues strong { font-size: clamp(12px,3.7vw,16px); }
+  #actionValues span,#actionValues small { font-size: 12px; }
+  .metric-pick button { font-size: 12px; padding-inline: 9px; }
+}

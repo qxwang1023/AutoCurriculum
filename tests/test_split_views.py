@@ -8,7 +8,8 @@ from unittest.mock import patch
 from autocurriculum.codec import ROOT, atomic
 from autocurriculum.multi.view import page
 from autocurriculum.multi.report import build
-from autocurriculum.multi.failure import diagnose_path, feasible_thrusts
+from autocurriculum.multi.failure import (diagnose_path, feasible_thrusts, first_error,
+                                         preference, step_counts, visits)
 from autocurriculum.runtime import Pause
 
 
@@ -48,6 +49,50 @@ class SplitViews(unittest.TestCase):
         good=diagnose_path((4,1,2),"0002")
         self.assertIsNone(good["first_irreversible"])
         self.assertEqual(good["outcome"],"soft")
+        with self.assertRaisesRegex(ValueError,"empty flight"):
+            diagnose_path((1,0,0),"")
+
+    def test_decision_coverage_excludes_impossible_thrusts(self):
+        self.assertEqual(preference(None,(1,-1,1)),("unvisited",(0,1)))
+        self.assertEqual(preference([.2,.2,1],(1,-1,1)),("tie",(0,1)))
+        self.assertEqual(preference([.2,.3,1],(1,-1,1)),("strict",(1,)))
+        s = (14,-4,8)
+        self.assertEqual(feasible_thrusts(s,24),[1])
+        self.assertEqual(feasible_thrusts((9,-5,8),23),[])
+        bad = diagnose_path(s,"000")
+        info = dict(visits=1,exact=0,fuels={7:1},q=[0,0,0])
+        detail = first_error(s,bad,info)
+        self.assertEqual(detail["step"],1)
+        self.assertTrue(detail["viable_tie"])
+        self.assertEqual(detail["other_fuel"],[])
+        info["q"] = [0,1,0]
+        with self.assertRaisesRegex(ValueError,"greedy"):
+            first_error(s,bad,info)
+        self.assertIsNone(diagnose_path(s,"11222")["first_irreversible"])
+
+    def test_exposure_counts_midflight_visits_without_future_steps(self):
+        # Two lessons share a second-state bin. No post-impact state is an input.
+        raw=dict(encoding="partial",records=[(0,0,"10","crash"),(0,1,"10","crash")],
+                 snapshots=[dict(q=[[1,-1,4,0.,0.,0.]])])
+        states=[(1,-1,6),(1,-1,8),(1,-1,9)]
+        hits = visits(raw,[[(2,-1,7),(2,-1,8)]],states)
+        self.assertEqual(hits[states[0]]["fuels"],{6:1,7:1})
+        self.assertEqual(hits[states[0]]["exact"],1)
+        self.assertEqual(hits[states[1]]["exact"],0)
+        self.assertEqual(hits[states[1]]["visits"],2)
+        self.assertIsNone(hits[states[2]]["q"])
+        raw["snapshots"][0]["q"] = []
+        with self.assertRaisesRegex(ValueError,"Q allocation"):
+            visits(raw,[[(2,-1,7),(2,-1,8)]],states)
+
+    def test_step_share_charges_crossing_and_censored_flights(self):
+        records = [(1,4,"00000","soft"),(4,0,"000","")]
+        self.assertEqual(step_counts(records,8,2),[
+            [0,2,0,0,0],[0,2,0,0,0],[0,1,0,0,1],[0,0,0,0,2]])
+        with self.assertRaisesRegex(ValueError,"incomplete"):
+            step_counts(records,10,2)
+        with self.assertRaisesRegex(ValueError,"invalid"):
+            step_counts(records,6,2)
 
     def test_unique_vector_ids_escaped_json_and_no_network(self):
         payload=dict(exports={},config=dict(steps=2,stride=1),message="</script><script>bad</script>")

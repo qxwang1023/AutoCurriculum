@@ -180,9 +180,89 @@ async function plots(page){
   console.log("Paired charts, seed links, method scope, heatmap, legends, all designs and language switch passed.");
 }
 
+async function inspectionChecks(page){
+  await page.goto(url+"?example=gain#allocation",{waitUntil:"load"});
+  await page.waitForFunction(()=>document.querySelector("#allocation").open);
+  assert.equal(await page.locator(".alloc-cell").count(),5);
+  assert.match(await page.locator(".drawn strong").innerText(),/B3/);
+  assert.match(await page.locator(".drawn .active-rate b").innerText(),/19\.2%/);
+  const checks=await page.evaluate(()=>{
+    let checked=0;
+    for(const replay of Object.values(D.replay)){
+      for(const pair of Object.values(replay.seeds)){
+        for(const r of pair.adaptive.lessons.slice(1)){
+          const {on,off}=lessonRates(r);
+          if(Math.min(...on)<.02||Math.abs(on.reduce((a,b)=>a+b,0)-1)>1e-12)throw Error("mix floor");
+          const cap=r[0]<8000?.2:.02+.9*1.5/5.5;
+          if(Math.abs(off[4]-cap)>1e-12)throw Error("clock shift");
+          checked++;
+        }
+      }
+    }
+    for(const r of D.misses){
+      const track=trajectory(r.start,r.actions);
+      const other=trajectory(r.start,r.peer_actions);
+      const previous=track[r.step-1];
+      if(track.at(-1).status!==r.outcome||(other.at(-1).status==="soft")!==r.peer_soft||
+        [previous.h,previous.v,previous.f].join()!==r.state.join()||track[r.step].a!==r.action)throw Error("first error mismatch");
+    }
+    return [checked,D.misses.length];
+  });
+  assert.deepEqual(checks,[2560,2464]);
+  await setRange(page,"#checkpoint",0);
+  assert.equal(await page.locator(".alloc-cell").count(),0);
+  await setRange(page,"#checkpoint",3);
+  assert.equal(await page.locator(".alloc-cell").count(),5);
+  await select(page,"#lane1 .method","rolling");
+  assert.ok(await page.locator("#allocation").isHidden());
+  await select(page,"#lane1 .method","adaptive");
+  assert.equal(await page.locator(".alloc-cell").count(),5);
+  await click(page,'[data-exposure="steps"]');
+  assert.match(await page.locator(".matrix strong").last().innerText(),/38\.5%/);
+  const window=await page.locator('[data-col="9"][data-row="4"]').getAttribute("title");
+  await click(page,'[data-exposure="draws"]');
+  assert.match(await page.locator(".matrix strong").last().innerText(),/41\.3%/);
+  assert.notEqual(await page.locator('[data-col="9"][data-row="4"]').getAttribute("title"),window);
+  await click(page,'[data-loss-example="common"]');
+  assert.match(await page.locator("#lossStart").innerText(),/14 · −4 · 8/);
+  assert.equal(await page.locator(".safe-thrust").count(),1);
+  assert.equal(await page.locator(".chosen-thrust small").innerText(),"推力 0");
+  assert.match(await page.locator("#lossCounts").innerText(),/386/);
+  await click(page,'[data-path="1"][data-tick="2"]');
+  assert.match(await page.locator("#lossReading").innerText(),/第 2 步/);
+  await click(page,'[data-kind="strict"]');
+  assert.equal(await page.locator("#lossPick option").count(),246);
+  await click(page,"#lossNext");
+  assert.equal(await value(page,"#lossPick"),"1");
+  await click(page,"#lossPrev");
+  assert.equal(await value(page,"#lossPick"),"0");
+  await select(page,"#lossPick",8);
+  await click(page,'[data-loss-example="s08"]');
+  assert.equal(await value(page,"#lossSplit"),"S08");
+  assert.match(await page.locator("#lossCounts").innerText(),/50/);
+  assert.match(await page.locator("#lossCounts").innerText(),/19/);
+  assert.equal(await page.locator("#lossFlights .soft").count(),1);
+  await click(page,'[data-loss-example="fuel"]');
+  assert.match(await page.locator("#qReading").innerText(),/同箱/);
+  for(const m of ["static","uniform","adaptive","original"]){
+    await select(page,"#lossMethod",m);
+    assert.equal(await page.locator("#lossPick option").count(),await page.evaluate(m=>D.failures[m].count,m));
+    await validNumbers(page);
+  }
+  await select(page,"#lossSplit","S16");
+  await click(page,"#lossDefinition summary");
+  const total=await value(page,"#lossPick");
+  await click(page,"#language");
+  assert.equal(await value(page,"#lossPick"),total);
+  assert.equal(await value(page,"#lossMethod"),"original");
+  assert.match(await page.locator("#frequentCase").innerText(),/11222|1 1 2 2 2/);
+  await validNumbers(page);
+  console.log("2,560 probability vectors, both budget views and 2,464 saved decision pairs passed.");
+}
+
 async function downloads(page){
   const links=await page.locator("#downloads a").evaluateAll(els=>els.map(el=>el.getAttribute("href")));
-  assert.equal(links.length,6);
+  assert.equal(links.length,7);
   for(const key of ["#exportFlight",...links,"#exportAll"]){
     await click(page,"#downloads summary");
     const event=page.waitForEvent("download");
@@ -205,7 +285,7 @@ async function downloads(page){
     }
     await dl.delete();
   }
-  console.log("Eight downloads verified, including exact copies of all six CSV tables.");
+  console.log("Nine downloads verified, including exact copies of all seven CSV tables.");
 }
 
 async function layouts(page){
@@ -217,6 +297,8 @@ async function layouts(page){
     await page.goto(url+"?lang="+lang,{waitUntil:"load"});
     await page.waitForFunction(()=>typeof ui!=="undefined" && track.paths.length===2);
     await click(page,"#allDesign summary");
+    await click(page,"#allocation summary");
+    await click(page,'[data-loss-example="s08"]');
     await validNumbers(page);
     await move(page,"flight");
     for (const [width,height] of sizes){
@@ -229,7 +311,8 @@ async function layouts(page){
         const planet=rect(".planet circle:nth-child(2)");
         if(planet.bottom>rect(".scale span:last-child").top || planet.top<rect("#scene").top)bad.push("planet cropped");
         for(const selector of [".mast-inner",".nav",".scenario-options",".lane-top",".dual-bar",".transport-buttons",".pair-controls",
-          ".reason",".presets",".section-head",".effect-score",".split-info","#pairs",".legend",".finalist",".short-table",".compare-links"]){
+          ".reason",".presets",".section-head",".effect-score",".split-info","#pairs",".legend",".finalist",".short-table",".compare-links",
+          ".inspect-browse",".inspect-controls","#lossKinds","#actionValues>div",".alloc-cell","#allocationPlot",".heat-title"]){
           for(const el of document.querySelectorAll(selector)){
             if(el.scrollWidth>el.clientWidth+2)bad.push(selector+" overflow");
           }
@@ -251,6 +334,7 @@ async function layouts(page){
       if(snap && [360,390,876,1024,1366].includes(width))await capture(page,lang+"-"+width);
     }
     if(snap||guide){
+      await click(page,"#allocation summary");
       await page.setViewportSize({width:1366,height:860});
       await frames(page);
       await page.evaluate(()=>jump(Math.min(3,track.end-1)));
@@ -265,8 +349,12 @@ async function layouts(page){
         for(const section of ["splits","learning","selection"]){
           await move(page,section);await capture(page,lang+"-"+section);
         }
+        await move(page,"failures");await capture(page,lang+"-loss");
+        await click(page,"#allocation summary");
+        await move(page,"allocation");await capture(page,lang+"-probabilities");
         await page.setViewportSize({width:390,height:844});
         await move(page,"splits");await capture(page,lang+"-small-results");
+        await move(page,"failures");await capture(page,lang+"-small-loss");
       }
     }
   }
@@ -304,7 +392,7 @@ async function deepLinks(page){
     page.on("request",r=>{if(/^https?:/i.test(r.url()))errors.push("external request");});
     page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
     if(!process.argv.includes("--layout-only")){
-      await flight(page);await plots(page);await downloads(page);
+      await flight(page);await plots(page);await downloads(page);await inspectionChecks(page);
     }
     await layouts(page);await deepLinks(page);
     assert.deepEqual(errors,[]);

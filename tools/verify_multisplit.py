@@ -24,6 +24,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from autocurriculum.codec import ROOT, fingerprint, hash_file, read_json
 from autocurriculum.multi.storage import decode
 from autocurriculum.runtime import Budget, Pause, exclusive, working_set_peak
+from tools.check_split_misses import Census, PEER, expense
 
 RUNS = ROOT/"runs"
 REPORT = ROOT/"report"
@@ -59,7 +60,8 @@ def equals(row,expected,location):
 class Tables:
     def __init__(self,summary):
         keys = {"design":"phase method","means":"method split","students":"method split seed",
-                "checkpoints":"method split seed step","effects":"contrast metric","buckets":"contrast metric bucket"}
+                "checkpoints":"method split seed step","effects":"contrast metric","buckets":"contrast metric bucket",
+                "misses":"method split seed bucket held_index"}
         self.views = {}
         self.count = 0
         for title,columns in keys.items():
@@ -180,7 +182,7 @@ def read_class(folder,meta,key):
     require(receipt["identity"]==meta["identity"] and receipt["key"]==key and
             receipt["steps"]==40000 and receipt["extra_steps"]==0 and hash_file(path)==receipt["hash"],
             "receipt integrity "+key)
-    log = decode(path.read_bytes(),restore=False)
+    log = decode(path.read_bytes(),restore=folder==SEALED and key.split("-")[2] in PEER)
     row = log["raw"]
     require(row["method"]==key.split("-")[2] and row["seed"]==int(key.split("-")[1]),"method and seed")
     require(fingerprint(row["decisions"])==receipt["decisions"],"teacher log")
@@ -293,6 +295,7 @@ def score_archive(timer,roster,tables,data,replay):
     visits = Counter()
     old = {m:Counter() for m in ("original","uniform","adaptive","static")}
     old_splits = []
+    retrospective = Census(data,tables,read_json(REPORT/"split_failure.json"))
     n=0
     for s in SPLITS:
         held = read_json(PARTITIONS/"inputs"/s/"sealed.json")
@@ -327,6 +330,8 @@ def score_archive(timer,roster,tables,data,replay):
                 curve = vals["curve"]
                 endpoint(curve[-1],held)
                 endpoint(vals["shift"],alt)
+                if m in PEER:
+                    retrospective.student(s,seed,m,raw["raw"],held,train,curve[-1])
                 if prior is not None and m in old:
                     bb,ii=prior
                     actions=curve[-1]["traces"][bb][ii]
@@ -348,6 +353,7 @@ def score_archive(timer,roster,tables,data,replay):
                             missed[m][b,tuple(start)]+=1
                 metrics,exact,wins,macro,drop,_,final = counts(curve)
                 practice,intervals,draws,success = training(raw["raw"])
+                costs = expense(raw["raw"])
                 shift = [bits.count("1")/len(bits) for bits in vals["shift"]["bits"]]
                 common = lcm(*map(len,alt))
                 exact["shift"] = sum(bits.count("1")*(common//len(bits)) for bits in vals["shift"]["bits"])
@@ -360,20 +366,23 @@ def score_archive(timer,roster,tables,data,replay):
                     row["shift_B"+str(i+1)] = shift[i]
                     row["draws_B"+str(i+1)] = draws[i]
                     row["wins_B"+str(i+1)] = success[i]
+                    row["steps_B"+str(i+1)] = sum(win[i] for win in costs)
                 tables.check("students",(m,s,seed),row)
                 for j,t in enumerate(TICKS):
                     metrics_at = dict(macro=macro[j],forget=drop[j])
                     for b in range(5):
                         metrics_at["B"+str(b+1)] = wins[j][b]/EVAL[b]
                         metrics_at["interval_draws_B"+str(b+1)] = intervals[j][b]
+                        metrics_at["interval_steps_B"+str(b+1)] = costs[j][b]
                     tables.check("checkpoints",(m,s,seed,t),metrics_at)
-                row.update(units=exact,curve=macro,fail_curve=drop,bucket_hits=wins,intervals=intervals)
+                row.update(units=exact,curve=macro,fail_curve=drop,bucket_hits=wins,intervals=intervals,costs=costs)
                 row["final_bits"]=curve[-1]["bits"]
                 archived[m][s,seed] = row
                 n+=1
         if n%112==0:
             print(f"Verified {n}/896 S records, endpoint paths and web replays.",flush=True)
     require(n==896,"wrong number of students")
+    retrospective.finish()
     case = data["prior_case"]
     require(case["start"]==[4,1,2] and case["splits"]==old_splits,"historical example")
     for method,seqs in old.items():
@@ -451,7 +460,11 @@ def check_means(samples,roster,tables,data):
                 if i>0:
                     same(summary["heat"][i-1][b],mean(r["intervals"][i][b]/sum(r["intervals"][i]) for r in group.values()),
                          "heatmap")
+                    same(data["interaction_shares"][m]["heat"][i-1][b],
+                         mean(r["costs"][i][b] for r in group.values())/2000,"window step share")
         for b in range(5):
+            same(data["interaction_shares"][m]["share"][b],
+                 mean(r["steps_B"+str(b+1)] for r in group.values())/40000,"overall step share")
             same(summary["share"][b],mean(r["draws_B"+str(b+1)]/sum(r["draws_B"+str(i+1)] for i in range(5))
                                           for r in group.values()),"draw share")
     print("Split means, sample deviations, learning curves and allocation cells agree.",flush=True)

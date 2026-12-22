@@ -107,6 +107,16 @@ def render(data,zh=False):
         paragraphs.extend([t(
             f"**One failure mode.** B5 accounts for {b['buckets'][4]} of 031's {b['count']} held-out endpoint misses. The most frequent failed start, `{key}`, failed on {case['misses']} of its {case['trials']} appearances. The higher-start score was {main['shift']['mean']:.2%}. A triple can appear on multiple partitions or along a training path.",
             f"**失败案例。** 031 的 {b['count']} 次封存末值失败中，{b['buckets'][4]} 次发生在 B5。失败次数最多的起点 `{key}` 出现 {case['trials']} 次，其中 {case['misses']} 次失败。高空起步成功率为 {main['shift']['mean']:.2%}。同一起点可能跨拆分重复出现，也可能在训练飞行途中经过。"),""])
+    if data.get("misses"):
+        records=[r for r in data["misses"] if r["method"]=="adaptive"]
+        no,tie,strict=[sum(r["preference"]==status for r in records) for status in ("unvisited","tie","strict")]
+        uses=[data["interaction_shares"][m]["share"][4] for m in ("adaptive","uniform")]
+        starts=table["uniform"]["share"][4]
+        paragraphs+= [t(
+            f"**Time spent on B5.** The [draw probabilities](report/multisplit.html?lang=en#allocation) adapt to completed training flights. B5 received {dose:.2%} of starts and {uses[0]:.2%} of steps with 031. Uniform allocated {starts:.2%} of starts and {uses[1]:.2%} of steps.",
+            f"**实际预算。** [选题概率](report/multisplit.html#allocation)随训练表现调整。031 把 {dose:.2%} 的起点和 {uses[0]:.2%} 的训练步数分给 B5。按桶均匀分别为 {starts:.2%} 和 {uses[1]:.2%}。"),"",
+            t(f"At the first irreversible action, {no} misses had no Q row, {tie} had tied maximizers and {strict} had a unique best action. [Inspect S08](report/multisplit.html?lang=en&error=s08#failures) or read the [retrospective analysis](docs/multisplit-failures.md) and [all four methods' misses](report/split_misses.csv).",
+              f"在首次失去软着陆机会的那一步，031 有 {no} 次没有 Q 行，{tie} 次最高分并列，{strict} 次选择了唯一最高分的错误动作。可直接[复盘 S08](report/multisplit.html?error=s08#failures)，查看[事后分析](docs/multisplit-failures.md)及[四组失败明细](report/split_misses.csv)。")]
     return "\n".join(paragraphs).strip()
 
 

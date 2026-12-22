@@ -67,10 +67,11 @@ def page(root,payload,replay,stage):
     data = dict(payload,replay=replay,examples=illustrate(replay,cfg["steps"],cfg["stride"]))
     attachments = {name:b64encode(zlib.compress((stage/name).read_bytes(),6)).decode("ascii")
                    for name in payload["exports"]}
-    blocks = dict(CSS=asset("style.css")+"\n"+asset("multisplit.css"),
+    blocks = dict(CSS="\n".join(asset(n+".css") for n in ("style","multisplit","inspection")),
                   FILES=canonical(attachments).decode("ascii"),
                   ICONS=asset("icons.svg"),SKY=asset("scene.svg"),LEFT=lane("A"),RIGHT=lane("B"),
-                  JS="\n".join(asset(n+".js") for n in ("pair_flight","split_plots","split_guide")),
+                  JS="\n".join(asset(n+".js") for n in ("pair_flight","split_plots","inspection","split_guide")),
+                  INSPECTION=asset("inspection.html"),
                   DATA=canonical(data).decode("utf-8").replace("<","\\u003c").replace(">","\\u003e"))
     template = asset("multisplit.html")
     for tag,body in blocks.items():

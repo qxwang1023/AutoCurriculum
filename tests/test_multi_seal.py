@@ -109,7 +109,11 @@ class ClosedStudy(unittest.TestCase):
                 payload = rebuild("041",root=root)
                 self.assertEqual(payload["comparisons"],data["comparisons"])
                 self.assertEqual(payload["hashes"]["lock"],digest)
-                self.assertEqual(len(payload["exports"]),6)
+                self.assertEqual(len(payload["exports"]),7)
+                self.assertEqual(len(payload["misses"]),sum(failures[m]["count"] for m in payload["initial_q"]))
+                for group in payload["interaction_shares"].values():
+                    self.assertAlmostEqual(sum(group["share"]),1)
+                    self.assertEqual(len(group["heat"]),2)
                 html=(root/"report/multisplit.html").read_text(encoding="utf-8")
                 self.assertIn('type="application/json"',html)
                 self.assertNotIn("@@",html)

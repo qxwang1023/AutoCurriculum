@@ -37,6 +37,7 @@
           <a href="split_students.csv" download data-en="All students · CSV">逐学生指标 · CSV</a>
           <a href="split_checkpoints.csv" download data-en="All checkpoints · CSV">逐检查点曲线 · CSV</a>
           <a href="split_design.csv" download data-en="Design and selection · CSV">开发与筛选 · CSV</a>
+          <a href="split_misses.csv" download data-en="Failure decisions · CSV">失误决策 · CSV</a>
           <button id="exportAll" data-en="Embedded evidence · JSON">内嵌数据和回放 · JSON</button>
         </div>
       </details>
@@ -100,6 +101,14 @@
       </aside>
     </div>
     <div class="presets" id="presets"></div>
+    <details id="allocation" class="more">
+      <summary data-en="How 031 chose this lesson">用这次训练记录还原 031 的选题概率</summary>
+      <div class="sheet allocation-body">
+        <h3 id="assignedAt"></h3>
+        <div id="allocationPlot"></div>
+        <p id="allocationNote" class="notes"></p>
+      </div>
+    </details>
   </section>
   <section id="splits" class="report-section">
     <div class="section-head">
@@ -158,16 +167,22 @@
         <output for="probe" id="probeAt"></output>
       </div>
       <div id="probeText"></div>
-      <div class="sheet-title heat-title"><h3 data-en="Training starts by bucket">各桶训练起点占比</h3>
+      <div class="sheet-title heat-title"><h3 id="heatHeading"></h3>
+        <div id="exposureType" class="metric-pick" role="group" aria-label="分母" data-label="Denominator">
+          <button data-exposure="draws" aria-pressed="true" data-en="Starts">起点数</button>
+          <button data-exposure="steps" aria-pressed="false" data-en="Steps">交互步数</button>
+        </div>
         <label class="field"><span data-en="Teacher">教师</span><span class="select-box"><select id="heatMethod"></select><svg class="ico"><use href="#i-down"/></svg></span></label>
       </div>
       <div id="heatmap"></div>
       <div id="heatDetail" class="notes" aria-live="polite"></div>
+      <p id="chargeNote" class="notes"></p>
       <div class="bucket-analysis">
         <div><h3 data-en="Where area changed">哪些桶贡献了面积差</h3><div id="bucketBars"></div></div>
         <div><h3 data-en="Where the final policy failed">末次试飞的失败起点</h3><div id="misses"></div></div>
       </div>
     </div>
+    @@INSPECTION@@
   </section>
   <section id="selection" class="report-section">
     <div class="section-head">

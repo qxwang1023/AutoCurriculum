@@ -84,12 +84,15 @@ Open [the two-flight viewer](../report/multisplit.html) directly. The default la
 |[Design and selection](../report/split_design.csv)|Phase and teacher|Development probes, prior choices, parent and changed factor|
 |[Aggregate evidence](../report/multisplit.json)|Study|Full precision summaries, clocks, decisions, failure counts and provenance|
 |[Retrospective case](../report/split_failure.json)|Most frequent adaptive miss|Saved actions, reachable thrusts, training visits and the last Q row at that start|
+|[Failure census](../report/split_misses.csv)|Failed endpoint of four focal methods|First irreversible decision, feasible actions, Q values, training visits and paired outcome|
 
 Rates in the tables use fractions. `auc` is normalized to a unit interval. `end` and `shift` are equal-bucket means. `worst` takes each student's lowest endpoint bucket before averaging. `forget` averages five separate peak-to-end drops. `peak_drop` instead tracks the macro curve. `reached` is the third checkpoint in the first consecutive run at or above 80%. A missing time stays blank. `restricted_steps` charges the full budget to those students. `train_success` uses only completed exploratory flights. `interval_draws_B1` through `interval_draws_B5` count starts in the preceding half-open window and are zero at step zero. Timing columns ending in `_s` are wall seconds, including any local scheduling delay. Training time includes the teacher.
 
 In the paired tables each difference is the first method minus the second. Positive values for elapsed time or forgetting mean a larger cost. `low` and `high` are descriptive 95% limits. Adjusted limits apply only to the four registered tests. The outcome vectors, terminal actions and the original pre-flight teacher evidence are stored in the run folder. [Extra descriptive checks](multisplit-checks.md) cover omitted splits, same-start changes and a failure seen in 007.
 
 ## Independent checks
+
+For a step rather than a start denominator, use `steps_B1` through `steps_B5` or the checkpoint fields `interval_steps_B1` through `interval_steps_B5`. All 40,000 interactions count, including actions in a truncated flight. A flight crossing a checkpoint contributes actions to each window it touches and a draw only to its first window.
 
 The most frequent failure analysis is retrospective. At each recorded step it asks which affordable commands could still end in a soft landing within the remaining time and fuel. A missing Q row and a row with three equal values both select zero under the low-thrust tie rule. The diagnostic reads stored flights and training exposures without modifying the scores.
 
@@ -99,7 +102,7 @@ python tools/sync_multisplit.py
 python tools/multi_resources.py
 ```
 
-The verifier reads the binary lesson stream and stored outcomes directly. It regenerates the partition ledger, recomputes the D and V rankings, uses integer-weighted counts to check paired effects, and checks the HTML payload and all six CSV exports. The guide checker reads the two generated Markdown blocks. The resource command reports training receipt sizes, measured batch times and remaining run-directory space. To test the viewer with an existing local installation of Node.js, Playwright and Chrome or Edge, use `node --single-threaded tools/check_multisplit.js` and optionally `--edge`. The Python commands have no browser dependency.
+The verifier reads the binary lesson stream and stored outcomes directly. It regenerates the partition ledger, recomputes the D and V rankings, uses integer-weighted counts to check paired effects, and checks the HTML payload and all seven CSV exports. The guide checker reads the two generated Markdown blocks. The resource command reports training receipt sizes, measured batch times and remaining run-directory space. To test the viewer with an existing local installation of Node.js, Playwright and Chrome or Edge, use `node --single-threaded tools/check_multisplit.js` and optionally `--edge`. The Python commands have no browser dependency.
 
 For a reproducibility check with the pre-confirmation snapshot, extract source 010 once with `python tools/package.py 010 --restore`. With that source present in `.work/restore-010`, run `python tools/check_split_source.py`. This command uses only the first registered training seed in the first partition of each recorded design, validation and confirmation run. It compares actions, every Q digest and all saved pre-flight decisions. It creates no new experiment and never reads a held-out result.
 

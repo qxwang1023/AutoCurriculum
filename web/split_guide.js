@@ -87,7 +87,8 @@ function downloadFlight(){
 }
 
 function showAll(){
-  translate();drawFlight(false,true);renderEvidence();renderTable();renderLearning();selection();
+  const current=inspection.rows[inspection.at];
+  translate();drawFlight(false,true);renderEvidence();renderTable();renderLearning();renderInspection(current);selection();
 }
 function openCase(name){
   Object.assign(ui,D.examples[name]);
@@ -160,6 +161,9 @@ $("pairs").onclick=e=>{
 $("scope").onchange=renderTable;
 $("bucket").onchange=e=>{ui.bucket=Number(e.target.value);renderLines();renderBucketBars();};
 $("heatMethod").onchange=e=>{ui.heat=e.target.value;renderHeat();};
+$("exposureType").onclick=e=>{
+  if(e.target.dataset.exposure){ui.exposure=e.target.dataset.exposure;renderHeat();}
+};
 $("legend").onclick=e=>{
   const btn=e.target.closest("[data-series]");
   if(!btn)return;
@@ -228,4 +232,6 @@ function updateNav(){
 }
 window.addEventListener("scroll",updateNav,{passive:true});
 showAll();updateNav();
+if(location.hash==="#allocation")$("allocation").open=true;
+if(Object.hasOwn(caseIDs,params.get("error")))selectIssue(params.get("error"));
 if(!reduced.matches && (!location.hash||location.hash==="#flight"))play();

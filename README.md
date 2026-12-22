@@ -39,6 +39,10 @@ A stable gain needs a positive lower bound in the adjusted 98.75% interval and a
 **Against fixed stages.** The respective gains were +0.11738 [+0.11363, +0.12116] in area and +1.36 [+1.01, +1.74] percentage points at the endpoint. These two additional contrasts use descriptive 95% intervals.
 
 **One failure mode.** B5 accounts for 380 of 031's 386 held-out endpoint misses. The most frequent failed start, `(14, -4, 8)`, failed on 39 of its 40 appearances. The higher-start score was 80.08%. A triple can appear on multiple partitions or along a training path.
+
+**Time spent on B5.** The [draw probabilities](report/multisplit.html?lang=en#allocation) adapt to completed training flights. B5 received 41.31% of starts and 38.54% of steps with 031. Uniform allocated 20.07% of starts and 18.62% of steps.
+
+At the first irreversible action, 105 misses had no Q row, 35 had tied maximizers and 246 had a unique best action. [Inspect S08](report/multisplit.html?lang=en&error=s08#failures) or read the [retrospective analysis](docs/multisplit-failures.md) and [all four methods' misses](report/split_misses.csv).
 <!-- split-measured-end -->
 
 [![Replay two archived policies under the same launch conditions](docs/pair-en.png)](report/multisplit.html?lang=en)

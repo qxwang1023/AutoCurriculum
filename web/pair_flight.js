@@ -25,7 +25,7 @@ const comparisons = ["adaptive-uniform","uniform-original","adaptive-static","ad
   "adaptive-fixed","adaptive-rolling","static-uniform","progress-uniform","fixed-uniform","rolling-uniform"];
 const ui = {en:params.get("lang")==="en",...initial,frame:0,playing:false,
   comparison:accept(params.get("contrast"),comparisons,"adaptive-uniform"),metric:"auc",
-  shown:new Set(["adaptive","uniform","static","original"]),heat:"adaptive",bucket:-1,probe:4};
+  shown:new Set(["adaptive","uniform","static","original"]),heat:"adaptive",bucket:-1,probe:4,exposure:"draws"};
 ui.split = accept(params.get("split"),ids,initial.split);
 ui.seed = accept(params.get("seed"),cfg.splits[ui.split].map(String),
   ui.split===initial.split ? initial.seed : String(cfg.splits[ui.split][0]));
@@ -243,6 +243,7 @@ function drawFlight(autoplay=false,retain=false){
   $("burns").innerHTML=track.paths.map((p,i)=>`<div class="burn-row"><b>${"AB"[i]}</b>${p.slice(1).map((f,j)=>
     `<button data-lane="${i}" data-frame="${j+1}" aria-label="${"AB"[i]} ${tr("第","step ")}${j+1}${tr("步推力 "," thrust ")}${f.a}">${f.a}</button>`).join("")}</div>`).join("");
   $("burns").scrollLeft=0;
+  explainLesson(pair.adaptive.lessons[ui.cp]);
   $("presets").innerHTML=`<span>${tr("示例","Examples")}</span>`+examples.map(k=>{
     const on=Object.keys(D.examples[k]).every(field=>ui[field]===D.examples[k][field]);
     return `<button data-case="${k}" aria-pressed="${on}">${ico("play")}${tr(...caseLabels[k])}</button>`;
