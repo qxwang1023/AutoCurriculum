@@ -1,0 +1,120 @@
+{
+  "assignment": "ec897cd48374be911edd490e48f59e88e7bac48b33a7c1c03eb2902f5fd98dcb",
+  "full": false,
+  "methods": {
+    "a029": {
+      "family": "ema",
+      "feedback": true,
+      "mix": 0.25,
+      "prior": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "prior_count": 16,
+      "scale": 8,
+      "window": 64
+    }
+  },
+  "number": "029",
+  "order": [
+    "a029"
+  ],
+  "selection": null,
+  "splits": {
+    "D01": [
+      1178781,
+      9031956,
+      4247125,
+      9761688,
+      5501565,
+      8236458
+    ],
+    "D02": [
+      5246165,
+      6570635,
+      9631913,
+      9515385,
+      1476585,
+      5706518
+    ],
+    "D03": [
+      4353340,
+      4200777,
+      6465173,
+      9514209,
+      2339526,
+      4916455
+    ],
+    "D04": [
+      1663758,
+      8421398,
+      4500269,
+      7035244,
+      7128851,
+      1380101
+    ]
+  },
+  "stage": "development",
+  "steps": 40000,
+  "stride": 2000,
+  "student": {
+    "alpha": 0.18,
+    "anneal_fraction": 1,
+    "epsilon_end": 0.05,
+    "epsilon_start": 0.8,
+    "gamma": 0.97
+  },
+  "target": {
+    "consecutive": 3,
+    "rate": 0.8
+  },
+  "teacher": {
+    "forget_weight": 0.8,
+    "promote": 0.75,
+    "retreat": 0.35,
+    "smooth": 0.02,
+    "uniform_mix": 0.1,
+    "warm_each": 24,
+    "window": 24
+  },
+  "trial": {
+    "change": "Use geometric decay with effective length 64 instead of a rectangular 64-flight history. Preserve smoothing, gain and uniform exploration.",
+    "control": {
+      "family": "ema",
+      "feedback": false,
+      "mix": 0.25,
+      "prior": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "prior_count": 16,
+      "scale": 8,
+      "window": 64
+    },
+    "hypothesis": "Abrupt removal of old outcomes may amplify noisy error changes. An exponentially weighted history of the same effective length should lower forgetting and improve area.",
+    "id": "029",
+    "parent": "017",
+    "recipe": {
+      "family": "ema",
+      "feedback": true,
+      "mix": 0.25,
+      "prior": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "prior_count": 16,
+      "scale": 8,
+      "window": 64
+    },
+    "run_control": false
+  }
+}

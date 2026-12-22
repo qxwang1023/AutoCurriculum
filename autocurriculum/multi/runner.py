@@ -80,6 +80,9 @@ def experiment(number, *, minutes=20, root=ROOT, start=None, resume=False, max_b
                 raise ValueError("selection has started, no new design runs")
         folder,cfg,meta = prepare(number, root, resume=resume)
         _,assignment = study(root)
+        if cfg["stage"] == "confirmation":
+            from .seal import confirm
+            confirm(number, root, timer)
         command = f"python run.py multi train --run {number} --minutes 20 --resume"
         added = done = 0
         total = len(meta["jobs"])

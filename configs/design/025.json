@@ -1,0 +1,83 @@
+{
+  "id": "025",
+  "parent": "017",
+  "hypothesis": "The strong early B5 prior in 024 reduced the area in all other buckets. Raising the error gain only after 8000 interactions should keep early breadth and reduce late misses.",
+  "change": "Keep gain 8 until 8000 steps, then use 12. Maintain equal priors throughout.",
+  "recipe": {
+    "family": "clock",
+    "prior": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "window": 64,
+    "prior_count": 16,
+    "mix": 0.25,
+    "feedback": true,
+    "schedule": [
+      [
+        0.2,
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        8
+      ],
+      [
+        1,
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        12
+      ]
+    ]
+  },
+  "control": {
+    "family": "clock",
+    "prior": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "window": 64,
+    "prior_count": 16,
+    "mix": 0.25,
+    "feedback": false,
+    "schedule": [
+      [
+        0.2,
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        8
+      ],
+      [
+        1,
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        12
+      ]
+    ]
+  },
+  "run_control": false
+}

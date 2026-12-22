@@ -1,0 +1,45 @@
+{
+  "id": "022",
+  "parent": "017",
+  "hypothesis": "B5 accounts for all 28 residual misses in 017. After early exploration, spaced retries of persistent failures should improve the endpoint without reducing early area.",
+  "change": "Starting at one quarter of the budget, use 20% of draws to retry a same-bucket start with at least two consecutive losses after four intervening lessons. The control counts exposures instead.",
+  "recipe": {
+    "family": "review",
+    "prior": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "window": 64,
+    "prior_count": 16,
+    "mix": 0.25,
+    "scale": 8,
+    "feedback": true,
+    "start": 0.25,
+    "delay": 4,
+    "retry": 0.2,
+    "streak": 2
+  },
+  "control": {
+    "family": "review",
+    "prior": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "window": 64,
+    "prior_count": 16,
+    "mix": 0.25,
+    "scale": 8,
+    "feedback": false,
+    "start": 0.25,
+    "delay": 4,
+    "retry": 0.2,
+    "streak": 2
+  },
+  "run_control": true
+}

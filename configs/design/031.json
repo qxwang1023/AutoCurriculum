@@ -1,0 +1,83 @@
+{
+  "id": "031",
+  "parent": "028",
+  "hypothesis": "If 25% uniform mixing limits useful feedback after the warm-up, lowering the floor to 10% should improve B5 without sacrificing macro area.",
+  "change": "Lower the uniform mixture from 0.25 to 0.10, retaining the same 8000-step onset, 1.5 B5 prior and gain 8.",
+  "recipe": {
+    "family": "clock",
+    "prior": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "window": 64,
+    "prior_count": 16,
+    "mix": 0.1,
+    "feedback": true,
+    "schedule": [
+      [
+        0.2,
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        8
+      ],
+      [
+        1,
+        [
+          1,
+          1,
+          1,
+          1,
+          1.5
+        ],
+        8
+      ]
+    ]
+  },
+  "control": {
+    "family": "clock",
+    "prior": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "window": 64,
+    "prior_count": 16,
+    "mix": 0.1,
+    "feedback": false,
+    "schedule": [
+      [
+        0.2,
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        8
+      ],
+      [
+        1,
+        [
+          1,
+          1,
+          1,
+          1,
+          1.5
+        ],
+        8
+      ]
+    ]
+  },
+  "run_control": false
+}

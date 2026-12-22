@@ -89,7 +89,10 @@ def decide(phase,*,minutes=3,root=ROOT,start=None):
             result=choose(root,timer)
         else:
             raise ValueError("unknown decision")
-        _,_,meta=prepare(number,root,resume=True,decision=result)
+        folder,_,meta=prepare(number,root,resume=True,decision=result)
+        if phase=="choose":
+            from .seal import register_analysis
+            register_analysis(folder,meta,result,registered)
         print(phase,"plan",number,"identity",meta["identity"])
         for entry in result["ranking"]:
             effect=entry["delta"]

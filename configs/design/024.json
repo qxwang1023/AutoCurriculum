@@ -1,0 +1,83 @@
+{
+  "id": "024",
+  "parent": "017",
+  "hypothesis": "B5 gets only 27.25% of draws over 017's first 8000 steps. An early prior toward low-slack tasks should improve area by learning their constraints sooner without changing the late teacher.",
+  "change": "Double the B5 prior for the first 8000 transitions, restore equal priors for the rest. Use the identical timing in the fixed control.",
+  "recipe": {
+    "family": "clock",
+    "prior": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "window": 64,
+    "prior_count": 16,
+    "mix": 0.25,
+    "feedback": true,
+    "schedule": [
+      [
+        0.2,
+        [
+          1,
+          1,
+          1,
+          1,
+          2
+        ],
+        8
+      ],
+      [
+        1,
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        8
+      ]
+    ]
+  },
+  "control": {
+    "family": "clock",
+    "prior": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "window": 64,
+    "prior_count": 16,
+    "mix": 0.25,
+    "feedback": false,
+    "schedule": [
+      [
+        0.2,
+        [
+          1,
+          1,
+          1,
+          1,
+          2
+        ],
+        8
+      ],
+      [
+        1,
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        8
+      ]
+    ]
+  },
+  "run_control": true
+}

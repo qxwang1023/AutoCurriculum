@@ -1,0 +1,36 @@
+{
+  "id": "017",
+  "parent": "016",
+  "hypothesis": "Doubling feedback strength should lift B5 share past 30% and increase area over 016 without adding more than 0.002 mean bucket drop.",
+  "change": "Raise the exponential error coefficient from 4 to 8.",
+  "recipe": {
+    "family": "balance",
+    "prior": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "window": 64,
+    "prior_count": 16,
+    "mix": 0.25,
+    "scale": 8,
+    "feedback": true
+  },
+  "control": {
+    "family": "balance",
+    "prior": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "window": 64,
+    "prior_count": 16,
+    "mix": 0.25,
+    "scale": 8,
+    "feedback": false
+  }
+}

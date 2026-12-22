@@ -1,0 +1,36 @@
+{
+  "id": "018",
+  "parent": "017",
+  "hypothesis": "Increasing the error coefficient to 12 should put B5 above 36% of starts and improve area by another 0.002, with less than 0.002 end loss relative to 017.",
+  "change": "Change only the exponential error coefficient from 8 to 12.",
+  "recipe": {
+    "family": "balance",
+    "prior": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "window": 64,
+    "prior_count": 16,
+    "mix": 0.25,
+    "scale": 12,
+    "feedback": true
+  },
+  "control": {
+    "family": "balance",
+    "prior": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "window": 64,
+    "prior_count": 16,
+    "mix": 0.25,
+    "scale": 12,
+    "feedback": false
+  }
+}

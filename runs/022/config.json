@@ -1,0 +1,152 @@
+{
+  "assignment": "ec897cd48374be911edd490e48f59e88e7bac48b33a7c1c03eb2902f5fd98dcb",
+  "full": false,
+  "methods": {
+    "a022": {
+      "delay": 4,
+      "family": "review",
+      "feedback": true,
+      "mix": 0.25,
+      "prior": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "prior_count": 16,
+      "retry": 0.2,
+      "scale": 8,
+      "start": 0.25,
+      "streak": 2,
+      "window": 64
+    },
+    "c022": {
+      "delay": 4,
+      "family": "review",
+      "feedback": false,
+      "mix": 0.25,
+      "prior": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "prior_count": 16,
+      "retry": 0.2,
+      "scale": 8,
+      "start": 0.25,
+      "streak": 2,
+      "window": 64
+    }
+  },
+  "number": "022",
+  "order": [
+    "a022",
+    "c022"
+  ],
+  "selection": null,
+  "splits": {
+    "D01": [
+      1178781,
+      9031956,
+      4247125,
+      9761688,
+      5501565,
+      8236458
+    ],
+    "D02": [
+      5246165,
+      6570635,
+      9631913,
+      9515385,
+      1476585,
+      5706518
+    ],
+    "D03": [
+      4353340,
+      4200777,
+      6465173,
+      9514209,
+      2339526,
+      4916455
+    ],
+    "D04": [
+      1663758,
+      8421398,
+      4500269,
+      7035244,
+      7128851,
+      1380101
+    ]
+  },
+  "stage": "development",
+  "steps": 40000,
+  "stride": 2000,
+  "student": {
+    "alpha": 0.18,
+    "anneal_fraction": 1,
+    "epsilon_end": 0.05,
+    "epsilon_start": 0.8,
+    "gamma": 0.97
+  },
+  "target": {
+    "consecutive": 3,
+    "rate": 0.8
+  },
+  "teacher": {
+    "forget_weight": 0.8,
+    "promote": 0.75,
+    "retreat": 0.35,
+    "smooth": 0.02,
+    "uniform_mix": 0.1,
+    "warm_each": 24,
+    "window": 24
+  },
+  "trial": {
+    "change": "Starting at one quarter of the budget, use 20% of draws to retry a same-bucket start with at least two consecutive losses after four intervening lessons. The control counts exposures instead.",
+    "control": {
+      "delay": 4,
+      "family": "review",
+      "feedback": false,
+      "mix": 0.25,
+      "prior": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "prior_count": 16,
+      "retry": 0.2,
+      "scale": 8,
+      "start": 0.25,
+      "streak": 2,
+      "window": 64
+    },
+    "hypothesis": "B5 accounts for all 28 residual misses in 017. After early exploration, spaced retries of persistent failures should improve the endpoint without reducing early area.",
+    "id": "022",
+    "parent": "017",
+    "recipe": {
+      "delay": 4,
+      "family": "review",
+      "feedback": true,
+      "mix": 0.25,
+      "prior": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "prior_count": 16,
+      "retry": 0.2,
+      "scale": 8,
+      "start": 0.25,
+      "streak": 2,
+      "window": 64
+    },
+    "run_control": true
+  }
+}

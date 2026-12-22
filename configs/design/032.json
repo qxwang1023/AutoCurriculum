@@ -1,0 +1,83 @@
+{
+  "id": "032",
+  "parent": "028",
+  "hypothesis": "A symmetric robustness check of mixing should show whether endpoint stability requires stronger uniform protection. If so, 40% mixing should reduce forgetting versus 028.",
+  "change": "Raise the uniform mixture from 0.25 to 0.40. Keep the time prior and outcome weighting fixed.",
+  "recipe": {
+    "family": "clock",
+    "prior": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "window": 64,
+    "prior_count": 16,
+    "mix": 0.4,
+    "feedback": true,
+    "schedule": [
+      [
+        0.2,
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        8
+      ],
+      [
+        1,
+        [
+          1,
+          1,
+          1,
+          1,
+          1.5
+        ],
+        8
+      ]
+    ]
+  },
+  "control": {
+    "family": "clock",
+    "prior": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "window": 64,
+    "prior_count": 16,
+    "mix": 0.4,
+    "feedback": false,
+    "schedule": [
+      [
+        0.2,
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        8
+      ],
+      [
+        1,
+        [
+          1,
+          1,
+          1,
+          1,
+          1.5
+        ],
+        8
+      ]
+    ]
+  },
+  "run_control": false
+}

@@ -1,0 +1,37 @@
+{
+  "id": "029",
+  "parent": "017",
+  "hypothesis": "Abrupt removal of old outcomes may amplify noisy error changes. An exponentially weighted history of the same effective length should lower forgetting and improve area.",
+  "change": "Use geometric decay with effective length 64 instead of a rectangular 64-flight history. Preserve smoothing, gain and uniform exploration.",
+  "recipe": {
+    "family": "ema",
+    "prior": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "window": 64,
+    "prior_count": 16,
+    "mix": 0.25,
+    "scale": 8,
+    "feedback": true
+  },
+  "control": {
+    "family": "ema",
+    "prior": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "window": 64,
+    "prior_count": 16,
+    "mix": 0.25,
+    "scale": 8,
+    "feedback": false
+  },
+  "run_control": false
+}

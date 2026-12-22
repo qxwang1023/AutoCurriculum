@@ -1,0 +1,136 @@
+{
+  "assignment": "ec897cd48374be911edd490e48f59e88e7bac48b33a7c1c03eb2902f5fd98dcb",
+  "full": false,
+  "methods": {
+    "a019": {
+      "family": "balance",
+      "feedback": true,
+      "mix": 0.25,
+      "prior": [
+        117,
+        151,
+        159,
+        201,
+        372
+      ],
+      "prior_count": 16,
+      "scale": 8,
+      "window": 64
+    },
+    "c019": {
+      "family": "balance",
+      "feedback": false,
+      "mix": 0.25,
+      "prior": [
+        117,
+        151,
+        159,
+        201,
+        372
+      ],
+      "prior_count": 16,
+      "scale": 8,
+      "window": 64
+    }
+  },
+  "number": "019",
+  "order": [
+    "a019",
+    "c019"
+  ],
+  "selection": null,
+  "splits": {
+    "D01": [
+      1178781,
+      9031956,
+      4247125,
+      9761688,
+      5501565,
+      8236458
+    ],
+    "D02": [
+      5246165,
+      6570635,
+      9631913,
+      9515385,
+      1476585,
+      5706518
+    ],
+    "D03": [
+      4353340,
+      4200777,
+      6465173,
+      9514209,
+      2339526,
+      4916455
+    ],
+    "D04": [
+      1663758,
+      8421398,
+      4500269,
+      7035244,
+      7128851,
+      1380101
+    ]
+  },
+  "stage": "development",
+  "steps": 40000,
+  "stride": 2000,
+  "student": {
+    "alpha": 0.18,
+    "anneal_fraction": 1,
+    "epsilon_end": 0.05,
+    "epsilon_start": 0.8,
+    "gamma": 0.97
+  },
+  "target": {
+    "consecutive": 3,
+    "rate": 0.8
+  },
+  "teacher": {
+    "forget_weight": 0.8,
+    "promote": 0.75,
+    "retreat": 0.35,
+    "smooth": 0.02,
+    "uniform_mix": 0.1,
+    "warm_each": 24,
+    "window": 24
+  },
+  "trial": {
+    "change": "Replace only the flat prior by 017's rounded average exposure before the uniform mixture. Run its matched static control as a diagnostic.",
+    "control": {
+      "family": "balance",
+      "feedback": false,
+      "mix": 0.25,
+      "prior": [
+        117,
+        151,
+        159,
+        201,
+        372
+      ],
+      "prior_count": 16,
+      "scale": 8,
+      "window": 64
+    },
+    "hypothesis": "A fixed prior matching 017's pooled design exposure should explain part of its gain over uniform. Combining it with feedback may oversample B5. Expect the feedback-free control to beat uniform on area and stay within 0.003 of 017.",
+    "id": "019",
+    "parent": "017",
+    "recipe": {
+      "family": "balance",
+      "feedback": true,
+      "mix": 0.25,
+      "prior": [
+        117,
+        151,
+        159,
+        201,
+        372
+      ],
+      "prior_count": 16,
+      "scale": 8,
+      "window": 64
+    },
+    "run_control": true
+  }
+}

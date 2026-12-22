@@ -1,0 +1,37 @@
+{
+  "id": "020",
+  "parent": "017",
+  "hypothesis": "A longer window should reduce noisy reallocations across buckets and improve the weakest of the two gains over uniform.",
+  "change": "Increase the recent outcome window from 64 to 128 completed flights per bucket.",
+  "recipe": {
+    "family": "balance",
+    "prior": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "window": 128,
+    "prior_count": 16,
+    "mix": 0.25,
+    "scale": 8,
+    "feedback": true
+  },
+  "control": {
+    "family": "balance",
+    "prior": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "window": 128,
+    "prior_count": 16,
+    "mix": 0.25,
+    "scale": 8,
+    "feedback": false
+  },
+  "run_control": false
+}

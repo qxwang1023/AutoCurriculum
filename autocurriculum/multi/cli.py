@@ -8,13 +8,14 @@ def main(argv, start, local_file):
     for phase in ("shortlist","choose"):
         c=commands.add_parser(phase)
         c.add_argument("--minutes",type=float,default=3)
-    for name in ("train","develop","export","replay"):
+    for name in ("train","develop","export","replay","audit","lock","score","report"):
         c=commands.add_parser(name)
         c.add_argument("--run",required=True)
-        if name in {"train","develop"}:
+        if name in {"train","develop","audit","lock","score","report"}:
             c.add_argument("--minutes",type=float,default=20)
         if name=="train":
             c.add_argument("--resume",action="store_true")
+        if name in {"train","audit","score"}:
             c.add_argument("--max-batches",type=int)
         if name in {"export","replay"}:
             c.add_argument("--file",required=True)
@@ -32,6 +33,18 @@ def main(argv, start, local_file):
     if args.command=="develop":
         from .development import summarize
         return summarize(args.run,minutes=args.minutes,start=start)
+    if args.command=="audit":
+        from .audit import audit
+        return audit(args.run,minutes=args.minutes,start=start,max_batches=args.max_batches)
+    if args.command=="lock":
+        from .seal import lock
+        return lock(args.run,minutes=args.minutes,start=start)
+    if args.command=="score":
+        from .seal import score
+        return score(args.run,minutes=args.minutes,start=start,max_batches=args.max_batches)
+    if args.command=="report":
+        from .report import build
+        return build(args.run,minutes=args.minutes,start=start)
     if args.command=="export":
         print(export_schedule(args.run,args.job,local_file(args.file)),"lessons saved")
     if args.command=="replay":

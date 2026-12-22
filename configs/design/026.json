@@ -1,0 +1,105 @@
+{
+  "id": "026",
+  "parent": "024",
+  "hypothesis": "Moving the extra low-slack training from the first 8000 steps to the middle block should restore B1 through B4 area without giving up the endpoint advantage of 024.",
+  "change": "Move the twofold B5 prior to steps 8000–23999 only. Keep the error gain at 8 and use equal priors at other times.",
+  "recipe": {
+    "family": "clock",
+    "prior": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "window": 64,
+    "prior_count": 16,
+    "mix": 0.25,
+    "feedback": true,
+    "schedule": [
+      [
+        0.2,
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        8
+      ],
+      [
+        0.6,
+        [
+          1,
+          1,
+          1,
+          1,
+          2
+        ],
+        8
+      ],
+      [
+        1,
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        8
+      ]
+    ]
+  },
+  "control": {
+    "family": "clock",
+    "prior": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "window": 64,
+    "prior_count": 16,
+    "mix": 0.25,
+    "feedback": false,
+    "schedule": [
+      [
+        0.2,
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        8
+      ],
+      [
+        0.6,
+        [
+          1,
+          1,
+          1,
+          1,
+          2
+        ],
+        8
+      ],
+      [
+        1,
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        8
+      ]
+    ]
+  },
+  "run_control": true
+}

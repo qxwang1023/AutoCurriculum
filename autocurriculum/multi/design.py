@@ -21,6 +21,8 @@ def sources(methods):
     for name, spec in methods.items():
         if name not in BASE:
             files.add(family_name(spec))
+    if files & {"policy_coverage","policy_review","policy_clock","policy_ema"}:
+        files.add("policy_balance")
     return dict(baseline=code_id(), **{n:file_hash(folder/(n+".py")) for n in sorted(files)})
 
 
@@ -80,6 +82,8 @@ def plan(number, root=ROOT, *, decision=None):
             raise ValueError("incomplete design record")
         if not trial["recipe"]["feedback"] or trial["control"]["feedback"]:
             raise ValueError("expected a feedback recipe and its feedback-free control")
+        if trial["control"] != {**trial["recipe"], "feedback":False}:
+            raise ValueError("feedback-free control must preserve fixed settings")
         methods = {"a"+number:trial["recipe"]}
         if trial.get("run_control"):
             methods["c"+number] = trial["control"]

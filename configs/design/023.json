@@ -1,0 +1,37 @@
+{
+  "id": "023",
+  "parent": "017",
+  "hypothesis": "Shorter history may respond more quickly as exploration decays. If 017 depends on its smoothing length, the short-window ablation will reduce area as in the long-window check.",
+  "change": "Reduce the rolling outcome history from 64 to 32 per bucket. Preserve the same pseudocount and uniform component.",
+  "recipe": {
+    "family": "balance",
+    "prior": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "window": 32,
+    "prior_count": 16,
+    "mix": 0.25,
+    "scale": 8,
+    "feedback": true
+  },
+  "control": {
+    "family": "balance",
+    "prior": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "window": 32,
+    "prior_count": 16,
+    "mix": 0.25,
+    "scale": 8,
+    "feedback": false
+  },
+  "run_control": false
+}

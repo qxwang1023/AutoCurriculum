@@ -1,0 +1,83 @@
+{
+  "id": "028",
+  "parent": "027",
+  "hypothesis": "Extending the gentler B5 bias through the remainder of training should retain 027’s early gain and reduce late B5 misses.",
+  "change": "End the middle prior at 40000 steps instead of 24000. Leave its onset and magnitude unchanged.",
+  "recipe": {
+    "family": "clock",
+    "prior": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "window": 64,
+    "prior_count": 16,
+    "mix": 0.25,
+    "feedback": true,
+    "schedule": [
+      [
+        0.2,
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        8
+      ],
+      [
+        1,
+        [
+          1,
+          1,
+          1,
+          1,
+          1.5
+        ],
+        8
+      ]
+    ]
+  },
+  "control": {
+    "family": "clock",
+    "prior": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "window": 64,
+    "prior_count": 16,
+    "mix": 0.25,
+    "feedback": false,
+    "schedule": [
+      [
+        0.2,
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        8
+      ],
+      [
+        1,
+        [
+          1,
+          1,
+          1,
+          1,
+          1.5
+        ],
+        8
+      ]
+    ]
+  },
+  "run_control": true
+}

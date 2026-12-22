@@ -1,0 +1,37 @@
+{
+  "id": "021",
+  "parent": "017",
+  "hypothesis": "Duplicates during early exploration waste transitions. Cycling through independently shuffled training indices in each bucket should improve area. Compare the same cycles with feedback disabled.",
+  "change": "Use random permutations within buckets instead of sampling with replacement.",
+  "recipe": {
+    "family": "coverage",
+    "prior": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "window": 64,
+    "prior_count": 16,
+    "mix": 0.25,
+    "scale": 8,
+    "feedback": true
+  },
+  "control": {
+    "family": "coverage",
+    "prior": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "window": 64,
+    "prior_count": 16,
+    "mix": 0.25,
+    "scale": 8,
+    "feedback": false
+  },
+  "run_control": true
+}

@@ -1,0 +1,105 @@
+{
+  "id": "027",
+  "parent": "026",
+  "hypothesis": "If 026 is close to overallocating B5 in the middle block, a smaller boost should protect the other four areas and increase joint merit.",
+  "change": "Reduce the middle B5 prior multiplier from 2 to 1.5. Keep both clock boundaries and gain fixed.",
+  "recipe": {
+    "family": "clock",
+    "prior": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "window": 64,
+    "prior_count": 16,
+    "mix": 0.25,
+    "feedback": true,
+    "schedule": [
+      [
+        0.2,
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        8
+      ],
+      [
+        0.6,
+        [
+          1,
+          1,
+          1,
+          1,
+          1.5
+        ],
+        8
+      ],
+      [
+        1,
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        8
+      ]
+    ]
+  },
+  "control": {
+    "family": "clock",
+    "prior": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "window": 64,
+    "prior_count": 16,
+    "mix": 0.25,
+    "feedback": false,
+    "schedule": [
+      [
+        0.2,
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        8
+      ],
+      [
+        0.6,
+        [
+          1,
+          1,
+          1,
+          1,
+          1.5
+        ],
+        8
+      ],
+      [
+        1,
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        8
+      ]
+    ]
+  },
+  "run_control": true
+}

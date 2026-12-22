@@ -1,0 +1,37 @@
+{
+  "id": "019",
+  "parent": "017",
+  "hypothesis": "A fixed prior matching 017's pooled design exposure should explain part of its gain over uniform. Combining it with feedback may oversample B5. Expect the feedback-free control to beat uniform on area and stay within 0.003 of 017.",
+  "change": "Replace only the flat prior by 017's rounded average exposure before the uniform mixture. Run its matched static control as a diagnostic.",
+  "recipe": {
+    "family": "balance",
+    "prior": [
+      117,
+      151,
+      159,
+      201,
+      372
+    ],
+    "window": 64,
+    "prior_count": 16,
+    "mix": 0.25,
+    "scale": 8,
+    "feedback": true
+  },
+  "control": {
+    "family": "balance",
+    "prior": [
+      117,
+      151,
+      159,
+      201,
+      372
+    ],
+    "window": 64,
+    "prior_count": 16,
+    "mix": 0.25,
+    "scale": 8,
+    "feedback": false
+  },
+  "run_control": true
+}

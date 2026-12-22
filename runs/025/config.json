@@ -1,0 +1,189 @@
+{
+  "assignment": "ec897cd48374be911edd490e48f59e88e7bac48b33a7c1c03eb2902f5fd98dcb",
+  "full": false,
+  "methods": {
+    "a025": {
+      "family": "clock",
+      "feedback": true,
+      "mix": 0.25,
+      "prior": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "prior_count": 16,
+      "schedule": [
+        [
+          0.2,
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          8
+        ],
+        [
+          1,
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          12
+        ]
+      ],
+      "window": 64
+    }
+  },
+  "number": "025",
+  "order": [
+    "a025"
+  ],
+  "selection": null,
+  "splits": {
+    "D01": [
+      1178781,
+      9031956,
+      4247125,
+      9761688,
+      5501565,
+      8236458
+    ],
+    "D02": [
+      5246165,
+      6570635,
+      9631913,
+      9515385,
+      1476585,
+      5706518
+    ],
+    "D03": [
+      4353340,
+      4200777,
+      6465173,
+      9514209,
+      2339526,
+      4916455
+    ],
+    "D04": [
+      1663758,
+      8421398,
+      4500269,
+      7035244,
+      7128851,
+      1380101
+    ]
+  },
+  "stage": "development",
+  "steps": 40000,
+  "stride": 2000,
+  "student": {
+    "alpha": 0.18,
+    "anneal_fraction": 1,
+    "epsilon_end": 0.05,
+    "epsilon_start": 0.8,
+    "gamma": 0.97
+  },
+  "target": {
+    "consecutive": 3,
+    "rate": 0.8
+  },
+  "teacher": {
+    "forget_weight": 0.8,
+    "promote": 0.75,
+    "retreat": 0.35,
+    "smooth": 0.02,
+    "uniform_mix": 0.1,
+    "warm_each": 24,
+    "window": 24
+  },
+  "trial": {
+    "change": "Keep gain 8 until 8000 steps, then use 12. Maintain equal priors throughout.",
+    "control": {
+      "family": "clock",
+      "feedback": false,
+      "mix": 0.25,
+      "prior": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "prior_count": 16,
+      "schedule": [
+        [
+          0.2,
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          8
+        ],
+        [
+          1,
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          12
+        ]
+      ],
+      "window": 64
+    },
+    "hypothesis": "The strong early B5 prior in 024 reduced the area in all other buckets. Raising the error gain only after 8000 interactions should keep early breadth and reduce late misses.",
+    "id": "025",
+    "parent": "017",
+    "recipe": {
+      "family": "clock",
+      "feedback": true,
+      "mix": 0.25,
+      "prior": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "prior_count": 16,
+      "schedule": [
+        [
+          0.2,
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          8
+        ],
+        [
+          1,
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          12
+        ]
+      ],
+      "window": 64
+    },
+    "run_control": false
+  }
+}
