@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "number": "042",
+  "teacher_source": "031",
+  "teacher_id": "a031",
+  "seed_generator": 20261223042,
+  "seed_pool": [11000000, 90000000],
+  "partitions": 16,
+  "paired_seeds": 5,
+  "steps": 40000,
+  "stride": 2000,
+  "max_mean_tv": 0.04,
+  "max_B5_gap": 0.02,
+  "analysis": {
+    "methods": ["adaptive", "matched", "uniform"],
+    "primary": [["adaptive","matched"]],
+    "secondary": [["matched","uniform"],["adaptive","uniform"]],
+    "endpoints": ["auc","end"],
+    "resamples": 20000,
+    "bootstrap_seed": 731042,
+    "positive_splits": 12,
+    "intervals": [[500,19500],[250,19750]]
+  }
+}

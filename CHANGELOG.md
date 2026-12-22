@@ -1,5 +1,9 @@
 # Change log
 
+## 012 · Failure decisions and a fixed practice profile
+
+The [retrospective review](docs/multisplit-failures.md) locates the first irreversible command in 2,464 failed flights across four methods. The paired viewer now explains five-bucket probabilities, shows interaction costs alongside draw counts and allows inspection of saved Q values. A [new protocol](docs/matched-protocol.md) fixes a time-only schedule using the training histories of 031 on D. Study 042 has its own 16 partitions, 80 paired training seeds and [registered inputs](runs/042/manifest.json). It does not change the four primary decisions in 041.
+
 ## 011 · Held-out confirmation across 16 partitions
 
 Locked 896 complete training histories before scoring, then saved the [score index](runs/041/scores.json) for all 128 paired seeds per method. Partial sharing improved both primary measures under uniform sampling. Teacher 031 improved both again with that representation held fixed. S08 had a lower final mean for 031. The [bilingual report](report/multisplit.html) shows both favorable and contrary flights, the 18 candidates and each split. Added an independent count-based verifier for the tables, selections, uncertainty intervals and replay evidence. The [007 report](report/index.html) stays available.

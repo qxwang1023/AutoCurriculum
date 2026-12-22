@@ -32,6 +32,11 @@ def main():
     subs.add_parser("demo", help="train and replay one tiny example")
     subs.add_parser("smoke", help="check arithmetic and task separation")
     subs.add_parser("multi", help="independent split replication, see multi --help")
+    matched = subs.add_parser("matched", help="independent study of a fixed historical practice profile")
+    matched.add_argument("phase", choices=("register","train","audit","lock","score","report"))
+    matched.add_argument("--minutes",type=float,default=20)
+    matched.add_argument("--resume", action="store_true")
+    matched.add_argument("--max-batches",type=int)
     exp = subs.add_parser("experiment", help="advance a numbered run in bounded atomic batches")
     exp.add_argument("--minutes", type=float, default=20)
     exp.add_argument("--run", default="009")
@@ -61,6 +66,9 @@ def main():
         if action == "export":
             sub.add_argument("--job", required=True)
     args = parser.parse_args()
+    if args.cmd == "matched":
+        from autocurriculum.matched.workflow import run
+        return run(args.phase,args.minutes,start=STARTED,resume=args.resume,limit=args.max_batches)
     if args.cmd in {"demo", "smoke"}:
         from autocurriculum import example
         return getattr(example, args.cmd)()
@@ -116,7 +124,7 @@ if __name__ == "__main__":
     try:
         main()
     except (KeyboardInterrupt, Pause) as exc:
-        needs_flag = sys.argv[1:2]==["experiment"] or sys.argv[1:3]==["multi","train"]
+        needs_flag = sys.argv[1:2]==["experiment"] or sys.argv[1:3] in (["multi","train"],["matched","train"])
         hint = "Re-run with --resume." if needs_flag else "Repeat this command to continue."
         print("Paused.", str(exc) or "Interrupted.", hint)
         sys.exit(130 if isinstance(exc, KeyboardInterrupt) else 0)
