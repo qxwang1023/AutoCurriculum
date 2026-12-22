@@ -98,6 +98,8 @@
 
 只需 Python 3.10 或更新版本的标准库。在完整仓库的根目录执行。Windows 也可将 `python run.py` 换成 `.\run.cmd`。
 
+运行 `python tools/package.py 013 --check-report` 可只读核对 013 的源码包、原始记录和生成的报告。如需重建并独立核对本轮的结果，使用下面的命令。
+
 ```sh
 python run.py demo
 python run.py smoke

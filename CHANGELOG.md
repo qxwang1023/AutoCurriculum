@@ -1,5 +1,12 @@
 # Change log
 
+## 013 · Independent timing, practice profiles and replay by starting condition
+
+- Completed [042](docs/matched-records.md) on 16 fresh partitions. The fixed practice profile matched the registered exposure limits. Neither corrected interval separated its performance from 031. These results leave the value of live feedback beyond the time profile unresolved.
+- Added [per-start estimates](docs/origins.md) and two descriptive weighting checks. Both primary improvements keep their positive mean direction. Most of the area gain from 031 is concentrated in B5. The [interactive map](report/multisplit.html?lang=en#atlas) shows untested starts explicitly and opens any of 318,080 saved endpoint flights. The error browser jumps to the first irreversible action.
+- Added `python run.py coach` and a [separate incremental implementation](docs/PERF.md) of 031. It reproduced all 1,846,358 teacher decisions and reduced median paired teacher-loop time by 56.2% on the 24 development histories. Archived costs are unchanged.
+- Added recovery of all 5,040 matched Q tables using source 012. Extended the offline data checks to cover all starting conditions, both cohorts and the 14 embedded CSVs. The original [007 report](report/index.html) and previous result archives are preserved.
+
 ## 012 · Failure decisions and a fixed practice profile
 
 The [retrospective review](docs/multisplit-failures.md) locates the first irreversible command in 2,464 failed flights across four methods. The paired viewer now explains five-bucket probabilities, shows interaction costs alongside draw counts and allows inspection of saved Q values. A [new protocol](docs/matched-protocol.md) fixes a time-only schedule using the training histories of 031 on D. Study 042 has its own 16 partitions, 80 paired training seeds and [registered inputs](runs/042/manifest.json). It does not change the four primary decisions in 041.

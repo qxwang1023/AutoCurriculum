@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from autocurriculum.codec import ROOT, atomic, hash_file, write_json
+from autocurriculum.codec import ROOT, atomic, hash_file, read_json, write_json
 from autocurriculum.multi.view import page, matched_assets
 from autocurriculum.multi.report import build
 from autocurriculum.multi.failure import (diagnose_path, feasible_thrusts, first_error,
@@ -149,6 +149,21 @@ class SplitViews(unittest.TestCase):
             write_json(folder/"lock.json", {"changed": True})
             with self.assertRaisesRegex(ValueError, "registered source"):
                 render()
+
+    def test_page_regenerates_exactly_from_published_json_with_numeric_fuel_keys(self):
+        with TemporaryDirectory(dir=ROOT) as tmp:
+            root = Path(tmp)
+            data = dict(config=dict(steps=2, stride=1), development={}, validation={}, comparisons={},
+                        failure_case=None, fuels={9: 2, 10: 2})
+            fake = (data, {}, fake_replay())
+            with patch("autocurriculum.multi.report.reconstruct", return_value=fake), \
+                 patch("autocurriculum.multi.report.tables", return_value={"sample": iter([{"value": 2}])}):
+                build("041", root=root)
+            folder = root / "report"
+            published = read_json(folder/"multisplit.json")
+            self.assertEqual(published["fuels"], {"9": 2, "10": 2})
+            self.assertEqual((folder/"multisplit.html").read_bytes(),
+                             page(ROOT, published, fake_replay(), folder, study=root))
 
     def test_stop_during_staging_preserves_previous_multisplit_page(self):
         with TemporaryDirectory(dir=ROOT) as tmp:

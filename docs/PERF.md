@@ -51,7 +51,7 @@ from autocurriculum.multi.policy_cached import Policy
 recipe = read_json(ROOT / "configs/design/031.json")["recipe"]
 teacher = Policy([1, 1, 1, 1, 1], recipe)
 first = teacher.plan(0, 40_000)
-teacher.record_lesson(2, 0, (1, 0, 0), "0", True)
+teacher.record_lesson(2, 0, (1, 0, 5), "0", True)
 second = teacher.plan(1, 40_000)
 assert first.evidence[2] == (0, 0)
 assert second.evidence[2] == (1, 1)

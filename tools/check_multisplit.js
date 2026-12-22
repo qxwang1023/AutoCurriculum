@@ -575,7 +575,7 @@ async function layouts(page){
       await move(page,"flight");
       if(snap)await capture(page,lang+"-pair");
       if(guide){
-        const bottom=await page.locator("#presets").evaluate(e=>Math.ceil(e.getBoundingClientRect().bottom+10));
+        const bottom=await page.locator("#presets").evaluate(e=>Math.floor(e.getBoundingClientRect().bottom));
         await page.screenshot({path:path.join(root,"docs","pair-"+lang+".png"),clip:{x:0,y:0,width:1366,height:bottom},animations:"disabled"});
       }
       if(snap){

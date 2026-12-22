@@ -98,6 +98,8 @@ Run `python run.py coach --step 8000` to see recent wins, smoothed rates, time w
 
 Python 3.10 or newer with its standard library is enough. From the full checkout run the following commands. Windows users can substitute `.\run.cmd` for `python run.py`.
 
+For a read-only check of the 013 source archive, raw records and generated reports, run `python tools/package.py 013 --check-report`. The commands below also rebuild and independently verify the new studies.
+
 ```sh
 python run.py demo
 python run.py smoke
