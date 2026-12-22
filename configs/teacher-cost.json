@@ -1,0 +1,22 @@
+{
+  "number": "043",
+  "purpose": "Compare implementations of frozen 031 on recorded training lessons only",
+  "sources": [
+    ["031", "a031", 24],
+    ["040", "a031", 24],
+    ["041", "adaptive", 128],
+    ["042", "adaptive", 80]
+  ],
+  "timing": {
+    "run": "031",
+    "warmup_pairs": 1,
+    "measured_pairs": 6,
+    "order": "reference first when zero-based history plus pair number is even",
+    "clock": "perf_counter_ns",
+    "reduction": "one minus median of paired time ratios within each history",
+    "min_median_reduction": 0.10,
+    "min_faster_histories": 21
+  },
+  "require_identical": ["probabilities", "rule", "evidence", "bucket", "origin", "revisit"],
+  "max_extra_steps": 0
+}
