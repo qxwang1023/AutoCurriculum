@@ -1,0 +1,144 @@
+{
+  "assignment_run": "013",
+  "baselines": [
+    "original",
+    "uniform",
+    "fixed",
+    "rolling",
+    "progress"
+  ],
+  "blocks": [
+    {
+      "name": "development",
+      "pairs": 6,
+      "prefix": "D",
+      "splits": 4
+    },
+    {
+      "name": "selection",
+      "pairs": 6,
+      "prefix": "V",
+      "splits": 4
+    },
+    {
+      "name": "confirmation",
+      "pairs": 8,
+      "prefix": "S",
+      "splits": 16
+    }
+  ],
+  "candidates": {
+    "balance_weight": 0.25,
+    "feedback_weight": 0.25,
+    "limit": 18,
+    "shortlist": 3
+  },
+  "confirmation": {
+    "bootstrap_seed": 734120,
+    "endpoints": [
+      "auc",
+      "end"
+    ],
+    "intervals": [
+      [
+        500,
+        19500
+      ],
+      [
+        125,
+        19875
+      ]
+    ],
+    "methods": [
+      "original",
+      "uniform",
+      "fixed",
+      "rolling",
+      "progress",
+      "adaptive",
+      "static"
+    ],
+    "positive_splits": 12,
+    "primary": [
+      [
+        "uniform",
+        "original"
+      ],
+      [
+        "adaptive",
+        "uniform"
+      ]
+    ],
+    "resamples": 20000,
+    "secondary": [
+      [
+        "adaptive",
+        "static"
+      ],
+      [
+        "adaptive",
+        "progress"
+      ],
+      [
+        "adaptive",
+        "fixed"
+      ],
+      [
+        "adaptive",
+        "rolling"
+      ],
+      [
+        "static",
+        "uniform"
+      ],
+      [
+        "progress",
+        "uniform"
+      ],
+      [
+        "fixed",
+        "uniform"
+      ],
+      [
+        "rolling",
+        "uniform"
+      ]
+    ]
+  },
+  "development_run": "015",
+  "generator": 2026122301,
+  "pilot": {
+    "seeds": [
+      700001,
+      700003
+    ],
+    "steps": 4000,
+    "stride": 500
+  },
+  "pilot_run": "014",
+  "schema": 1,
+  "selection_run": "040",
+  "steps": 40000,
+  "stride": 2000,
+  "student": {
+    "alpha": 0.18,
+    "anneal_fraction": 1,
+    "epsilon_end": 0.05,
+    "epsilon_start": 0.8,
+    "gamma": 0.97
+  },
+  "study_run": "041",
+  "target": {
+    "consecutive": 3,
+    "rate": 0.8
+  },
+  "teacher": {
+    "forget_weight": 0.8,
+    "promote": 0.75,
+    "retreat": 0.35,
+    "smooth": 0.02,
+    "uniform_mix": 0.1,
+    "warm_each": 24,
+    "window": 24
+  }
+}

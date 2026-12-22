@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "assignment_run": "013",
+  "pilot_run": "014",
+  "development_run": "015",
+  "selection_run": "040",
+  "study_run": "041",
+  "generator": 2026122301,
+  "blocks": [
+    {"name": "development", "prefix": "D", "splits": 4, "pairs": 6},
+    {"name": "selection", "prefix": "V", "splits": 4, "pairs": 6},
+    {"name": "confirmation", "prefix": "S", "splits": 16, "pairs": 8}
+  ],
+  "pilot": {"steps": 4000, "stride": 500, "seeds": [700001, 700003]},
+  "steps": 40000,
+  "stride": 2000,
+  "target": {"rate": 0.8, "consecutive": 3},
+  "student": {"alpha": 0.18, "gamma": 0.97, "epsilon_start": 0.8, "epsilon_end": 0.05, "anneal_fraction": 1},
+  "teacher": {"window": 24, "warm_each": 24, "promote": 0.75, "retreat": 0.35, "uniform_mix": 0.1, "smooth": 0.02, "forget_weight": 0.8},
+  "baselines": ["original", "uniform", "fixed", "rolling", "progress"],
+  "candidates": {"limit": 18, "shortlist": 3, "balance_weight": 0.25, "feedback_weight": 0.25},
+  "confirmation": {
+    "methods": ["original", "uniform", "fixed", "rolling", "progress", "adaptive", "static"],
+    "primary": [["uniform", "original"], ["adaptive", "uniform"]],
+    "secondary": [["adaptive", "static"], ["adaptive", "progress"], ["adaptive", "fixed"], ["adaptive", "rolling"], ["static", "uniform"], ["progress", "uniform"], ["fixed", "uniform"], ["rolling", "uniform"]],
+    "endpoints": ["auc", "end"],
+    "resamples": 20000, "bootstrap_seed": 734120, "positive_splits": 12,
+    "intervals": [[500, 19500], [125, 19875]]
+  }
+}

@@ -1,0 +1,447 @@
+{
+  "config": "81ab5111e69291578e40ca7bdefb5c1fa4c676da21ae579958f56bbb41854870",
+  "counts": {
+    "dev": [
+      107,
+      89,
+      71,
+      53,
+      35
+    ],
+    "sealed": [
+      107,
+      89,
+      71,
+      53,
+      35
+    ],
+    "train": [
+      322,
+      267,
+      214,
+      161,
+      108
+    ]
+  },
+  "identity": "ec897cd48374be911edd490e48f59e88e7bac48b33a7c1c03eb2902f5fd98dcb",
+  "protocol": "9a25e880d08d910bb97ca9c7a6f73b54c0c02bdb3ed75081d0bdb0f17c79fe12",
+  "shift": "f1bcc6d7eca179c34ee843290692269784a691f24d276b6ce2f93d768184f47d",
+  "splits": {
+    "D01": {
+      "files": {
+        "dev": "285df43f237e50c4ad56efde02d4648084c6f116392093c7193f9b49dd2a9ac8",
+        "sealed": "362cf77c2878d4632bba2751a5fae9d35b48d3380eca0e4698e5f62c2964cb8c",
+        "train": "97588c2f9c7f47aabc644dbc4b25d9175219b3a65865212fc50e101db1e413d8"
+      },
+      "seeds": [
+        1178781,
+        9031956,
+        4247125,
+        9761688,
+        5501565,
+        8236458
+      ],
+      "split_seed": 1483102
+    },
+    "D02": {
+      "files": {
+        "dev": "de874a775f73c64ab116a334e33a312051cffd85b69e6073ae2707e6bebe9ef6",
+        "sealed": "3048b86f93c7bd9b288f6288fc61cd37042e9b6e753fc084b38134ad658c9026",
+        "train": "c1207cbe5db027e02b5cb5020c52c9dc2fdd312534be8a7f8f3340e57f7eb3be"
+      },
+      "seeds": [
+        5246165,
+        6570635,
+        9631913,
+        9515385,
+        1476585,
+        5706518
+      ],
+      "split_seed": 3441645
+    },
+    "D03": {
+      "files": {
+        "dev": "57d7af97ad37c44e20624dee406fb4be8e8632e911477bfa2c64973641f6f405",
+        "sealed": "e612916785af60d8225f8773a1add659c045ea14ae5efd2b586488d1ebd79cdb",
+        "train": "9a1f8d0d0dd56085c70b7d82071635df0b3a6995cc7c32ab496bd54b4e864be3"
+      },
+      "seeds": [
+        4353340,
+        4200777,
+        6465173,
+        9514209,
+        2339526,
+        4916455
+      ],
+      "split_seed": 8468742
+    },
+    "D04": {
+      "files": {
+        "dev": "deffdbb5b64061563f8d725d1518bbba5a1b637b3f0e51a4e55d524f22d23d89",
+        "sealed": "d80197dc304d60eb9bbf4ed5d331f5cfa94a09864b5f1f3d0064999eaec4c78b",
+        "train": "71868fcd1e8579e4456fde072e6cad99f875d1250ca593e6f8fa766725e11118"
+      },
+      "seeds": [
+        1663758,
+        8421398,
+        4500269,
+        7035244,
+        7128851,
+        1380101
+      ],
+      "split_seed": 2495060
+    },
+    "S01": {
+      "files": {
+        "dev": "c7aedb65e183ce4b60305bf1b3a186dacc1914de4cbc627973a9654a9e6e4369",
+        "sealed": "2bafbc77382ec5e886e43d31a15c1e04db34ecb90d9fab22c35756f10a7ffa38",
+        "train": "5a48f577d4234019a024e5937484211941b7c57d9d696c067f8ee7bc3b46bd74"
+      },
+      "seeds": [
+        5168609,
+        9309820,
+        1008070,
+        9316766,
+        2796231,
+        5275951,
+        8705081,
+        7123419
+      ],
+      "split_seed": 8522928
+    },
+    "S02": {
+      "files": {
+        "dev": "de60d405a5825e055a5217c95e882c0a44d15c3f065efdc95773e8aff25d593b",
+        "sealed": "c7f5d5eb939da10a39a77a913a1d4545c91ee304de0b5823951aa37d31c34ef3",
+        "train": "7546abf7934f32ee1fb22477d799507f020197237cd24b6fa3ce7ee45b0f8f63"
+      },
+      "seeds": [
+        5038715,
+        8239608,
+        2841106,
+        1526462,
+        3038208,
+        3068745,
+        1873978,
+        3136237
+      ],
+      "split_seed": 4253843
+    },
+    "S03": {
+      "files": {
+        "dev": "7b6a1441bbffc6adbcc10864d01cccf08eebf10fc3b27b5905a7492f4f9764ab",
+        "sealed": "2711c24bfee6cbf9a786a804980799947428f45db6faed39d7304d8230e4cd8c",
+        "train": "72780d72778abec27904597e726ee80c43117ab56bc0dd85ed42be299667425b"
+      },
+      "seeds": [
+        8323104,
+        1554293,
+        4647877,
+        5009591,
+        8908194,
+        3850170,
+        5650476,
+        8951283
+      ],
+      "split_seed": 5118107
+    },
+    "S04": {
+      "files": {
+        "dev": "4b11b2835e8f3f9d5ff19954b2228e253a3b0605370425815bcf1a2632fa23cc",
+        "sealed": "206e3d8704211713a7b9097dddc04118a140c85e23de5cf97e1cdca3ea075063",
+        "train": "eb49818432b56d09d7abbf73d08be4332249d1a2303310db5877e8db80364173"
+      },
+      "seeds": [
+        9754027,
+        5014002,
+        1642103,
+        2229300,
+        1636388,
+        6018956,
+        3045672,
+        8882214
+      ],
+      "split_seed": 8823366
+    },
+    "S05": {
+      "files": {
+        "dev": "87cc8ea58857d7d88119c020492cb26dfca6607ca1f061a5c4e2760642d145fc",
+        "sealed": "277e6ef34d8e662bd6ad24f2c1ae8c5dae131e37da32adc38db2d27e76a8529d",
+        "train": "aa4ecea8278ba8dde61abe446822cf70d1eed2b94674b29416fc3b257fed1c94"
+      },
+      "seeds": [
+        1610060,
+        9749381,
+        3437255,
+        3532211,
+        1656549,
+        2229640,
+        6004797,
+        4441684
+      ],
+      "split_seed": 8790637
+    },
+    "S06": {
+      "files": {
+        "dev": "f866fba6f6cf3f3e59688fcd9d4247d9ea7ec8b5416901b0b6def3f728675130",
+        "sealed": "5ef8b275059d8521f68e952ba5f42eabbcc013deffbabbeb25d1e92d74aaf1ec",
+        "train": "c166998437760cc9495f5e957a00b553f03af0d218c7f3f3f2ca17d23d4aab23"
+      },
+      "seeds": [
+        1192152,
+        7807596,
+        2152362,
+        2684511,
+        3261311,
+        8748062,
+        1027575,
+        2020473
+      ],
+      "split_seed": 1154974
+    },
+    "S07": {
+      "files": {
+        "dev": "3fb90015854680d529cde78bea6ab98b0c456d959a45f8308dfba6567c9af4ee",
+        "sealed": "e264eb4ee031e8fbab8f42fdf7a7c0222919be07f1d275fcc23185fe69f82171",
+        "train": "3f57aa9cae56ec65dd582fda8dda5e51f4f6c423aeb35e66752ccb6f540a492a"
+      },
+      "seeds": [
+        1977370,
+        5576602,
+        3144646,
+        2085898,
+        7791098,
+        1160120,
+        7973113,
+        7654847
+      ],
+      "split_seed": 6772033
+    },
+    "S08": {
+      "files": {
+        "dev": "d8323e390bb9e5028b72efbcef0cea9553f4fd2f34cfdd870b9bfd77cb9aebeb",
+        "sealed": "e4e0613bc7ede333f5c6626f265439b2f3d17ca24dbded9c05f06bc586e058ed",
+        "train": "f0dc2a4c1b7a6204797d68ce015ec285fb69c115a462a387f6027da6425c24bd"
+      },
+      "seeds": [
+        2808721,
+        9451137,
+        6471832,
+        7965535,
+        3906343,
+        6193598,
+        1728027,
+        8718208
+      ],
+      "split_seed": 3172901
+    },
+    "S09": {
+      "files": {
+        "dev": "a6d88caf425aef8b3b9ce8f745c54e335522e050caa56e73b012aad16d2a27e1",
+        "sealed": "726f98b5b114a596bb6dd6fe9507a95d0c04820d8c3da94326942e99c849a506",
+        "train": "87aa46b00ab9757385ba676aee9feb68b0739534f9e5e83ea2635c410ac84d8b"
+      },
+      "seeds": [
+        3231029,
+        9076249,
+        4638701,
+        8129661,
+        8677485,
+        9528430,
+        8442159,
+        8141492
+      ],
+      "split_seed": 3322224
+    },
+    "S10": {
+      "files": {
+        "dev": "6abe547eb5e86d2cd86e780cae24edb9e79b61ffd460f1d9adaa0b32a792c127",
+        "sealed": "87d76e2a0b31ef5691145101b080c53798b6f1cc60ac05006a04900180130f9f",
+        "train": "9d8ace5ceed80a857e9037329bbd696041003296d9817c1bc72645e42427d03d"
+      },
+      "seeds": [
+        6252309,
+        6160162,
+        4995582,
+        5118179,
+        7054112,
+        5881709,
+        8487555,
+        9877489
+      ],
+      "split_seed": 4208309
+    },
+    "S11": {
+      "files": {
+        "dev": "19049e2f4ff4bf4eb54cc0e013419e0f5bfd9b2d5be3cd0193dd17703b57471b",
+        "sealed": "ae1b4328fa6b2459fedd9a45d076242eae39a2750ef32616398fef667a1519d6",
+        "train": "c9e3dd2b16dac3207b8c55024525f37a49d71322089623d9dc2d78976c150442"
+      },
+      "seeds": [
+        1220521,
+        4861171,
+        8111821,
+        7642644,
+        6160238,
+        4155270,
+        9969657,
+        3350870
+      ],
+      "split_seed": 1759181
+    },
+    "S12": {
+      "files": {
+        "dev": "4bcca698267ec4342cf6faa8ee4f8515dbddc89f06a251f4a1b776a882365a57",
+        "sealed": "a7024a8cb8b84c1b8c3c2f2c2566e0c2c6276e3e88b18cecb1c161e154399a32",
+        "train": "7dfbc2a5abefbd78633b2f7929f89a574e9efffd76f2baaf76b50a596cdc1672"
+      },
+      "seeds": [
+        4720150,
+        6879015,
+        7851207,
+        5592690,
+        7851953,
+        6351332,
+        8338894,
+        2837264
+      ],
+      "split_seed": 7221315
+    },
+    "S13": {
+      "files": {
+        "dev": "27300a1a3c75c6dcd02132d7aad50520a17a1cafac456d3586b16a8794df4a40",
+        "sealed": "05f0e63bad651047a148d847131f6db2802425b80e54938a0b6dcd61dab502af",
+        "train": "531cfb336d1d69fb11559d0fdea347d138cdb217877d337b6db82c5fdbca021f"
+      },
+      "seeds": [
+        1686658,
+        3479186,
+        8958000,
+        3432290,
+        2010890,
+        7863735,
+        8850490,
+        6125826
+      ],
+      "split_seed": 4373831
+    },
+    "S14": {
+      "files": {
+        "dev": "eb16139df843f08643ecd17caff204f5e9a9b524007dfd8a2bbcc39b130076f5",
+        "sealed": "f48325b883e1739b2e4a0e99f65a3fda2f0d4b8ba1d56d474cdf359e7b55c157",
+        "train": "7ab15d2ee107eb17d3d96f68b76d2edfc2eaf4242dedd6328741ce3913cb364a"
+      },
+      "seeds": [
+        2721145,
+        6201392,
+        1410963,
+        9317722,
+        1172471,
+        5855909,
+        9427332,
+        3523533
+      ],
+      "split_seed": 4991080
+    },
+    "S15": {
+      "files": {
+        "dev": "2d90a446ee1295d5b0f9b22abc449dc6b2061cf6ef4560ee3fdf327f3f428eb7",
+        "sealed": "4826e71af35d64c9ff691a03cfa9b7cb500019975d15d0f7897c90755d28f874",
+        "train": "daab7f1bb891f8baa5df97795cd8ee5d832b7ffc0294102bbab334fa0a6fb16e"
+      },
+      "seeds": [
+        7335390,
+        2549132,
+        8644869,
+        2456618,
+        5603288,
+        4746487,
+        5015178,
+        3163549
+      ],
+      "split_seed": 7909859
+    },
+    "S16": {
+      "files": {
+        "dev": "8935002fd74c7dc0abba8f5d84d87078a2419a6aa6e3a5bceeaad6c5e56eaf8a",
+        "sealed": "a48f4ace1b526c0411b1e3d2502a728d3d52dcaa78b368a8a771345bbc93ef9a",
+        "train": "d3af088c993a28c7bb6747f29253f2f386b856a330ad87c1d6e3a06939513969"
+      },
+      "seeds": [
+        2233934,
+        6591692,
+        3652060,
+        8120571,
+        1478367,
+        8233059,
+        8977776,
+        7274866
+      ],
+      "split_seed": 7116194
+    },
+    "V01": {
+      "files": {
+        "dev": "251cebd365f7a4f58acb5564ca36e9d63629fc0ee8fb352ec7f327b0a61d1669",
+        "sealed": "576846962e57405c6ec5328e546d0b3f395dc25171f121eb412a69fd032e23de",
+        "train": "5d9da8e9f81a1fbe7d8c5f3bf810ea835659eeca65a5432f50528861a7cbe993"
+      },
+      "seeds": [
+        1649343,
+        4925303,
+        9413720,
+        9374652,
+        2826929,
+        7582000
+      ],
+      "split_seed": 2608807
+    },
+    "V02": {
+      "files": {
+        "dev": "540a4dd9e0effac7aaa2a715f798e8a303dbdbe01c57060831377e43a687d7e6",
+        "sealed": "7dc3697572e43ae3d4c0c0c80a9189cef9fc9df033f14a28319343393b78dd19",
+        "train": "59cc7188b96b218ba434781753459504113d7ed818e2e1fe89d937a816dc677a"
+      },
+      "seeds": [
+        7192119,
+        7886079,
+        2494520,
+        9146485,
+        7809695,
+        5585855
+      ],
+      "split_seed": 9651752
+    },
+    "V03": {
+      "files": {
+        "dev": "82373fa667a482410208e5390c223cd6a3b9e291da54be47815784101b942d11",
+        "sealed": "53c490e66daca18da25e1f81c62dc10929c9b9c5f93129cd55ce6a845e288aab",
+        "train": "3bfd5f1df2c8b04df0039132bf39310cee41598a2e7c189231da87b534bb7bba"
+      },
+      "seeds": [
+        5946637,
+        6131782,
+        6549445,
+        8835088,
+        6896523,
+        1324231
+      ],
+      "split_seed": 3303745
+    },
+    "V04": {
+      "files": {
+        "dev": "64f31aef4e7ac6ba370cc76708ca45e85f563f96f2981660e3140d0d3038bfef",
+        "sealed": "987243912f13c40f90b3943dc48b58a19e3e5de41f9d0ddf799f3c295c383a74",
+        "train": "33bc114bd35ed65e88d1c976de670641d954b4c2e71cea5381a3db1f85885e69"
+      },
+      "seeds": [
+        9158565,
+        6946434,
+        4325241,
+        7936832,
+        5064831,
+        8422841
+      ],
+      "split_seed": 3822570
+    }
+  }
+}
