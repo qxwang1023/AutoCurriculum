@@ -11,4 +11,6 @@ __pycache__/
 *.py[cod]
 *.tmp
 /runs/*/.lock
+/runs/.lock
+/exports/
 /runs/*/scratch/

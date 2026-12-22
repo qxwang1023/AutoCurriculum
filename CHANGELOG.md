@@ -1,5 +1,9 @@
 # Change log
 
+## 002 · Paired baselines
+
+Added four teachers and diagnostic controls, isolated random streams, a step clock, bounded batches, atomic receipts, lossless snapshots, replayable schedules and independent development scoring. [Runs 002 and 003](docs/development.md) document an interruption test and delayed coverage by a rolling gate.
+
 ## 001 · Minimal landing example
 
 Added integer dynamics, a finite-horizon feasibility checker, deterministic stratification, a fuel-binned Q table and a small offline replay. The [first run](runs/001/example.json) reports per-task development success. It is separate from the paired benchmark.

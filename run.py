@@ -1,5 +1,8 @@
 """Offline entry point. All paths are relative to this checkout."""
 import os
+from time import monotonic
+
+STARTED = monotonic()
 
 for key in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
     os.environ[key] = "1"
@@ -11,6 +14,13 @@ import sys
 ROOT = Path(__file__).resolve().parent
 
 
+def local_file(name):
+    target = (ROOT / name).resolve()
+    if not target.is_relative_to(ROOT):
+        raise ValueError("path must be within this project")
+    return target
+
+
 def main():
     os.chdir(ROOT)
     print(f"Python {sys.version.split()[0]} {sys.executable} | data=synthetic/offline | CPU threads=1", flush=True)
@@ -18,10 +28,55 @@ def main():
     subs = parser.add_subparsers(dest="cmd", required=True)
     subs.add_parser("demo", help="train and replay one tiny example")
     subs.add_parser("smoke", help="check arithmetic and task separation")
+    exp = subs.add_parser("experiment", help="advance a numbered run in bounded atomic batches")
+    exp.add_argument("--minutes", type=float, default=20)
+    exp.add_argument("--run", default="002")
+    exp.add_argument("--resume", action="store_true")
+    exp.add_argument("--config", help="JSON configuration, defaults to the saved run or pilot")
+    exp.add_argument("--max-batches", type=int)
+    dev = subs.add_parser("analyze", help="rebuild a development summary")
+    dev.add_argument("--run", default="003")
+    for action in ("export", "replay"):
+        sub = subs.add_parser(action, help=action + " a teaching schedule")
+        sub.add_argument("--run", default="002")
+        sub.add_argument("--file", default="exports/schedule.json")
+        if action == "export":
+            sub.add_argument("--job", required=True)
     args = parser.parse_args()
-    from autocurriculum import example
-    getattr(example, args.cmd)()
+    if args.cmd in {"demo", "smoke"}:
+        from autocurriculum import example
+        return getattr(example, args.cmd)()
+    from autocurriculum import batches
+    from autocurriculum.codec import read_json
+    from autocurriculum.runtime import Budget
+    folder = batches.run_path(args.run)
+    if args.cmd == "analyze":
+        from autocurriculum.development import display
+        return display(folder)
+    if args.cmd == "experiment":
+        cfg = folder/"config.json"
+        if args.config:
+            cfg = local_file(args.config)
+        elif not cfg.is_file():
+            cfg = ROOT/"configs"/"pilot.json"
+        return batches.experiment(args.run, read_json(cfg), resume=args.resume, minutes=args.minutes,
+                                  max_batches=args.max_batches, start=STARTED)
+    if args.cmd == "export":
+        dest = local_file(args.file)
+        if dest.exists():
+            raise ValueError("choose a new schedule file")
+        print(batches.export_schedule(folder, args.job, dest), "episodes saved")
+    if args.cmd == "replay":
+        print("replay ok", batches.replay_schedule(folder, local_file(args.file), Budget(3)))
 
 
 if __name__ == "__main__":
-    main()
+    from autocurriculum.runtime import Pause
+    try:
+        main()
+    except (KeyboardInterrupt, Pause) as exc:
+        print("Paused.", str(exc) or "Interrupted.", "Re-run with --resume.")
+        sys.exit(130 if isinstance(exc, KeyboardInterrupt) else 0)
+    except (ValueError, OSError, KeyError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        sys.exit(2)

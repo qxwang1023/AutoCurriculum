@@ -1,0 +1,76 @@
+{
+  "code": "4fc3fd0e639d66e48f094d26344915b287c467652d685c2f76adb856bdc0dfc7",
+  "config": "454ebb123df86c22e8bc25d35d5dc6330e44dc92a68556cbdea2f8cc9381e6f9",
+  "counts": {
+    "dev": [
+      107,
+      89,
+      71,
+      53,
+      35
+    ],
+    "sealed": [
+      107,
+      89,
+      71,
+      53,
+      35
+    ],
+    "shift": [
+      79,
+      120,
+      96,
+      72,
+      48
+    ],
+    "train": [
+      322,
+      267,
+      214,
+      161,
+      108
+    ]
+  },
+  "identity": "cc9ec6127d62ac24c2848e0fbb1ca8c7b5ebcb49f726296e1293d6b981bf24e9",
+  "jobs": [
+    "base-uniform-11",
+    "base-fixed-11",
+    "base-rolling-11",
+    "base-progress-11",
+    "base-uniform-29",
+    "base-fixed-29",
+    "base-rolling-29",
+    "base-progress-29",
+    "base-uniform-47",
+    "base-fixed-47",
+    "base-rolling-47",
+    "base-progress-47",
+    "base-uniform-67",
+    "base-fixed-67",
+    "base-rolling-67",
+    "base-progress-67",
+    "base-uniform-89",
+    "base-fixed-89",
+    "base-rolling-89",
+    "base-progress-89",
+    "base-uniform-101",
+    "base-fixed-101",
+    "base-rolling-101",
+    "base-progress-101",
+    "base-uniform-131",
+    "base-fixed-131",
+    "base-rolling-131",
+    "base-progress-131",
+    "base-uniform-151",
+    "base-fixed-151",
+    "base-rolling-151",
+    "base-progress-151"
+  ],
+  "pools": {
+    "dev": "b51329ccf2c823974aaa2bb10e5f11be2c092e685e38fea39a4f1a8bfa5b4e2c",
+    "sealed": "b107af72a2bde5ae8552e592bb6f0b96630dde233440936d86083b538e176b51",
+    "shift": "f1bcc6d7eca179c34ee843290692269784a691f24d276b6ce2f93d768184f47d",
+    "train": "c3a83a4dc811461875473a5c978995809f0ec41f09d052e0fd3c9bade07a940e"
+  },
+  "schema": 1
+}

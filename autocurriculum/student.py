@@ -27,6 +27,16 @@ class Student:
     def greedy(self, state):
         return argmax(self.q.get(encode(state), ZERO), legal(state[2]))
 
+    def snapshot(self):
+        """Lossless JSON rows. Reading a greedy policy never creates Q entries."""
+        return [[*key, *row] for key, row in sorted(self.q.items())]
+
+    @classmethod
+    def restore(cls, rows):
+        obj = cls()
+        obj.q = {tuple(row[:3]): list(row[3:]) for row in rows}
+        return obj
+
     def act(self, state, epsilon, rng):
         if rng.random() < epsilon:
             return rng.choice(legal(state[2]))

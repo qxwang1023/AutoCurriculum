@@ -1,0 +1,52 @@
+{
+  "code": "4fc3fd0e639d66e48f094d26344915b287c467652d685c2f76adb856bdc0dfc7",
+  "config": "1d2fa9a43d69a27ca2de2a71a1916a584b828c0315c16f6676b755cd42290fe0",
+  "counts": {
+    "dev": [
+      107,
+      89,
+      71,
+      53,
+      35
+    ],
+    "sealed": [
+      107,
+      89,
+      71,
+      53,
+      35
+    ],
+    "shift": [
+      79,
+      120,
+      96,
+      72,
+      48
+    ],
+    "train": [
+      322,
+      267,
+      214,
+      161,
+      108
+    ]
+  },
+  "identity": "3ea46bd5b4224f02a50eeafb70ef98c05d94cc3c364b6270fa8e076e5b355c69",
+  "jobs": [
+    "base-uniform-11",
+    "base-fixed-11",
+    "base-rolling-11",
+    "base-progress-11",
+    "base-uniform-29",
+    "base-fixed-29",
+    "base-rolling-29",
+    "base-progress-29"
+  ],
+  "pools": {
+    "dev": "b51329ccf2c823974aaa2bb10e5f11be2c092e685e38fea39a4f1a8bfa5b4e2c",
+    "sealed": "b107af72a2bde5ae8552e592bb6f0b96630dde233440936d86083b538e176b51",
+    "shift": "f1bcc6d7eca179c34ee843290692269784a691f24d276b6ce2f93d768184f47d",
+    "train": "c3a83a4dc811461875473a5c978995809f0ec41f09d052e0fd3c9bade07a940e"
+  },
+  "schema": 1
+}

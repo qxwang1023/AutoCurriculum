@@ -52,3 +52,14 @@ def build(seed=SPLIT_SEED):
         for name, subset in zip(SPLITS, (group[2*n:], group[n:2*n], group[:n])):
             pools[name].append(sorted(subset))
     return pools
+
+
+def height_shift():
+    """Unseen heights only, with identical physics, fuel and launch velocities."""
+    groups = [[] for _ in range(5)]
+    for h, v in product(range(17, 21), range(-4, 2)):
+        need = minimum_fuel(h, v)
+        for f in range(need, 25):
+            state = (h, v, f)
+            groups[bucket(state, need)].append(state)
+    return groups
