@@ -1,0 +1,52 @@
+{
+  "methods": [
+    "positive",
+    "middle",
+    "no_review",
+    "task"
+  ],
+  "seeds": [
+    11,
+    29,
+    47,
+    67,
+    89,
+    101,
+    131,
+    151
+  ],
+  "shock": {
+    "at": 20000,
+    "episodes": 256,
+    "stride": 500,
+    "until": 6000
+  },
+  "split_seed": 36209,
+  "steps": 40000,
+  "stride": 2000,
+  "student": {
+    "alpha": 0.18,
+    "anneal_fraction": 1,
+    "epsilon_end": 0.05,
+    "epsilon_start": 0.8,
+    "gamma": 0.97
+  },
+  "target": {
+    "consecutive": 3,
+    "rate": 0.8
+  },
+  "teacher": {
+    "forget_weight": 0.8,
+    "promote": 0.75,
+    "retreat": 0.35,
+    "smooth": 0.02,
+    "uniform_mix": 0.1,
+    "warm_each": 24,
+    "window": 24
+  },
+  "title": "Progress components and sampling unit",
+  "variants": [
+    "base"
+  ],
+  "version": 1
+}

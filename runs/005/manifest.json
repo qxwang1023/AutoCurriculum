@@ -1,0 +1,76 @@
+{
+  "code": "dacd9f9fd2f8586eac19412dbe91f88c887dd7166c6ad2c6484bc2f3aff9ea43",
+  "config": "9b3ee70fc8ab2540887edfadba8c115c05477cded5de70f48c91f17cc71a4237",
+  "counts": {
+    "dev": [
+      107,
+      89,
+      71,
+      53,
+      35
+    ],
+    "sealed": [
+      107,
+      89,
+      71,
+      53,
+      35
+    ],
+    "shift": [
+      79,
+      120,
+      96,
+      72,
+      48
+    ],
+    "train": [
+      322,
+      267,
+      214,
+      161,
+      108
+    ]
+  },
+  "identity": "8ebab43376c471fd374acef4e7741af0d49d9561bb30fcbebeea2e26219c0478",
+  "jobs": [
+    "base-positive-11",
+    "base-middle-11",
+    "base-no_review-11",
+    "base-task-11",
+    "base-positive-29",
+    "base-middle-29",
+    "base-no_review-29",
+    "base-task-29",
+    "base-positive-47",
+    "base-middle-47",
+    "base-no_review-47",
+    "base-task-47",
+    "base-positive-67",
+    "base-middle-67",
+    "base-no_review-67",
+    "base-task-67",
+    "base-positive-89",
+    "base-middle-89",
+    "base-no_review-89",
+    "base-task-89",
+    "base-positive-101",
+    "base-middle-101",
+    "base-no_review-101",
+    "base-task-101",
+    "base-positive-131",
+    "base-middle-131",
+    "base-no_review-131",
+    "base-task-131",
+    "base-positive-151",
+    "base-middle-151",
+    "base-no_review-151",
+    "base-task-151"
+  ],
+  "pools": {
+    "dev": "b51329ccf2c823974aaa2bb10e5f11be2c092e685e38fea39a4f1a8bfa5b4e2c",
+    "sealed": "b107af72a2bde5ae8552e592bb6f0b96630dde233440936d86083b538e176b51",
+    "shift": "f1bcc6d7eca179c34ee843290692269784a691f24d276b6ce2f93d768184f47d",
+    "train": "c3a83a4dc811461875473a5c978995809f0ec41f09d052e0fd3c9bade07a940e"
+  },
+  "schema": 1
+}

@@ -1,5 +1,9 @@
 # Change log
 
+## 003 · Preview and ablations
+
+Added uniform preview to the rolling gate, paired comparison across compatible runs and component ablations. Runs 004 and 005 isolate early exposure, progress scores, uniform review and task weighting.
+
 ## 002 · Paired baselines
 
 Added four teachers and diagnostic controls, isolated random streams, a step clock, bounded batches, atomic receipts, lossless snapshots, replayable schedules and independent development scoring. [Runs 002 and 003](docs/development.md) document an interruption test and delayed coverage by a rolling gate.

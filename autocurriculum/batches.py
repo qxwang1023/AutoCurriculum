@@ -47,7 +47,8 @@ def validate(config):
         raise ValueError("invalid student parameters")
     t = config["teacher"]
     if not (0 <= t["retreat"] < t["promote"] <= 1 and t["window"] >= 1 and t["warm_each"] >= 0
-            and 0 <= t["uniform_mix"] <= 1 and t["smooth"] >= 0 and t["forget_weight"] >= 0):
+            and 0 <= t["uniform_mix"] <= 1 and t["smooth"] >= 0 and t["forget_weight"] >= 0
+            and 0 <= t.get("preview_mix", 0.2) <= 1):
         raise ValueError("invalid teacher parameters")
     if "shock" in config["variants"]:
         a = config["shock"]

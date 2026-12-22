@@ -90,6 +90,18 @@ class Rolling(Teacher):
             self.history.clear()
 
 
+class Preview(Rolling):
+    """A rolling gate with occasional uniformly sampled preview lessons."""
+    def plan(self, step, budget):
+        active, _, evidence = super().plan(step, budget)
+        return Decision(normalize(active, self.options.get("preview_mix", 0.2)), "preview", evidence)
+
+    def record(self, bucket, won):
+        # Only attempts in the current type measure readiness for the next one.
+        if bucket == self.index:
+            super().record(bucket, won)
+
+
 class Progress(Teacher):
     statistic = "progress"
     review = True
@@ -148,6 +160,7 @@ REGISTRY = {
     "task": UniformTask,
     "fixed": Fixed,
     "rolling": Rolling,
+    "preview": Preview,
     "progress": Progress,
     "positive": Positive,
     "middle": Middle,

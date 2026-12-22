@@ -47,6 +47,20 @@ class TeacherTests(unittest.TestCase):
         self.assertEqual(plan.rule, "insufficient")
         self.assertEqual(plan.probabilities, uniform(5))
 
+    def test_preview_separates_gate_and_off_bucket_outcomes(self):
+        t = new("preview", window=4, preview_mix=0.2)
+        p, _, _ = t.plan(0, 200)
+        self.assertAlmostEqual(p[0], 0.84)
+        self.assertAlmostEqual(p[4], 0.04)
+        for _ in range(20):
+            t.record(3, True)
+        self.assertEqual(t.index, 0)
+        self.assertEqual(len(t.history), 0)
+        for _ in range(4):
+            t.record(0, True)
+        self.assertEqual(t.index, 1)
+        self.assertAlmostEqual(t.plan(50, 200).probabilities[1], 0.84)
+
     def test_nonoverlap_loss_and_gain(self):
         for name in ("progress", "positive", "middle", "no_review"):
             t = new(name, window=2, warm_each=1)

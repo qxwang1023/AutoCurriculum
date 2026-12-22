@@ -1,0 +1,50 @@
+{
+  "title": "Controlled change to rolling coverage",
+  "version": 1,
+  "split_seed": 36209,
+  "steps": 40000,
+  "stride": 2000,
+  "seeds": [
+    11,
+    29,
+    47,
+    67,
+    89,
+    101,
+    131,
+    151
+  ],
+  "methods": [
+    "preview"
+  ],
+  "variants": [
+    "base"
+  ],
+  "student": {
+    "alpha": 0.18,
+    "gamma": 0.97,
+    "epsilon_start": 0.8,
+    "epsilon_end": 0.05,
+    "anneal_fraction": 1
+  },
+  "teacher": {
+    "window": 24,
+    "warm_each": 24,
+    "promote": 0.75,
+    "retreat": 0.35,
+    "smooth": 0.02,
+    "forget_weight": 0.8,
+    "uniform_mix": 0.1,
+    "preview_mix": 0.2
+  },
+  "shock": {
+    "at": 20000,
+    "episodes": 256,
+    "stride": 500,
+    "until": 6000
+  },
+  "target": {
+    "rate": 0.8,
+    "consecutive": 3
+  }
+}
