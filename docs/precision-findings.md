@@ -54,7 +54,18 @@ Each of the 1,782 feasible launches appeared in at least one held-out list. [Omi
 
 The final vote count against peer stayed below 27 under **every** single-launch omission. The corresponding count against fixed never fell below 27. None of the sensitivity calculations tests the interval gate anew. The [individual launch table](../report/precision_origins.csv) also shows that the endpoint differences were concentrated. Live and peer had the same number of landings on 1,753 distinct launches. Live had more on 23 and fewer on six. Compared with fixed, those counts were 1,751, 22 and nine.
 
-At 14, −3, 7, live landed on 222 of 288 attempts, peer on 170 and fixed on 59. Omitting all instances of that launch gave the smallest final mean differences against both controls. For a counterexample inspect [a live failure](../report/precision.html?lang=en&split=Z01&seed=2324588833&task=345&cp=20#starts) and [a live win](../report/precision.html?lang=en&split=Z01&seed=2232271975&task=345&cp=20#starts) at the same held-out condition.
+At 14, −3, 7, live landed on 222 of 288 attempts, peer on 170 and fixed on 59. Omitting all instances of that launch gave the smallest final mean differences against both controls.
+
+The four links below show how comparisons can reverse within a single student seed. In Z01 the launch at 12, +1, 6 has task index 345 and the launch at 14, −3, 7 has index 349. Task indices are local to the partition. Each cell identifies the one method that landed out of live and peer at the final checkpoint. The last column counts landings for fixed 089 across the two seeds. The students belong to different donor pairs.
+
+<!-- precision-examples-begin -->
+|Height / velocity / fuel|2232271975|2324588833|Fixed landings|
+|---|---|---|---:|
+|12 / +1 / 6|[Live wins](../report/precision.html?lang=en&split=Z01&seed=2232271975&task=345&cp=20#starts)|[Peer wins](../report/precision.html?lang=en&split=Z01&seed=2324588833&task=345&cp=20#starts)|2/2|
+|14 / -3 / 7|[Peer wins](../report/precision.html?lang=en&split=Z01&seed=2232271975&task=349&cp=20#starts)|[Live wins](../report/precision.html?lang=en&split=Z01&seed=2324588833&task=349&cp=20#starts)|0/2|
+<!-- precision-examples-end -->
+
+These cases were chosen for illustration after scoring. The decision still uses every registered seed and launch. The [synchronization tool](../tools/sync_precision.py) maps coordinates to launch indices and reads the corresponding three result bits. A [separate test](../tests/test_linked_examples.py) follows the published links back to the two original score files.
 
 ## Wrong action preferences
 

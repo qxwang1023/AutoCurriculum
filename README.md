@@ -4,7 +4,7 @@
 
 Can a teacher that observes a student's flights improve both learning speed and final landings within the same training budget? Open [precision.html](report/precision.html?lang=en) offline in Chrome or Edge, or run `python run.py demo`. All flights use a synthetic integer environment. Training and analysis use the Python standard library.
 
-## 019 · What does personal feedback add?
+## 020 · What does personal feedback add?
 
 **On the new partitions, live teacher 106 beat fixed schedule 089 on both learning area and final success.** When the control replayed another student's live lessons, the speed advantage held. This second comparison tests the added value of responding to the current learner. The adjusted final interval favored live teaching, but too few partitions showed a positive difference to establish a stable final advantage over the peer.
 
@@ -12,7 +12,20 @@ All three arms use [fuel map 089](configs/practice/089.json). Fixed 089 chooses 
 
 [![Compare area and final success across Z partitions](docs/precision-en.png)](report/precision.html?lang=en)
 
-Switch the comparator and measure in the [partition matrix](report/precision.html?lang=en). Inspect [a live win](report/precision.html?lang=en&split=Z01&seed=2232271975&task=345&cp=20#starts) and [a live loss](report/precision.html?lang=en&split=Z01&seed=2324588833&task=345&cp=20#starts) at the same held-out condition. The slider changes the training checkpoint. **Next difference** cycles through launches where the two methods disagree for this student.
+### Who lands when the launch changes?
+
+The same two students switch winners when the start changes. The numbered columns identify Z01 student seeds from different donor pairs. Select a cell to see which of live and peer landed at 40,000 steps. The last column counts fixed landings separately. These four cases illustrate individual variation.
+
+<!-- precision-examples-begin -->
+|Height / velocity / fuel|2232271975|2324588833|Fixed landings|
+|---|---|---|---:|
+|12 / +1 / 6|[Live wins](report/precision.html?lang=en&split=Z01&seed=2232271975&task=345&cp=20#starts)|[Peer wins](report/precision.html?lang=en&split=Z01&seed=2324588833&task=345&cp=20#starts)|2/2|
+|14 / -3 / 7|[Peer wins](report/precision.html?lang=en&split=Z01&seed=2232271975&task=349&cp=20#starts)|[Live wins](report/precision.html?lang=en&split=Z01&seed=2324588833&task=349&cp=20#starts)|0/2|
+<!-- precision-examples-end -->
+
+Switch the comparator and measure in the [partition matrix](report/precision.html?lang=en). The slider changes the training checkpoint. **Next difference** cycles through launches where the two methods disagree for this student.
+
+### 019 · Complete Z replication results
 
 <!-- precision-measured-begin -->
 Z kept the teaching rule, bins, 40,000 steps per student and decision thresholds. Each of 36 new partitions has 32 paired seeds and three methods, giving 3,456 students. Live teaching cleared 3/4 gain tests and 2/2 exposure checks. The ± values are sample standard deviations of partition means. Training includes exploration. Other success rates use held-out starts.

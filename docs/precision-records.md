@@ -38,7 +38,7 @@ python tools/verify_precision.py --minutes 15
 python tools/sync_precision.py
 ```
 
-The optional browser check uses an already installed Playwright, Chrome or Edge. It works offline and compares every download byte for byte. Run `node tools/check_precision.js` or add `--edge`.
+The optional browser check uses an already installed Playwright and Chrome or Edge. It works offline and compares every download byte for byte. Run `node tools/check_precision.js` or add `--edge`. Use `--links-only` for a shorter check that opens the four examples in each README and verifies the selected seed, coordinates, checkpoint and displayed results. The [standard-library test](../tests/test_linked_examples.py) checks the three published tables against the original Z01 score files without opening a browser.
 
 ## Storage, lock and recovery
 

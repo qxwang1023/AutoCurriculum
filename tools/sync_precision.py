@@ -1,12 +1,46 @@
 """Check the Chinese and English Z tables and R teacher evidence from shared data."""
 import argparse
+import base64
+from hashlib import sha256
 import json
 from pathlib import Path
 from statistics import mean
+import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 BEGIN = "<!-- precision-measured-begin -->"
 END = "<!-- precision-measured-end -->"
+EXAMPLE_START = "<!-- precision-examples-begin -->"
+EXAMPLE_END = "<!-- precision-examples-end -->"
+
+
+def example_table(data, scene, zh, parent=""):
+    """Look up task IDs by coordinates and winners by outcome at that exact ID."""
+    split = "Z01"
+    seeds = (2232271975, 2324588833)
+    order = data["config"]["splits"][split]
+    start_names = "高度 / 速度 / 燃料" if zh else "Height / velocity / fuel"
+    fixed = "固定组成功次数" if zh else "Fixed landings"
+    language = "" if zh else "lang=en&"
+    labels = ("同伴胜出", "实时胜出") if zh else ("Peer wins", "Live wins")
+    coordinates = [state[1:] for state in scene["starts"]]
+    lines = [f"|{start_names}|{seeds[0]}|{seeds[1]}|{fixed}|", "|---|---|---|---:|"]
+    for state in ([12, 1, 6], [14, -3, 7]):
+        if coordinates.count(state) != 1:
+            raise ValueError("missing or duplicated example launch")
+        task = coordinates.index(state)
+        cells = [f"{state[0]} / {state[1]:+d} / {state[2]}"]
+        count = 0
+        for seed in seeds:
+            student = scene["students"][order.index(seed)]
+            live, peer, clock = [student[m]["flags"][20][task] for m in ("live", "yoked", "clock")]
+            if {live, peer} != {"0", "1"} or clock not in ("0", "1"):
+                raise ValueError("expected opposite outcomes at this start")
+            query = f"{language}split={split}&seed={seed}&task={task}&cp=20#starts"
+            cells.append(f"[{labels[int(live)]}]({parent}report/precision.html?{query})")
+            count += int(clock)
+        lines.append("|" + "|".join(cells) + f"|{count}/2|")
+    return "\n".join(lines)
 
 
 def block(data, zh):
@@ -110,21 +144,34 @@ def sync(write=False):
     def read(file):
         return json.loads((ROOT/file).read_text(encoding="utf8"))
     data, choices, cost = [read(k) for k in ("report/precision.json","report/choices.json","runs/124/summary.json")]
-    for zh in (True,False):
-        path = ROOT/("README.zh-CN.md" if zh else "README.md")
+    archive = (ROOT/"report/precision_outcomes.json").read_bytes()
+    if sha256(archive).hexdigest() != data["exports"]["precision_outcomes.json"]:
+        raise ValueError("changed outcome archive")
+    archive = json.loads(archive)
+    if archive["source"] != data["hashes"]["scores"]:
+        raise ValueError("different score index")
+    scene = json.loads(zlib.decompress(base64.b64decode(archive["streams"]["Z01"])))
+    for name, zh in (("README.zh-CN.md", True), ("README.md", False),
+                     ("docs/precision-findings.md", False)):
+        path = ROOT/name
         text = path.read_text(encoding="utf8")
-        prefix, rest = text.split(BEGIN)
-        _, suffix = rest.split(END)
-        title = "### 反馈改变了哪道题？" if zh else "### Which lesson changed?"
-        parts = [block(data,zh),title,supplement(choices,cost,zh)]
-        expected = prefix+BEGIN+"\n"+"\n\n".join(parts)+"\n"+END+suffix
+        intro, tail = text.split(EXAMPLE_START)
+        _, tail = tail.split(EXAMPLE_END)
+        table = example_table(data, scene, zh, "../" if path.parent != ROOT else "")
+        expected = intro + EXAMPLE_START + "\n" + table + "\n" + EXAMPLE_END + tail
+        if path.parent == ROOT:
+            prefix, rest = expected.split(BEGIN)
+            _, suffix = rest.split(END)
+            title = "### 反馈改变了哪道题？" if zh else "### Which lesson changed?"
+            parts = [block(data,zh),title,supplement(choices,cost,zh)]
+            expected = prefix+BEGIN+"\n"+"\n\n".join(parts)+"\n"+END+suffix
         if text != expected:
             if not write:
                 raise ValueError("Z numbers out of date in "+path.name)
             tmp = path.with_suffix(".tmp")
             tmp.write_text(expected,encoding="utf8",newline="\n")
             tmp.replace(path)
-        print(path.name,"checked against precision.json, choices.json and 124")
+        print(path.name, "checked against saved launch outcomes and measurements")
 
 
 if __name__ == "__main__":

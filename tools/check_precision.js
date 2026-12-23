@@ -5,7 +5,7 @@ const fs=require("node:fs");
 const path=require("node:path");
 const {pathToFileURL}=require("node:url");
 if(process.argv.includes("--help")){
-  console.log("node tools/check_precision.js [--edge] [--screenshots] [--guide-images] [--fixture]");
+  console.log("node tools/check_precision.js [--edge] [--screenshots] [--guide-images] [--fixture | --links-only]");
   process.exit(0);
 }
 const {root,report,dir,flag,check,browserTest,settle}=require("./study_browser");
@@ -173,7 +173,51 @@ async function interact(page){
   assert.deepEqual(await state(),original);
   console.log("Matrix, arrows, subsets, launches, omissions, timeline, gates, URLs, ZIP and all 14 byte-identical downloads passed");
 }
-browserTest(async page=>{
-  await layouts(page);
-  await interact(page);
-}).catch(err=>{console.error(err);process.exitCode=1;});
+async function linkedExamples(page,english){
+  const file=english?"README.md":"README.zh-CN.md";
+  const doc=fs.readFileSync(path.join(root,file),"utf8");
+  const table=doc.split("<!-- precision-examples-begin -->")[1].split("<!-- precision-examples-end -->")[0];
+  const [header,,...rows]=table.trim().split(/\r?\n/).map(line=>line.slice(1,-1).split("|"));
+  assert.equal(rows.length,2);
+  for(const [position,...cells] of rows){
+    const xyz=position.split("/").map(Number);
+    let fixed=0;
+    assert.equal(cells.length,3);
+    for(let i=0;i<2;i++){
+      const [,label,query]=cells[i].match(/^\[(.+?)\]\(report\/precision\.html(\?.+?#starts)\)$/);
+      await open(page,query);
+      const selected=await page.evaluate(()=>({
+        split:get("split").value,seed:seed(),en:S.en,step:get("step").textContent,
+        launch:scene.starts[+get("task").value].slice(1),base:S.base,
+        outcomes:all("#instant b").map(node=>node.textContent)
+      }));
+      assert.equal(selected.seed,Number(header[i+1]));
+      assert.equal(selected.en,english);
+      assert.equal(selected.split,"Z01");
+      assert.equal(selected.step,"40,000");
+      assert.equal(selected.base,"yoked");
+      assert.deepEqual(selected.launch,xyz);
+      const yes=english?"Landed":"软着陆",no=english?"Missed":"失败";
+      assert.equal(selected.outcomes.length,3);
+      const [live,peer,clock]=selected.outcomes;
+      assert.deepEqual([live,peer].sort(),[yes,no].sort());
+      assert.equal(label,english?(live===yes?"Live wins":"Peer wins"):(live===yes?"实时胜出":"同伴胜出"));
+      assert.ok([yes,no].includes(clock));
+      fixed+=Number(clock===yes);
+    }
+    assert.equal(cells[2],fixed+"/2");
+  }
+  console.log(file,"four published links opened with the expected seed, coordinates and visible outcomes");
+}
+
+(async()=>{
+  assert.ok(!(flag("links-only")&&flag("fixture")),"Published examples require the archived Z report");
+  if(!flag("links-only"))await browserTest(async page=>{
+    await layouts(page);
+    await interact(page);
+  });
+  if(!flag("fixture"))for(const english of [false,true]){
+    check();
+    await browserTest(page=>linkedExamples(page,english));
+  }
+})().catch(err=>{console.error(err);process.exitCode=1;});

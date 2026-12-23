@@ -4,7 +4,7 @@
 
 同样多的训练步数，观察学生的实际飞行再出题，能否让它学得更快，最后也飞得更好？用 Chrome 或 Edge 双击打开 [precision.html](report/precision.html)，也可以运行 `python run.py demo`。全部数据来自合成的整数软着陆环境。训练和分析只用 Python 标准库。
 
-## 019 · 实时反馈的独立价值
+## 020 · 实时反馈的独立价值
 
 **新拆分上，实时教师 106 比固定课表 089 学得更快，末次成功率也稳定更高。** 把固定课表换成另一名学生的实时选题序列，实时教师仍然学得更快。这个对照更接近“根据本人经历调整”带来的额外收益。末次均差的校正区间虽然在零以上，领先组数却未达到预注册门槛，暂不能确认这个额外收益能稳定保持到最后。
 
@@ -12,7 +12,20 @@
 
 [![按拆分查看实时教师与对照的学习面积和末次成功率](docs/precision-zh.png)](report/precision.html)
 
-打开[拆分矩阵](report/precision.html)，切换对照和指标。再看同一封存起点下[实时胜出](report/precision.html?split=Z01&seed=2232271975&task=345&cp=20#starts)和[实时失手](report/precision.html?split=Z01&seed=2324588833&task=345&cp=20#starts)的两名学生。滑块可切换训练进度，“定位分歧”会找出当前种子下两组结果不同的起点。
+### 换个起点，谁能着陆？
+
+同样两名学生，换个起点就会胜负互换。表中两列数字是 Z01 的学生种子，来自不同的供课配对。点击格子可查看第 40,000 步时实时组和同伴组谁能着陆，最后一列单独统计固定组。四个例子仅用于解释个体差异。
+
+<!-- precision-examples-begin -->
+|高度 / 速度 / 燃料|2232271975|2324588833|固定组成功次数|
+|---|---|---|---:|
+|12 / +1 / 6|[实时胜出](report/precision.html?split=Z01&seed=2232271975&task=345&cp=20#starts)|[同伴胜出](report/precision.html?split=Z01&seed=2324588833&task=345&cp=20#starts)|2/2|
+|14 / -3 / 7|[同伴胜出](report/precision.html?split=Z01&seed=2232271975&task=349&cp=20#starts)|[实时胜出](report/precision.html?split=Z01&seed=2324588833&task=349&cp=20#starts)|0/2|
+<!-- precision-examples-end -->
+
+打开[拆分矩阵](report/precision.html)，切换对照和指标。滑块可切换训练进度，“定位分歧”会找出当前种子下两组结果不同的起点。
+
+### 019 · Z 独立复验的完整结果
 
 <!-- precision-measured-begin -->
 Z 独立复验保留原教师、分箱、每人 40,000 步和判定门槛。36 组新拆分，每组 32 个配对种子，三种方法共 3,456 名学生。实时组稳定提升 3/4 项，练习份额通过 2/2 项。± 为拆分均值的样本标准差。训练内含探索，其他成功率来自封存起点。
