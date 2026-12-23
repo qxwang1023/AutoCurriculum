@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "assignment": "044",
+  "pilot": {"run": "045", "split": "E01", "steps": 4000, "stride": 500, "seeds": [91000001,91000003]},
+  "generator": 20261223044,
+  "range": [100000000,900000000],
+  "blocks": [
+    {"prefix": "E", "splits": 5, "seeds": 6, "stage": "development"},
+    {"prefix": "F", "splits": 4, "seeds": 6, "stage": "fuel"},
+    {"prefix": "G", "splits": 5, "seeds": 8, "stage": "teacher"},
+    {"prefix": "T", "splits": 24, "seeds": 8, "stage": "confirmation"}
+  ],
+  "runs": {"base": "046", "fuel_start": "047", "fuel_select": "060", "teacher_start": "061", "teacher_select": "080", "study": "081"},
+  "source_042": "4d5a166fcfefe14623a6f57a4329d2376ea795290dcd4851a58f203cd7ee0c56",
+  "student": {"alpha": 0.18, "gamma": 0.97, "epsilon_start": 0.8, "epsilon_end": 0.05, "anneal_fraction": 1},
+  "target": {"rate": 0.8, "consecutive": 3},
+  "steps": 40000,
+  "stride": 2000,
+  "limits": {"fuel": 10, "teacher": 16, "top": 3, "random_floor": 0.1},
+  "methods": ["legacy", "clock", "live", "yoked", "cycle", "uniform", "reference"],
+  "match": {"max_mean_tv": 0.03, "max_gap": 0.015, "min_overlap": 0.97, "max_task_tv": 0.03},
+  "primary": [
+    ["live","yoked","auc"], ["live","yoked","end"],
+    ["live","clock","auc"], ["live","clock","end"],
+    ["legacy","clock","strict"], ["clock","legacy","end"]
+  ],
+  "secondary": [["live","cycle"], ["live","uniform"], ["live","reference"], ["clock","cycle"],
+                ["clock","uniform"], ["clock","reference"], ["yoked","clock"]],
+  "analysis": {"resamples": 24000, "bootstrap_seed": 2312081, "positive_splits": 18,
+               "intervals": [[600,23400],[100,23900]]}
+}
