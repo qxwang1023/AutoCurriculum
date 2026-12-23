@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "registration": "122",
+  "run": "123",
+  "generator": 231212203,
+  "range": [2100000000,3000000000],
+  "partitions": 36,
+  "per_partition": 32,
+  "groups": [8,16,32],
+  "config_121": "98ef39f5d280a1c1e4c8bbdcca2669b29a2c1a01af6db4893d31b14140b4a32b",
+  "lock_121": "c11c665eda72c5e3312fc01b9819f447a62c32e31672c7c7066da5c9e5286295",
+  "scores_121": "98f39b7d3dc3c542bbab84e1a876080fe71d51df2fd43955e36630dbf8dcdcaa",
+  "budget": 40000,
+  "stride": 2000,
+  "raw_limit": 170000000,
+  "methods": ["clock","live","yoked"],
+  "match": {"max_mean_tv":0.03,"max_gap":0.015,"min_overlap":0.97,"max_task_tv":0.03},
+  "primary": [["live","yoked","auc"],["live","yoked","end"],["live","clock","auc"],["live","clock","end"]],
+  "analysis": {"resamples":32000,"bootstrap_seed":2312123,"positive_splits":27,"intervals":[[800,31200],[100,31900]]}
+}

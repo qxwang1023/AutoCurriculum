@@ -33,6 +33,9 @@ def main():
     if sys.argv[1:2] == ["practice"]:
         from autocurriculum.practice.cli import main as practice
         return practice(sys.argv[2:], STARTED, local_file)
+    if sys.argv[1:2] == ["precision"]:
+        from autocurriculum.precision.cli import main as precision
+        return precision(sys.argv[2:],STARTED)
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest="cmd", required=True)
     subs.add_parser("demo", help="train and replay one tiny example")
@@ -40,6 +43,7 @@ def main():
     subs.add_parser("multi", help="independent split replication, see multi --help")
     subs.add_parser("feedback", help="personalized practice and peer schedules, see feedback --help")
     subs.add_parser("practice", help="independent feedback study, see practice --help")
+    subs.add_parser("precision", help="replication of 106 with 32 seeds per partition")
     coach = subs.add_parser("coach", help="inspect a real 031 draw and verify both implementations")
     coach.add_argument("--run", choices=("031","040","041","042"), default="041")
     coach.add_argument("--job", default="S11-4861171-adaptive", help="031 training job in the selected run")
@@ -151,7 +155,8 @@ if __name__ == "__main__":
         main()
     except (KeyboardInterrupt, Pause) as exc:
         needs_flag = sys.argv[1:2]==["experiment"] or sys.argv[1:3] in (
-            ["multi","train"], ["matched","train"], ["feedback","train"], ["practice","train"])
+            ["multi","train"], ["matched","train"], ["feedback","train"], ["practice","train"],
+            ["precision","train"])
         hint = "Re-run with --resume." if needs_flag else "Repeat this command to continue."
         print("Paused.", str(exc) or "Interrupted.", hint)
         sys.exit(130 if isinstance(exc, KeyboardInterrupt) else 0)
