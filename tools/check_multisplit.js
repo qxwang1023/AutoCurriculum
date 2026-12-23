@@ -12,7 +12,7 @@ const snap=process.argv.includes("--screenshots");
 const guide=process.argv.includes("--guide-images");
 const edge=process.argv.includes("--edge");
 if(process.argv.includes("--help")){
-  console.log("node tools/check_multisplit.js [--screenshots] [--edge] [--guide-images]");
+  console.log("node tools/check_multisplit.js [--screenshots] [--edge] [--guide-images] [--layout-only]");
   process.exit(0);
 }
 fs.mkdirSync(dir,{recursive:true});
@@ -25,7 +25,7 @@ const exe=process.env.AC_BROWSER || (process.platform==="win32" ?
     path.join(process.env.ProgramFiles,"Google","Chrome","Application","chrome.exe")) : undefined);
 const flags=["--disable-gpu","--disable-background-networking","--disable-extensions","--no-first-run",
   "--no-default-browser-check","--disable-logging","--no-pings","--disable-breakpad","--num-raster-threads=1",
-  "--renderer-process-limit=1","--js-flags=--single-threaded","--disk-cache-size=1048576",
+  "--renderer-process-limit=1","--js-flags=--single-threaded --max-old-space-size=192","--disk-cache-size=1048576",
   "--disable-features=OptimizationHints,MediaRouter,Translate"];
 const frames=async page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))));
 const click=(page,selector)=>page.locator(selector).first().click();
@@ -619,25 +619,45 @@ async function deepLinks(page){
   console.log("Direct links and invalid parameter fallback passed.");
 }
 
-(async()=>{
+function boundary(){
+  if(fs.existsSync(path.join(root,"STOP_REQUESTED")))throw Error("STOP_REQUESTED");
+  const local=path.join(root,"STATE.json");
+  if(fs.existsSync(local)){
+    const s=JSON.parse(fs.readFileSync(local,"utf8"));
+    if(["active","acceptance"].includes(s.status)&&Date.now()+5000>=Date.parse(s.deadline))
+      throw Error("time limit");
+  }
+}
+
+// Retire the renderer with its decoded flight archive between independent checks.
+async function batch(checks,motion="reduce"){
+  boundary();
   const browser=await chromium.launch({headless:true,executablePath:exe,args:flags});
   const errors=[];
   try{
     console.log(edge?"Edge":"Chrome",browser.version(),"| synthetic, file-only | CPU");
     const context=await browser.newContext({offline:true,serviceWorkers:"block",locale:"zh-CN",acceptDownloads:true,
-      reducedMotion:"no-preference",viewport:{width:1366,height:768},deviceScaleFactor:1});
+      reducedMotion:motion,viewport:{width:1366,height:768},deviceScaleFactor:1});
     const page=await context.newPage();
     page.setDefaultTimeout(16000);
     page.on("pageerror",e=>{errors.push(e.message);console.error(e.message);});
     page.on("request",r=>{if(/^https?:/i.test(r.url()))errors.push("external request");});
     page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
-    if(!process.argv.includes("--layout-only")){
-      await flight(page);await plots(page);await downloads(page);await inspectionChecks(page);await profileChecks(page);
-      await originsChecks(page);await endpointChecks(page);
+    for(const check of checks){
+      boundary();
+      await check(page);
     }
-    await layouts(page);await deepLinks(page);
     assert.deepEqual(errors,[]);
     await context.close();
     console.log("No network requests or page errors.");
   }finally{await browser.close();}
+}
+
+(async()=>{
+  if(!process.argv.includes("--layout-only")){
+    await batch([flight,plots,downloads,inspectionChecks,profileChecks],"no-preference");
+    await batch([originsChecks]);
+    await batch([endpointChecks]);
+  }
+  await batch([layouts,deepLinks]);
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -7,6 +7,7 @@
 - Added a [bilingual explorer](report/precision.html), per-launch sensitivity checks, an offline ZIP of 14 exports and [independent verification](tools/verify_precision.py). The [first unequal lesson](report/choices.html) traces the start of personalized selection across 144 earlier R pairs.
 - The [optional lighter teacher](docs/PERF.md) preserved all 2,183,264 decisions in 288 R histories. Median paired time fell by 26.29% in the teacher loop. The original rule remains in all experiments.
 - The full rebuild outgrew its ten-minute default. `report` now shares 40 minutes across all included studies, honors an explicit `--minutes` and prints the current `--from-study` command on interruption. Completed studies can be left in place.
+- Split the multi-partition browser checks into four serial batches. Each closes the previous renderer and limits V8 old space to 192 MiB. All flight, navigation, download and layout checks remain in place.
 
 ## 018 · Live feedback and fuel groups on 36 new partitions
 
