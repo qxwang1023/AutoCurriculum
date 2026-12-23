@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>AutoCurriculum · 第一次选题分歧</title>
+<style>@@CSS@@</style>
+</head>
+<body>
+@@ICONS@@
+<a class="skip" href="#main" data-en="Skip to the decision">跳到选题</a>
+<header>
+ <div class="page bar">
+  <a class="brand" href="index.html"><svg aria-hidden="true"><use href="#mark"/></svg>AutoCurriculum</a>
+  <div class="tools">
+   <button id="lang">English</button>
+   <a class="button" id="replay" href="practice.html" data-en="Flight replay">双机回放</a>
+  </div>
+ </div>
+</header>
+<main class="page" id="main">
+ <div class="hero">
+  <div>
+   <div class="kicker" data-en="R · Training history · Teacher 106">R 组 · 训练日志 · 实时教师 106</div>
+   <h1 data-en="When did the lessons first differ?">何时第一次选了不同的题？</h1>
+   <p id="intro"></p>
+  </div>
+  <div id="score"></div>
+ </div>
+ <article class="paper">
+  <div class="chooser">
+   <div class="pick">
+    <label><span data-en="Partition">起点拆分</span><select id="split"></select></label>
+    <label><span data-en="Donor pair">学生组合</span><select id="pair"></select></label>
+    <button id="previous" data-en="Previous">上一对</button>
+    <button id="next" data-en="Next">下一对</button>
+   </div>
+   <div class="shortcuts" id="topics"></div>
+  </div>
+  <section id="decision" aria-live="polite"></section>
+  <p id="inputs"></p>
+  <div id="sides"></div>
+  <p id="hint"></p>
+ </article>
+ <section class="paper" id="evidence">
+  <h2 data-en="Evidence before the choice">作出选择前的证据</h2>
+  <div id="proof"></div>
+ </section>
+ <section class="paper">
+  <h2 data-en="What this checks">这个检查能说明什么</h2>
+  <p data-en="Both live teachers use the first student's lesson random streams. Each student explores independently. A matching comparison requires the same time window, bucket and probability, initial ID, gate and threshold, review stage and ordered menu. Elapsed steps can still differ. The peer student for each seed follows the other student's live choices.">两位实时教师共享选题随机流，学生分别探索。只有课表时段、桶与概率、初始提议、随机门控与阈值、选题阶段和有序候选清单都相同，才把差异归于各自的训练反馈。实际已用步数可能不同。每名学生的同伴对照组照用对方实时选定的题。</p>
+  <p data-en="This retrospective check explains decisions. It does not estimate the improvement in learning. The study of new starts uses separate paired tests and exposure limits.">这项回看只解释出题行为。要判断它能否提升未见起点的成绩，请查看单独预注册的配对检验和练习份额检查。</p>
+  <div class="downloads">
+   <button id="csv" data-en="All pairs · CSV">全部组合 · CSV</button>
+   <button id="json" data-en="Full evidence · JSON">完整证据 · JSON</button>
+   <a href="../docs/choices.md" data-en="Method">检查方法</a>
+   <a href="../runs/121/lock.json" data-en="R training lock">R 训练锁</a>
+   <a id="results" href="precision.html" data-en="Z replication">Z 独立复验</a>
+  </div>
+ </section>
+</main>
+<script type="application/json" id="data">@@DATA@@</script>
+<script type="application/json" id="rows">@@CSV@@</script>
+<script>@@JS@@</script>
+</body>
+</html>

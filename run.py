@@ -44,6 +44,9 @@ def main():
     subs.add_parser("feedback", help="personalized practice and peer schedules, see feedback --help")
     subs.add_parser("practice", help="independent feedback study, see practice --help")
     subs.add_parser("precision", help="replication of 106 with 32 seeds per partition")
+    choices = subs.add_parser("choices", help="inspect the first different lesson for each R pair")
+    choices.add_argument("--minutes", type=float, default=5)
+    choices.add_argument("--check", action="store_true", help="compare with the saved report without writing")
     coach = subs.add_parser("coach", help="inspect a real 031 draw and verify both implementations")
     coach.add_argument("--run", choices=("031","040","041","042"), default="041")
     coach.add_argument("--job", default="S11-4861171-adaptive", help="031 training job in the selected run")
@@ -82,6 +85,9 @@ def main():
         if action == "export":
             sub.add_argument("--job", required=True)
     args = parser.parse_args()
+    if args.cmd == "choices":
+        from autocurriculum.practice.first_report import build as first_choices
+        return first_choices(args.minutes, STARTED, check=args.check)
     if args.cmd == "coach":
         from autocurriculum.coach import explain
         return explain(args.run, args.job, args.step, STARTED)
@@ -113,6 +119,8 @@ def main():
                 (ROOT/"runs/121/scores.json").is_file()):
             from autocurriculum.practice.cli import main as practice
             practice(["report", "--minutes", str(args.minutes)], STARTED, local_file)
+            from autocurriculum.practice.first_report import build as first_choices
+            first_choices(args.minutes, STARTED)
         if (not args.original_only and (args.run,args.sensitivity)==("009","010") and
                 (ROOT/"runs/123/scores.json").is_file()):
             from autocurriculum.precision.cli import main as precision

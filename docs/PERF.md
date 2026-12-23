@@ -60,3 +60,41 @@ assert second.evidence[2] == (1, 1)
 The teaching engine also accepts `dict(recipe, family="cached")` for a fresh in-memory training session. Its example is exercised in the [classroom test](../tests/test_coach.py). Register new scientific comparisons separately. Never replace the historical method inside an existing run.
 
 The archival writer is `python tools/teacher_cost.py --measure --minutes 10 --resume`. It pins the runtime, source hashes and roster in the [registry](../runs/043/config.json). Each completed history commits its own digest and ordered pairs of nanoseconds, reference first in storage regardless of execution order. The initial run paused after two records and resumed with 254 new ones. A complete summary prevents replacing missing evidence. If a record is damaged, restore it from the archive.
+
+## Optional projection for teacher 106
+
+[Measurement plan](bridge-cost-plan.md) · [Identity and ordered roster](../runs/124/manifest.json) · [Saved timings](../runs/124/summary.json) · [Replay checks](../tests/test_bridge_cost.py)
+
+The registered 106 implementation remains the reference for R and Z. It needs full action counts and its transition graph during early review. From the first lesson starting at or after step 8,000, the only counts that affect the priority are coasts. The optional [projected rule](../autocurriculum/feedback/rule_projected.py) replaces that history with a shared mutable counter per known row. It attaches each known launch ID to its counter. It still counts intermediate coasts, including ones observed **before** the corresponding launch ID becomes familiar. Unknown IDs remain unknown. The menu is sampled in full even when the first candidate is unseen.
+
+All 2,183,264 draws across 288 R training histories agreed exactly, including 6,048 checkpoints, 246 censored final flights and 1,192,561 actual proposal changes. Final random states, ID associations and row counts matched. This check replayed saved training actions without taking extra environment steps. The first eight records remained byte-identical after resuming the measurement.
+
+|Local teacher loop|Reference|Projection|
+|---|---:|---:|
+|Median over 36 per-history medians, ms|92.75|68.22|
+
+The median paired time reduction was **26.29%**, with a middle half of 24.82% to 27.81% and a range from 16.84% to 35.54%. All 36 histories were faster, above the registered requirement of 32 and a 10% median reduction. With reference first, the median reduction was 27.67%. With projection first, it was 25.09%. Each history used one warm-up pair and six measured pairs. These numbers exclude the student and the physics. They need not match the embedded teacher timers in R and Z, which bracket individual calls during training. End-to-end speedup remains unmeasured.
+
+For a fresh in-memory classroom, construct the two supported arms from the 121 configuration. Select the second one only for a new run. The registered configuration remains unchanged.
+
+```python
+from autocurriculum.bridge_cost import arms
+from autocurriculum.codec import ROOT, read_json
+from autocurriculum.feedback.classroom import Classroom
+
+cfg = read_json(ROOT / "runs/121/config.json")
+reference, projected = arms(cfg)
+pool = read_json(ROOT / "runs/082/R01/train.json")
+teacher = Classroom(cfg, projected, tuple(map(len, pool)), cfg["splits"]["R01"][0])
+spent, bucket, index, reason, probability, evidence = teacher.draw(0)
+```
+
+Pass only the completed lesson to `teacher.observe` before the next draw. Use the same clock and advance it by all paid steps. A classroom moves forward in time. Construct a fresh one when starting another student.
+
+```sh
+python tools/bridge_cost.py --summary
+python tools/bridge_cost.py --minutes 10
+python tools/bridge_cost.py --repeat --minutes 10
+```
+
+The default command rechecks all live decisions. The last one also measures fresh timing pairs without saving them. The write-once archive used `python tools/bridge_cost.py --measure --resume --minutes 10`. It rejects a changed history or source and does not overwrite timing evidence. A failed comparison must be investigated before using the projection.
