@@ -4,7 +4,54 @@
 
 Can a teacher that watches a student's training outcomes choose better landing problems than a uniform sampler or a fixed sequence, given the same number of interactions?
 
-Open [the self-contained viewer](report/multisplit.html?lang=en) locally, or run `python run.py demo` for a small offline example. The two new studies separate the advantage over uniform sampling from the [effect of using live feedback](report/multisplit.html?lang=en#profile).
+Open the [offline flight comparison](report/feedback.html?lang=en) in Chrome or Edge. Use `python run.py demo` for a short standard-library example. The [earlier paired study](report/multisplit.html?lang=en#profile) used a time-matched fixed teacher.
+
+## Does the student need a personalized course?
+
+[![Two students fly from the same state](docs/feedback-en.png)](report/feedback.html?lang=en)
+
+The [live teacher](configs/feedback/068.json) counts visits to each visible state bin, including states encountered mid-flight. On review draws it selects the least visited bin among eight familiar launches. The time profile uses the same bucket probabilities. The peer schedule follows a partner's precomputed list in order. Generating that list separately costs one donor run. Here the live group supplies those records.
+
+<!-- feedback-measured-begin -->
+**Live teacher 068 did not reliably outperform both fixed controls.** Both exposure checks passed. Neither difference from the peer schedule cleared the rule. Final success was lower than under the time profile. The time profile with fuel bins 048 had the highest final success.
+
+There are 24 new partitions and eight paired seeds per partition. Each student trains for 40,000 steps with no extra probes. The ± values are sample standard deviations of partition means. Final, B5, strict errors and drop use held-out starts. Training includes exploration.
+
+|Method|Area|Final %|B5 %|Strict errors %|Drop, pp|Training %|
+|---|---:|---:|---:|---:|---:|---:|
+|Live 068|0.95241 ± 0.00482|98.863 ± 0.540|94.315|1.137|0.658|47.135|
+|Peer schedule|0.95096 ± 0.00489|98.836 ± 0.535|94.182|1.164|0.625|47.001|
+|Time profile|0.95281 ± 0.00533|99.131 ± 0.492|95.655|0.869|0.429|46.986|
+|Time profile · 013 bins|0.93664 ± 0.00656|98.603 ± 0.568|93.065|1.087|0.483|46.534|
+|Shuffled cycles|0.95349 ± 0.00460|99.094 ± 0.439|95.491|0.906|0.391|46.958|
+|Uniform buckets|0.94686 ± 0.00609|98.882 ± 0.588|94.420|1.118|0.353|50.652|
+|031 · 013 bins|0.93619 ± 0.00692|98.590 ± 0.555|92.991|1.091|0.365|46.721|
+
+The six primary tests resample whole partitions and use 99.1667% adjusted intervals. Stable gains need a positive lower bound and at least 18 positive partitions. Losses use the reverse rule. Crossing zero does not imply equivalence. A strict error is a unique maximum on a trained row at the first unrecoverable move. Rates use all flights with equal bucket weights.
+
+|Difference|Measure|Mean and adjusted interval|Up / tied / down|Decision|
+|---|---|---:|---:|---|
+|Live 068 − Peer schedule|Area|+0.00145 [-0.00019, +0.00325]|16 / 0 / 8|Unresolved|
+|Live 068 − Peer schedule|Final, pp|+0.027 [-0.214, +0.256]|14 / 0 / 10|Unresolved|
+|Live 068 − Time profile|Area|-0.00040 [-0.00257, +0.00177]|12 / 0 / 12|Unresolved|
+|Live 068 − Time profile|Final, pp|-0.268 [-0.494, -0.057]|6 / 0 / 18|Loss|
+|Time profile · 013 bins − Time profile|Fewer errors, pp|+0.218 [-0.042, +0.471]|16 / 1 / 7|Unresolved|
+|Time profile − Time profile · 013 bins|Final, pp|+0.528 [+0.267, +0.810]|21 / 1 / 2|Gain|
+
+The peer schedules shared a mean prefix of 99.107% with their donors. Mean total variation over starts was 0.690%. Pooling fuel from 6 upward under 048 reduced the time profile's raw strict error count from 367 to 292. Final success improved reliably. The strict error rate did not clear the rule.
+<!-- feedback-measured-end -->
+
+[Protocol](docs/feedback-protocol.md) · [All design trials](docs/feedback-development.md) · [Reproduction and data](docs/feedback-records.md) · [Paired intervals](report/feedback_intervals.csv) · [Errors](report/feedback_errors.csv)
+
+```sh
+python run.py feedback explain --job T01-743690193-live
+python run.py feedback export --job T01-743690193-live --file exports/course.json
+python run.py feedback replay --file exports/course.json
+python run.py feedback report
+python tools/verify_feedback.py
+```
+
+Each export needs a fresh filename. Replay uses the recorded starts and original seed. The episode outcomes, actions and all 21 Q-table hashes must agree. Rebuilding reads stored observations. The independent verifier checks recorded trajectories, exposure and the six registered intervals.
 
 ## Independent starting partitions
 

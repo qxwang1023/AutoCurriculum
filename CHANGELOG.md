@@ -1,5 +1,10 @@
 # Change log
 
+## 016 · Reciprocal schedules on 24 new partitions
+
+- Audited and [locked](runs/081/lock.json) all 1,344 students before [offline scoring](runs/081/scores.json). Both practice checks passed. The coverage teacher 068 had lower final success than the time profile and no reliable gain over a peer schedule. Fuel grouping 048 improved final success. A reduction in strict errors remains uncertain.
+- Added [paired offline flights](report/feedback.html), per-action diagnoses and ten CSV exports, plus schedule reproduction and [independent checks](tools/verify_feedback.py) of the saved paths and registered comparisons.
+
 ## 015 · Feedback selection and confirmation plan
 
 - Compared [16 within-bucket rules](docs/feedback-development.md) on five development partitions. The independent G panel selected 068. Its coverage counts include intermediate states in the current student's completed lessons.
