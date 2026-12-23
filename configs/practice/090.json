@@ -1,0 +1,14 @@
+{
+  "id": "090",
+  "parent": "087",
+  "hypothesis": "There were no visits with lower fuel in any of the 33 failed U rows, and 24 lacked the exact state. A cap on the upper threshold may admit more low-fuel intermediate outcomes and discourage overly costly moves.",
+  "change": "Combine the 087 comparison with the 048 ceiling. Fuel of six or more always uses the upper band.",
+  "fuel": {
+    "kind": "energy",
+    "height": 4,
+    "speed": 2,
+    "offset": 2,
+    "bias": 1,
+    "maximum": 6
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "092",
+  "parent": "087",
+  "hypothesis": "Most 087 misses begin during fast descents. The velocity term could be overspecializing high-speed visits. Removing it tests whether height alone explains the apparent benefit.",
+  "change": "Remove the squared-velocity term from 087, retaining its height weight, bias, offset and low-fuel bins.",
+  "fuel": {
+    "kind": "energy",
+    "height": 4,
+    "speed": 0,
+    "offset": 2,
+    "bias": 1
+  }
+}

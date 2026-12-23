@@ -1,0 +1,13 @@
+{
+  "id": "085",
+  "parent": "084",
+  "hypothesis": "Of the 40 remaining U errors, 32 occurred with seven or eight fuel units. A slightly narrower upper band may prevent the low-reserve transition after a large burn from borrowing too much value.",
+  "change": "Add four to the right-hand side of the squared fuel comparison. Keep the same height, velocity and offset scales.",
+  "fuel": {
+    "kind": "energy",
+    "height": 4,
+    "speed": 2,
+    "offset": 2,
+    "bias": 4
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "084",
+  "parent": "048",
+  "hypothesis": "All 62 strict baseline errors on U used positive thrust. Use a broad fuel band that varies smoothly with visible height and speed so that a low reserve after an expensive action is less likely to share a row with a well supplied flight.",
+  "change": "Replace the constant cut at six with a squared fuel scale. Use an offset of two fuel units and compare with twice the visible scale 2h + v squared. Leave levels zero, one and two separate.",
+  "fuel": {
+    "kind": "energy",
+    "height": 4,
+    "speed": 2,
+    "offset": 2
+  }
+}

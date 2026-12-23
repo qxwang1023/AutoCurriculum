@@ -147,7 +147,7 @@ if __name__ == "__main__":
         main()
     except (KeyboardInterrupt, Pause) as exc:
         needs_flag = sys.argv[1:2]==["experiment"] or sys.argv[1:3] in (
-            ["multi","train"], ["matched","train"], ["feedback","train"])
+            ["multi","train"], ["matched","train"], ["feedback","train"], ["practice","train"])
         hint = "Re-run with --resume." if needs_flag else "Repeat this command to continue."
         print("Paused.", str(exc) or "Interrupted.", hint)
         sys.exit(130 if isinstance(exc, KeyboardInterrupt) else 0)

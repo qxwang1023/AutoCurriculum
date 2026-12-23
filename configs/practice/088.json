@@ -1,0 +1,14 @@
+{
+  "id": "088",
+  "parent": "087",
+  "hypothesis": "Two fuel units already permit every legal thrust. Removing a separate low-fuel row may let visits near the ground transfer sooner and improve early learning without compromising final preferences.",
+  "change": "Use two in place of three as the lower edge for state sharing. Retain the same upper comparison and its minimum of three.",
+  "fuel": {
+    "kind": "energy",
+    "height": 4,
+    "speed": 2,
+    "offset": 2,
+    "bias": 1,
+    "low": 2
+  }
+}

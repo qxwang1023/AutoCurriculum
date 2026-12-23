@@ -1,0 +1,13 @@
+{
+  "id": "091",
+  "parent": "086",
+  "hypothesis": "A broad cap at six recovered 12 misses but introduced 21. Test a stricter neighboring energy threshold to assess whether the improvement at one or two units was robust to rounding.",
+  "change": "Move the comparison bias from two to three without a fuel cap. No low-band or coefficient change.",
+  "fuel": {
+    "kind": "energy",
+    "height": 4,
+    "speed": 2,
+    "offset": 2,
+    "bias": 3
+  }
+}

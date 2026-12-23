@@ -1,0 +1,13 @@
+{
+  "id": "093",
+  "parent": "087",
+  "hypothesis": "Removing speed entirely produced 350 unique errors, compared with 33 under 087. Test whether even a partial downweighting of velocity is harmful.",
+  "change": "Reduce only the squared-velocity coefficient from two to one as an ablation between 087 and 092.",
+  "fuel": {
+    "kind": "energy",
+    "height": 4,
+    "speed": 1,
+    "offset": 2,
+    "bias": 1
+  }
+}

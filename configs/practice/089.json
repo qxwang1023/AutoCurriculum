@@ -1,0 +1,15 @@
+{
+  "id": "089",
+  "parent": "087",
+  "hypothesis": "Sharing two units lost slightly to 087. Test the other direction, isolating three so that terminal braking experience cannot be washed out by larger reserves.",
+  "change": "Separate fuel level three into its own band. Keep the energy comparison for fuel of four or above.",
+  "fuel": {
+    "kind": "energy",
+    "height": 4,
+    "speed": 2,
+    "offset": 2,
+    "bias": 1,
+    "low": 4,
+    "minimum": 4
+  }
+}

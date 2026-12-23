@@ -1,0 +1,13 @@
+{
+  "id": "086",
+  "parent": "084",
+  "hypothesis": "The four-unit shift raised the miss count to 46 while barely changing area. An intermediate shift may retain more support for the marginal fuel cases.",
+  "change": "Move only the comparison bias from zero to two, halfway between 084 and 085.",
+  "fuel": {
+    "kind": "energy",
+    "height": 4,
+    "speed": 2,
+    "offset": 2,
+    "bias": 2
+  }
+}

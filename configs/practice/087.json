@@ -1,0 +1,13 @@
+{
+  "id": "087",
+  "parent": "086",
+  "hypothesis": "The 39 remaining errors all occur at launch with at least six fuel units. An additional unit of tolerance could put some high-speed descents into the shared upper band earlier.",
+  "change": "Lower the visible comparison bias by one, leaving both coordinate weights unchanged.",
+  "fuel": {
+    "kind": "energy",
+    "height": 4,
+    "speed": 2,
+    "offset": 2,
+    "bias": 1
+  }
+}
