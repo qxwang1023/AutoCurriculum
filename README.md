@@ -286,6 +286,8 @@ python run.py experiment --minutes 20 --resume
 python run.py report
 ```
 
+The full report rebuild has one 40-minute allowance shared across all studies. Override it with `--minutes`. On a pause, follow the printed command, for example `python run.py report --from-study practice --minutes 20`. It retries R and then builds the choice inspector and Z. Earlier reports are left untouched. Use this shortcut only when those earlier reports are already complete and the inputs have not changed. Omit `--from-study` for a full rebuild from saved observations.
+
 The demo trains for 2,400 steps. From height 4, velocity −1 and fuel 9, it applies thrust 1, 0, 2 and lands at −1 with 6 fuel left. Its small development count is per task. The benchmark weights buckets equally.
 
 Try the [low-fuel replay](report/index.html?lang=en&task=low&teacher=progress&seed=503&step=6000). The same student lands at training step 2,000, crashes at 6,000 and lands again at 40,000. Use the checkpoint slider or the early and late buttons. The flight controls move through individual actions. Focus the scene for Space and the arrow keys. The recorded lesson includes exploration. The checkpoint replay uses the saved greedy policy. The reason panel reconstructs the last completed draw of that exact training start before the selected checkpoint.

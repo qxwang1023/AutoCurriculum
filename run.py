@@ -21,6 +21,75 @@ def local_file(name):
     return target
 
 
+REPORT_STUDIES = ("original", "matched", "multi", "feedback", "practice", "choices", "precision")
+
+
+def report_sequence(args):
+    """Select an explicit suffix. Existing HTML never counts as a completed rebuild."""
+    stages = ["original"]
+    if not args.original_only and (args.run, args.sensitivity) == ("009", "010"):
+        def scored(number):
+            return (ROOT / "runs" / number / "scores.json").is_file()
+
+        if scored("041"):
+            if scored("042"):
+                stages.append("matched")
+            stages.append("multi")
+        if scored("081"):
+            stages.append("feedback")
+        if scored("121"):
+            stages.extend(["practice", "choices"])
+        if scored("123"):
+            stages.append("precision")
+    if args.from_study not in stages:
+        raise ValueError("study not available for this rebuild: " + args.from_study)
+    return stages[stages.index(args.from_study):]
+
+
+def rebuild_stage(stage, args):
+    """All studies share the original command's start time and wall-clock allowance."""
+    if stage == "original":
+        from autocurriculum.report import build_report
+        return build_report(args.run, args.sensitivity, minutes=args.minutes, start=STARTED)
+    if stage == "matched":
+        from autocurriculum.matched.workflow import run
+        return run("report", minutes=args.minutes, start=STARTED)
+    if stage == "multi":
+        from autocurriculum.multi.report import build
+        return build("041", minutes=args.minutes, start=STARTED)
+    if stage == "choices":
+        from autocurriculum.practice.first_report import build
+        return build(args.minutes, STARTED)
+    command = ["report", "--minutes", str(args.minutes)]
+    if stage == "feedback":
+        from autocurriculum.feedback.cli import main as feedback
+        return feedback(command, STARTED, local_file)
+    if stage == "practice":
+        from autocurriculum.practice.cli import main as practice
+        return practice(command, STARTED, local_file)
+    if stage == "precision":
+        from autocurriculum.precision.cli import main as precision
+        return precision(command, STARTED)
+    raise ValueError("unknown report stage")
+
+
+def rebuild_reports(args):
+    from autocurriculum.runtime import Pause
+    stages = report_sequence(args)
+    for index, stage in enumerate(stages, 1):
+        print(f"Rebuilding {index}/{len(stages)} {stage}", flush=True)
+        try:
+            rebuild_stage(stage, args)
+        except (Pause, KeyboardInterrupt):
+            if not args.original_only and (args.run, args.sensitivity) == ("009", "010"):
+                print(f"Continue with python run.py report --from-study {stage} --minutes {args.minutes}")
+                print("Allow enough time for this study. Earlier studies will be skipped.")
+            else:
+                print("Repeat this report command with enough time for one study.")
+            raise
+    print("Rebuilt studies:", ", ".join(stages))
+
+
 def main():
     os.chdir(ROOT)
     print(f"Python {sys.version.split()[0]} {sys.executable} | data=synthetic/offline | CPU threads=1", flush=True)
@@ -69,8 +138,11 @@ def main():
         tab = subs.add_parser(name, help=help_text)
         tab.add_argument("--run", default="009")
         tab.add_argument("--sensitivity", default="010")
-        tab.add_argument("--minutes", type=float, default=10)
+        tab.add_argument("--minutes", type=float, default=40 if name == "report" else 10,
+                         help="total time in minutes across all selected studies (default %(default)s)")
         if name == "report":
+            tab.add_argument("--from-study", choices=REPORT_STUDIES, default="original",
+                             help="start at this study and include all subsequent available studies")
             tab.add_argument("--original-only", action="store_true", help="rebuild study 007 alone")
     for task in ("audit", "lock", "score"):
         sub = subs.add_parser(task, help=task + " the registered offline evaluation")
@@ -102,30 +174,7 @@ def main():
     from autocurriculum.runtime import Budget
     folder = batches.run_path(args.run)
     if args.cmd == "report":
-        from autocurriculum.report import build_report
-        build_report(args.run, args.sensitivity, minutes=args.minutes, start=STARTED)
-        if (not args.original_only and (args.run,args.sensitivity)==("009","010") and
-                (ROOT/"runs/041/scores.json").is_file()):
-            if (ROOT/"runs/042/scores.json").is_file():
-                from autocurriculum.matched.workflow import run
-                run("report",minutes=args.minutes,start=STARTED)
-            from autocurriculum.multi.report import build
-            build("041",minutes=args.minutes,start=STARTED)
-        if (not args.original_only and (args.run,args.sensitivity)==("009","010") and
-                (ROOT/"runs/081/scores.json").is_file()):
-            from autocurriculum.feedback.cli import main as feedback
-            feedback(["report", "--minutes", str(args.minutes)], STARTED, local_file)
-        if (not args.original_only and (args.run,args.sensitivity)==("009","010") and
-                (ROOT/"runs/121/scores.json").is_file()):
-            from autocurriculum.practice.cli import main as practice
-            practice(["report", "--minutes", str(args.minutes)], STARTED, local_file)
-            from autocurriculum.practice.first_report import build as first_choices
-            first_choices(args.minutes, STARTED)
-        if (not args.original_only and (args.run,args.sensitivity)==("009","010") and
-                (ROOT/"runs/123/scores.json").is_file()):
-            from autocurriculum.precision.cli import main as precision
-            precision(["report","--minutes",str(args.minutes)],STARTED)
-        return
+        return rebuild_reports(args)
     if args.cmd == "summarize":
         from autocurriculum.tables import make_tables
         return make_tables(args.run, args.sensitivity, minutes=args.minutes, start=STARTED)
@@ -170,7 +219,8 @@ if __name__ == "__main__":
             ["multi","train"], ["matched","train"], ["feedback","train"], ["practice","train"],
             ["precision","train"])
         hint = "Re-run with --resume." if needs_flag else "Repeat this command to continue."
-        print("Paused.", str(exc) or "Interrupted.", hint)
+        print("Paused.", str(exc) or "Interrupted.",
+              "" if sys.argv[1:2] == ["report"] else hint)
         sys.exit(130 if isinstance(exc, KeyboardInterrupt) else 0)
     except (ValueError, OSError, KeyError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
