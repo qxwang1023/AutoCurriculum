@@ -1,14 +1,66 @@
 # AutoCurriculum
 
-[简体中文](README.zh-CN.md) · [Offline flight comparison](report/practice.html?lang=en) · [Eight tests](report/practice_intervals.csv) · [Registration](docs/practice-protocol.md) · [Study 016](report/feedback.html?lang=en) · [Study 013](report/multisplit.html?lang=en) · [Study 007](report/index.html?lang=en)
+[简体中文](README.zh-CN.md) · [019 replication](report/precision.html?lang=en) · [First different lesson](report/choices.html?lang=en) · [Flight comparison](report/practice.html?lang=en) · [Original flight lab](report/index.html?lang=en) · [Change log](CHANGELOG.md)
 
-Can a teacher that watches a student's training outcomes choose better landing problems than a uniform sampler or a fixed sequence, given the same number of interactions?
+Can a teacher that observes a student's flights improve both learning speed and final landings within the same training budget? Open [precision.html](report/precision.html?lang=en) offline in Chrome or Edge, or run `python run.py demo`. All flights use a synthetic integer environment. Training and analysis use the Python standard library.
 
-Open [the offline page](report/practice.html?lang=en) in Chrome or Edge or run `python run.py demo` for a short standard-library example. All flights use a synthetic integer world. No account, server or numerical dependency is needed.
+## 019 · What does personal feedback add?
 
-## When does live feedback help?
+**On the new partitions, live teacher 106 beat fixed schedule 089 on both learning area and final success.** When the control replayed another student's live lessons, the speed advantage held. This second comparison tests the added value of responding to the current learner. The adjusted final interval favored live teaching, but too few partitions showed a positive difference to establish a stable final advantage over the peer.
 
-**Use live teacher 106 for faster learning.** On 36 fresh partitions its area under the learning curve exceeded both fixed 089 and a peer schedule under the registered rule. The first 8,000 steps contributed 57% of the area lead over the peer. Both adjusted final intervals were positive, but fewer than 27 partitions favored live teaching in either comparison. Its final advantage remains unresolved. Fixed 089 is a simpler option for final performance. It made 215 fewer strict errors than fixed 048 and improved final success under the same test.
+All three arms use [fuel map 089](configs/practice/089.json). Fixed 089 chooses a bucket by the clock and samples uniformly inside it. Live 106 keeps those bucket probabilities. On 55% of draws it uses completed flights to choose among eight candidate IDs. The peer follows another student's ordered starts without acting on the recipient's feedback. The experiment reuses courses produced in the live arm. Producing a separate course would cost one additional donor student.
+
+[![Compare area and final success across Z partitions](docs/precision-en.png)](report/precision.html?lang=en)
+
+Switch the comparator and measure in the [partition matrix](report/precision.html?lang=en). Inspect [a live win](report/precision.html?lang=en&split=Z01&seed=2232271975&task=345&cp=20#starts) and [a live loss](report/precision.html?lang=en&split=Z01&seed=2324588833&task=345&cp=20#starts) at the same held-out condition. The slider changes the training checkpoint. **Next difference** cycles through launches where the two methods disagree for this student.
+
+<!-- precision-measured-begin -->
+Z kept the teaching rule, bins, 40,000 steps per student and decision thresholds. Each of 36 new partitions has 32 paired seeds and three methods, giving 3,456 students. Live teaching cleared 3/4 gain tests and 2/2 exposure checks. The ± values are sample standard deviations of partition means. Training includes exploration. Other success rates use held-out starts.
+
+|Method|Area|Final %|B5 %|Worst %|Drop, pp|Training %|Higher starts %|
+|---|---:|---:|---:|---:|---:|---:|---:|
+|Live 106|0.962812 ± 0.003213|99.7465 ± 0.2386|98.733|98.733|0.015|46.915|81.954|
+|Peer schedule|0.961870 ± 0.003673|99.6771 ± 0.2799|98.385|98.385|0.022|47.008|81.492|
+|Fixed 089|0.960448 ± 0.004078|99.5303 ± 0.3721|97.651|97.651|0.034|47.561|80.740|
+
+Area uses normalized trapezoids. Final success weights the five buckets equally. Resample whole partitions 32,000 times. A stable gain requires a positive lower bound of the 99.375% adjusted interval and at least 27 positive partitions. Each comparison also requires matched practice.
+
+|Live 106 minus|Measure|Mean and adjusted interval|Up / tied / down|Decision|
+|---|---|---:|---:|---|
+|Peer schedule|Area|+0.000942 [+0.000387, +0.001463]|30 / 0 / 6|Gain|
+|Peer schedule|Final, pp|+0.0694 [+0.0233, +0.1245]|24 / 4 / 8|Unresolved|
+|Fixed 089|Area|+0.002365 [+0.001803, +0.003055]|36 / 0 / 0|Gain|
+|Fixed 089|Final, pp|+0.2163 [+0.1285, +0.3304]|31 / 4 / 1|Gain|
+
+The mean donor prefix covered 99.129% of the longer schedule. Mean variation by launch was 0.674%. At 38,000 steps, the last checkpoint before any tail reuse, live minus peer was +0.0660 pp. The largest full-run step-share gap from fixed was 1.133 pp. Local checks passed in 36/36 partitions for peer and 26/36 for fixed. The primary analysis keeps all partitions.
+
+Mean final tie counts across the four registered eight-seed blocks compared with the full 32 were 7.50 → 4 for peer and 5.25 → 4 for fixed. These blocks are nested in the full panel. Only the complete panel determines the result.
+
+Omitting one distinct launch wherever it occurred and recalculating bucket means gave 27–33 positive final partitions against fixed and 21–26 against peer. This sensitivity check leaves the primary results unchanged. Of 511 strict live errors, 478 burned fuel when coasting was viable. Live landed in just 7/288 final attempts at height 15, velocity −4 and fuel 8.
+
+### Which lesson changed?
+
+In 144 of 144 R pairs, the first unequal lesson had the same window, bucket, initial proposal, gate and ordered menu. For R01 · 1 the first 24 lessons matched. On draw 25 the students received IDs 33 and 44. This illustrates feedback. Held-out comparisons measure its effect.
+
+The lighter rule reproduced all 2,183,264 decisions. With six alternating pairs on each of 36 histories, median teaching times were 92.75 and 68.22 ms. The median paired reduction was 26.29%, with 36/36 histories faster. It met the criteria for optional use in new training. The timings cover only the local teacher loop. All original experiments retain their original implementation.
+<!-- precision-measured-end -->
+
+[Lesson 25](report/choices.html?lang=en&split=R01&pair=1) · [Timings and API](docs/PERF.md) · [Z registration](docs/precision-protocol.md) · [All comparisons](report/precision_intervals.csv) · [Findings and failures](docs/precision-findings.md) · [Reproduction and data](docs/precision-records.md) · [Training lock](runs/123/lock.json)
+
+```sh
+python run.py precision replay --batch Z01-2415808692-2425217410 --minutes 3
+python run.py precision report --minutes 15
+python tools/verify_precision.py --minutes 15
+python run.py choices --check
+python tools/bridge_cost.py --summary
+python tools/sync_precision.py
+```
+
+Each Z batch contains six students. Training verifies every action, course and Q checkpoint digest and preserves all maximizing legal actions at every checkpoint. Regenerate numerical Q tables by seed. The report reads stored scores. Z, R and T keep separate decisions. Launch lists are disjoint within each partition. Different partitions can share starts. Meeting the practice limits cannot ensure identical visits to intermediate states.
+
+## 018 · Live feedback and fuel groups on R
+
+On R, live 106 passed both area tests. The first 8,000 steps contributed 57% of the lead over the peer. Neither final comparison passed the required count of positive partitions. With the same fixed profile, changing the fuel map from 048 to 089 reduced strict errors by 215 and improved final success.
 
 [![Compare paired flights and inspect the last training draw](docs/practice-en.png)](report/practice.html?lang=en)
 
