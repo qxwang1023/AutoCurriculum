@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>AutoCurriculum · 实时反馈的独立复验</title>
+<style>@@CSS@@</style>
+</head>
+<body>
+@@ICONS@@
+<a class="skip" href="#main" data-en="Skip to the study">跳到研究结果</a>
+<header>
+ <div class="page bar">
+  <a class="brand" href="#main"><svg aria-hidden="true"><use href="#mark"/></svg>AutoCurriculum</a>
+  <nav aria-label="研究" data-nav>
+   <a href="#main" data-en="Evidence">复验</a>
+   <a href="#starts" data-en="Launches">起点</a>
+   <a href="#course" data-en="Learning">学习</a>
+   <a href="#shares" data-en="Exposure">份额</a>
+   <a href="#data" data-en="Data">数据</a>
+  </nav>
+  <div class="tools">
+   <button id="lang">English</button>
+   <a id="practice" class="button" href="practice.html" data-en="Flight replay">双机回放</a>
+  </div>
+ </div>
+</header>
+<main class="page" id="main">
+ <div id="notice" hidden role="alert"></div>
+ <div class="hero">
+  <div>
+   <p class="eyebrow" data-en="Independent replication  ·  Z01–Z36">独立复验　·　Z01–Z36</p>
+   <h1 data-en="Does personal feedback help?">根据本人经历出题，优势稳定吗？</h1>
+   <p data-en="36 fresh partitions, 32 paired seeds in each. Each student trains for 40,000 steps with fuel grouping 089.">36 组新拆分，每组 32 对种子。每人训练 40,000 步，统一使用 089 燃料分箱。</p>
+  </div>
+  <div class="overview" id="summary" aria-live="polite"></div>
+ </div>
+ <section class="paper" aria-labelledby="question">
+   <div class="heading">
+    <h2 id="question" data-en="Live teacher 106">实时教师 106</h2>
+    <div class="actions">
+     <div class="switch" id="controls" role="group" aria-label="选择对照"></div>
+     <div class="switch" id="measures" role="group" aria-label="选择指标"></div>
+    </div>
+   </div>
+   <p class="note" id="contrast"></p>
+   <div class="estimate" id="estimate" aria-live="polite"></div>
+   <div class="atlas-title">
+    <h3 data-en="One column per partition">每列一组拆分</h3>
+    <div class="key"><span><i class="win">+</i><span data-en="Live leads">实时领先</span></span>
+     <span><i class="tie">·</i><span data-en="Tied">持平</span></span>
+     <span><i class="loss">−</i><span data-en="Control leads">对照领先</span></span>
+    </div>
+   </div>
+   <div id="windows" class="switch" role="group" aria-label="可见拆分"></div>
+   <div id="matrix"></div>
+   <div id="locator" aria-live="polite"></div>
+   <p id="tieNote" class="note"></p>
+   <details id="subset">
+    <summary data-en="What if we choose a different set of partners?">换一批学生配对，领先组数会变吗？</summary>
+    <div id="subsetView"></div>
+    <p class="note" data-en="Keep donor pairs together. Enumerate every subset of the indicated size from each partition's 32 students. Then combine independent, equally likely choices across partitions. The last column describes the vote rule alone, conditional on this sample. It cannot predict performance on new students. The registered decision stays unchanged.">同伴必须成对保留。在每组现有 32 个种子中枚举指定规模的所有组合，再按每组独立、等可能抽取一种组合来计算。末列只反映当前样本内满足领先组数门槛的比例，不能预测新学生表现。预注册结论不变。</p>
+    <a href="../docs/precision-subsets.md" data-en="How the descriptive count works">查看补充计算方法</a>
+   </details>
+   <details>
+    <summary data-en="What counts as a stable gain?">怎样才算稳定提升？</summary>
+    <div class="copy">
+     <p data-en="Average the 32 paired differences within each partition. Give all 36 partitions equal weight and resample whole partitions 32,000 times. The adjusted interval retains the 99.375% level used in R. A stable gain requires the lower bound above zero and 27 or more positive partitions. A loss uses the reverse test. Ties stay in the denominator.">先在每组内平均 32 对种子的差值，再等权平均 36 组。按整组拆分重采样 32,000 次。沿用 R 的 99.375% 校正区间，下界大于零且至少 27 组为正才算稳定提升。下降用反向规则。平局也计入分母。</p>
+     <p data-en="The full claim requires two outcomes against both controls and both practice checks. Smaller blocks describe sensitivity to student seeds and reuse the same 32 students. They cannot replace the full panel. Equal outcomes do not prove equivalence.">完整结论需要对两种课表的两项指标都稳定领先，还要通过两项份额匹配。小组复用同一批学生，只说明结果对种子的敏感程度，不参与主判定。结果相同也不能证明方法等效。</p>
+    </div>
+   </details>
+ </section>
+ <section id="starts" aria-labelledby="startTitle">
+  <div class="heading">
+   <h2 id="startTitle" data-en="What happened on one launch?">同一起点，三份课表</h2>
+   <div id="examples" class="shortcuts"></div>
+  </div>
+  <p class="section-note" data-en="Choose a partition, student and held-out launch to see recorded successes at each checkpoint. Examples illustrate individual outcomes.">选定拆分、学生和封存起点，查看 21 个检查点的真实试飞结果。示例只用于解释个案。</p>
+  <div class="paper">
+   <div class="filters">
+    <label><span data-en="Partition">拆分</span><select id="split"></select></label>
+    <label><span data-en="Student seed">学生种子</span><select id="seed"></select></label>
+    <label><span data-en="Bucket">任务桶</span><select id="bucket"></select></label>
+    <label><span data-en="Height / velocity / fuel">高度 / 速度 / 燃料</span><select id="task"></select></label>
+    <button id="link" data-en="Copy link">复制链接</button>
+   </div>
+   <output id="copied" role="status"></output>
+   <div id="scene" aria-busy="true">
+    <div class="conditions" id="conditions"></div>
+    <div id="strips"></div>
+    <div class="scrub">
+     <label for="time" data-en="Training steps">训练步数</label>
+     <input type="range" id="time" min="0" max="20" value="20" step="1">
+     <output for="time" id="step"></output>
+    </div>
+    <div id="instant" aria-live="polite"></div>
+    <div id="disagreements">
+     <span id="different" aria-live="polite"></span>
+     <button id="findDiff" data-en="Next difference">定位分歧</button>
+    </div>
+    <div id="failures"></div>
+   </div>
+  </div>
+ </section>
+ <section id="course" aria-labelledby="courseTitle">
+  <div class="heading">
+   <h2 id="courseTitle" data-en="Where does the area difference come from?">优势在哪个阶段出现？</h2>
+   <div id="timelineMode" role="group" class="switch" aria-label="学习对照"></div>
+  </div>
+  <p class="section-note" data-en="Each point gives equal weight to all five buckets, then to every partition. Normalized area follows success through the whole budget.">每个点按五桶等权，再对各拆分等权。曲线面积按总训练步数归一化，反映全程的学习表现。</p>
+  <div class="paper">
+   <div id="contributions"></div>
+   <div class="plot-title"><span data-en="Equal-bucket success gap · pp">五桶等权成功率差 · 百分点</span><span data-en="Training steps">训练步数</span></div>
+   <div class="plot">
+    <div class="axis" id="axis"></div>
+    <div id="bars"></div>
+   </div>
+   <div class="reading" id="read" aria-live="polite"></div>
+   <p class="note" data-en="The rule changes at 8,000 steps. Both segment areas use 40,000 in the denominator. They sum to the total. The phase breakdown is descriptive.">第 8,000 步切换选题规则。两段面积都除以 40,000，合起来是全程面积差。分段结果仅用于解释。</p>
+   <div class="scroll" id="averages"></div>
+   <p class="note" id="cost"></p>
+  </div>
+ </section>
+ <section id="shares" aria-labelledby="matchTitle">
+  <div class="heading">
+   <h2 id="matchTitle" data-en="Did practice shares match?">实际练习份额匹配吗？</h2>
+   <div class="switch" id="unit" role="group" aria-label="计量单位"></div>
+  </div>
+  <p class="section-note" data-en="A draw counts when a lesson begins. All steps are charged to the windows where they occur, including unfinished flights.">选题次数按起飞时点计入，实际步数按发生时段分摊。最后一次未完成的训练也按实际消耗计费。</p>
+  <div class="paper">
+   <div id="thresholds" class="scroll"></div>
+   <div class="heading local">
+    <h3 data-en="One partition at a time">逐组检查</h3>
+    <label><span class="sr" data-en="Local partition">单组拆分</span><select id="local"></select></label>
+   </div>
+   <div class="scroll" id="localData"></div>
+   <p class="note" id="peer"></p>
+   <p class="note" id="matched"></p>
+  </div>
+ </section>
+ <section id="data" aria-labelledby="dataTitle">
+  <div class="heading">
+   <h2 id="dataTitle" data-en="Audit and download">复核与下载</h2>
+   <a id="protocol" href="../docs/precision-protocol.md" data-en="Preregistered protocol">预注册方案</a>
+  </div>
+  <div class="paper">
+   <div id="totals" class="copy"></div>
+   <div class="files" id="files"></div>
+   <p class="links" id="links"></p>
+  </div>
+ </section>
+</main>
+<footer class="page">
+ <span data-en="AutoCurriculum · Synthetic integer lander">AutoCurriculum · 整数软着陆教学环境</span>
+ <a href="#main" data-en="Back to evidence">回到复验结果</a>
+</footer>
+<script type="application/json" id="study">@@DATA@@</script>
+<script type="application/json" id="archive">@@OUTCOMES@@</script>
+<script type="application/json" id="sheets">@@HIDDEN@@</script>
+<script>@@JS@@</script>
+</body>
+</html>

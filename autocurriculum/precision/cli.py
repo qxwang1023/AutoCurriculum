@@ -7,7 +7,7 @@ from ..runtime import exclusive
 
 def main(argv,start):
     p=argparse.ArgumentParser(prog="python run.py precision",description=__doc__)
-    p.add_argument("phase",choices=("register","prepare","train","lock","score","report","replay"))
+    p.add_argument("phase",choices=("register","prepare","train","lock","score","report","replay","render"))
     p.add_argument("--minutes",type=float,default=20)
     p.add_argument("--max-batches",type=int)
     p.add_argument("--batch",help="one dyad key, for replay")
@@ -17,7 +17,7 @@ def main(argv,start):
         p.error("a batch limit must be positive and is only for training and scoring")
     if bool(a.batch)!=(a.phase=="replay"):
         p.error("specify --batch only for replay")
-    timer=StudyBudget(a.minutes,start=start,allow_acceptance=a.phase in ("report","replay"))
+    timer=StudyBudget(a.minutes,start=start,allow_acceptance=a.phase in ("report","replay","render"))
     timer.between()
     with exclusive(timer.root):
         if a.phase=="register":
@@ -26,6 +26,9 @@ def main(argv,start):
         if a.phase=="report":
             from .report import build
             return build(timer)
+        if a.phase=="render":
+            from .report import render
+            return render(timer)
         from .run import prepare, train, lock, score
         if a.phase=="prepare":
             return prepare(timer,create=True)
