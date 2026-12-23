@@ -22,11 +22,18 @@ class Independent(Witness):
         self.extensions=Counter()
         self.minimum={}
         self.launch_fuel={}
+        self.reasons=Counter()
 
     def draw(self,tick,b,i,k):
         self.first_tick=tick
         self.observations=[]
         super().draw(tick,b,i,k)
+        if self.mode=="live":
+            phase="early" if tick<self.spec.get("until",0) else "late"
+            reason="fresh"
+            if self.most_recent:
+                reason=next(item[3] for item in self.most_recent if item[0]==i)
+            self.reasons[phase+"_"+reason]+=1
 
     def action(self,tick,h,v,f,a,row):
         explored=self.explored
@@ -113,9 +120,17 @@ class Independent(Witness):
                 coast=spec.get("when")=="burn" and self.latest.get(key,0)==0
                 if higher or coast:
                     rank*=spec["factor"]
-            items.append([index,counts,rank])
+            cue="counts"
+            if not counts:
+                cue="unseen"
+            elif early and rank==-2:
+                cue="link" if spec.get("focus")!="missing" else "unbacked"
+            elif (not early and spec["kind"] in ("economy","combined") and
+                  self.latest.get(key,0)>0 and self.good_coasts.get(key,False)):
+                cue="conflict"
+            items.append([index,counts,rank,cue])
         self.most_recent=items
-        ix,counts,score=min(items,key=lambda row:row[2])
+        ix,counts,score,_=min(items,key=lambda row:row[2])
         if spec["kind"]=="breadth":
             return ix,spec["stat"] if counts else "unseen",[width,counts or None]
         if spec["kind"] in ("economy","reserve","combined") and not early:
@@ -130,7 +145,7 @@ class Independent(Witness):
             if options:
                 offset,other,key=min(options)
                 self.extensions[key]+=1
-                self.most_recent.append([other,*self.evaluate_candidate(key,tick)])
+                self.most_recent.append([other,*self.evaluate_candidate(key,tick),"extension"])
                 return other,"frontier",[width,-2,ix,offset]
         return ix,"bridge" if early else spec.get("late","coast"),[width,score]
 
@@ -142,6 +157,9 @@ def inspect(cfg,job,info,stamp,tasks,tape,guard):
         raise ValueError("wrong student or donor")
     review=Independent(cfg,job,list(map(len,tasks)),tape)
     recover(cfg,tasks,info,stamp,guard,review)
+    if review.mode=="live" and sum(review.reasons.values())!=len(raw["records"]):
+        raise ValueError("incomplete teaching reasons")
     return dict(frames=len(raw["snapshots"]),steps=raw["steps"],counts=dict(review.stats),
+                reasons=dict(review.reasons),
                 q=fingerprint(info["q_hashes"]),explored=review.explored,
                 evidence=review.view if review.mode=="live" else None)

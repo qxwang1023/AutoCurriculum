@@ -95,3 +95,64 @@ class LateTests(unittest.TestCase):
                 for v in range(-13,11):
                     actual=[compiled(h,v,f) for f in range(25)]
                     self.assertEqual(actual,[audit(h,v,f) for f in range(25)])
+
+
+class RegisteredTests(unittest.TestCase):
+    def test_complete_pairing_and_single_clock_control(self):
+        plan=read_json(ROOT/"configs/practice.json")
+        roster={f"R{i+1:02d}":[8*i+j for j in range(8)] for i in range(36)}
+        students=[dict(split=s,seed=k) for s,ks in roster.items() for k in ks]
+        rows={name:list(students) for name in plan["arms"]}
+        cfg=dict(order=plan["arms"],splits=roster,binding=dict(clock="challenger"))
+        full_roster(rows,students,cfg,plan)
+        with self.assertRaises(ValueError):
+            full_roster({**rows,"clock":students},students,cfg,plan)
+        with self.assertRaises(ValueError):
+            full_roster(rows,students[:-1],cfg,plan)
+        rows["live"][-1]=rows["live"][0]
+        with self.assertRaises(ValueError):
+            full_roster(rows,students,cfg,plan)
+
+    def test_require_all_four_endpoints_and_both_matches(self):
+        tests=read_json(ROOT/"configs/practice.json")["primary"]
+        effects={}
+        for a,b,k in tests:
+            effects.setdefault(a+"-"+b,{})[k]=dict(verdict="gain")
+        gates={x:dict(adequate=True) for x in ("clock","yoked")}
+        self.assertEqual(verdict(effects,gates)["feedback"],"gain")
+        for a,b,k in tests[:4]:
+            effects[a+"-"+b][k]["verdict"]="unresolved"
+            self.assertEqual(verdict(effects,gates)["feedback"],"unresolved")
+            effects[a+"-"+b][k]["verdict"]="gain"
+        for key in gates:
+            gates[key]["adequate"]=False
+            self.assertEqual(verdict(effects,gates)["feedback"],"unmatched")
+            gates[key]["adequate"]=True
+        effects["baseline-challenger"]["strict"]["verdict"]="loss"
+        v=verdict(effects,gates)
+        self.assertEqual(v["challenger-baseline"],"unresolved")
+        self.assertEqual(v["baseline-legacy"],"gain")
+        self.assertEqual(v["feedback"],"gain")
+
+
+class HistoryTests(unittest.TestCase):
+    def test_distinguish_intermediate_exact_and_bin_only_visits(self):
+        from autocurriculum.practice.context import trace_support
+        train=[[(2,0,9),(1,-1,6)]]
+        held=[[(1,-1,9),(1,-1,7),(1,-1,5)]]
+        records=[[0,0,"01","soft"],[0,1,"1","soft"]]
+        raw=dict(records=records,fuel=dict(kind="bands",cuts=[1,2,3,6]))
+        errors=[dict(state=list(s),group=g,kind=k) for s,g,k in
+                zip(held[0],[4,4,3],["strict","strict","unvisited"])]
+        data=dict(errors=errors,curve=[dict(bits=["000"])])
+        self.assertEqual(trace_support(train,held,raw,data),[[1,1,2,2]])
+        a,b,c=[e["support"] for e in errors]
+        self.assertEqual([a["visits"],a["initial"],a["same"],a["lower"]],[2,1,1,1])
+        self.assertEqual(b["actions"],[0,2,0])
+        self.assertEqual(b["same"],0)
+        self.assertEqual(c["visits"],0)
+
+    def test_alignment_needs_both_index_and_bucket(self):
+        from autocurriculum.practice.context import compare_teaching
+        stats=compare_teaching([[1,3],[1,4],[2,6],[1,4]],[[1,3],[1,5],[1,6]])
+        self.assertEqual(stats,dict(common=3,same_bucket=2,same_launch=1))

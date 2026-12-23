@@ -8,13 +8,19 @@ from ..feedback.files import StudyBudget
 def main(argv,start,local_file):
     parser=argparse.ArgumentParser(description=__doc__,prog="python run.py practice")
     parser.add_argument("phase",choices=("register","train","regenerate","summarize","prepare","choose",
-                                         "audit","lock","score"))
-    parser.add_argument("--run",default="083")
+                                         "audit","lock","score","explain","export","replay"))
+    parser.add_argument("--run")
+    parser.add_argument("--job",help="R partition, seed and method separated by hyphens")
+    parser.add_argument("--step",type=int,default=40000)
+    parser.add_argument("--file",default="exports/practice.json")
     parser.add_argument("--resume",action="store_true")
     parser.add_argument("--batch")
     parser.add_argument("--max-batches",type=int)
     parser.add_argument("--minutes",type=float,default=20)
     args=parser.parse_args(argv)
+    archive=("explain","export","replay")
+    if args.run is None:
+        args.run="121" if args.phase in archive else "083"
     if args.max_batches is not None and args.max_batches<1:
         parser.error("positive batch limit required")
     if not args.run.isascii() or not args.run.isdigit() or len(args.run)!=3:
@@ -22,11 +28,19 @@ def main(argv,start,local_file):
     if args.phase=="regenerate" and not args.batch:
         parser.error("--batch required")
     is_development=args.run!="121"
-    if is_development and args.phase in ("audit","lock","score"):
+    if is_development and args.phase in ("audit","lock","score",*archive):
         parser.error("the confirmation run requires --run 121")
-    timer=StudyBudget(args.minutes,start=start,allow_acceptance=args.phase=="regenerate")
+    timer=StudyBudget(args.minutes,start=start,allow_acceptance=args.phase in ("regenerate",*archive))
     timer.between()
     with exclusive(timer.root):
+        if args.phase in archive:
+            from . import replay
+            if args.phase=="explain":
+                return replay.explain(args.job,args.step,timer)
+            dest=local_file(args.file)
+            if args.phase=="export":
+                return replay.export(args.job,dest,timer)
+            return replay.reproduce(dest,timer)
         if args.phase=="register":
             from .registration import register
             return register(timer)

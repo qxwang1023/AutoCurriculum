@@ -23,7 +23,8 @@ NUMBER="121"
 def bindings():
     base=Path(__file__).resolve().parents[1]
     src=["practice/"+m for m in ("confirm","compact","selection","decode","independent","statistics")]
-    src+=["feedback/"+m for m in ("inference","witness","runner","seal","restore")]
+    src+=["feedback/"+m for m in ("inference","witness","runner","seal","restore",
+                                  "rule_bridge","rule_economy")]
     src+=["multi/runner","runtime"]
     return {m:hash_file(base/(m+".py")) for m in src}
 
@@ -34,7 +35,20 @@ def preflight(folder,cfg,meta,timer,*,create=False):
     plan,_,idx=registered(timer.root)
     if cfg["binding"]!=decision(NUMBER,timer):
         raise ValueError("selection not frozen")
-    notice=dict(assignment=idx["identity"],source=bindings(),methods=cfg["order"],
+    stages=("094","120")
+    if create and not (folder/"preflight.json").exists():
+        if any((folder/d).exists() for d in ("batches","receipts","checks","audit.json",
+                                              "lock.json","sealed","scores.json")):
+            raise ValueError("cannot replace missing preflight")
+        # Recalculate both choices from development evidence only. The selection
+        # store is write-once and must still match both existing documents.
+        from .selection import choose
+        for stage in stages:
+            choose(stage,timer)
+    inputs={stage:{name:hash_file(folder.parent/stage/(name+".json"))
+                   for name in ("config","manifest","decision","results","choice")}
+            for stage in stages}
+    notice=dict(assignment=idx["identity"],source=bindings(),methods=cfg["order"],panels=inputs,
                 roster=meta["identity"],tests=plan["primary"],analysis=plan["analysis"],
                 match=plan["match"],choice=fingerprint(cfg["binding"]))
     return store(folder/"preflight.json",notice,timer,create=create and not (folder/"batches").exists())
@@ -49,7 +63,7 @@ def note(timer,phase,key,num,total):
 def train_all(timer,folder,cfg,meta,index,limit,resume):
     if not resume and (folder/"receipts").exists():
         raise ValueError("use --resume")
-    closed=any((folder/p).exists() for p in ("checks","audit.json","lock.json","scores.json"))
+    closed=any((folder/p).exists() for p in ("checks","audit.json","lock.json","sealed","scores.json"))
     total=len(meta["jobs"])
     previous=None
     added=done=0
