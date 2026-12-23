@@ -1,0 +1,23 @@
+{
+  "schema":1,
+  "registration":"082",
+  "generator":231208203,
+  "source":"773fa58918ad4d113428691a08b26f20f0887a16372c2b4c5569c4211ea05fbc",
+  "config_081":"d41cbed0ffc7ed97bbddf554c336505a4749dbd04a22b4f901c176113eb70e38",
+  "range":[1000000000,1900000000],
+  "panels":[["U",6,8],["W",6,8],["Y",8,8],["R",36,8]],
+  "budget":40000,
+  "stride":2000,
+  "raw_limit":170000000,
+  "runs":{"base":"083","fuel_first":"084","fuel_limit":10,"fuel_select":"094",
+          "teacher_first":"101","teacher_limit":18,"teacher_select":"120","confirm":"121"},
+  "leaders":3,
+  "minimum_fresh":0.10,
+  "arms":["legacy","baseline","challenger","live","yoked"],
+  "match":{"max_mean_tv":0.03,"max_gap":0.015,"min_overlap":0.97,"max_task_tv":0.03},
+  "primary":[["live","yoked","auc"],["live","yoked","end"],["live","clock","auc"],["live","clock","end"],
+             ["legacy","baseline","strict"],["baseline","legacy","end"],
+             ["baseline","challenger","strict"],["challenger","baseline","end"]],
+  "analysis":{"resamples":32000,"bootstrap_seed":2312121,"positive_splits":27,
+              "intervals":[[800,31200],[100,31900]]}
+}

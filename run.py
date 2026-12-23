@@ -30,12 +30,16 @@ def main():
     if sys.argv[1:2] == ["feedback"]:
         from autocurriculum.feedback.cli import main as feedback
         return feedback(sys.argv[2:], STARTED, local_file)
+    if sys.argv[1:2] == ["practice"]:
+        from autocurriculum.practice.cli import main as practice
+        return practice(sys.argv[2:], STARTED, local_file)
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest="cmd", required=True)
     subs.add_parser("demo", help="train and replay one tiny example")
     subs.add_parser("smoke", help="check arithmetic and task separation")
     subs.add_parser("multi", help="independent split replication, see multi --help")
     subs.add_parser("feedback", help="personalized practice and peer schedules, see feedback --help")
+    subs.add_parser("practice", help="independent feedback study, see practice --help")
     coach = subs.add_parser("coach", help="inspect a real 031 draw and verify both implementations")
     coach.add_argument("--run", choices=("031","040","041","042"), default="041")
     coach.add_argument("--job", default="S11-4861171-adaptive", help="031 training job in the selected run")
