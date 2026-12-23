@@ -1,5 +1,17 @@
 # Change log
 
+## 018 · Live feedback and fuel groups on 36 new partitions
+
+- [Locked](runs/121/lock.json) 1,440 students with 57,600,000 paid steps and 30,240 checkpoint digests before [scoring](runs/121/scores.json). Live rule 106 improved learning area over both a peer schedule and the fixed profile. Both exposure checks passed. Positive final differences fell short of the registered count of favorable partitions.
+- Fixed 089 reduced strict errors from 449 to 234 relative to fixed 048. [Recorded failures](report/practice_errors.csv) and the [reserve diagnostic](docs/practice-sharing.md) expose remaining conflicts between fuel levels in a shared row.
+- Added a [bilingual offline comparison](report/practice.html), an inspector for eight candidate IDs, fifteen CSVs and [independent reconstruction](tools/verify_practice.py) of the development rankings, practice counters, recorded flights and eight tests.
+
+## 017 · New partitions, within-bucket feedback and fixed comparisons
+
+- Registered [56 fresh assignments](runs/082/manifest.json) and a separate [eight-test protocol](docs/practice-protocol.md). Development batches retain paired probes, recorded counts and deterministic regeneration digests. A stop before a receipt was tested.
+- Compared [10 fuel maps and 18 teacher designs](docs/practice-development.md). W chose fuel map 089. Y chose rule 106, which uses earlier flight transitions and counts of coasting actions. The [R preflight](runs/121/preflight.json) binds the methods before training.
+- Added time and stop checks during archive scans and staged writes before publishing a numbered directory.
+
 ## 016 · Reciprocal schedules on 24 new partitions
 
 - Audited and [locked](runs/081/lock.json) all 1,344 students before [offline scoring](runs/081/scores.json). Both practice checks passed. The coverage teacher 068 had lower final success than the time profile and no reliable gain over a peer schedule. Fuel grouping 048 improved final success. A reduction in strict errors remains uncertain.

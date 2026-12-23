@@ -2,11 +2,26 @@
 import unittest
 
 from autocurriculum.practice.collect import examples
+from autocurriculum.practice.sharing import additional, threshold, mask
 from autocurriculum.practice.sensitivity import failure_pairs, local_exposure, unique_starts
 from autocurriculum.practice.tables import differences
 
 
 class PresentationTests(unittest.TestCase):
+    def test_added_fuel_does_not_add_time(self):
+        # Coast then hover lands from (2, 0, 1). Hovering first requires one
+        # extra unit and a third tick to perform that same two-step landing.
+        def pooled(h,v,f):
+            return int(f>=3)
+        start=(2,0,1)
+        self.assertEqual(threshold(start,pooled,3,1),2)
+        self.assertIsNone(threshold(start,pooled,2,1))
+        self.assertIsNone(threshold(start,lambda h,v,f:f,3,1))
+        self.assertEqual(additional(start,pooled,3),(2,{1}))
+        self.assertEqual(additional(start,pooled,2),(2,set()))
+        self.assertEqual(additional((2,0,24),pooled),(24,set()))
+        self.assertEqual(mask({1}),"010")
+
     def test_examples_follow_measured_directions(self):
         def row(bits):
             return dict(paths=["000222.112220"]*21,flags=[bits]*21,options=[None]*21)

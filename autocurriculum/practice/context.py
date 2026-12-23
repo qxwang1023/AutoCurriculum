@@ -3,6 +3,7 @@ from collections import Counter
 from statistics import fmean
 
 from .decode import fuel_key
+from .sharing import threshold
 
 
 def trace_support(train, held, raw, outcome):
@@ -21,6 +22,7 @@ def trace_support(train, held, raw, outcome):
                                     actions=[0]*3,soft=[0]*3))
         e["support"]=entry
     seen=set()
+    reserves=Counter()
     for b,i,moves,result in raw["records"]:
         h,v,f=train[b][i]
         for j,ch in enumerate(moves):
@@ -29,7 +31,9 @@ def trace_support(train, held, raw, outcome):
                 seen.add((h,v,f))
             by_bin=events.get((h,v))
             if by_bin:
-                for fuel,counts in by_bin.get(key(h,v,f),{}).items():
+                group=key(h,v,f)
+                reserves[h,v,group,action,f,result=="soft"]+=1
+                for fuel,counts in by_bin.get(group,{}).items():
                     counts["visits"]+=1
                     counts["initial"]+=int(j==0)
                     counts["same"]+=int(f==fuel)
@@ -48,6 +52,19 @@ def trace_support(train, held, raw, outcome):
     for e in errors:
         if (e["kind"]=="unvisited")!=(e["support"]["visits"]==0):
             raise ValueError("recorded support disagrees with unvisited classification")
+        h,v,f=e["state"]
+        action=e["action"]
+        at=threshold((h,v,f),key,25-e["first"],action)
+        prefix=(h,v,key(h,v,f),action)
+        e["opens"]=at
+        e["higher_tried"]=e["higher_soft"]=0
+        if at is not None:
+            for g in range(at,25):
+                if key(h,v,g)!=prefix[2]:
+                    break
+                success=reserves[(*prefix,g,True)]
+                e["higher_soft"]+=success
+                e["higher_tried"]+=success+reserves[(*prefix,g,False)]
     return coverage
 
 
@@ -64,6 +81,9 @@ def coverage_table(rows,misses):
                              new=new,new_missed=new_bad,
                              strict=len(events),first=sum(e["first"]==1 for e in events),
                              no_exact=sum(not e["support"]["same"] for e in events),
+                             opens=sum(e["opens"] is not None for e in events),
+                             practiced=sum(e["higher_tried"]>0 for e in events),
+                             landed=sum(e["higher_soft"]>0 for e in events),
                              avoidable_burn=sum(e["action"]>0 and 0 in e["possible"] for e in events),
                              preferred=dict(Counter(e["action"] for e in events)),
                              visits=fmean(e["support"]["visits"] for e in events) if events else None)

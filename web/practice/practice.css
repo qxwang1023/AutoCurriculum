@@ -40,6 +40,13 @@
 .fuel-controls output{font-weight:690;text-align:right;color:var(--ink)}
 .fuel-controls input{width:100%}
 #binGrid{display:grid;gap:8px}
+#reserveMoves{font-size:.93rem;color:var(--mute);margin-top:16px}
+#reserveMoves strong{color:var(--ink);white-space:nowrap}
+#reserveMoves .scroller{max-width:720px}
+#overlap h3{margin-top:24px}
+.worst-start{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-block:16px;color:var(--mute);font-size:.93rem}
+.worst-start b{color:var(--ink)}
+.worst-start button{white-space:normal}
 .reserve-grid{display:grid;grid-template-columns:106px minmax(0,1fr) 60px;align-items:center;gap:8px;font-size:.88rem}
 .reserve-grid>div{display:grid;grid-template-columns:repeat(25,minmax(0,1fr));gap:2px}
 .reserve-grid>strong{text-align:right;color:var(--tone)}
@@ -94,4 +101,12 @@
  .reserve-grid i{font-size:.56rem;letter-spacing:-.065em}
  #lesson .menu-row{grid-template-columns:82px minmax(8px,1fr) 43px 12px}
  #examples button,#resultKind button{padding-inline:4px;font-size:.8rem}
+}
+@media(max-width:440px){
+ .strip{gap:1px;padding-inline:1px}
+ .strip button{min-width:24px;min-height:25px;padding:3px}
+}
+@media(max-width:384px){
+ .strip{gap:3px}
+ .strip button{flex:0 0 21%}
 }

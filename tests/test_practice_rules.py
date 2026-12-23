@@ -142,7 +142,7 @@ class HistoryTests(unittest.TestCase):
         held=[[(1,-1,9),(1,-1,7),(1,-1,5)]]
         records=[[0,0,"01","soft"],[0,1,"1","soft"]]
         raw=dict(records=records,fuel=dict(kind="bands",cuts=[1,2,3,6]))
-        errors=[dict(state=list(s),group=g,kind=k) for s,g,k in
+        errors=[dict(state=list(s),group=g,kind=k,first=1,action=0) for s,g,k in
                 zip(held[0],[4,4,3],["strict","strict","unvisited"])]
         data=dict(errors=errors,curve=[dict(bits=["000"])])
         self.assertEqual(trace_support(train,held,raw,data),[[1,1,2,2]])

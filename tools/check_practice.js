@@ -232,11 +232,18 @@ async function interactions(page){
   assert.equal(await page.evaluate(()=>phasePoint===7&&phaseComparison==="yoked-clock"),true);
   await range(page,"#binH",14);await range(page,"#binV",-3);await range(page,"#binF",7);
   assert.equal(await page.evaluate(()=>all(".reserve-grid").map(el=>el.querySelector("strong").textContent).join(",")),"6–8,6–24,7–24");
+  assert.equal(await page.evaluate(()=>reserveTable.length),1782);
+  assert.equal(await page.locator("#reserveMoves table").count(),1);
+  assert.equal(await page.locator("#overlap table").count(),2);
   await range(page,"#binF",6);
   assert.equal(await page.evaluate(()=>all(".reserve-grid")[2].querySelector("strong").textContent),"4–6");
+  assert.equal(await page.locator("#reserveMoves table").count(),0);
   await clicked(page,"#useLaunch");
   assert.deepEqual(await page.evaluate(()=>sliders.map(id=>Number(byId(id).value))),await page.evaluate(()=>taskInfo().slice(1)));
   await choose(page,"#errorMethod","legacy");
+  await clicked(page,"#mostMissed");
+  assert.deepEqual(await page.evaluate(()=>incidents[S.incident].start),[15,-4,8]);
+  assert.equal(await page.evaluate(()=>byId("kind").value),"all");
   for(const type of ["tie","unvisited","strict"]){
     await choose(page,"#kind",type);
     await clicked(page,"#binError");
@@ -251,7 +258,7 @@ async function interactions(page){
   console.log("Playback, menus, five policies, phase decomposition, fuel inspector, charts, filters, reciprocal schedules and deep links passed");
   check();
   await clicked(page,"#download");
-  assert.equal(await page.locator("#downloads button").count(),16);
+  assert.equal(await page.locator("#downloads button").count(),17);
   for(const el of await page.locator("#downloads button").all()){
     const [file]=await Promise.all([page.waitForEvent("download"),el.click()]);
     const name=file.suggestedFilename(),raw=fs.readFileSync(await file.path());
@@ -268,5 +275,5 @@ async function interactions(page){
   assert.equal(await page.locator("dialog").isVisible(),false);
   await view(page,"?task=-1&cp=21&left=bad&seed=bad&split=wrong");
   assert.deepEqual(await state(),initial);
-  console.log("Fourteen CSV files and two JSON downloads, modal keyboard and URL fallback passed");
+  console.log("Fifteen CSV files and two JSON downloads, modal keyboard and URL fallback passed");
 }

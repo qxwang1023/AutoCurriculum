@@ -1,3 +1,4 @@
+let reserveTable=[];
 const sliders=["binH","binV","binF"];
 function setFuelLab(state){
   sliders.forEach((key,i)=>{
@@ -30,6 +31,17 @@ function fuelLab(){
     tr("比较 (f + 2)² 和 4h + 2v² + 1，当前为 ","Compare (f + 2)² with 4h + 2v² + 1. Here ")+left+(left>=right?" ≥ ":" < ")+right+tr("。",".");
   setText("binExplanation",tr("深色标出当前燃料，浅色是与它共享动作分数的燃料量。089 在燃料至少为 4 时按高度和速度分组。",
     "The dark mark is the selected fuel. The tint shows reserves sharing its action values. For fuel of four or more, 089 uses height and velocity. ")+text);
+  const entry=reserveTable.find(r=>r.height===h&&r.velocity===v&&r.fuel===f);
+  if(!entry){
+    setText("reserveMoves",tr("此状态不在 1,782 个可解起点内。这里只展示分箱范围。","This state is outside the 1,782 feasible launches. Only the fuel groups are shown."));
+    return;
+  }
+  const moves=bits=>Array.from(bits).flatMap((b,i)=>b==="1"?[i]:[]).join(" / ")||"—";
+  const descriptions=groups.map(m=>[dot(m),entry[m+"_max"],moves(entry[m+"_extra"])]);
+  const heads=tr(["固定课表分箱","本组最高燃料","额外可行推力"],["Fixed schedule bins","Highest fuel in row","Extra viable thrust"]);
+  setHTML("reserveMoves",`<p>${tr("以当前状态为起点，24 步内有机会软着陆的首步推力为 ","Viable first thrusts with 24 steps remaining at this launch are ")}<strong>${moves(entry.feasible)}</strong></p>
+    <div class="scroller">${table(heads,descriptions)}</div>
+    <p class="hint">${tr("保持高度、速度和时限相同。若把燃料增加到本组上限，表格显示哪些推力才有机会软着陆。横线表示没有新增动作。这一诊断仅在评分后进行。","Keeping height, velocity and horizon fixed, increase fuel to the top of this row. A dash means no additional action permits a soft landing. This check runs only after scoring.")}</p>`);
 }
 function overlap(){
   const stats=D.sensitivity.coverage;
@@ -40,6 +52,15 @@ function overlap(){
     return [dot(m),...[x.seen,x.seen_missed,x.new,x.new_missed,x.first,x.no_exact,x.avoidable_burn].map(number)];
   });
   setHTML("overlap",`<p>${tr("每名学生有 355 个封存起点。若训练途中曾在完全相同的高度、速度和燃料下实际做过动作，就记为中途见过。后三列只统计唯一最高分导致的不可恢复失误，可能重叠。","Each student has 355 held-out starts. Seen on path means an action was taken at exactly that height, velocity and fuel during a training flight. The last three columns cover strict errors only and can overlap.")}</p><div class="scroller">${table(head,rows)}</div>`);
+  const head2=tr(["方法","起点占用行数","可行动作有差异的起点","明确误选","加油可行","曾在足量时试过","其中曾成功"],
+    ["Method","Rows used","Launches with extra actions","Strict","Viable higher","Tried higher","Landed higher"]);
+  const rows2=displayOrder.map(m=>{
+    const g=D.sharing[m]||D.sharing.challenger,x=stats[m];
+    return [dot(m),...[g.rows,g.starts,x.strict,x.opens,x.practiced,x.landed].map(number)];
+  });
+  byId("overlap").insertAdjacentHTML("beforeend",`<h3>${tr("多带燃料时，这个动作会变得可行吗？","Could more fuel make this action viable?")}</h3>
+    <div class="scroller">${table(head2,rows2)}</div>
+    <p class="hint">${tr("前两列统计全部 1,782 个可解起点。后四列逐步缩小到实际误选中，同箱多带燃料会变得可行、曾在足量时练过该动作、练过且整次飞行曾成功的个案。训练时剩余步数可能不同，不能据此归因。","The first two counts use all 1,782 feasible starts. The last four narrow from actual strict errors to moves made viable by more fuel in the same row, tried with that much fuel, and tried on a successful flight. Training horizons can differ. These counts do not establish causation.")}</p>`);
 }
 function teacherLog(){
   const r=D.records.reasons;

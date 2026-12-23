@@ -34,11 +34,15 @@ function diagnosis(){
     unvisited:["学生没有到过这一行，默认选择零推力。","This row was never visited. The default was zero thrust."]
   })[e.kind]);
   const path=Array.from(e.path).map((a,i)=>`<span class="${i+1===e.first?"bad":""}">${a}</span>`).join("");
+  const higher=e.opens===null?tr("保持当时的剩余步数，同箱加油也无法挽回该动作。","With the same time remaining, more fuel in this row cannot rescue this action."):
+    tr("剩余步数不变时，同箱燃料至少为 "+e.opens+" 才能选推力 "+chosen+" 并有机会着陆。训练时在该行、该油量或更高油量下试过这个动作 "+e.higher_tried+" 次，其中 "+e.higher_soft+" 次随后软着陆。",
+       "At the same horizon, thrust "+chosen+" would need at least "+e.opens+" fuel in this row. The student tried it "+e.higher_tried+" times with that much or more in the row and landed on "+e.higher_soft+" of those flights.");
   setHTML("diagnosis",`<div><h3>${tr("第 "+e.first+" 步失去机会","Unrecoverable at step "+e.first)}</h3>
     <div class="error-path" aria-label="${tr("推力记录","Thrust sequence")}">${path}</div>
     <p>${tr("动作前的高度、速度、燃料","Height, speed and fuel before the action")}　<b>${xyz(e.state)}</b></p>
     <p>${tr("燃料分箱","Fuel bin")}　<b>${groupText(e.method,...e.state)}</b>　·　${kindName(e.kind)}</p>
     <p>${explanation}</p>
+    <p>${higher}</p>
     <p>${tr("这行训练过 "+history.visits+" 次，其中 "+history.same+" 次燃料完全相同，"+history.lower+" 次燃料更少。","Of "+history.visits+" visits to this row, "+history.same+" had the exact fuel and "+history.lower+" had less fuel.")}</p>
     <button id="binError">${tr("代入分箱图","Inspect fuel group")}</button>
     <button id="watchError">${tr("定位到这一步","Replay this step")}</button></div>
@@ -79,8 +83,17 @@ function errors(){
     return [dot(m),...allKinds.map(k=>number(r.counts[k])),pct(r.strict.mean,3),
             number(Object.values(r.counts).reduce((a,b)=>a+b,0))];
   });
+  const worst=D.sensitivity.errors.most_misses[method][0];
+  const caseLabel=tr("查看 "+title(method)+" 失误最多的起点","Inspect the most missed start for "+title(method));
   setHTML("fuelBins",`<div class="scroller">${table(header,cells)}</div>
+    <div class="worst-start"><button id="mostMissed">${caseLabel}</button>
+    <b>${xyz(worst.start.slice(1))}</b><span>${tr(worst.tries+" 次试飞中失误 "+worst.count+" 次",worst.count+" misses in "+worst.tries+" flights")}</span></div>
     <p class="hint">${tr("数量是末次试飞的原始计数。误选率以所有末次试飞为分母，各桶等权。可从下方任选一条失败记录。","Counts use final flights. The strict rate uses all final flights with equal bucket weight. Select any missed flight below.")}</p>`);
+  click("mostMissed",()=>{
+    S.kind="all";byId("kind").value="all";
+    S.incident=incidents.findIndex(e=>e.method===method&&e.b===worst.start[0]&&e.start.every((v,i)=>v===worst.start[i+1]));
+    chooseError();setFuelLab(incidents[S.incident].state);jump("diagnosis");
+  });
   chooseError();
 }
 function listenInspect(){

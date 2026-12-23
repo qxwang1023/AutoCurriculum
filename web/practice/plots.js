@@ -24,7 +24,10 @@ function primaryText(){
     S.mode==="live-yoked"?tr("同伴组逐题照用另一名学生的课表。两组差值检验根据本人经历调整练习是否有额外收益。","The peer follows another student’s ordered schedule. This comparison tests the benefit of using the recipient’s own feedback."):
       tr("两组使用相同的分箱与选桶概率。固定课表在桶内均匀抽题，实时教师根据已经完成的练习调整起点。","Fuel groups and bucket probabilities match. The fixed profile draws uniformly inside each bucket. Live feedback can change the choice of start.");
   const joint=verdict==="unresolved"?activeMetric().map(k=>fieldName(k)+" "+resultLabel(effect(k))).join(" · "):lang(outcomes[verdict]);
-  setHTML("resultNote",`<strong>${title(a)} − ${title(b)}　${joint}</strong>${note}`);
+  const endpoint=effect("end");
+  const shortfall=endpoint.adjusted_low>0&&endpoint.positive<27?tr(" 末次差值的校正区间高于零，但只有 "+endpoint.positive+" 组领先，少于预定的 27 组。",
+    " The adjusted final interval is above zero. Only "+endpoint.positive+" partitions improved, short of the required 27."):"";
+  setHTML("resultNote",`<strong>${title(a)} − ${title(b)}　${joint}</strong>${note}${shortfall}`);
   const wins=D.plan.primary.slice(0,4).filter(([x,y,m])=>D.effects[x+"-"+y][m].verdict==="gain").length;
   const verdicts={
     gain:["实时反馈的四项提升均通过检验","All four feedback gains passed"],

@@ -26,7 +26,7 @@ from feedback_exposure import Practice, check_pair, close, read_training
 from feedback_physics import all_starts, partition, require
 from verify_feedback import check_scores
 from practice_history import (check_evidence, check_history, grouping, check_teachers,
-                              validate_development, check_local)
+                              validate_development, check_local, check_geometry)
 
 METHODS = ("legacy","baseline","challenger","live","yoked")
 TESTS = (("live","yoked","auc"),("live","yoked","end"),("live","clock","auc"),
@@ -89,7 +89,7 @@ def summary(view,blob,report):
             require(hash_bytes(raw)==sha,"page export "+name)
     packet=json.loads(sections["archive"])
     require(packet==read_json(report/"practice_flights.json"),"flight copy changed")
-    require(len(files)==14 and len(blob["exports"])==15,"incomplete export")
+    require(len(files)==15 and len(blob["exports"])==16,"incomplete export")
     return packet
 
 
@@ -224,6 +224,7 @@ def audit(timer):
     require(index["lock"]==seal and set(index["files"])==set(proof_index["files"])==set(meta["jobs"])
             and len(index["files"])==1440,"scores index")
     packet=summary((report/"practice.html").read_text(encoding="utf8"),data,report)
+    check_geometry(data,unpack(packet["geometry"]),sheet(report,"bins"),timer)
     require(hash_file(folder/"scores.json")==data["hashes"]["scores"]==packet["source"],"source")
     table=indexed(report,"students",("method","split","seed"),1440)
     series=indexed(report,"timeline",("method","split","seed","step"),30240)
@@ -239,6 +240,9 @@ def audit(timer):
                 and int(r["group"])==e["group"] and list(map(int,r["feasible"].split()))==e["possible"],
                 "diagnosis CSV")
         ctx=e["support"]
+        require(r["opens_at"]==("" if e["opens"] is None else str(e["opens"])) and
+                int(r["higher_tried"])==e["higher_tried"] and int(r["higher_soft"])==e["higher_soft"],
+                "reserve error CSV")
         require([int(r[k]) for k in ("visits","initial","same_fuel","lower_fuel")]==
                 [ctx[k] for k in ("visits","initial","same","lower")],"support CSV")
         for a in range(3):
@@ -341,6 +345,9 @@ def audit(timer):
         group=[e for e in failures if e["method"]==m and e["kind"]=="strict"]
         s=data["sensitivity"]["coverage"][m]
         require(len(group)==s["strict"] and
+                sum(e["opens"] is not None for e in group)==s["opens"] and
+                sum(e["higher_tried"]>0 for e in group)==s["practiced"] and
+                sum(e["higher_soft"]>0 for e in group)==s["landed"] and
                 sum(e["support"]["same"]==0 for e in group)==s["no_exact"] and
                 sum(e["action"]>0 and 0 in e["possible"] for e in group)==s["avoidable_burn"],
                 "support counts")

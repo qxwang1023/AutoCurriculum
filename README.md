@@ -1,12 +1,62 @@
 # AutoCurriculum
 
-[简体中文](README.zh-CN.md) · [Paired flight lab](report/multisplit.html?lang=en) · [Split effects](report/split_effects.csv) · [Registration](docs/multisplit-protocol.md) · [Study 007](report/index.html?lang=en)
+[简体中文](README.zh-CN.md) · [Offline flight comparison](report/practice.html?lang=en) · [Eight tests](report/practice_intervals.csv) · [Registration](docs/practice-protocol.md) · [Study 016](report/feedback.html?lang=en) · [Study 013](report/multisplit.html?lang=en) · [Study 007](report/index.html?lang=en)
 
 Can a teacher that watches a student's training outcomes choose better landing problems than a uniform sampler or a fixed sequence, given the same number of interactions?
 
-Open the [offline flight comparison](report/feedback.html?lang=en) in Chrome or Edge. Use `python run.py demo` for a short standard-library example. The [earlier paired study](report/multisplit.html?lang=en#profile) used a time-matched fixed teacher.
+Open [the offline page](report/practice.html?lang=en) in Chrome or Edge or run `python run.py demo` for a short standard-library example. All flights use a synthetic integer world. No account, server or numerical dependency is needed.
 
-## Does the student need a personalized course?
+## When does live feedback help?
+
+**Use live teacher 106 for faster learning.** On 36 fresh partitions its area under the learning curve exceeded both fixed 089 and a peer schedule under the registered rule. The first 8,000 steps contributed 57% of the area lead over the peer. Both adjusted final intervals were positive, but fewer than 27 partitions favored live teaching in either comparison. Its final advantage remains unresolved. Fixed 089 is a simpler option for final performance. It made 215 fewer strict errors than fixed 048 and improved final success under the same test.
+
+[![Compare paired flights and inspect the last training draw](docs/practice-en.png)](report/practice.html?lang=en)
+
+Try [the early checkpoint](report/practice.html?lang=en&example=early), [a final win](report/practice.html?lang=en&example=gain) and [a final miss](report/practice.html?lang=en&example=miss). Move the training slider to compare policies at different stages. The sidebar explains the last actual training draw. The two vehicles fly separately from the same held-out launch.
+
+The [106 teacher](configs/practice/106.json) keeps the frozen probabilities over buckets. For the first 8,000 steps it favors observed transitions to rows that subsequently acquired evidence of a successful landing. It also seeks unopened training IDs and rows with little coasting practice. Its only information comes from completed lessons. A fixed peer schedule copies another student's live choices in order, isolating the value of adapting to the current student. All three use [fuel grouping 089](configs/practice/089.json). The other two fixed arms keep the same time profile with older bins.
+
+<!-- practice-measured-begin -->
+Each of 36 independently drawn partitions uses eight paired students per method and 40,000 steps per student. Live practice cleared 2 of four gain tests and 2 of two exposure checks. The ± values are sample standard deviations of partition means. Training includes exploration. Other performance columns use held-out starts.
+
+|Method|Area|Final %|B5 %|Worst %|Strict errors %|Drop, pp|Training %|
+|---|---:|---:|---:|---:|---:|---:|---:|
+|Live 106|0.96338 ± 0.00352|99.772 ± 0.273|98.859|98.859|0.228|0.016|47.034|
+|Peer schedule|0.96156 ± 0.00413|99.690 ± 0.266|98.452|98.452|0.310|0.016|47.109|
+|Fixed 089|0.96035 ± 0.00394|99.536 ± 0.350|97.679|97.679|0.464|0.063|47.559|
+|Fixed 048|0.95264 ± 0.00512|99.110 ± 0.477|95.565|95.565|0.890|0.382|46.979|
+|Fixed 013|0.93559 ± 0.00692|98.493 ± 0.715|92.649|92.616|1.066|0.417|46.623|
+
+Each test resamples whole partitions 32,000 times. Stable gains need a positive lower limit of the 99.375% adjusted interval and at least 27 positive partitions. Losses reverse that rule. A strict error is a uniquely preferred wrong action in a trained row at the first irreversible step. The denominator covers all held-out starts with equal bucket weights. Error reduction subtracts the newer rate from the older rate.
+
+|Difference|Measure|Mean and adjusted interval|Up / tied / down|Decision|
+|---|---|---:|---:|---|
+|Live 106 − Peer schedule|Area|+0.001823 [+0.000709, +0.002978]|30 / 0 / 6|Gain|
+|Live 106 − Peer schedule|Final, pp|+0.0813 [+0.0258, +0.1488]|23 / 7 / 6|Unresolved|
+|Live 106 − Fixed 089|Area|+0.003029 [+0.001854, +0.004280]|31 / 0 / 5|Gain|
+|Live 106 − Fixed 089|Final, pp|+0.2361 [+0.1230, +0.3571]|24 / 9 / 3|Unresolved|
+|Fixed 013 − Fixed 048|Fewer strict errors, pp|+0.1769 [-0.0646, +0.4346]|20 / 2 / 14|Unresolved|
+|Fixed 048 − Fixed 013|Final, pp|+0.6174 [+0.3470, +0.9018]|28 / 1 / 7|Gain|
+|Fixed 048 − Fixed 089|Fewer strict errors, pp|+0.4252 [+0.2639, +0.5860]|30 / 1 / 5|Gain|
+|Fixed 089 − Fixed 048|Final, pp|+0.4252 [+0.2639, +0.5860]|30 / 1 / 5|Gain|
+
+The mean shared prefix with the donor is 99.211%. Mean total variation by launch is 0.622%. The largest whole-run step-share gap between live and fixed 089 is 1.248 pp. Applying the same limits within partitions gives 36/36 passes for peer and 28/36 for fixed. This descriptive check keeps every partition.
+
+Under the fixed profile, bins 013, 048 and 089 had 547, 449 and 234 strict errors respectively. Counts locate failures. Paired partition differences determine the statistical conclusions.
+<!-- practice-measured-end -->
+
+[All 28 trials](docs/practice-development.md) · [How to reproduce](docs/practice-records.md) · [Exposure checks](report/practice_local.csv) · [Action errors](report/practice_errors.csv) · [Fuel sharing](docs/practice-sharing.md) · [Descriptive checks](docs/practice-robustness.md)
+
+The [most frequent live miss](report/practice.html?lang=en&split=R02&seed=1466909447&task=349&cp=20&left=live&right=yoked) started at height 15, velocity −4 and fuel 8. Only two of 56 live flights landed. This student had 208 visits to the row, none at exactly eight units. It preferred thrust one when only coasting permitted a soft landing. One additional unit would have made thrust one viable. The physical check runs after scoring and remains unavailable to the teacher.
+
+```sh
+python run.py practice explain --job R01-1609861994-live --step 2000
+python run.py practice report --minutes 15
+python tools/verify_practice.py --minutes 15
+python tools/sync_practice.py
+```
+
+## Earlier feedback study · 016
 
 [![Two students fly from the same state](docs/feedback-en.png)](report/feedback.html?lang=en)
 
@@ -288,8 +338,8 @@ REGISTRY["advance_win"] = AdvanceOnWin
 Copy [configs/pilot.json](configs/pilot.json) to `configs/custom.json` and append `"advance_win"` to `methods`. Try this in a separate copy with a new run ID. The development summary supports custom teachers. Rebuilding the registered interactive report checks that the original training source still matches the lock.
 
 ```sh
-python run.py experiment --run 103 --config configs/custom.json --minutes 5 --resume
-python run.py analyze --run 103
+python run.py experiment --run 603 --config configs/custom.json --minutes 5 --resume
+python run.py analyze --run 603
 ```
 
 ## Reproduction and limits

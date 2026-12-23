@@ -20,7 +20,8 @@ def differences(rows,payload):
 def history(misses):
     for row,e in zip(failures(misses),misses,strict=True):
         data=e["support"]
-        yield dict(**row,visits=data["visits"],initial=data["initial"],same_fuel=data["same"],
+        yield dict(**row,opens_at=e["opens"],higher_tried=e["higher_tried"],higher_soft=e["higher_soft"],
+                   visits=data["visits"],initial=data["initial"],same_fuel=data["same"],
                    lower_fuel=data["lower"],**{"visits_a"+str(i):v for i,v in enumerate(data["actions"])},
                    **{"won_a"+str(i):v for i,v in enumerate(data["soft"])})
 

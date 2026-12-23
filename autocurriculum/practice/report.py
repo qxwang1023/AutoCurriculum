@@ -11,6 +11,7 @@ from ..multi.exports import csv_bytes
 from ..runtime import working_set_peak
 from .collect import collect
 from .sensitivity import diagnostics
+from .sharing import geometry
 from .tables import exports
 
 
@@ -55,6 +56,7 @@ def build(timer, *, dest=None, web=None, html=True):
     payload,rows,peers,origins,misses,streams,alignment = collect(timer)
     timer.between()
     payload["sensitivity"] = diagnostics(rows,peers,origins,misses,alignment,payload)
+    geometry_rows,payload["sharing"]=geometry(payload["config"],timer.between)
     print_summary(payload)
     checks = {}
     with TemporaryDirectory(dir=dest,prefix=".build-practice-",suffix=".tmp") as tmp:
@@ -66,10 +68,11 @@ def build(timer, *, dest=None, web=None, html=True):
 
         for label,records in exports(rows,peers,origins,misses,alignment,payload):
             put("practice_"+label+".csv",csv_bytes(records))
+        put("practice_bins.csv",csv_bytes(iter(geometry_rows)))
         series = {m:[[r["split"],r["seed"],r["auc"],r["end"],r["strict"]] for r in group]
                   for m,group in rows.items()}
         packet = dict(source=payload["hashes"]["scores"],streams=streams,peers=peers,
-                      students=series,misses=packed(misses),alignment=alignment)
+                      students=series,misses=packed(misses),alignment=alignment,geometry=packed(geometry_rows))
         put("practice_flights.json",canonical(packet)+b"\n")
         payload["exports"] = checks.copy()
         put("practice.json",canonical(payload)+b"\n")

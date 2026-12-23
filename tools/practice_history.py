@@ -8,7 +8,7 @@ from statistics import mean
 
 from autocurriculum.codec import fingerprint, hash_file, read_json
 from feedback_exposure import close
-from feedback_physics import require
+from feedback_physics import all_starts, recoverable, require
 
 
 def grouping(method,spec):
@@ -25,6 +25,36 @@ def grouping(method,spec):
             return f
         return 5 if f>=isqrt(4*h+2*v*v)-1 else 4
     return key
+
+
+def check_geometry(data,rows,export,timer):
+    by_state={(r["height"],r["velocity"],r["fuel"]):r for r in rows}
+    expected={tuple(state) for group in all_starts() for state in group}
+    require(set(by_state)==expected and len(rows)==len(expected)==1782,"reserve grid")
+    for row,csv_row in zip(rows,export,strict=True):
+        require({key:str(value) for key,value in row.items()}==csv_row,"reserve export")
+    for m in ("legacy","baseline","challenger"):
+        group=grouping(m,data["config"]["arms"][m]["fuel"])
+        cells=set()
+        count=moves=0
+        for j,((h,v,f),r) in enumerate(by_state.items()):
+            if j%64==0:
+                timer.between()
+            def first(g):
+                return {a for a in range(min(2,g)+1) if recoverable(h+v+a-1,v+a-1,g-a,23)}
+            def mask(values):
+                return "".join(str(int(a in values)) for a in range(3))
+            row=group(h,v,f)
+            cells.add((h,v,row))
+            top=max(g for g in range(25) if group(h,v,g)==row)
+            base=first(f)
+            added=first(top)-base
+            require(mask(base)==r["feasible"] and mask(added)==r[m+"_extra"]
+                    and r[m+"_max"]==top and r[m+"_group"]==row,"fuel boundary")
+            count+=bool(added)
+            moves+=len(added)
+        require(data["sharing"][m]==dict(rows=len(cells),starts=count,moves=moves),
+                "reserve ambiguity counts")
 
 
 def check_evidence(student,proof,csv_row):
@@ -100,7 +130,18 @@ def check_history(blob,training,starts,held,grouping,result,incidents,job,overla
     for e in result["errors"]:
         h,v,f=e["state"]
         entries=traces[h,v,grouping(h,v,f)]
-        info=incidents[(*job,e["b"],e["i"])]["support"]
+        item=incidents[(*job,e["b"],e["i"])]
+        info=item["support"]
+        a=e["action"]
+        opens=next((g for g in range(f+1,25) if grouping(h,v,g)==grouping(h,v,f)
+                    and recoverable(h+v+a-1,v+a-1,g-a,24-e["first"])),None)
+        high=Counter()
+        if opens is not None:
+            for (q,move,_,won),n in entries.items():
+                if q>=opens and move==a:
+                    high[won]+=n
+        require(item["opens"]==opens and item["higher_tried"]==sum(high.values()) and
+                item["higher_soft"]==high[True],"higher reserve attempts")
         require(info["visits"]==sum(entries.values()) and
                 info["lower"]==sum(n for (q,_,_,_),n in entries.items() if q<f) and
                 info["same"]==sum(n for (q,_,_,_),n in entries.items() if q==f) and

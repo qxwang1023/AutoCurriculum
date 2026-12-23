@@ -4,7 +4,7 @@ const exportLabels={
   peers:["同伴课表","Peer schedules"],errors:["失误与动作分数","Errors and action values"],
   origins:["按起点汇总","By start"],development:["开发与筛选","Development and selection"],
   decisions:["授课原因","Selection reasons"],overlap:["训练中途经过","In-flight overlap"],partners:["实时学生配对","Live partner alignment"],
-  local:["逐组份额检查","Shares by partition"]
+  local:["逐组份额检查","Shares by partition"],bins:["燃料与可行动作","Fuel and feasible actions"]
 };
 let archiveCSV;
 async function csv(name){
@@ -86,6 +86,7 @@ async function initialize(){
   });
   await visit({},true);
   incidents=await (await inflate(A.misses)).json();
+  reserveTable=await (await inflate(A.geometry)).json();
   overlays();
   if(["#match","#effects","#errors","#learning","#records","#flight"].includes(location.hash)){
     byId(location.hash.slice(1)).scrollIntoView({block:"start"});
