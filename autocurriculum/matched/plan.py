@@ -11,6 +11,35 @@ from ..multi.runner import load_batch
 
 NUMBER = "042"
 
+# Before 044, the runtime charged archived evidence to every subsequent
+# experiment. The locked 042 manifest includes runtime.py in a combined hash.
+# Read that exact completed archive with the new accounting rule, while
+# verifying all scientific modules and all regenerated plans and assignments.
+ARCHIVED_MANIFEST = "24c09faab8e45d16c91e682e57f7756e12a88b6987f36bb7a961f0d9e634152f"
+ARCHIVED_SCORES = "c64064734f1cd490abd9b09c26f519c791c3c67243052c97df53d81cef366f96"
+ARCHIVED_SCIENCE = "34e7a659e03a99cf43c5ea3936514eece83d359303a496fc83b58f265c80d160"
+
+
+def archived_plan(folder, spec):
+    path = folder / "manifest.json"
+    if not path.is_file() or hash_file(path) != ARCHIVED_MANIFEST:
+        return None
+    if hash_file(folder / "scores.json") != ARCHIVED_SCORES or not (folder / "lock.json").is_file():
+        raise ValueError("only complete archived 042 scores may use the compatibility reader")
+    original = read_json(path)
+    if source_id("audit", "batches", "metrics", "evaluation", "training") != ARCHIVED_SCIENCE:
+        raise ValueError("042 scientific source differs from archived release")
+
+    def comparable(obj):
+        source = obj["source"]
+        files = {k:v for k,v in source["files"].items() if k != "plan"}
+        subset = {k:v for k,v in source.items() if k not in ("common", "files")}
+        return {k:v for k,v in obj.items() if k not in ("source", "identity")}, subset, files
+
+    if comparable(original) != comparable(spec):
+        raise ValueError("042 assignments or scientific modules changed")
+    return original
+
 
 def fit(rows, steps, stride):
     """Average student frequencies, giving each student equal weight."""
@@ -123,7 +152,7 @@ def prepare(timer, *, root=ROOT, create=False):
                 jobs=[batch_key(*job) for job in jobs(cfg)],source=code_fingerprint(methods),
                 protocol=hash_file(root/"docs/matched-protocol.md"),
                 snapshot_encoding="recorded-actions-q-digests-v1")
-    meta = dict(**spec,identity=fingerprint(spec))
+    meta = archived_plan(folder, spec) or dict(**spec,identity=fingerprint(spec))
     fixed_file(folder/"config.json",cfg,timer,create=create)
     fixed_file(folder/"manifest.json",meta,timer,create=create)
     return folder,cfg,meta

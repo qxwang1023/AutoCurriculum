@@ -1,5 +1,11 @@
 # Change log
 
+## 014 · Paired schedules and fuel selection
+
+- Registered [38 partitions and six comparisons](docs/feedback-protocol.md) before the pilot. Each recipient of a fixed peer schedule uses the ordered training starts from a different student. The teacher cannot read recipient outcomes.
+- Verified recovery after an interrupted write. Compared [ten fuel mappings](docs/feedback-development.md) on development data and selected 048 on four independent partitions. No confirmation flights were scored at this milestone.
+- Account for additions separately from the 013 manifest. The reader for the completed 042 study checks the archived manifest, score index, assignments and scientific modules while allowing the updated storage counter. Reproduction of the exact historical process remains available from [013](versions/013/manifest.json).
+
 ## 013 · Independent timing, practice profiles and replay by starting condition
 
 - Completed [042](docs/matched-records.md) on 16 fresh partitions. The fixed practice profile matched the registered exposure limits. Neither corrected interval separated its performance from 031. These results leave the value of live feedback beyond the time profile unresolved.

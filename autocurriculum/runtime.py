@@ -7,10 +7,33 @@ from pathlib import Path
 import sys
 from time import monotonic
 
-from .codec import ROOT, atomic, read_json, write_json
+from .codec import ROOT, atomic, hash_file, read_json, write_json
 
 LIMIT_BYTES = 225 * 1024 * 1024
 ACTIVE = {"active", "acceptance"}
+ARCHIVE_013 = "e794c90da752f3f23562b92a7c7737dd33a37fe6226290d691475efccf5da2f5"
+ARCHIVED_BYTES = 233_837_109
+
+
+def incremental_bytes(root):
+    """Count additions separately from the immutable 013 file inventory.
+
+    Only exact archived names can receive a credit. Cap that credit at the
+    original total. Missing archives fall back to counting all raw data.
+    This is accounting only. The package verifier checks individual hashes.
+    """
+    inventory = root / "versions/013/manifest.json"
+    prior = {}
+    if inventory.is_file() and hash_file(inventory) == ARCHIVE_013:
+        prior = read_json(inventory)["records"]
+    archived = current = 0
+    for path in (root / "runs").rglob("*"):
+        if path.is_file():
+            if path.relative_to(root).as_posix() in prior:
+                archived += path.stat().st_size
+            else:
+                current += path.stat().st_size
+    return current + max(0, archived - ARCHIVED_BYTES)
 
 
 class Pause(Exception):
@@ -86,7 +109,8 @@ class Budget:
         if peak and peak >= 900 * 1024 * 1024:
             raise Pause("memory headroom below target")
         if self.used_bytes is None:
-            self.used_bytes = sum(p.stat().st_size for p in (self.root/"runs").rglob("*") if p.is_file())
+            self.used_bytes = incremental_bytes(self.root)
+            self.check()
         if self.used_bytes >= LIMIT_BYTES:
             raise Pause("experiment storage limit reached")
 

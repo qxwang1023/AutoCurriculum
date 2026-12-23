@@ -4,6 +4,7 @@ import tempfile
 from pathlib import Path
 import unittest
 from unittest.mock import patch
+from copy import deepcopy
 
 from autocurriculum.codec import ROOT, read_json
 from autocurriculum.feedback.assign import assignments
@@ -156,6 +157,38 @@ class Mechanics(unittest.TestCase):
 
 
 class Protocol(unittest.TestCase):
+    def test_archived_accounting_only_credits_existing_inventory(self):
+        from autocurriculum.runtime import incremental_bytes
+        from autocurriculum.codec import write_json, hash_file
+        with tempfile.TemporaryDirectory(dir=ROOT) as folder:
+            root = Path(folder)
+            item = root / "runs/013/foo"
+            item.parent.mkdir(parents=True)
+            item.write_bytes(b"1234")
+            (item.parent / "new").write_bytes(b"5")
+            inventory = root / "versions/013/manifest.json"
+            write_json(inventory, {"records":{"runs/013/foo":"a"}})
+            self.assertEqual(incremental_bytes(root), 5)
+            with patch("autocurriculum.runtime.ARCHIVE_013", hash_file(inventory)), \
+                    patch("autocurriculum.runtime.ARCHIVED_BYTES", 3):
+                self.assertEqual(incremental_bytes(root), 2)
+
+    def test_042_reader_rejects_changed_scientific_bindings(self):
+        from autocurriculum.matched.plan import archived_plan
+        folder = ROOT/"runs/042"
+        if not (folder/"scores.json").is_file():
+            self.skipTest("published 042 runs absent")
+        spec = read_json(folder/"manifest.json")
+        if archived_plan(folder, spec) is None:
+            self.skipTest("reproduced run has its own provenance")
+        for k in ("multi","teachers","files"):
+            changed = deepcopy(spec)
+            changed["source"][k]["extra"] = "test"
+            with self.assertRaisesRegex(ValueError, "scientific modules"):
+                archived_plan(folder, changed)
+        with self.assertRaises(ValueError):
+            archived_plan(folder, {**spec, "config":"changed"})
+
     def test_assignment_roles_and_dyads(self):
         plan = read_json(ROOT/"configs/feedback.json")
         draws = list(assignments(plan))
