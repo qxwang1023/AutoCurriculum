@@ -36,7 +36,7 @@ async function checkLayout(page,width,lang){
     fit(document.documentElement,"page");
     const selectors=["header",".bar","nav",".hero",".paper",".switch",".estimate",".grid-row",".counts",
       "#locator",".shortcuts",".filters","#strips",".strip-row",".strip-row button","#instant",
-      "#disagreements",".incident",".plot","#bars",".reading",".files","footer"];
+      "#disagreements",".incident",".plot","#bars",".reading",".bulk",".files","footer"];
     for(const sel of selectors)for(const el of all(sel))if(!el.hidden)fit(el,sel);
     for(const el of all(".cell")){
       if(el.clientWidth<14||el.clientHeight<20)errors.push(["cell",el.clientWidth,el.clientHeight]);
@@ -146,10 +146,24 @@ async function interact(page){
   check();
   const files=await page.locator("#files button").all();
   assert.equal(files.length,14);
+  const [bulk]=await Promise.all([page.waitForEvent("download"),page.click("#allFiles")]);
+  assert.equal(bulk.suggestedFilename(),"precision_tables.zip");
+  assert.ok(fs.readFileSync(await bulk.path()).equals(Buffer.from(await page.locator("#bundle").textContent(),"base64")));
+  await bulk.delete();
   for(const el of files){
-    const [download]=await Promise.all([page.waitForEvent("download"),el.click()]);
+    check();
+    const file=await el.getAttribute("data-file");
+    let download;
+    try{
+      // Distinct press/release actions keep repeated clicks at a human cadence.
+      [download]=await Promise.all([page.waitForEvent("download"),el.click({delay:160})]);
+    }catch(e){
+      const observed=await page.evaluate(()=>({notice:get("notice").textContent,
+        active:document.activeElement?.dataset.file,visibility:document.visibilityState}));
+      throw new Error("Download failed for "+file+" "+JSON.stringify(observed),{cause:e});
+    }
     const name=download.suggestedFilename();
-    assert.equal(name,await el.getAttribute("data-file"));
+    assert.equal(name,file);
     const bytes=fs.readFileSync(await download.path());
     const expected=fs.readFileSync(path.join(report,name));
     assert.ok(bytes.equals(expected),"different bytes "+name);
@@ -157,7 +171,7 @@ async function interact(page){
   }
   await open(page,"?split=wrong&cp=-5&seed=wrong&task=355&metric=bad");
   assert.deepEqual(await state(),original);
-  console.log("Matrix, arrows, nested blocks, subset census, seed and start selection, timeline, gates, URLs and all 14 byte-identical downloads passed");
+  console.log("Matrix, arrows, subsets, launches, omissions, timeline, gates, URLs, ZIP and all 14 byte-identical downloads passed");
 }
 browserTest(async page=>{
   await layouts(page);

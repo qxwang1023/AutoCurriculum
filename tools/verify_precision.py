@@ -8,11 +8,13 @@ from base64 import b64decode
 from collections import Counter,defaultdict
 import csv
 import json
+from io import BytesIO
 from pathlib import Path
 from statistics import mean,stdev
 import sys
 from time import monotonic
 import zlib
+from zipfile import ZipFile
 
 HERE=Path(__file__).resolve().parent
 sys.path[:0]=[str(HERE),str(HERE.parent)]
@@ -60,6 +62,13 @@ def presentation(folder):
         if name in embedded:
             require(hash_bytes(zlib.decompress(b64decode(embedded[name],validate=True)))==checksum,
                     "different embedded bytes")
+    prefix='<script type="application/octet-stream" id="bundle">'
+    require(raw.count(prefix)==1,"single bundle required")
+    payload=b64decode(raw.split(prefix,1)[1].split("</script>",1)[0],validate=True)
+    with ZipFile(BytesIO(payload)) as bundle:
+        require(bundle.namelist()==sorted([*data["exports"],"precision.json"]),"bulk file inventory")
+        for name in bundle.namelist():
+            require(hash_bytes(bundle.read(name))==hash_file(folder/name),"bulk export bytes "+name)
     return data,archive["streams"]
 
 
@@ -89,6 +98,9 @@ def binding(root,folder,data,cohort):
         interruption=read_json(marker)
         first=read_json(folder/"receipts"/(jobs[0]+".json"))
         require(interruption["identity"]==meta["identity"] and interruption["key"]==jobs[0]
+                and interruption["return_code"]==73 and interruption["unchanged_mtime"] is True
+                and interruption["point"]=="after batch, before receipt"
+                and interruption["steps_per_student"]==40000
                 and interruption["before"]==interruption["after"]==first["hash"]
                 and first["digest"]==interruption["replayed"] and
                 interruption["first_four"]=={k:lock["files"][k] for k in jobs[:4]},"recovery evidence")

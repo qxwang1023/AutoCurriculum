@@ -12,6 +12,10 @@ function verdict(){
     unmatched:tr("实际练习份额没有匹配","Practice shares differ beyond limits"),
     unresolved:tr("完整的实时反馈优势仍未确认","Full feedback advantage unresolved")
   };
+  if(D.verdict["live-clock"]==="gain"&&D.match.yoked.adequate&&
+     D.effects["live-yoked"].auc.verdict==="gain"&&D.effects["live-yoked"].end.verdict==="unresolved"){
+    titles.unresolved=tr("两项均胜固定，较同伴学得更快","Beats fixed on both measures and learns faster than peer");
+  }
   html("summary",`<strong>${titles[D.verdict.feedback]}</strong><em>${tr("稳定提升 "+n+" / 4　份额匹配 "+passes+" / 2",n+" / 4 stable gains · "+passes+" / 2 exposure checks passed")}</em>`);
 }
 function contrast(){
@@ -51,7 +55,7 @@ function locate(){
     el.classList.toggle("in-column",S.pick===el.dataset.split);
   }
   for(const el of all(".column"))el.classList.toggle("in-column",el.dataset.split===S.pick);
-  html("locator",`<span><b>${S.pick}</b>　${tr("第 ","Seeds ")}${rangeName(row)}${tr(" 对种子","")}　<strong class="${tone(v)}">${format(v)}${unit()}</strong>　${meaning(v)}</span>
+  html("locator",`<span><b>${S.pick}</b>　${tr("种子序号 ","Seeds ")}${rangeName(row)}　<strong class="${tone(v)}">${format(v)}${unit()}</strong>　${meaning(v)}</span>
     <button id="loadBlock">${tr("查看这组试飞","Explore these flights")} ↓</button>`);
   subsetTable();
   click("loadBlock",async()=>{
@@ -114,7 +118,7 @@ function matrix(){
   const ties8=entries.slice(0,4).reduce((s,r)=>s+r.ties,0)/4;
   const ties16=(entries[4].ties+entries[5].ties)/2;
   const total=entries[6].ties;
-  const intro=tr("同一列从上到下，先分成四组，每组 8 对学生，再合成两个半组，最后使用全部 32 对。","In each column, four blocks of eight pairs combine into two halves and then all 32 pairs.");
+  const intro=tr("同一列从上到下，先分成四组，每组 8 个种子，再合成两个半组，最后使用全部 32 个种子。","In each column, four blocks of eight seeds combine into two halves and then all 32 seeds.");
   text("tieNote",intro+tr(" 平均持平组数依次为 "+ties8+"、"+ties16+"、"+total+"。只有末行参与主判定。右侧始终统计全部 36 组。"," Mean ties across 36 partitions are "+ties8+", "+ties16+" and "+total+" respectively. Only the last row determines the decision. The totals always cover all 36 partitions."));
 }
 function gridEvents(){

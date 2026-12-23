@@ -1,7 +1,9 @@
 """Offline Z reporting. Rebuilds from saved observations without policy execution."""
 from base64 import b64encode
+from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 import zlib
 
 from ..codec import atomic,canonical,hash_bytes,hash_file,read_json
@@ -10,6 +12,21 @@ from ..multi.exports import csv_bytes
 from ..runtime import working_set_peak
 from .collect import collect
 from .tables import exports
+
+
+def archive(folder, view, timer):
+    """One reproducible, self-contained download for browsers limiting bursts."""
+    output=BytesIO()
+    with ZipFile(output,"w") as bundle:
+        for name in sorted([*view["exports"],"precision.json"]):
+            timer.between()
+            payload=(folder/name).read_bytes()
+            if name=="precision.json" and payload!=canonical(view)+b"\n":
+                raise ValueError("summary differs from rendered study")
+            info=ZipInfo(name)
+            info.create_system=0
+            bundle.writestr(info,payload,compress_type=ZIP_DEFLATED)
+    return b64encode(output.getvalue()).decode("ascii")
 
 
 def page(folder,view,timer):
@@ -30,6 +47,7 @@ def page(folder,view,timer):
     resources=dict(CSS=read("base.css")+"\n"+read("panel.css"),
                    ICONS=(web.parent/"feedback/icons.svg").read_text(encoding="utf8"),
                    HIDDEN=escaped(files),DATA=escaped(view),OUTCOMES=escaped(packet),
+                   BUNDLE=archive(folder,view,timer),
                    JS="\n".join(read(n+".js") for n in ("base","matrix","explore","analysis","main")))
     for label,content in resources.items():
         slot="@@"+label+"@@"

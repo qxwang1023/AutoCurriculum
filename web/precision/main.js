@@ -56,6 +56,12 @@ function paint(){
 async function initialize(){
   gridEvents();exploreEvents();
   click("lang",()=>{S.en=!S.en;text("copied","");paint();});
+  click("allFiles",()=>{
+    try{
+      const bytes=Uint8Array.from(atob(get("bundle").textContent),x=>x.charCodeAt(0));
+      save("precision_tables.zip",new Blob([bytes],{type:"application/zip"}));
+    }catch(e){message(e);}
+  });
   change("local",s=>{S.local=s;local();});
   on("files","click",e=>{
     const b=e.target.closest("[data-file]");if(b)download(b.dataset.file);
