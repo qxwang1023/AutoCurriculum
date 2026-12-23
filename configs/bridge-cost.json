@@ -1,0 +1,11 @@
+{
+  "run": "121",
+  "method": "live",
+  "timed_slot": 0,
+  "partitions": 36,
+  "histories": 288,
+  "warmup_pairs": 1,
+  "measured_pairs": 6,
+  "min_median_reduction": 0.10,
+  "min_faster_histories": 32
+}
