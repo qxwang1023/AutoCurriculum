@@ -1,0 +1,14 @@
+{
+  "id": "107",
+  "parent": "106",
+  "hypothesis": "The early link test improved the first checkpoint by 1.99 percentage points against the peer. More candidates could expose useful edges even when only a few early flights have been observed.",
+  "change": "Double the candidate width only during the first 8,000 steps. Keep the 55% gate and the eight-way late coast selector.",
+  "rule": {
+    "kind": "bridge",
+    "candidates": 8,
+    "probability": 0.55,
+    "until": 8000,
+    "focus": "next",
+    "early_candidates": 16
+  }
+}

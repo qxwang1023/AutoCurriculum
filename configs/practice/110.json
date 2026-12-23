@@ -1,0 +1,14 @@
+{
+  "id": "110",
+  "parent": "106",
+  "hypothesis": "Eight of the 13 remaining misses of 106 came from the same U partition. Support for other legal actions may be fragile. Check whether balancing the late rule limits the B5 discrepancy while retaining early gains.",
+  "change": "Keep the witnessed edge priority for 8,000 steps. After that time use the harmonic mean of legal action counts rather than the coast-only count.",
+  "rule": {
+    "kind": "bridge",
+    "candidates": 8,
+    "probability": 0.55,
+    "until": 8000,
+    "focus": "next",
+    "late": "actions"
+  }
+}

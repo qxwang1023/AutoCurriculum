@@ -1,0 +1,12 @@
+{
+  "id": "103",
+  "parent": "102",
+  "hypothesis": "Action coverage improved all four U means. The residual errors used expensive choices and some low-thrust continuations may receive too few visits. Test whether opportunities to coast alone account for the gain.",
+  "change": "For known candidates prefer the state with the fewest preceding zero-thrust commands in that row. The teacher cannot choose the student's thrust.",
+  "rule": {
+    "kind": "breadth",
+    "stat": "coast",
+    "probability": 0.55,
+    "candidates": 8
+  }
+}

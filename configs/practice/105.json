@@ -1,0 +1,12 @@
+{
+  "id": "105",
+  "parent": "103",
+  "hypothesis": "The coast-only direction has a 1.365 percentage point whole-run discrepancy close to the 1.5 point limit. A smaller intervention may preserve its advantage and reduce exposure drift.",
+  "change": "Lower only the intervention probability from 55% to 40% for the zero-thrust coverage selector.",
+  "rule": {
+    "kind": "breadth",
+    "stat": "coast",
+    "probability": 0.4,
+    "candidates": 8
+  }
+}

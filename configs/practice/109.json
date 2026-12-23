@@ -1,0 +1,13 @@
+{
+  "id": "109",
+  "parent": "106",
+  "hypothesis": "The largest measured gain of 106 was already present at 2,000 steps. Earlier switching may protect the coverage of infrequently explored actions once successful links are common.",
+  "change": "Switch from the witnessed successor rule to zero-thrust coverage at 4,000 steps instead of 8,000.",
+  "rule": {
+    "kind": "bridge",
+    "candidates": 8,
+    "probability": 0.55,
+    "until": 4000,
+    "focus": "next"
+  }
+}

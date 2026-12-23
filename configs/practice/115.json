@@ -1,0 +1,14 @@
+{
+  "id": "115",
+  "parent": "114",
+  "hypothesis": "The extra search helped by 2,000 steps but the peer led at 6,000. Earlier withdrawal of the extra search may preserve the initial gain and benefit endpoint policy accuracy.",
+  "change": "Restrict the cyclic fallback to the first 2,000 steps. Keep ordinary eight-way link review until step 8,000.",
+  "rule": {
+    "kind": "frontier",
+    "candidates": 8,
+    "probability": 0.55,
+    "until": 8000,
+    "focus": "next",
+    "search": 2000
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "117",
+  "parent": "116",
+  "hypothesis": "Low reserve alone concentrated paid steps past the registered limit. Requiring the student's own latest unforced burn before favoring a low-reserve start could restore the exposure match and reduce erroneous thrust.",
+  "change": "Apply the low-reserve discount only to rows whose most recent nonexploratory action used fuel.",
+  "rule": {
+    "kind": "reserve",
+    "candidates": 8,
+    "probability": 0.55,
+    "until": 8000,
+    "focus": "next",
+    "search": 2000,
+    "factor": 2,
+    "when": "burn"
+  }
+}

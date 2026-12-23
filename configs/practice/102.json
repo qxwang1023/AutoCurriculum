@@ -1,0 +1,12 @@
+{
+  "id": "102",
+  "parent": "101",
+  "hypothesis": "The first coverage rule reached every U training start but lost both paired endpoints to the peer. Total row visits can hide missing launch actions. A harmonic mean puts pressure on individual actions receiving little practice.",
+  "change": "Keep the candidate pool, gate, grouping and unseen-first rule. Rank known starts by the harmonic mean of legal thrust counts after adding one to each.",
+  "rule": {
+    "kind": "breadth",
+    "stat": "actions",
+    "probability": 0.55,
+    "candidates": 8
+  }
+}

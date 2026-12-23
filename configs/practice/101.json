@@ -1,0 +1,12 @@
+{
+  "id": "101",
+  "parent": "068",
+  "hypothesis": "The familiar-only selector 068 reached just 890 distinct U starts under the reference representation. Keeping unpracticed IDs eligible should restore coverage while still measuring the recipient's actual row visits.",
+  "change": "With the common W-selected grouping, draw the eight candidates from all training IDs. Give preference to opaque unseen IDs, then the least visited row as in 068. No unseen coordinates are read.",
+  "rule": {
+    "kind": "breadth",
+    "stat": "visits",
+    "probability": 0.55,
+    "candidates": 8
+  }
+}

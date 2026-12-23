@@ -1,0 +1,13 @@
+{
+  "id": "108",
+  "parent": "106",
+  "hypothesis": "The early advantage might come from returning to any row without a recorded success link. Favoring those rows without checking for a promising transition tests that explanation.",
+  "change": "Remove only the edge requirement in the first 8,000 steps. Any practiced launch without a propagated successful outcome now has priority.",
+  "rule": {
+    "kind": "bridge",
+    "candidates": 8,
+    "probability": 0.55,
+    "until": 8000,
+    "focus": "missing"
+  }
+}

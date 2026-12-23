@@ -1,0 +1,16 @@
+{
+  "id": "118",
+  "parent": "113",
+  "hypothesis": "The late twofold disagreement cue in 113 retained more peer benefit than the low-reserve cues, with a smaller step gap. Adding the brief early search of 115 might also make the area advantage less partition-dependent.",
+  "change": "Apply the cyclic fallback of 115 to 113 during only the first 2,000 steps. Keep the successful-coast cue and all later behavior unchanged.",
+  "rule": {
+    "kind": "combined",
+    "candidates": 8,
+    "probability": 0.55,
+    "until": 8000,
+    "focus": "next",
+    "gain": 2,
+    "condition": "ever",
+    "search": 2000
+  }
+}

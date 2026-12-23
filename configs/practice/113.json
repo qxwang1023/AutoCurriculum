@@ -1,0 +1,15 @@
+{
+  "id": "113",
+  "parent": "112",
+  "hypothesis": "The fourfold cue narrowed the whole-run exposure gap but missed more first actions than coast counts alone. A twofold cue might recover accuracy and retain the matching margin.",
+  "change": "Change only the cost ratio for the successful-coast disagreement from four to two.",
+  "rule": {
+    "kind": "economy",
+    "candidates": 8,
+    "probability": 0.55,
+    "until": 8000,
+    "focus": "next",
+    "gain": 2,
+    "condition": "ever"
+  }
+}

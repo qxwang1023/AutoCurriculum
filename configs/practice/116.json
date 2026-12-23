@@ -1,0 +1,15 @@
+{
+  "id": "116",
+  "parent": "115",
+  "hypothesis": "Seventeen of 18 remaining misses under full early search had no experience below the missed fuel supply in the shared row. Tilting later practice toward personally observed low reserves could reduce endpoint overburn while keeping the six positive development area differences of 115.",
+  "change": "Double the cost of a late nominee if its fuel exceeds the lowest observed for that shared row. Keep 115 unchanged up to 8,000 steps.",
+  "rule": {
+    "kind": "reserve",
+    "candidates": 8,
+    "probability": 0.55,
+    "until": 8000,
+    "focus": "next",
+    "search": 2000,
+    "factor": 2
+  }
+}

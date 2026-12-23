@@ -1,0 +1,13 @@
+{
+  "id": "111",
+  "parent": "106",
+  "hypothesis": "The largest whole-run gap for 106 nearly reaches the step-share limit. Fewer replacements could narrow that gap without forfeiting the early propagation gain.",
+  "change": "Lower the replacement probability from 0.55 to 0.50 throughout.",
+  "rule": {
+    "kind": "bridge",
+    "candidates": 8,
+    "probability": 0.5,
+    "until": 8000,
+    "focus": "next"
+  }
+}

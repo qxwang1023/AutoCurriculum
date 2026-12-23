@@ -1,0 +1,15 @@
+{
+  "id": "112",
+  "parent": "106",
+  "hypothesis": "The remaining misses in 106 are costly burns even though the row has supported a successful coast. Rehearsing a student's own observed disagreements might reduce endpoint errors against a borrowed tape.",
+  "change": "After 8,000 steps give four times the priority at equal coast count to a row with a previous successful coast but a latest nonexploratory burn.",
+  "rule": {
+    "kind": "economy",
+    "candidates": 8,
+    "probability": 0.55,
+    "until": 8000,
+    "focus": "next",
+    "gain": 4,
+    "condition": "ever"
+  }
+}

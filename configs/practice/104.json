@@ -1,0 +1,12 @@
+{
+  "id": "104",
+  "parent": "102",
+  "hypothesis": "Focusing on the least supported action might help even if that action is an engine burn. Compare directly against the harmonic criterion and the coast-only ablation.",
+  "change": "Use the smallest legal action count for each known candidate instead of the harmonic mean. All training indices stay eligible.",
+  "rule": {
+    "kind": "breadth",
+    "stat": "weakest",
+    "probability": 0.55,
+    "candidates": 8
+  }
+}

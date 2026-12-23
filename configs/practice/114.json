@@ -1,0 +1,14 @@
+{
+  "id": "114",
+  "parent": "106",
+  "hypothesis": "An eight-way sample may miss useful opportunities to propagate a witnessed landing through prior unsuccessful paths. Expanding only the search for those links could speed early learning against the peer tape.",
+  "change": "When the eight nominees lack such a link before step 8,000, scan observed IDs cyclically from the chosen nominee and take the first uncredited row pointing to a credited successor.",
+  "rule": {
+    "kind": "frontier",
+    "candidates": 8,
+    "probability": 0.55,
+    "until": 8000,
+    "focus": "next",
+    "search": 8000
+  }
+}
