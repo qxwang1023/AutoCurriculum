@@ -1,14 +1,34 @@
 """Build or verify a numbered source snapshot. Does not require git or the network."""
 import argparse
+from datetime import datetime
 from hashlib import sha256
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
+_records = 0
+
+
+def boundary(force=False):
+    """Bound cold archive scans, including verification of historical data."""
+    global _records
+    _records += 1
+    if not force and _records%64:
+        return
+    if (ROOT/"STOP_REQUESTED").exists():
+        raise SystemExit("STOP_REQUESTED preserved. Repeat the archive command to resume.")
+    state = ROOT/"STATE.json"
+    if state.exists():
+        info = json.loads(state.read_text(encoding="utf-8"))
+        if info.get("status") in ("active","acceptance") and "deadline" in info:
+            if datetime.now().astimezone() >= datetime.fromisoformat(info["deadline"]):
+                raise SystemExit("Time budget reached before the next block of files.")
 
 
 def digest(path):
+    boundary()
     with path.open("rb") as fp:
         result = sha256()
         for block in iter(lambda: fp.read(1024 * 1024), b""):
@@ -33,11 +53,20 @@ def relative(path):
 
 
 def create(v, runs, change, *, include_report=False):
+    boundary(True)
     path = ROOT / "versions" / v
     if path.exists():
         raise FileExistsError(path)
-    dest = path.with_name(v + ".tmp")
-    dest.mkdir(parents=True)
+    path.parent.mkdir(exist_ok=True)
+    with TemporaryDirectory(dir=path.parent, prefix="."+v+"-", suffix=".tmp") as work:
+        dest = Path(work)/v
+        dest.mkdir()
+        _write(dest,v,runs,change,include_report)
+        boundary(True)
+        dest.rename(path)
+
+
+def _write(dest,v,runs,change,include_report):
     source_hashes = {}
     with ZipFile(dest / "source.zip", "w") as out:
         for item in sources():
@@ -63,10 +92,10 @@ def create(v, runs, change, *, include_report=False):
     (dest/"CHANGES.md").write_text(f"# {v}\n\n{change}\n\nExtract `source.zip` into an empty directory. "
                                    "Reuse the indexed runs from the repository root, keeping their relative paths. "
                                    "The manifest lists SHA-256 hashes for sources and inputs.\n", encoding="utf-8", newline="\n")
-    dest.replace(path)
 
 
 def verify(v, restore=False, *, check_report=False):
+    boundary(True)
     path = ROOT/"versions"/v
     data = json.loads((path/"manifest.json").read_text(encoding="utf-8"))
     if digest(path/"source.zip") != data["sha256"]:
@@ -75,12 +104,9 @@ def verify(v, restore=False, *, check_report=False):
         if sorted(z.namelist()) != sorted(data["sources"]):
             raise ValueError("member mismatch")
         for key, h in data["sources"].items():
+            boundary()
             if ".." in Path(key).parts or Path(key).is_absolute() or sha256(z.read(key)).hexdigest() != h:
                 raise ValueError(key)
-        if restore:
-            dest = ROOT/".work"/("restore-"+v)
-            dest.mkdir(parents=True, exist_ok=False)
-            z.extractall(dest)
     for key, h in data["records"].items():
         if digest(ROOT/key) != h:
             raise ValueError("mismatch: " + key)
@@ -91,6 +117,20 @@ def verify(v, restore=False, *, check_report=False):
             if digest(ROOT/key) != h:
                 raise ValueError("report differs from " + v + " in " + key)
         print(len(data["outputs"]), "verified report files")
+    if restore:
+        boundary(True)
+        dest = ROOT/".work"/("restore-"+v)
+        dest.parent.mkdir(parents=True,exist_ok=True)
+        if dest.exists():
+            raise FileExistsError(dest)
+        with TemporaryDirectory(dir=dest.parent,suffix=".tmp") as work:
+            stage = Path(work)/v
+            with ZipFile(path/"source.zip") as z:
+                for key in data["sources"]:
+                    boundary()
+                    z.extract(key,stage)
+            boundary(True)
+            stage.rename(dest)
     print(v, "ok", len(data["sources"]), "sources", len(data["records"]), "records", data["sha256"])
 
 
