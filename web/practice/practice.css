@@ -1,0 +1,97 @@
+/* Shared flight instruments and new R-series analysis. */
+.intro{flex-wrap:wrap}
+.intro h1{letter-spacing:-.025em}
+#examples button,.section-title .rail button{white-space:nowrap}
+#resultKind,.section-title .rail{flex-wrap:wrap}
+#lesson .menu-row{grid-template-columns:90px minmax(12px,1fr) 45px 14px}
+.cockpit[aria-busy=true] .settings{pointer-events:none}
+.flight-lab,.flight-lab>div,.summary-panel,.contributions{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px
+}
+.flight-lab{margin-top:7px;color:var(--mute);font-size:.88rem}
+.flight-lab button,#binError,#useLaunch{font-size:.84rem;min-height:32px;padding:5px 10px}
+#jumpError{color:#9b3737}
+.summary-panel{margin-top:18px;border-block:1px solid #c6d8e8;padding:15px 0}
+.summary-panel strong{font-size:1.15rem}
+.summary-panel span{color:var(--mute);font-weight:600;font-size:.92rem}
+.section-title{flex-wrap:wrap;row-gap:12px}
+.bars{grid-template-columns:repeat(36,minmax(25px,1fr));overflow-x:auto;padding:4px 0;scrollbar-width:thin}
+.difference b{font-size:.705rem}
+.difference[aria-pressed=true]{outline:1px solid #669dd1;outline-offset:-1px}
+#phaseBody{display:grid;gap:18px}
+.contributions{justify-content:flex-start;gap:12px 38px;color:var(--mute);font-size:.91rem}
+.contributions b{font-size:1.1rem;margin-left:8px}
+#phaseBody .hint{margin-top:0}
+#phaseBars{display:grid;grid-template-columns:repeat(21,minmax(0,1fr));gap:1px}
+#phaseBars button{display:flex;flex-direction:column;min-width:0;padding:0;gap:4px;background:transparent;border:none}
+#phaseBars button[aria-pressed=true]{background:#e7f0fb}
+#phaseBars span{height:124px;width:100%;position:relative;display:block;border-block:1px dashed var(--line)}
+#phaseBars span::before{content:"";position:absolute;top:50%;left:-1px;right:-1px;height:1px;background:#abbed1}
+#phaseBars i{position:absolute;left:18%;width:64%}
+#phaseBars .plus{bottom:50%;background:#117568;border-radius:3px 3px 0 0}
+#phaseBars .minus{top:50%;background:#c25339;border-radius:0 0 3px 3px}
+#phaseBars b{color:var(--mute);font-weight:520;font-size:.78rem;min-height:22px}
+#phaseRead{font-size:.94rem;font-weight:620}
+.teacher-log p{margin-top:12px;font-size:.92rem;color:var(--mute)}
+.teacher-log .scroller{margin-top:16px}
+#fuelLab{margin-block:24px;padding-block:24px;border-block:1px solid var(--line)}
+.fuel-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-block:18px 20px}
+.fuel-controls label{display:grid;grid-template-columns:auto minmax(70px,1fr) 28px;align-items:center;gap:10px;color:var(--mute);font-size:.93rem}
+.fuel-controls output{font-weight:690;text-align:right;color:var(--ink)}
+.fuel-controls input{width:100%}
+#binGrid{display:grid;gap:8px}
+.reserve-grid{display:grid;grid-template-columns:106px minmax(0,1fr) 60px;align-items:center;gap:8px;font-size:.88rem}
+.reserve-grid>div{display:grid;grid-template-columns:repeat(25,minmax(0,1fr));gap:2px}
+.reserve-grid>strong{text-align:right;color:var(--tone)}
+.reserve-grid i{text-align:center;background:#eff3f8;padding:7px 0;color:var(--mute);border-radius:4px;font-style:normal;font-size:.81rem}
+.reserve-grid i.boundary{border-inline-start:2px solid #adbfd4}
+.reserve-grid i.shared{color:var(--tone);background:color-mix(in srgb,var(--tone) 13%,white);font-weight:640}
+.reserve-grid i.current{background:var(--tone);color:white;font-weight:740}
+#diagnosis{grid-template-columns:minmax(250px,1fr) minmax(0,1.4fr)}
+#diagnosis>*{min-width:0}
+#overlap{overflow:hidden}
+#overlap .scroller{margin-top:14px}
+#diagnosis #binError{color:var(--blue);background:white;margin-right:6px}
+#diagnosis #binError:hover{background:#f1f6fc}
+#controls{max-width:100%}
+#toast{overflow-wrap:anywhere}
+#phaseBars button:focus-visible,.difference:focus-visible{z-index:1;outline:3px solid var(--focus);outline-offset:-3px}
+@media(max-width:1050px){
+ #diagnosis{grid-template-columns:1fr}
+ .intro .rail button,.section-title .rail button{padding-inline:9px}
+}
+@media(max-width:840px){
+ .reserve-grid{grid-template-columns:1fr auto;gap:4px}
+ .reserve-grid>div{grid-column:1/-1;grid-row:2}
+ .fuel-controls{gap:12px}
+ #phaseBody{gap:10px}
+ .flight-lab>div{gap:6px}
+ .summary-panel{display:grid;gap:4px}
+}
+@media(max-width:680px){
+ .reserve-grid i{font-size:clamp(.59rem,2.32vw,.78rem);padding:6px 0;border-radius:2px}
+ .reserve-grid>div{gap:1px}
+ .reserve-grid i.boundary{border-inline-start:none;box-shadow:inset 1px 0 0 #89a2bd}
+ .fuel-controls{grid-template-columns:1fr;gap:7px}
+ .fuel-controls label{grid-template-columns:72px minmax(70px,1fr) 30px}
+ #examples,#resultKind{display:grid;grid-template-columns:1fr 1fr;width:100%}
+ #examples button,#resultKind button{font-size:.86rem}
+ .bars{grid-template-columns:repeat(36,minmax(27px,1fr))}
+ .seed-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #phaseMode{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+ #phaseMode button{white-space:normal;font-size:.8rem;padding:5px 2px}
+ .contributions{display:grid;gap:5px}
+ .contributions span{display:flex;align-items:center;justify-content:space-between}
+ #phaseRead{font-size:.84rem}
+ #phaseBars b{font-size:.7rem}
+ #phaseBars button:first-child b{align-self:flex-start}
+ #phaseBars button:last-child b{align-self:flex-end}
+ .file-grid button{overflow-wrap:anywhere}
+ footer.page{flex-wrap:wrap;justify-content:flex-start;row-gap:8px}
+ .summary-panel strong{font-size:1.04rem}
+}
+@media(max-width:399px){
+ .reserve-grid i{font-size:.56rem;letter-spacing:-.065em}
+ #lesson .menu-row{grid-template-columns:82px minmax(8px,1fr) 43px 12px}
+ #examples button,#resultKind button{padding-inline:4px;font-size:.8rem}
+}

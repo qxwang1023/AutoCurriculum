@@ -81,7 +81,8 @@ def check_miss(start, path, entry, cuts):
             require(bool(moves) and entry["first"]==t and entry["state"]==[h,v,f]
                     and entry["possible"]==moves and entry["action"]==a,
                     "wrong first loss of feasibility")
-            require(entry["group"]==bisect_right(cuts,f),"wrong fuel group")
+            group = cuts(h,v,f) if callable(cuts) else bisect_right(cuts,f)
+            require(entry["group"]==group,"wrong fuel group")
             row = entry["row"]
             if row is None:
                 require(entry["kind"]=="unvisited" and a==0,"unvisited row")

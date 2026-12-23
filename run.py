@@ -105,6 +105,10 @@ def main():
                 (ROOT/"runs/081/scores.json").is_file()):
             from autocurriculum.feedback.cli import main as feedback
             feedback(["report", "--minutes", str(args.minutes)], STARTED, local_file)
+        if (not args.original_only and (args.run,args.sensitivity)==("009","010") and
+                (ROOT/"runs/121/scores.json").is_file()):
+            from autocurriculum.practice.cli import main as practice
+            practice(["report", "--minutes", str(args.minutes)], STARTED, local_file)
         return
     if args.cmd == "summarize":
         from autocurriculum.tables import make_tables

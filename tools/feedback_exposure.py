@@ -83,7 +83,7 @@ class Practice:
             self.windows[m,label].append([proportions(w) for w in t[label]])
             self.full[m,label].append(proportions(list(map(sum,zip(*t[label])))))
 
-    def check(self, payload, peers):
+    def check(self, payload, peers, *, clock="clock", recipients=192):
         windows,totals = {},{}
         for (m,label),values in self.windows.items():
             series = [[mean(x) for x in zip(*window)] for window in zip(*values)]
@@ -96,12 +96,13 @@ class Practice:
         adequate = {}
         for m in ("yoked","clock"):
             match = payload["match"][m]
+            actual = clock if m=="clock" else m
             passed = True
             for unit in ("step","draw"):
                 values = []
-                for x,y in zip(windows["live",unit],windows[m,unit]):
+                for x,y in zip(windows["live",unit],windows[actual,unit]):
                     values.append(sum(max(0,a-b) for a,b in zip(x,y)))
-                gaps = [a-b for a,b in zip(totals["live",unit],totals[m,unit])]
+                gaps = [a-b for a,b in zip(totals["live",unit],totals[actual,unit])]
                 peak = max(map(abs,gaps))
                 for k,items in [("windows",values),("gaps",gaps)]:
                     for x,y in zip(items,match[unit][k],strict=True):
@@ -116,7 +117,7 @@ class Practice:
                 for k in ("padded","unused"):
                     require(link[k]==sum(p[k] for p in peers) and
                             link[k+"_runs"]==sum(bool(p[k]) for p in peers),"tail totals")
-                require(len(peers)==192,"partial peer roster")
+                require(len(peers)==recipients,"partial peer roster")
                 passed &= link["overlap"]>=.97 and link["task_tv"]<=.03
             require(passed==match["adequate"],"exposure gate")
             adequate[m] = passed
