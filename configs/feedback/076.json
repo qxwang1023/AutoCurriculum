@@ -1,0 +1,12 @@
+{
+  "id": "076",
+  "parent": "075",
+  "hypothesis": "If over-practicing unresolved misses is harmful, crediting occurrences on failed visits more strongly may reduce their repetition while keeping action-specific feedback.",
+  "change": "Reverse only which outcome earns the additional count. Keep the gate, sample size, student rewards and budget unchanged.",
+  "rule": {
+    "kind": "credit",
+    "probability": 0.55,
+    "candidates": 8,
+    "bonus": false
+  }
+}

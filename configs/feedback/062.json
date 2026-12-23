@@ -1,0 +1,10 @@
+{
+  "id": "062",
+  "parent": "061",
+  "hypothesis": "A miss after exploratory thrust may say little about the greedy strategy. Restrict immediate reviews to mistakes without any random action.",
+  "change": "Keep the 35% gate and clear the target if the preceding lesson used exploration.",
+  "rule": {
+    "kind": "clean",
+    "probability": 0.35
+  }
+}

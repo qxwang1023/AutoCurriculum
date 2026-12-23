@@ -1,0 +1,12 @@
+{
+  "id": "066",
+  "parent": "065",
+  "hypothesis": "Both success and failure retries can concentrate practice on a few starts. If exposure rather than learning feedback explains this, balancing launch-row coverage alone may beat the clock while transferring to a peer.",
+  "change": "Use an outcome-blind coverage control. Among eight previously observed launches in the requested bucket, choose the least practiced encoded row. Keep the 35% gate.",
+  "rule": {
+    "kind": "support",
+    "probability": 0.35,
+    "candidates": 8,
+    "intermediate": false
+  }
+}

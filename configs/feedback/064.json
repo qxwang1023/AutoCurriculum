@@ -1,0 +1,12 @@
+{
+  "id": "064",
+  "parent": "063",
+  "hypothesis": "Persistent unresolved reviews reduced the effective number of B5 origins from 96 to 60 late in training. Expiring a miss after a short period should restore coverage without losing all of the area gain.",
+  "change": "Expire unresolved mistakes after 240 environment steps. A further greedy miss renews its own timestamp.",
+  "rule": {
+    "kind": "backlog",
+    "probability": 0.35,
+    "memory": 240,
+    "explore": 0
+  }
+}

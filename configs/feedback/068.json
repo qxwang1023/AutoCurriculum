@@ -1,0 +1,12 @@
+{
+  "id": "068",
+  "parent": "067",
+  "hypothesis": "All four E contrasts turned positive with realized-path coverage. More reviews may amplify the benefit if exposure still matches.",
+  "change": "Raise the review probability from 35% to 55%. Retain the eight-way comparison and all visited states.",
+  "rule": {
+    "kind": "support",
+    "probability": 0.55,
+    "candidates": 8,
+    "intermediate": true
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "070",
+  "parent": "068",
+  "hypothesis": "A row may be visited often under a single favorite thrust. Favor poorly supported alternatives to reduce confident errors after exploration decays.",
+  "change": "Rank each sampled origin by the harmonic mean of its legal action counts plus one, instead of total row visits.",
+  "rule": {
+    "kind": "actions",
+    "probability": 0.55,
+    "candidates": 8,
+    "intermediate": true
+  }
+}

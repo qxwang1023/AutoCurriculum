@@ -1,0 +1,12 @@
+{
+  "id": "069",
+  "parent": "068",
+  "hypothesis": "Increasing realized-path review from 35% to 55% helped both endpoints on E. A further increase may strengthen personalization but may leave too few distinct origins or exceed the interaction-share bound.",
+  "change": "Raise only the review gate to 65%.",
+  "rule": {
+    "kind": "support",
+    "probability": 0.65,
+    "candidates": 8,
+    "intermediate": true
+  }
+}

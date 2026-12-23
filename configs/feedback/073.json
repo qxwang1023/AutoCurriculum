@@ -1,0 +1,12 @@
+{
+  "id": "073",
+  "parent": "070",
+  "hypothesis": "Counts from early exploration may mask recent forgetting. A recent history should respond to moves the learner has stopped practicing.",
+  "change": "Restrict thrust counts to the last ten thousand interactions, retaining all previously observed launch identifiers.",
+  "rule": {
+    "kind": "recent",
+    "probability": 0.55,
+    "candidates": 8,
+    "length": 10000
+  }
+}

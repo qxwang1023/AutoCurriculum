@@ -1,0 +1,12 @@
+{
+  "id": "063",
+  "parent": "062",
+  "hypothesis": "A clean failure is rare and may need more than one update. Keeping it eligible until a greedy success may increase corrected errors.",
+  "change": "Replace the last-lesson slot by a uniform draw from unresolved greedy failures in the same bucket. Retain the gate.",
+  "rule": {
+    "kind": "backlog",
+    "probability": 0.35,
+    "memory": 40000,
+    "explore": 0
+  }
+}

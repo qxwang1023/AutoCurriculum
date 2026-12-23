@@ -29,6 +29,13 @@ def sources(arms):
     for arm in arms.values():
         if arm["mode"] == "live":
             names.add("feedback/" + module_name("rule", arm["rule"]["kind"]))
+            # The action-count variant subclasses the historical support rule.
+            # Its original digest belongs to 066–069. Pin it independently for
+            # the first action-count trial as well as all later uses.
+            if arm["rule"]["kind"] == "actions":
+                support = hash_file(base / "feedback/rule_support.py")
+                if support != "2fffac2ee2a8d40083beda056a77ba60b7fe3eb065f89c18e9c4b4b23bd702f6":
+                    raise ValueError("changed dependency of the action coverage rule")
         kind = arm["fuel"]["kind"]
         if kind != "bands":
             names.add("feedback/" + module_name("fuel", kind))

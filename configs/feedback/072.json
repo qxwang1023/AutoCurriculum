@@ -1,0 +1,12 @@
+{
+  "id": "072",
+  "parent": "070",
+  "hypothesis": "The larger 071 choice set lost accuracy. A smaller set could preserve diversity and mitigate concentration on very rare states.",
+  "change": "Halve the number of candidates from eight to four. Hold action counting and gate fixed.",
+  "rule": {
+    "kind": "actions",
+    "probability": 0.55,
+    "candidates": 4,
+    "intermediate": true
+  }
+}

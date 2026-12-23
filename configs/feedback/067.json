@@ -1,0 +1,12 @@
+{
+  "id": "067",
+  "parent": "066",
+  "hypothesis": "Launch exposure alone misses the states reached midflight. Counting the student's actual intermediate visits should target neglected rows that a fixed peer may not share.",
+  "change": "Count every observed pre-action row in the same coverage rule. Do not change its sampling width or gate.",
+  "rule": {
+    "kind": "support",
+    "probability": 0.35,
+    "candidates": 8,
+    "intermediate": true
+  }
+}

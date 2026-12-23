@@ -1,0 +1,12 @@
+{
+  "id": "074",
+  "parent": "070",
+  "hypothesis": "068 had a larger early area gain and 070 a larger late gain on E. Using row coverage at first could help while exploration is high, retaining action coverage when exploration falls.",
+  "change": "For the first ten thousand interactions, rank by total logged row visits. Then switch to harmonic action coverage including the full earlier history. Keep the same gate and width.",
+  "rule": {
+    "kind": "phase",
+    "probability": 0.55,
+    "candidates": 8,
+    "first_steps": 10000
+  }
+}

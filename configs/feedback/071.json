@@ -1,0 +1,12 @@
+{
+  "id": "071",
+  "parent": "070",
+  "hypothesis": "Larger candidate sets should target under-practiced thrusts more sharply at the expense of less diversity.",
+  "change": "Double the within-bucket choice set from eight to sixteen. Keep the 55% gate and harmonic support.",
+  "rule": {
+    "kind": "actions",
+    "probability": 0.55,
+    "candidates": 16,
+    "intermediate": true
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "065",
+  "parent": "061",
+  "hypothesis": "If a fresh reward helps propagate value to earlier states, repeating a success may be more helpful than repeating a loss. This also checks the direction of feedback.",
+  "change": "Flip the last-outcome trigger from failure to success. Keep the same immediate retry and gate.",
+  "rule": {
+    "kind": "win",
+    "probability": 0.35
+  }
+}

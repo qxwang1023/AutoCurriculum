@@ -1,0 +1,12 @@
+{
+  "id": "075",
+  "parent": "070",
+  "hypothesis": "Coverage ignores which action histories ended successfully. If a successful trace is especially informative, it should need fewer repeats to retain a learned row.",
+  "change": "Count a completed successful action twice and a failed one once when ranking the same eight candidates. This changes teacher evidence only.",
+  "rule": {
+    "kind": "credit",
+    "probability": 0.55,
+    "candidates": 8,
+    "bonus": true
+  }
+}
