@@ -1,0 +1,17 @@
+{
+  "id": "047",
+  "parent": "046",
+  "hypothesis": "26 of 63 unique-max mistakes under the development clock occur with six fuel units. Sharing a row with seven and eight may reward a higher burn than the six-fuel start can sustain.",
+  "change": "Separate six from seven and eight. Keep all other cuts, the clock, seed pairs and learning rule unchanged.",
+  "fuel": {
+    "kind": "bands",
+    "cuts": [
+      1,
+      2,
+      3,
+      6,
+      7,
+      9
+    ]
+  }
+}

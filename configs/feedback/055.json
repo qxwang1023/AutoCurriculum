@@ -1,0 +1,11 @@
+{
+  "id": "055",
+  "parent": "048",
+  "hypothesis": "The motion-based cut rescued 37 of 048's errors but caused 68 new misses. Keep 048 at modest speeds and tighten the high band only during rapid descent to penalize excess burn.",
+  "change": "Require f + v of at least four as well as six or more fuel units for the upper group.",
+  "fuel": {
+    "kind": "braking",
+    "cut": 6,
+    "reserve": 4
+  }
+}

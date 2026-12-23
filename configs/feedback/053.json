@@ -1,0 +1,10 @@
+{
+  "id": "053",
+  "parent": "052",
+  "hypothesis": "A height scale of two still lets too many low-fuel rows bootstrap from abundant fuel. A later transition should lower that bias while retaining high-row support.",
+  "change": "Change the height multiplier from two to three.",
+  "fuel": {
+    "kind": "height",
+    "scale": 3
+  }
+}

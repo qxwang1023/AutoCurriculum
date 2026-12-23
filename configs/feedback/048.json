@@ -1,0 +1,15 @@
+{
+  "id": "048",
+  "parent": "046",
+  "hypothesis": "The extra cut in 047 led to 166 strict errors. Sparse support may dominate ambiguity at the high end. Merging the upper bands should cover more rows and reduce the missing-row count.",
+  "change": "Remove the cut at nine. Pool all fuel levels from six upward.",
+  "fuel": {
+    "kind": "bands",
+    "cuts": [
+      1,
+      2,
+      3,
+      6
+    ]
+  }
+}

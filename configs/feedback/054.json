@@ -1,0 +1,11 @@
+{
+  "id": "054",
+  "parent": "053",
+  "hypothesis": "Two flights at equal height and fuel may differ in how much braking they need. Including speed magnitude in the coarse scale should reduce value sharing with fast, depleted descents.",
+  "change": "Add squared velocity to the right side of the height comparison. Keep the low-fuel bins unchanged.",
+  "fuel": {
+    "kind": "motion",
+    "height": 3,
+    "speed": 1
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "052",
+  "parent": "048",
+  "hypothesis": "High-fuel sharing recovered 64 E failures but introduced 32. Rows near the ground may not require the same reserve as high rows. A lower transition near the ground may transfer experience earlier.",
+  "change": "Replace the constant cut at six by the first integer with squared fuel at least twice the observed height. Leave zero through two separate. No reachability data enter the grouping.",
+  "fuel": {
+    "kind": "height",
+    "scale": 2
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "049",
+  "parent": "048",
+  "hypothesis": "Pooling from six removed all absent and tied mistakes in E. Sharing from three might further improve the early curve, at the risk of masking different burn choices.",
+  "change": "Remove the cut at six, retain singleton zero, one and two.",
+  "fuel": {
+    "kind": "bands",
+    "cuts": [
+      1,
+      2,
+      3
+    ]
+  }
+}

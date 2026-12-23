@@ -1,0 +1,15 @@
+{
+  "id": "056",
+  "parent": "048",
+  "hypothesis": "The most reliable gain came from sharing more fuel levels. Test the other neighboring fixed cut as a sensitivity check on 048 and the adverse seven-unit boundary.",
+  "change": "Lower the upper threshold from six to five with no dependence on velocity or height.",
+  "fuel": {
+    "kind": "bands",
+    "cuts": [
+      1,
+      2,
+      3,
+      5
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "051",
+  "parent": "048",
+  "hypothesis": "Fewer strict errors were made at six in 048 but many remain at seven and eight. Moving the boundary up may let six-fuel flights support the middle states without splitting the sparse upper states.",
+  "change": "Raise the upper threshold from six to seven, leaving five groups.",
+  "fuel": {
+    "kind": "bands",
+    "cuts": [
+      1,
+      2,
+      3,
+      7
+    ]
+  }
+}

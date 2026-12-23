@@ -1,0 +1,12 @@
+{
+  "id": "050",
+  "parent": "048",
+  "hypothesis": "The fuel-plus-velocity sum falls by one on every move. A boundary on that visible sum may prevent fast descents and slow descents from using the same absolute fuel threshold.",
+  "change": "For fuel of at least three, replace f >= 6 by f + v >= 5. The original boundary is retained at v = -1.",
+  "fuel": {
+    "kind": "reserve",
+    "cuts": [
+      5
+    ]
+  }
+}

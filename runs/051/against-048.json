@@ -1,0 +1,1 @@
+{"after":"051","before":"048","errors":53,"improved":29,"new":{"absent":0,"median_exact":6,"median_row":79,"supported_only_by_other_fuel":19},"old":{"absent":0,"median_exact":6,"median_row":72,"supported_only_by_other_fuel":17},"pairs":[["soft","soft",10521],["soft","strict",76],["strict","soft",29],["strict","strict",24]],"regressed":76}
