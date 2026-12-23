@@ -43,7 +43,13 @@ def curves(payload):
                        **columns(table["by_bucket"][i],"B"))
 
 
-def exports(payload,rows,peers,misses,origins):
+def with_omissions(origins,cfg,omissions):
+    for entry in per_origin(origins,cfg):
+        key=entry["bucket"]-1,entry["height"],entry["velocity"],entry["fuel"]
+        yield dict(entry,**omissions[key])
+
+
+def exports(payload,rows,peers,misses,origins,omissions):
     cfg=payload["config"]
     yield "students",students(rows,cfg)
     yield "means",split_rows(payload)
@@ -54,7 +60,7 @@ def exports(payload,rows,peers,misses,origins):
     yield "shares",exposures(payload)
     yield "local",iter(payload["local"])
     yield "peers",iter(peers)
-    yield "origins",per_origin(origins,cfg)
+    yield "origins",with_omissions(origins,cfg,omissions)
     yield "checkpoints",curves(payload)
     if misses:
         yield "errors",errors(misses)

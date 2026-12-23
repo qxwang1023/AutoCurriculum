@@ -54,7 +54,7 @@ def build(timer,dest=None):
     dest=Path(dest or timer.root/"report")
     timer.between()
     dest.mkdir(parents=True,exist_ok=True)
-    view,rows,peers,misses,origins,streams=collect(timer)
+    view,rows,peers,misses,origins,streams,omissions=collect(timer)
     print_summary(view)
     print("Z exposure decisions and joint claims",view["verdict"])
     hashes={}
@@ -64,7 +64,7 @@ def build(timer,dest=None):
             timer.between()
             hashes[name]=hash_bytes(data)
             atomic(stage/name,data)
-        for label,values in exports(view,rows,peers,misses,origins):
+        for label,values in exports(view,rows,peers,misses,origins,omissions):
             put("precision_"+label+".csv",csv_bytes(values))
         packet=dict(source=view["hashes"]["scores"],streams=streams)
         put("precision_outcomes.json",canonical(packet)+b"\n")

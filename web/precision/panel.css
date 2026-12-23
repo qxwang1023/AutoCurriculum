@@ -73,6 +73,8 @@
 #failures{margin-top:10px;font-size:.9rem}
 #disagreements{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;font-size:.88rem;margin-top:10px}
 #findDiff{color:var(--blue)}
+#support h3{margin-top:18px;margin-bottom:6px}
+#support .scroll{margin:10px 0}
 #findDiff:disabled{color:var(--muted);cursor:default;background:var(--paper)}
 @media print{#findDiff{display:none}}
 .incident{display:grid;grid-template-columns:125px minmax(150px,1fr) minmax(180px,1.5fr);gap:14px;margin-block:14px;align-items:baseline}

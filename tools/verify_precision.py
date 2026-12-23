@@ -23,6 +23,7 @@ from feedback_exposure import Practice, close
 from feedback_physics import require
 from precision_checks import METHODS, DEN, assignments, score_record
 from precision_decisions import validate_training,partner,local,nested,inference,verify_subsets
+from precision_support import additions,direction,omissions
 
 
 def read_sheet(folder,name):
@@ -189,6 +190,8 @@ def verify(timer):
     require(set(streams)==set(cohort),"missing Z stream")
     meta,lock,index=binding(root,directory,data,cohort)
     sheets=tables(folder,data)
+    ledger={}
+    direction(sheets["errors"],data["support"])
     print("Assignment regeneration, code, HTML and file inventories passed",flush=True)
     exposure=Practice(METHODS)
     peers=[]
@@ -206,6 +209,7 @@ def verify(timer):
         packet=json.loads(zlib.decompress(b64decode(streams[split],validate=True)))
         starts=[[b,*p] for b,g in enumerate(held[split]) for p in g]
         require(starts==packet["starts"] and len(packet["students"])==32,"page Z starts")
+        additions(ledger,packet,split)
         if [4,15,-4,8] in starts:
             focus_splits.append(split)
         for i in range(0,32,2):
@@ -274,6 +278,7 @@ def verify(timer):
     close(t["groups"]["all"]["delta"][2],data["progress"]["live-yoked"]["difference"][t["checkpoint"]//2000],
           "last common comparison")
     timer.between()
+    omissions(ledger,sheets["origins"],data["support"],data["effects"],timer)
     verify_tables(data,sheets,cohort,metrics,curves,origins)
     nested(sheets["pairs"],values,cohort,sheets["blocks"],data,metrics)
     verify_subsets(data,cohort,values,sheets["subsets"],timer)

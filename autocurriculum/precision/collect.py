@@ -10,6 +10,7 @@ from .registration import pools
 from .run import groups,label,load,lock,paths,read_scores,score_file
 from .statistics import measure,analyze,CONTROLS
 from .subsets import census
+from .support import combine,diagnostics
 
 FOCUS=(15,-4,8)
 
@@ -76,7 +77,7 @@ def collect(timer):
                 registration=meta["assignment"],protocol=data["protocol"])
     rows={m:[] for m in cfg["order"]}
     pairs,errors=[],[]
-    origins,samples,streams={},{},{}
+    regional,samples,streams={},{},{}
     records=dict(steps=proof["steps"],frames=proof["frames"],students=proof["students"],
                  extra=proof["extra_steps"],draws=proof["draws"],landings=0,
                  paired={k:dict(won=0,lost=0,both_landed=0,both_missed=0) for k in CONTROLS},
@@ -87,6 +88,7 @@ def collect(timer):
         held=pools(timer.root,data,split,"sealed")
         sizes=list(map(len,held))
         starts=flatten(held)
+        regional[split]={}
         seeds=cfg["splits"][split]
         scene=dict(starts=starts,students=[{} for _ in seeds])
         for group in units:
@@ -103,7 +105,7 @@ def collect(timer):
                 row.update(shared=group[1],partner=seeds[slot^1],censored=int(bool(raw["cut"])),
                            wins=raw["wins"],draws=list(map(sum,zip(*raw["draws"],strict=True))))
                 rows[m].append(row)
-                support(origins,m,outcome,held)
+                support(regional[split],m,outcome,held)
                 if m=="yoked":
                     pairs.append(dict(split=split,seed=seed,**raw["peer"]))
                 if m=="live":
@@ -134,6 +136,7 @@ def collect(timer):
             or sum(reasons.values())!=sum(r["draw_count"] for r in rows["live"])
             or any(sum(counts.values())!=1152*355 for counts in records["paired"].values())):
         raise ValueError("incomplete Z comparison")
+    origins=combine(regional)
     records.update(examples=samples,reasons=dict(reasons),errors=len(errors),origins=coverage(origins,cfg))
     timer.between()
     results=analyze(cfg,plan,rows,pairs,timer.between)
@@ -141,4 +144,5 @@ def collect(timer):
     view.update(local=local_exposure(rows,pairs,view),tail=schedule_sensitivity(rows,pairs,cfg),
                 progress=phase_area(view["table"]))
     view["subsets"]=census(view,rows,timer.between)
-    return view,rows,pairs,errors,origins,streams
+    view["support"],omissions=diagnostics(view,regional,origins,errors,timer.between)
+    return view,rows,pairs,errors,origins,streams,omissions

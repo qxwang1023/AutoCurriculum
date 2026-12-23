@@ -32,10 +32,26 @@ function documents(){
     <a href="../runs/123/lock.json">${tr("训练锁","Training lock")} ${D.hashes.lock.slice(0,12)}</a>
     <a href="../runs/123/scores.json">${tr("计分索引","Score index")} ${D.hashes.scores.slice(0,12)}</a>
     <a href="../docs/precision-records.md">${tr("数据字典","Data dictionary")}</a>
+    <a href="choices.html${tr("","?lang=en")}">${tr("R 的第一次选题分歧","First different lesson in R")}</a>
     <a href="practice.html${tr("","?lang=en")}#effects">${tr("R 的八项检验","Eight R tests")}</a>`);
 }
+function sensitivity(){
+  const titles=tr(["实时减去","指标","去掉单一起点的均差范围","实时领先组数","桶内起点等权"],
+    ["Live minus","Measure","Mean gap after each omission","Positive partitions","Equal starts by bucket"]);
+  html("omissions",table(titles,D.plan.primary.map(([a,b,k])=>{
+    const row=D.support.contrasts[a+"-"+b][k];
+    return [caption(b),metricName(k)+unit(k),row.mean_range.map(n=>format(n,k)).join(" … "),
+      row.vote_range.join("–"),format(row.equal,k)];
+  })));
+  const head=tr(["教师","可滑行却加推力","需推力却滑行","推力选错档","并列","未访问","其中第一步"],
+    ["Teacher","Burned instead of coasting","Coasted instead of burning","Wrong thrust level","Tie","Unvisited","At launch"]);
+  html("directions",table(head,arms.map(m=>{
+    const row=D.support.errors[m];
+    return [caption(m),...["burn","coast","other","tie","unvisited","first"].map(k=>number(row[k]))];
+  })));
+}
 function paint(){
-  localize();panel();phase();averageTable();exposure();documents();launch();
+  localize();panel();phase();averageTable();exposure();documents();sensitivity();launch();
 }
 async function initialize(){
   gridEvents();exploreEvents();

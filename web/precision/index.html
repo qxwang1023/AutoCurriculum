@@ -101,6 +101,18 @@
     </div>
     <div id="failures"></div>
    </div>
+   <details id="support">
+    <summary data-en="Could one recurring launch explain the difference?">反复出现的某一个起点能解释差异吗？</summary>
+    <div class="copy">
+     <p data-en="Omit one distinct launch everywhere it appears. Recalculate that bucket’s mean in each affected partition. Keep all five buckets and all 36 partitions equally weighted. The ranges below cover all such single omissions. The final column averages repeats first, giving observed starts equal weight in their bucket.">依次去掉一个起点在全部拆分中的记录，重新计算受影响拆分的桶均值，五桶与 36 组仍分别等权。下表给出所有单起点剔除的结果范围。末列先平均同一起点的所有记录，再让桶内每个出现过的起点等权。</p>
+     <div class="scroll" id="omissions"></div>
+     <p data-en="These sensitivity ranges are descriptive. The main decision uses all starts. Positive partitions alone cannot establish a gain.">这些范围只作补充。主判断使用全部起点，仅看领先组数不足以认定提升。</p>
+     <h3 data-en="Direction of the first irreversible mistake">首个不可挽回的错误动作</h3>
+     <p data-en="The first three columns of counts show uniquely preferred actions in a trained row. Each failure appears in one of the five categories. The last column counts how often it happened at launch across all categories.">前三列计数只包含在已训练行唯一得分最高的错误动作。五类互斥，最后一列另计其中有多少发生在起飞第一步。</p>
+     <div class="scroll" id="directions"></div>
+     <a href="../docs/precision-support.md" data-en="Read the sensitivity method">查看检查方法</a>
+    </div>
+   </details>
   </div>
  </section>
  <section id="course" aria-labelledby="courseTitle">
