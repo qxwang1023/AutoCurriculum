@@ -31,3 +31,21 @@ Area and final success are equal-bucket means. Counts weight individual flights 
 The [ranking](../runs/060/decision.json) was frozen before F training. On the [independent selection panel](../runs/060/development.json), 048 again led the prespecified score. It reached 99.15% with 36 unique errors, compared with 98.65% and 51 under the old mapping. 056 reached 99.07% with 39. 054 had the largest area of the three but ended at 97.97% with 86 unique errors. All subsequent personalized experiments use **048**, with fuel boundaries at 1, 2, 3 and 6.
 
 To reproduce a support check using the saved histories, run `python tools/feedback_diagnose.py 048`. The command only accepts E runs. To recompute the F decision, run `python run.py feedback choose --run 060`.
+
+## Which student should receive the practice?
+
+The 16 recorded trials each used the same 30 students and the same clock reference. Each live student had an independent exploration seed. Its partner supplied the fixed course for the same student's yoked comparison. No outcomes were shown to the fixed teacher.
+
+- [061](../configs/feedback/061.json) and [062](../configs/feedback/062.json) retried the most recent failure, with the latter ignoring exploratory misses. [063](../configs/feedback/063.json) retained unresolved failures. Its last 10,000 interactions concentrated B5 practice on the equivalent of 59.6 equally frequent origins, down from 95.8 for 062. For this measure divide the squared number of B5 draws by the sum of squared per-origin counts, then average across students. [064](../configs/feedback/064.json) expired entries after 240 steps. Neither queue improved final success over the fixed clock. [065](../configs/feedback/065.json) flipped the trigger to a successful landing.
+- [066](../configs/feedback/066.json) preferred a less frequently assigned launch row. [067](../configs/feedback/067.json) also counted intermediate state visits along the student's **actual** paths. [068](../configs/feedback/068.json) raised the gate to 55%. [069](../configs/feedback/069.json) tried 65%. The gain over the peer in area shrank at the high setting.
+- [070](../configs/feedback/070.json) separated legal thrust counts, using the harmonic mean after adding one to each count. [071](../configs/feedback/071.json) and [072](../configs/feedback/072.json) widened and narrowed the candidate sample. Neither reproduced the E gain. [073](../configs/feedback/073.json) used a recent-history window. [074](../configs/feedback/074.json) ranked rows by state visits for 10,000 steps before switching to action counts. [075](../configs/feedback/075.json) and [076](../configs/feedback/076.json) doubled the weight of actions on successful and failed paths respectively, without changing any reward.
+
+The [G selection list](../runs/080/decision.json) was committed before accessing G development scores. All three candidates passed both exposure checks on G. The following numbers use five partitions of eight students and are differences from the two fixed controls.
+
+|Candidate|Area over peer|End over peer, pp|Area over clock|End over clock, pp|Selection score|
+|---|---:|---:|---:|---:|---:|
+|070|+0.00234|−0.019|+0.00148|−0.043|+0.000186|
+|068|+0.00215|+0.171|+0.00248|+0.086|+0.001328|
+|074|−0.00021|−0.157|+0.00109|+0.100|−0.000747|
+
+[068](../runs/080/choice.json) ranked first on G. The E leader 070 did not retain its endpoint advantage. Under 068 each training observation contributes one count to its encoded row, including the actual launch and all later pre-action states. A fresh proposal is always generated. With 55% probability the teacher samples eight distinct **previously observed training origins** in the chosen bucket and selects the least visited encoded row. The first minimum in random candidate order breaks ties. If fewer than eight origins are known or the gate is closed, use the uniform proposal. The teacher knows about training paths, including movements caused by exploration. It does not use a success label, a value function, a future task or any held-out flight. The independent [audit](../tools/feedback_recheck.py) reconstructs menu selection, visits, student actions and Q rows from the stored logs.

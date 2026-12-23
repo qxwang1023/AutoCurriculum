@@ -7,7 +7,8 @@ from .files import StudyBudget
 
 def main(argv, start, local_file):
     parser = argparse.ArgumentParser(prog="python run.py feedback", description=__doc__)
-    parser.add_argument("phase", choices=("train", "summarize", "prepare", "choose"))
+    parser.add_argument("phase", choices=("train", "summarize", "prepare", "choose",
+                                          "audit", "lock", "score"))
     parser.add_argument("--run", default="081")
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--minutes", type=float, default=20)
@@ -29,4 +30,7 @@ def main(argv, start, local_file):
         if phase in ("prepare", "choose"):
             from .select import prepare, choose
             return (prepare if phase == "prepare" else choose)(args.run, timer)
+        if phase in ("audit", "lock", "score"):
+            from .seal import run
+            return run(phase, args.run, timer, args.max_batches)
         raise ValueError("phase unavailable at this milestone")

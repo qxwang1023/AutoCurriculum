@@ -1,5 +1,10 @@
 # Change log
 
+## 015 · Feedback selection and confirmation plan
+
+- Compared [16 within-bucket rules](docs/feedback-development.md) on five development partitions. The independent G panel selected 068. Its coverage counts include intermediate states in the current student's completed lessons.
+- Reconstructed the 280 G histories with a second implementation, including all 1,942,998 training draws. The [confirmation roster](runs/081/manifest.json) and [analysis](runs/081/preflight.json) fix seven methods, 24 new partitions, eight paired seeds and all six tests before T training.
+
 ## 014 · Paired schedules and fuel selection
 
 - Registered [38 partitions and six comparisons](docs/feedback-protocol.md) before the pilot. Each recipient of a fixed peer schedule uses the ordered training starts from a different student. The teacher cannot read recipient outcomes.
