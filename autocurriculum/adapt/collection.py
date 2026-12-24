@@ -11,7 +11,7 @@ from .evidence import before_tail, check_fuel, check_lesson, exact_curve, unique
 from .origins import add, describe
 from .registration import load_pool
 from .statistics import analyze
-from .summaries import collect
+from .rational import collect_lh
 
 
 def choices(root):
@@ -79,7 +79,7 @@ def assemble(timer):
             origin = atlas.pool[event["b"]][event["i"]]
             failures.append(dict(split=split, method=method, seed=seed, origin=origin, **event))
 
-    rows, peers = collect(timer, context, visit)
+    rows, peers = collect_lh(timer, context, visit)
     timer.between()
     flights = atlas.finish()
     print("Reconstructed", flights["count"], "B5 flights. Computing paired intervals.", flush=True)

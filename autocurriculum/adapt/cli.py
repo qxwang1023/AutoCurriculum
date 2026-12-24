@@ -73,9 +73,9 @@ def main(argv, start):
         if a.phase == "score":
             return score(timer, context, limit=a.max_batches)
         if a.run == "1042":
-            from .summaries import collect
+            from .rational import collect_lh
             from .statistics import analyze
-            rows, peers = collect(timer, context)
+            rows, peers = collect_lh(timer, context)
             timer.between()
             result = analyze(context[1], context[4], rows, peers, timer.check)
             for name in context[1]["order"]:
