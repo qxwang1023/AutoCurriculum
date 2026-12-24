@@ -32,6 +32,8 @@ def main(argv, start):
             from .registration import register
             return register(timer)
         if a.phase == "report":
+            if not (timer.root/"runs/1042/scores.json").is_file():
+                raise ValueError("the confirmation panel must be complete before reporting")
             from .report import build
             return build(timer)
         if a.phase in ("shortlist", "select"):
