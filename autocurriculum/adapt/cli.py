@@ -55,5 +55,17 @@ def main(argv, start):
             return lock(timer, context, create=True)
         if a.phase == "score":
             return score(timer, context, limit=a.max_batches)
+        if a.run == "1042":
+            from .summaries import collect
+            from .statistics import analyze
+            rows, peers = collect(timer, context)
+            timer.between()
+            result = analyze(context[1], context[4], rows, peers, timer.check)
+            for name in context[1]["order"]:
+                v = result["table"][name]
+                print(name, f"area {v['auc']['mean']:.6f} end {v['end']['mean']:.4%}",
+                      "errors", v["counts"], "avoidable burns", v["burn"])
+            print("LH", result["verdict"])
+            return result
         from .summaries import save
         return save(timer, context, check=True)

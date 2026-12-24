@@ -25,26 +25,52 @@ def restore(entry):
     return json.loads(decoded)
 
 
+def encode_trace(origin, actions, flag, policy):
+    """Annotate commands with the stored maximizing sets on the recorded path only."""
+    if not actions or flag not in ("0", "1"):
+        raise ValueError("missing flight")
+    h, v, f = origin
+    masks = []
+    for digit in actions:
+        value = policy.mask((h, v, f))
+        expected = (value & -value).bit_length()-1 if value else 0
+        a = int(digit)
+        if expected != a or value >= 1 << min(3, f+1):
+            raise ValueError("recorded flight differs from the archived action mask")
+        masks.append(str(value))
+        v += a-1
+        h += v
+        f -= a
+    # Most suffixes consist entirely of unique decisions, already encoded by the commands.
+    extra = any(x not in "124" for x in masks[1:])
+    suffix = "/"+"".join(masks[1:]) if extra else ""
+    return masks[0]+flag+actions+suffix, not extra and masks[0] in "124"
+
+
 def flight_rows(row, arm, pool, result):
     """One token per recorded B5 flight, in assignment order.
 
     The first digit encodes the launch row's maximizing set and the second
-    stores the landing flag. The remaining digits are the observed commands.
+    stores the landing flag. The following digits are the observed commands.
+    After an optional slash are masks for the moves after launch.
     """
     key = row_function(arm["fuel"])
     series = []
+    all_unique = unique_wins = 0
     for raw, point, texts in zip(unpack(row["policy"]), result["curve"], result["b5"], strict=True):
         policy = Frozen(key, raw)
         tokens = []
         for origin, flag, actions in zip(pool[4], point["bits"][4], texts, strict=True):
-            mask = policy.mask(origin)
-            expected = (mask & -mask).bit_length()-1 if mask else 0
-            if not actions or int(actions[0]) != expected:
-                raise ValueError("a recorded launch differs from the stored first action")
-            tokens.append(f"{mask}{flag}{actions}")
+            token, unique = encode_trace(origin, actions, flag, policy)
+            tokens.append(token)
+            if point["step"] == 40000:
+                all_unique += unique
+                unique_wins += unique and flag == "1"
         series.append(" ".join(tokens))
     masks = [[policy.mask(start) for start in group] for group in pool]
     rate, totals = summarize(result, masks)
+    totals.update(b5_unique=all_unique, b5_unique_success=unique_wins, b5=35,
+                  b5_success=result["curve"][-1]["bits"][4].count("1"))
     return series, masks, rate, totals
 
 

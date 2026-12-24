@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from autocurriculum.adapt.batches import audited
-from autocurriculum.adapt.confirmation import open_trial
+from autocurriculum.adapt.confirmation import open_trial, trained_dyad
 from autocurriculum.adapt.efficient import train as optimized
 from autocurriculum.adapt.registration import load_pool
 from autocurriculum.adapt.resources import SeriesBudget
@@ -64,10 +64,27 @@ def verify(timer, selected):
     return count
 
 
+def paired(timer, number, index):
+    """Check the full ordered donor path, including both controls and all commitments."""
+    ctx = open_trial(timer, number)
+    cfg = ctx[1]
+    group = list(groups(cfg))[index]
+    timer.between()
+    pool = load_pool(timer.root, ctx[2], group[0], "train")
+    originals, proof = load(ctx, group)
+    observed, durations = trained_dyad(cfg, group, pool, timer.check)
+    if (canonical(observed) != canonical(originals) or len(durations) != len(originals)
+            or any(not 0 <= b <= a <= c for a, b, c in durations)):
+        raise ValueError("optimized dyad differs from the committed receipt")
+    print("Identical ordered dyad", number, index, len(observed), proof["digest"],
+          "peak", working_set_peak(), flush=True)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--minutes", type=float, default=8)
     p.add_argument("--confirmation", action="store_true", help="also reproduce one LH training dyad")
+    p.add_argument("--validation", action="store_true", help="check the entire first LT dyad alone")
     a = p.parse_args()
     jobs = [("1001", 7), ("1040", 21), ("1021", 14), ("1023", 8)]
     if a.confirmation:
@@ -75,7 +92,10 @@ def main():
     timer = SeriesBudget(a.minutes, ROOT, start=started, allow_acceptance=True)
     with exclusive(ROOT):
         timer.between()
-        verify(timer, jobs)
+        if a.validation:
+            paired(timer, "1041", 0)
+        else:
+            verify(timer, jobs)
 
 
 if __name__ == "__main__":

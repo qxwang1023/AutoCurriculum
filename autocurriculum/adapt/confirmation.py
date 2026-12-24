@@ -35,7 +35,7 @@ def open_trial(timer, number, *, create=False):
     sources = source_files(cfg)
     sources["precision/support"] = hash_file(Path(__file__).resolve().parents[1]/"precision/support.py")
     for name in ("confirmation", "efficient", "filtering", "calibration", "coverage",
-                 "origins", "validation"):
+                 "origins", "validation", "lesson"):
         sources["adapt/"+name] = hash_file(Path(__file__).with_name(name+".py"))
     header = dict(config=store(folder/"config.json", cfg, timer, create=fresh),
                   jobs=jobs, inputs=inputs, sources=sources, engine="efficient", replay="feedback/engine")
