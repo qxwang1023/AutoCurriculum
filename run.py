@@ -102,6 +102,9 @@ def main():
     if sys.argv[1:2] == ["practice"]:
         from autocurriculum.practice.cli import main as practice
         return practice(sys.argv[2:], STARTED, local_file)
+    if sys.argv[1:2] == ["adapt"]:
+        from autocurriculum.adapt.cli import main as adapt
+        return adapt(sys.argv[2:], STARTED)
     if sys.argv[1:2] == ["precision"]:
         from autocurriculum.precision.cli import main as precision
         return precision(sys.argv[2:],STARTED)
@@ -113,6 +116,7 @@ def main():
     subs.add_parser("feedback", help="personalized practice and peer schedules, see feedback --help")
     subs.add_parser("practice", help="independent feedback study, see practice --help")
     subs.add_parser("precision", help="replication of 106 with 32 seeds per partition")
+    subs.add_parser("adapt", help="new independent tests of feedback and fuel grouping")
     choices = subs.add_parser("choices", help="inspect the first different lesson for each R pair")
     choices.add_argument("--minutes", type=float, default=5)
     choices.add_argument("--check", action="store_true", help="compare with the saved report without writing")
@@ -217,7 +221,7 @@ if __name__ == "__main__":
     except (KeyboardInterrupt, Pause) as exc:
         needs_flag = sys.argv[1:2]==["experiment"] or sys.argv[1:3] in (
             ["multi","train"], ["matched","train"], ["feedback","train"], ["practice","train"],
-            ["precision","train"])
+            ["precision","train"], ["adapt","train"], ["adapt","develop"])
         hint = "Re-run with --resume." if needs_flag else "Repeat this command to continue."
         print("Paused.", str(exc) or "Interrupted.",
               "" if sys.argv[1:2] == ["report"] else hint)

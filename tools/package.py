@@ -143,8 +143,10 @@ if __name__ == "__main__":
     p.add_argument("--include-report", action="store_true", help="store generated output hashes at creation")
     p.add_argument("--check-report", action="store_true", help="also compare the local report with this version")
     args = p.parse_args()
-    if not (args.version.isdigit() and len(args.version) == 3 and all(n.isdigit() and len(n) == 3 for n in args.runs)):
-        p.error("use a three-digit version and run IDs")
+    if not (args.version.isascii() and args.version.isdecimal() and len(args.version) == 3
+            and all(n.isascii() and n.isdecimal() and (len(n) == 3 or len(n) == 4 and n[0] != "0")
+                    for n in args.runs)):
+        p.error("use a three-digit version and three- or four-digit run IDs")
     if args.change:
         create(args.version, args.runs, args.change, include_report=args.include_report)
     verify(args.version, args.restore, check_report=args.check_report)
