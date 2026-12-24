@@ -1,8 +1,101 @@
 # AutoCurriculum
 
-[简体中文](README.zh-CN.md) · [019 replication](report/precision.html?lang=en) · [First different lesson](report/choices.html?lang=en) · [Flight comparison](report/practice.html?lang=en) · [Original flight lab](report/index.html?lang=en) · [Change log](CHANGELOG.md)
+[简体中文](README.zh-CN.md) · [Feedback and fuel](report/adapt.html?lang=en) · [019 replication](report/precision.html?lang=en) · [First different lesson](report/choices.html?lang=en) · [Flight comparison](report/practice.html?lang=en) · [Original flight lab](report/index.html?lang=en) · [Change log](CHANGELOG.md)
 
-Can a teacher that observes a student's flights improve both learning speed and final landings within the same training budget? Open [precision.html](report/precision.html?lang=en) offline in Chrome or Edge, or run `python run.py demo`. All flights use a synthetic integer environment. Training and analysis use the Python standard library.
+Can a teacher that observes a student's flights improve both learning speed and final landings within the same training budget? Open [adapt.html](report/adapt.html?lang=en) offline in Chrome or Edge, or run `python run.py demo`. All flights use a synthetic integer environment. Training and analysis use the Python standard library.
+
+## 025 · Which lesson should this student revisit?
+
+**Personal feedback helped on the original fuel map 089.** Under a common 40,000-step budget, live teacher 1023 improved both learning area and final success over the fixed profile and over a partner’s prerecorded course. At the endpoint it gained 0.1999 percentage points over fixed and 0.0714 over the partner. Both comparisons passed the planned practice checks. Direct comparison with the older live teacher 106 remains inconclusive.
+
+Open [one win](report/adapt.html?lang=en&case=live-peer_strict_won) and [one loss](report/adapt.html?lang=en&case=live-peer_strict_lost) for the same two teaching conditions. The first student saves fuel at launch and lands with none left. The other student burns too soon. A separate [training decision](report/adapt.html?lang=en#lesson) shows how the teacher picked a review from eight candidates after looking at the student's completed flights.
+
+The new map 1011 produced the highest mean area and endpoint when paired with 1023. Under fixed practice, strict errors fell from 730 to 381, but only 24 of 36 partitions improved. At [height 15](report/adapt.html?lang=en&case=focus_gain), only 3 of 190 successful live flights on 1011 started with a unique preference. Another 64 started with a tie and 123 used the default coast in an unvisited row. At [height 14](report/adapt.html?lang=en&case=braking) coasting costs the chance to land. The full fuel claim and the independent endpoint benefit of feedback with 1011 remain unresolved.
+
+[![Two recorded flights at their first different move](docs/adapt-en.png)](report/adapt.html?lang=en)
+
+[Check practice shares](report/adapt.html?lang=en#practice) · [Inspect the launch evidence](report/adapt.html?lang=en#fuel) · [Compare two identical openings](report/adapt.html?lang=en#late)
+
+[Protocol](docs/adapt-protocol.md) · [Fuel grouping](docs/adapt-fuel.md) · [Teacher selection](docs/adapt-teacher.md) · [Verification](docs/adapt-audit.md) · [Findings](docs/adapt-findings.md) · [12 primary tests](report/adapt_primary.csv)
+
+<!-- adapt-measured-begin -->
+Each arm has 1,152 students across 36 partitions with 32 paired seeds each. There are 40,000 steps per student and 322,560,000 steps overall, with no extra probes. ± gives the sample SD of partition means. Endpoint and area weight all buckets equally. Drop averages each bucket’s peak-to-end decline.
+
+|Teacher · map|Area|End %|B5 %|Worst %|Drop in points|Strict errors|
+|---|---:|---:|---:|---:|---:|---:|
+|Fixed · 089|0.961301 ± 0.003995|99.6379 ± 0.2971|98.189|98.189|0.036|730|
+|Live 106 · 089|0.963929 ± 0.003145|99.8318 ± 0.2185|99.159|99.159|0.013|339|
+|Live 1023 · 089|0.964056 ± 0.003087|99.8378 ± 0.2180|99.189|99.189|0.017|327|
+|Peer 1023 · 089|0.962929 ± 0.003641|99.7664 ± 0.2419|98.832|98.832|0.017|471|
+|Fixed · 1011|0.962722 ± 0.003199|99.7907 ± 0.1802|98.953|98.953|0.026|381|
+|Live 1023 · 1011|0.965511 ± 0.002211|99.9405 ± 0.0833|99.702|99.702|0.006|118|
+|Peer 1023 · 1011|0.964412 ± 0.002577|99.8904 ± 0.0933|99.452|99.452|0.009|220|
+
+Each peer follows the partner’s live sequence. Strict errors count a unique best action at the first irreversible mistake, diagnosed after training. These four tests concern personal feedback with 089.
+
+|First minus second|Metric|Mean and adjusted interval|+ / = / −|Decision|
+|---|---|---:|---:|---:|
+|Live 1023 · 089 − Peer 1023 · 089|Area|+0.001127 [+0.000609, +0.001655]|30 / 0 / 6|Gain|
+|Live 1023 · 089 − Peer 1023 · 089|End pp|+0.0714 [+0.0387, +0.1081]|30 / 4 / 2|Gain|
+|Live 1023 · 089 − Fixed · 089|Area|+0.002755 [+0.001961, +0.003592]|35 / 0 / 1|Gain|
+|Live 1023 · 089 − Fixed · 089|End pp|+0.1999 [+0.1230, +0.2837]|30 / 5 / 1|Gain|
+
+Resample whole partitions. A stable gain needs a positive lower 99.5833% bound and at least 27 positive partitions. Teacher comparisons require a panel-wide practice match. Each numeric pair gives draws then paid steps. The last two counts are descriptive. They count matching splits and splits with both a match and higher area and endpoint. Every split enters the main comparison.
+
+|Comparison|Mean TV %|Max gap pp|Panel match|Splits matched|Matched and ahead on both|
+|---|---:|---:|---:|---:|---:|
+|Live 1023 · 089 − Peer 1023 · 089|0.181 / 0.203|0.015 / 0.049|Pass|36/36|26/36|
+|Live 1023 · 089 − Fixed · 089|0.137 / 1.155|0.126 / 1.026|Pass|27/36|23/36|
+|Live 1023 · 089 − Live 106 · 089|0.068 / 0.368|0.062 / 0.101|Pass|36/36|16/36|
+|Live 1023 · 1011 − Peer 1023 · 1011|0.190 / 0.205|0.021 / 0.050|Pass|36/36|24/36|
+|Live 1023 · 1011 − Fixed · 1011|0.129 / 1.328|0.113 / 1.251|Pass|24/36|22/36|
+
+These flights illustrate individual outcomes at the same launch and student seed.
+
+|Launch and replay|Partition|Seed|Step|Left|Right|
+|---|---|---:|---:|---:|---:|
+|[10 / -2 / 6](report/adapt.html?case=live-peer_strict_won&lang=en)|LH01|3167211951|40,000|Live 1023 · 089 landed|Peer 1023 · 089 missed|
+|[12 / 1 / 5](report/adapt.html?case=live-peer_strict_lost&lang=en)|LH01|3858071613|40,000|Live 1023 · 089 missed|Peer 1023 · 089 landed|
+|[15 / -4 / 8](report/adapt.html?case=focus_gain&lang=en)|LH02|3215136643|40,000|Fixed · 1011 landed|Fixed · 089 missed|
+|[14 / -4 / 8](report/adapt.html?case=braking&lang=en)|LH06|3507718370|40,000|Fixed · 1011 missed|Fixed · 089 missed|
+|[16 / -3 / 8](report/adapt.html?case=cut-clock_lost&lang=en)|LH01|4085352441|40,000|Fixed · 1011 missed|Fixed · 089 landed|
+
+Supplement W uses a separate 36 partitions with 16 seeds each. A late swap preserves each student’s own training through 8,000 steps, then uses the partner’s tape from the next lesson. Late area is normalized over the remaining 32,000 steps. Separate 99.5% intervals do not alter LH.
+
+|Contrast|Late area and interval|End pp and interval|
+|---|---:|---:|
+|1023 late feedback|+0.000690 [+0.000254, +0.001156]|+0.0923 [+0.0357, +0.1538]|
+|Early tape|+0.000088 [-0.000560, +0.000737]|+0.0013 [-0.0575, +0.0618]|
+|Full feedback|+0.000778 [+0.000118, +0.001400]|+0.0936 [+0.0397, +0.1465]|
+|106 late feedback|+0.000454 [+0.000091, +0.000850]|+0.0675 [+0.0040, +0.1300]|
+|Difference in late effects|+0.000235 [-0.000343, +0.000813]|+0.0248 [-0.0357, +0.0893]|
+<!-- adapt-measured-end -->
+
+### Was the effect entirely due to the opening?
+
+A separate group of 576 paired seeds kept the same first 8,000 steps, including every action and update. With 1023, using personal feedback after that point gave an average of 0.09226 percentage points more final success than switching to a partner's remaining lessons. The post-switch area difference was positive in 31 partitions and the endpoint difference in 25. Teacher 106 showed a positive average effect too. The difference between the two teachers’ late effects remains uncertain.
+
+### Optional faster selection
+
+To verify the timing of the selected rule, run `python tools/adapt_cost.py check`. This checks the [72 paired timing records](runs/1052/summary.json) without repeating them. The specialized implementation cut the median paired teacher time by 40.97% on 089 and 40.04% on 1011. Each student's command history and all 21 numerical snapshots matched. The corresponding reference training calls took 19.21% and 17.81% less time by the same paired measure. This timing excludes offline auditing, scoring and file writes. The [timing plan](docs/adapt-cost.md) specifies the machine-dependent limits of this measurement.
+
+### Reproduce the decisions
+
+Verify the [025 archive and data index](versions/025/manifest.json) locally with `python tools/package.py 025 --check-report`. The [source archive](versions/025/source.zip) contains the implementation, configuration, tests and documentation. Reuse the indexed `runs/` directories from the full checkout for a rebuild. The offline page itself contains all the data it needs.
+
+Pause two flights at their first different move, select a different pair of conditions or unlink their training clocks to compare the same student at different times. The teaching section lets you inspect each lesson in a complete course. Reproduce the student from that course, rebuild the report and verify the saved observations without rescoring.
+
+```sh
+python run.py adapt replay-course 1042 --file report/adapt_course.json
+python run.py adapt report
+python tools/verify_adapt.py
+python tools/verify_atlas.py
+python tools/verify_lh_tables.py
+python tools/verify_window.py
+python tools/sync_adapt.py
+```
+
+[Export and restore](docs/adapt-records.md) · [Late swaps](docs/window-protocol.md) · [Timing](docs/adapt-cost.md). The earlier studies and their original decisions follow.
 
 ## 020 · What does personal feedback add?
 
@@ -299,7 +392,7 @@ python run.py experiment --minutes 20 --resume
 python run.py report
 ```
 
-The full report rebuild has one 40-minute allowance shared across all studies. Override it with `--minutes`. On a pause, follow the printed command, for example `python run.py report --from-study practice --minutes 20`. It retries R and then builds the choice inspector and Z. Earlier reports are left untouched. Use this shortcut only when those earlier reports are already complete and the inputs have not changed. Omit `--from-study` for a full rebuild from saved observations.
+The full report rebuild has one 40-minute allowance shared across all studies. Override it with `--minutes`. On a pause, follow the printed command, for example `python run.py report --from-study practice --minutes 20`. It retries R and then builds the choice inspector, Z and the combined LH and W page. Earlier reports are left untouched. Use this shortcut only when those earlier reports are already complete and the inputs have not changed. Omit `--from-study` for a full rebuild from saved observations.
 
 The demo trains for 2,400 steps. From height 4, velocity −1 and fuel 9, it applies thrust 1, 0, 2 and lands at −1 with 6 fuel left. Its small development count is per task. The benchmark weights buckets equally.
 

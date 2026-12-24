@@ -130,6 +130,7 @@ class PublishedEvidence(TestCase):
     def test_raw_export_sizes_and_counts(self):
         n = {"summary": 7, "primary": 12, "students": 8064, "partitions": 252, "exposure": 444,
              "transfers": 2304, "curves": 147, "practice": 140, "lesson": 8,
+             "launches": 7*len(self.view["launches"]),
              "origins": 7*self.view["origins"]["states"], "exclude": 12*self.view["origins"]["states"],
              "errors": sum(sum(t["counts"].values()) for t in self.view["analysis"]["table"].values())}
         if "adapt_differences.csv" in self.view["exports"]:

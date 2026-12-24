@@ -1,5 +1,13 @@
 # Change log
 
+## 025 · Separate personal feedback from the opening lessons
+
+- Scored the [locked LH students](runs/1042/scores.json) once. On map 089, 1023 improved learning area and the endpoint against the partner and the fixed clock. Both comparisons passed the planned exposure gates. The comparison with 106 remains unresolved. A [report input check](autocurriculum/adapt/rational.py) represents a verified empty error sum as the exact fraction zero. All scores and the frozen comparison code are unchanged.
+- Completed the [W exchange](runs/1051/scores.json) on another 36 partitions. After an identical opening, 1023 gained 0.09226 percentage points in mean endpoint success over a late swap. Both teachers benefited on average. Their late effects cannot be distinguished. W stays separate from the [main decisions](report/adapt_primary.csv).
+- Added the [launch census](report/adapt_launches.csv) for 178 B5 starts and the [first action differences](report/adapt_differences.csv) for all six contrasts. At 15 / −4 / 8, only three of 190 successful live flights on map 1011 began with a unique preference. The strict error decline under fixed practice missed the stability threshold.
+- Compared the [specialized implementation](runs/1052/summary.json) with the general rule over four ordered replays per student and map. They preserved every one of 556,190 original draws. Median paired teacher savings were 40.97% on 089 and 40.04% on 1011. Both passed the optional-use criterion.
+- Verified the [offline viewer](report/adapt.html) on Chrome and Edge with both languages, the 36 individual replay packets on Chrome and a fallback without native decompression. Checked all 5,927,040 B5 flights and 27,557,586 commands with an independent decoder. All 289 unit tests passed.
+
 ## 024 · Audit the confirmation training and register the late exchange
 
 - Locked [576 LH batches](runs/1042/lock.json) with 8,064 students, 322,560,000 paid actions and 169,344 policy checkpoints. The [first changed review](runs/1042/lesson.json) was lesson 1,226 at step 8,075. The selected flight crashed. Replaying the full sequence of 7,638 lessons without a teacher reproduced all 21 numerical checkpoints.

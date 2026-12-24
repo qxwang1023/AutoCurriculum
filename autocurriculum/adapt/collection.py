@@ -8,6 +8,7 @@ from .atlas import Atlas
 from .confirmation import open_trial
 from .course import inspect as inspect_course
 from .evidence import before_tail, check_fuel, check_lesson, exact_curve, unique_pairs
+from .launches import profiles
 from .origins import add, describe
 from .registration import load_pool
 from .statistics import analyze
@@ -88,6 +89,8 @@ def assemble(timer):
     timer.between()
     diagnostic, origins, omitted = describe(regional, plan, analysis, timer.check)
     timer.between()
+    launches = profiles(atlas.packets, cfg["order"], timer.between, origins)
+    timer.between()
     lesson = check_lesson(folder, analysis["table"], evidence)
     course = read_json(folder/"course.json")
     timer.between()
@@ -102,7 +105,7 @@ def assemble(timer):
         raise ValueError("incomplete LH evidence")
     totals = {k: records[k] for k in ("students", "steps", "draws", "frames", "extra_steps")}
     view = dict(schema=1, config=cfg, hashes=hashes, totals=totals, costs=receipt_stats(timer, folder, meta),
-                plan=plan, analysis=analysis, origins=diagnostic, flights=flights, fuel=recovery,
+                plan=plan, analysis=analysis, origins=diagnostic, flights=flights, launches=launches, fuel=recovery,
                 lesson=lesson, training_pool=training_pool, cues=cues, selection=choices(timer.root),
                 before_tail=before_tail(rows, peers, analysis), unique=unique_pairs(rows, Atlas.comparisons))
     return view, rows, peers, failures, origins, omitted, atlas.packets

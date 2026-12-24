@@ -187,17 +187,30 @@
   <h2 data-zh="分箱改变了哪些错误？" data-en="Which errors changed with fuel grouping?"></h2>
   <div class="panel statpanel">
    <div id="fuelAnswer"></div><div class="scroll" id="fuelTable" tabindex="0"></div>
+   <p class="readline" id="defaultNote"></p>
    <div class="row subhead">
     <h3 data-zh="相邻燃料值的训练记录" data-en="Training evidence near a fuel boundary"></h3>
     <label><span class="sr" data-zh="高度与速度" data-en="Height and velocity"></span><select id="fuelState"></select></label>
    </div>
    <div class="fuel-grid"><div class="scroll" id="trainingEvidence" tabindex="0"></div><div id="fuelDetail"></div></div>
    <div class="inline-actions" id="fuelExamples"></div>
+   <details id="launchEvidence">
+    <summary data-zh="一次成功的着陆，首步有明确偏好吗？" data-en="How often did a landing start with a unique choice?"></summary>
+    <div class="row subhead">
+     <h3 data-zh="同一 B5 起点的全部尝试" data-en="Every attempt at one B5 launch"></h3>
+     <label><span class="sr" data-zh="高度、速度和燃料" data-en="Height, velocity and fuel"></span><select id="launchChoice"></select></label>
+    </div>
+    <p id="launchNote" class="foot" aria-live="polite"></p>
+    <div class="scroll" tabindex="0" id="launchTable"></div>
+    <p class="foot" data-zh="首步唯一、并列和未访问只统计成功的飞行，三列相加为着陆数。全程唯一还要求后续每步都有唯一首选。末列统计所有尝试的第一步推力，包括失败。每个相关拆分贡献 32 个配对种子，不能把这些次数当作独立拆分。" data-en="Unique, tied and unvisited starts count successful flights and sum to landings. Unique throughout also requires one highest-scoring action on every following move. The last column includes launch thrusts on failed flights too. Each contributing partition supplies 32 seeds. These counts cannot be treated as independent partitions."></p>
+    <button class="plain" id="seeMatches" data-title-zh="查看这个起点的一胜一负记录" data-title-en="Compare opposite outcomes here" data-zh="查看这个起点的一胜一负记录 ↓" data-en="Compare opposite outcomes here ↓"></button>
+   </details>
    <details id="differentMoves">
     <summary data-zh="相同状态下，两边第一次选了什么不同的动作？" data-en="Which actions first differed at the same state?"></summary>
     <div class="row subhead">
      <h3 data-zh="一胜一负的 B5 飞行" data-en="B5 pairs with opposite outcomes"></h3>
      <label><span class="sr" data-zh="选择比较" data-en="Choose a comparison"></span><select id="evidencePair"></select></label>
+     <label><span class="sr" data-zh="按 B5 起点筛选" data-en="Filter by B5 launch"></span><select id="filterState"></select></label>
     </div>
     <div id="differenceTable" class="scroll" tabindex="0"></div>
     <p class="foot" id="differenceNote"></p>
@@ -205,7 +218,7 @@
      <label><span data-zh="成功一方" data-en="Landed"></span><select id="winsWhich"></select></label>
      <label><span data-zh="动作依据" data-en="Decision"></span><select id="winsHow"></select></label>
      <label><span data-zh="匹配的配对" data-en="Matching pairs"></span><select id="findPair"></select></label>
-     <button id="openPair" class="plain" data-zh="查看分歧 ↗" data-en="Replay move ↗"></button>
+     <button id="openPair" class="plain" data-title-zh="查看分歧" data-title-en="Replay move" data-zh="查看分歧 ↗" data-en="Replay move ↗"></button>
     </div>
     <p class="readline" id="pairWhere" aria-live="polite"></p>
    </details>
@@ -213,7 +226,7 @@
  </section>
  <section id="late" hidden>
   <div class="section-label"><span>06</span><span data-zh="独立补充检验" data-en="Independent diagnostic"></span></div>
-  <h2 data-zh="开局完全相同，后半程反馈还有用吗？" data-en="Does later feedback help after identical starts?"></h2>
+  <h2 data-zh="开局完全相同，后段反馈还有用吗？" data-en="Does later feedback help after identical starts?"></h2>
   <div class="panel statpanel">
    <p id="supplement" class="intro"></p><div id="tapes"></div>
    <div class="row subhead">
@@ -231,6 +244,14 @@
    <p class="foot" id="lateExplain"></p>
    <div id="lateTable" class="scroll" tabindex="0"></div>
    <p class="foot" id="lateNote"></p>
+   <details id="lateAudit">
+    <summary data-zh="后段练习份额有多接近？" data-en="How closely did the later lessons match?"></summary>
+    <p id="lateAgreement"></p>
+    <div class="scroll" id="lateTapes" tabindex="0"></div>
+    <p class="foot" data-zh="表中比较每份互换课表的计划和实际使用。重合率是两者题数中较小值除以较大值。单题总变差比较每个题号所占的份额。某一题跨过切换点时，先完成这题再换课表。全程互换按同伴课表的分界题号计，所以该题实际出现的步数可以早于 8,000。" data-en="For each swapped course, overlap divides the shorter draw count by the longer. Task TV compares the share of each planned and consumed ID. A flight crossing the switch finishes first. In a full swap the donor sets the boundary by lesson number, which the recipient may reach before 8,000 steps."></p>
+    <div class="scroll" id="lateSensitivity" tabindex="0"></div>
+    <p class="foot" id="lateSensitivityNote"></p>
+   </details>
   </div>
  </section>
  <section id="download">

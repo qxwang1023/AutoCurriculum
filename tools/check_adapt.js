@@ -123,6 +123,7 @@ async function link(page,name){
     await ready(page);
   }
   const item=await flight(page), c=view.flights.examples[name];
+  assert.equal(await page.inputValue("#example"),name);
   assert.equal(item.split,c.split);
   assert.equal(item.index_zero_based,c.task);
   assert.equal(item.seed,view.config.splits[c.split][c.slot]);
@@ -162,6 +163,12 @@ async function charts(page){
   await page.click('#resultsMode button[data-show="training"]');
   assert.match(await page.locator("#mainTable th").nth(1).textContent(),/训练|practice/);
   await page.click('#resultsMode button[data-show="learn"]');
+  await page.click("#comparison details > summary");
+  const labels=await page.locator("#allEffects [data-test]").evaluateAll(buttons=>
+    buttons.map(b=>[b.innerText.trim(),b.getAttribute("aria-label")]));
+  assert.equal(labels.length,12);
+  for(const [shown,name] of labels)assert.ok(shown.length&&shown===name);
+  await page.click("#comparison details > summary");
   for(let j=0;j<12;j++){
     await page.selectOption("#contrast",String(j));
     const [a,b,m]=view.plan.primary[j];
@@ -197,8 +204,15 @@ async function charts(page){
     const panel=JSON.parse(fs.readFileSync(path.join(report,"adapt_window.json"),"utf8"));
     assert.equal(await page.locator("#lateChart polyline").count(),1);
     assert.equal(await page.locator("#lateTable tbody tr").count(),5);
+    await page.click("#lateAudit > summary");
+    assert.equal(await page.locator("#lateTapes tbody tr").count(),3);
     for(const [a,b] of panel.plan.comparisons){
       await page.selectOption("#latePair",a+"-"+b);
+      const data=panel.effects[a+"-"+b];
+      const counts=["post_area","end"].map(k=>[data[k].positive,data[k].ties,data[k].negative].join(" / "));
+      assert.deepEqual(await page.locator("#lateSensitivity tbody td:nth-child(2)").allTextContents(),counts);
+      const active=[a,b].filter(id=>Object.hasOwn(panel.transfers,id));
+      assert.equal(await page.locator("#lateTapes tr.featured").count(),active.length);
       await page.click("#lateSwitch");
       assert.equal(await page.inputValue("#lateAt"),"4");
       if(b==="late"||b==="prior")assert.match(await page.locator("#lateReadout strong").textContent(),/^0\.0000/);
@@ -220,8 +234,43 @@ async function charts(page){
   assert.equal(sha(await download(page,"#downloadCourse")),view.hashes.course);
   console.log("All 12 tests, keyboard plots, gates, course and fuel records");
 }
+async function testLaunches(page){
+  await page.click("#launchEvidence > summary");
+  assert.equal(await page.inputValue("#launchChoice"),"15,-4,8");
+  assert.match(await page.locator("#defaultNote").textContent(),/123/);
+  const order=["clock","cut","live","joint","peer","shadow","bridge"];
+  assert.equal(await page.locator("#launchChoice option").count(),view.launches.length);
+  for(const [key,expected] of [["15,-4,8",[3,151,6,190]],["14,-4,8",[89,78,167,147]]]){
+    await page.selectOption("#launchChoice",key);
+    const selected=view.launches.find(r=>r.state.join(",")===key);
+    const cells=await page.locator("#launchTable tbody tr").evaluateAll(rows=>
+      rows.map(tr=>Array.from(tr.querySelectorAll("td"),td=>td.textContent)));
+    assert.deepEqual(cells,order.map(m=>{
+      const r=selected.arms[m];
+      return [r.landings+" / "+r.attempts,String(r.strict_success),String(r.tie_success),
+        String(r.unvisited_success),String(r.unique_path_success),[r.coast,r.one,r.two].join(" / ")];
+    }));
+    assert.deepEqual(cells.slice(0,4).map(row=>Number(row[0].split(" ")[0])),expected);
+  }
+  await fit(page,320,"launch");
+  await fit(page,1336,"launch");
+  await shot(page,"launch","#launchEvidence");
+  await page.click("#seeMatches");
+  assert.equal(await page.inputValue("#filterState"),"14,-4,8");
+  const locations=new Map();
+  for(const s of view.launches.find(r=>r.state.join(",")==="14,-4,8").splits){
+    const starts=JSON.parse(fs.readFileSync(path.join(root,"runs/1000",s,"sealed.json")))[4];
+    locations.set(s,starts.findIndex(r=>r.join(",")==="14,-4,8"));
+  }
+  const list=view.flights.differences["cut-clock"].filter(e=>locations.get(e.split)===e.task);
+  assert.equal(await page.locator("#findPair option").count(),list.length);
+  assert.deepEqual((await page.locator("#differenceTable tbody tr td:nth-child(2)").allTextContents()).map(Number),
+    [list.filter(e=>e.won).length,list.filter(e=>!e.won).length]);
+  await page.selectOption("#filterState","all");
+  console.log("Launch masks, strict paths and paired records grouped by physical start");
+}
 async function testDifferences(page){
-  await page.click("#differentMoves > summary");
+  await testLaunches(page);
   const all=view.flights.differences;
   for(const [pair,items] of Object.entries(all)){
     await page.selectOption("#evidencePair",pair);
@@ -276,10 +325,12 @@ async function replay(page) {
   assert.equal(await page.inputValue("#tick"),"1");
   if(!await page.locator("#gotoChange").isDisabled())await page.click("#gotoChange");
   await range(page,"#frame",0);
+  assert.equal(await page.inputValue("#example"),"custom");
   const untrained=await flight(page);
   assert.ok(untrained.flights.every(f=>!f.masks.some(Boolean)&&f.step===0));
   assert.notDeepEqual(untrained.flights,initial.flights);
   await page.click("#same");await ready(page);
+  assert.equal(await page.inputValue("#example"),"custom");
   const retest=await flight(page);
   assert.equal(retest.flights[0].method,retest.flights[1].method);
   assert.deepEqual(retest.flights.map(v=>v.step),[4000,40000]);

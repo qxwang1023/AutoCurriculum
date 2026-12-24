@@ -4,12 +4,14 @@ const cache = new Map();
 let flights=[], different=-1, maximum=1, limitH=16, loading=0, playback=null;
 function caseName(key){
  const special = {
+  "live-peer_strict_won":L("先滑行再着陆","Saving fuel"),
+  "live-peer_strict_lost":L("过早点火","Early burn"),
   early:L("早期分歧","Early disagreement"),
-  focus:L("高度 15 · 紧急制动","Height 15 · tight fuel"),
+  focus:L("高度 15 · 低燃料","Height 15 · tight fuel"),
   focus_gain:L("高度 15 · 新分箱修复","Height 15 · recovered"),
   height14:L("高度 14 · 需制动","Height 14 · braking"),
   braking:L("高度 14 · 新分箱失误","Height 14 · missed"),
-  custom:L("自选起点","Custom selection")
+  custom:L("自选对照","Custom selection")
  };
  if(special[key])return special[key];
  const [a,b]=key.split("_")[0].split("-");
@@ -19,15 +21,30 @@ function caseName(key){
 }
 function exampleMenu(){
  const choices=casesInOrder.map(n=>[n,caseName(n)]);
- if(ui.example==="custom")choices.unshift(["custom",caseName("custom")]);
- select("example",choices,ui.example);
- $("example").title=caseName(ui.example);
+ // A case name describes one specific comparison. Keep the stored example as a
+ // source in fallback mode, but never attach its win or loss to different arms.
+ const ref=cases[ui.example];
+ const original=ref&&["split","slot","task","a","b","frame"].every(k=>ref[k]===ui[k])&&
+   (ui.sync||ui.right===ref.frame);
+ const key=original?ui.example:"custom";
+ if(!original)choices.unshift(["custom",caseName("custom")]);
+ select("example",choices,key);
+ $("example").title=caseName(key);
 }
 function alignment(){
  const current=ui.a+"-"+ui.b;
- const choices=pairs.map(s=>[s,pairName(s)]);
- if(!pairs.includes(current))choices.unshift([current,pairName(current)]);
+ const brief={
+  "live-peer":L("1023 与同伴","1023 and peer"),
+  "live-clock":L("1023 与固定","1023 and fixed"),
+  "live-bridge":L("1023 与 106","1023 and 106"),
+  "cut-clock":L("固定 · 新旧分箱","Fixed · new and old"),
+  "joint-shadow":L("新分箱 · 实时与同伴","1011 · live and peer"),
+  "joint-cut":L("新分箱 · 实时与固定","1011 · live and fixed")
+ };
+ const choices=pairs.map(s=>[s,brief[s]]);
+ if(!pairs.includes(current))choices.unshift([current,ui.a===ui.b?labelFor(ui.a):pairName(current)]);
  select("pair",choices,current);
+ $("pair").title=pairName(current);
  $("methodA").value=ui.a;$("methodB").value=ui.b;
 }
 function chooser(){
@@ -104,7 +121,7 @@ function preference(mask){
 function reason(method,time){
  if(!time)return L("尚未训练，未访问的行默认滑行。","Before training, unvisited rows default to coast.");
  if(["peer","shadow"].includes(method))return L("按同伴实时生成的课表顺序练习。","Replays the partner’s recorded lessons in order.");
- if(["clock","cut"].includes(method))return L("按固定比例抽桶，桶内均匀抽题。","Fixed bucket weights and uniform draws inside each bucket.");
+ if(["clock","cut"].includes(method))return L("按训练进度定各桶概率，桶内均匀抽题。","Scheduled bucket weights and uniform draws within each bucket.");
  if(time<=8000)return L("优先复习有已知落地后续的状态。","Revisits states linked to later success.");
  if(method==="bridge")return L("优先选未练题或滑行记录少的题。","Prioritizes unseen launches and scarce coasts.");
  return L("同桶内优先复习学生偏好点火的状态。","Prioritizes rows favoring a burn within the drawn bucket.");
@@ -163,7 +180,7 @@ function drawFlight(){
  $("prev").disabled=t===0;
  $("next").disabled=t===maximum;
  show("steps",t+" / "+maximum);
- show("event",L("推力序列　0 滑行 · 1 抵消重力 · 2 制动","Thrust　0 coast · 1 hold speed · 2 accelerate up"));
+ show("event",L("推力序列　0 滑行 · 1 抵消重力 · 2 向上加速","Thrust　0 coast · 1 hold speed · 2 accelerate up"));
  const spoken=[],read=[];
  flights.forEach((f,k)=>{
   const side=k?"B":"A", el=document.querySelector(".lane."+side.toLowerCase());
@@ -181,7 +198,7 @@ function drawFlight(){
   const h=f.states[before];
   const tag=preference(f.masks[before]);
   read.push('<div class="readout">'+letter(side)+'<strong>'+tag+'</strong><span>'+
-   L("动作前燃料 ","Fuel before ")+h[2]+L(" · 同行 "," · group ")+fuelBand(h,f.method)+'</span></div>');
+   L("动作前燃料 ","Fuel before ")+h[2]+L(" · 同箱 "," · group ")+fuelBand(h,f.method)+'</span></div>');
   spoken.push([side,labelFor(f.method),status,L("高","h")+state[0],L("速度","v")+state[1],
    L("燃料","fuel")+state[2],L("推力","thrust")+(a??"–"),tag].join(" "));
  });

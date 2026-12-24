@@ -58,7 +58,7 @@ function contrasts(){
  const rows=tests.map(([l,r,n],j)=>{
   const d=A.effects[l+"-"+r][n], k=n==="strict"?"cut-clock":l+"-"+r;
   const valid=k==="cut-clock"||A.match[k].adequate;
-  return ['<button class="text" data-test="'+j+'">'+effectName(tests[j])+'</button>',valueText(d.mean,n),
+  return ['<button class="text" data-test="'+j+'" aria-label="'+effectName(tests[j])+'">'+effectName(tests[j])+'</button>',valueText(d.mean,n),
     valueText(d.adjusted_low,n),valueText(d.adjusted_high,n),d.positive+" / "+d.ties+" / "+d.negative,
     verdictTag(valid?d.verdict:"unmatched")];
  });

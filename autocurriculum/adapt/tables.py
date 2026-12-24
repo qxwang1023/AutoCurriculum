@@ -150,6 +150,7 @@ def draw_rows(view):
 
 def exports(view, rows, peers, failures, states, omitted):
     from .divergence import export
+    from .launches import export as launch_counts
     yield "summary", overall(view)
     yield "primary", primary(view)
     yield "partitions", partitions(view)
@@ -164,5 +165,6 @@ def exports(view, rows, peers, failures, states, omitted):
     yield "origins", origins(states, view["config"]["order"])
     yield "exclude", exclusions(omitted, view["plan"]["primary"])
     yield "boundaries", fuel_map(view)
+    yield "launches", launch_counts(view)
     if any(view["flights"]["differences"].values()):
         yield "differences", export(view)

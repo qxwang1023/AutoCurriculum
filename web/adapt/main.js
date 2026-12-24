@@ -41,6 +41,7 @@ function renderPage(){
  practice();
  decisionEvidence();
  fuelPanel();
+ launchEvidence();
  differences();
  supplement();
  lateControls();

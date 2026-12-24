@@ -46,14 +46,44 @@ function showLate(){
   "灰底是最初的 8,000 步。"+before+"最后一个无人重复课表尾段的检查点为 "+fmt(W.last_common)+" 步。曲线给出各时刻的平均差，区间只为下表中的汇总指标计算。",
   "The shaded opening covers 8,000 steps. "+before+"No schedule needed recycling through step "+fmt(W.last_common)+". The line shows mean differences. Intervals apply only to the summary metrics below."));
 }
+function lateEvidence(){
+ const check=W.match[lateChart.pair], effect=W.effects[lateChart.pair];
+ const key=lateChart.pair.split("-").map(lateLabel).join(" − ");
+ const format=(field)=>[check.draw[field],check.step[field]].map(x=>fmt(100*x,4)).join(" / ");
+ const matched=check.adequate&&check.suffix_gate;
+ const gate=matched?L("匹配","Matched"):L("未匹配","Unmatched");
+ show("lateAgreement",key+L("。按抽题数和计费步数，20 段平均总变差依次为 "+format("mean_tv")+
+   "%，全程最大桶差为 "+format("max_gap")+" 个百分点。练习与课表检查结果为“"+gate+"”。",
+   ". In draws and paid steps, respectively, mean TV over 20 windows was "+format("mean_tv")+
+   "% and the largest overall bucket gap was "+format("max_gap")+" pp. Practice and tape checks · "+gate+"."));
+ const ids=["late","peer","prior"];
+ table("lateTapes",L("互换课表与实际使用","Planned and consumed tapes"),
+  [L("互换组","Control"),L("后段开始步","Suffix starts"),L("全程重合","Full overlap"),
+   L("后段重合","Suffix overlap"),L("后段单题总变差","Suffix task TV"),L("需补题人数","Recycled")],
+  ids.map(id=>{
+   const t=W.transfers[id];
+   return [lateLabel(id),t.suffix_start.map(k=>fmt(k)).join(" – "),pct(t.peer.overlap,4),
+     pct(t.suffix_match.overlap,4),pct(t.suffix_match.task_tv,4),fmt(t.recycled)+" / "+fmt(W.n)];
+  }),ids.map(id=>lateChart.pair.split("-").includes(id)?"featured":""));
+ table("lateSensitivity",key,[L("当前对照","Selected contrast"),L("正 / 平 / 负","Positive / tied / negative"),
+  L("补题前","Before recycling"),L("全程","At end"),L("每次去掉一个拆分","Leave one partition out")],
+  ["post_area","end"].map(k=>{
+    const r=effect[k], convert=x=>k==="end"?sign(x*100,4):sign(x,6);
+    return [k==="end"?L("末次差 · 百分点","End gap in points"):metricName(k),
+     [r.positive,r.ties,r.negative].join(" / "),convert(r.before_tail),convert(r.mean),r.leave_out.map(convert).join(" … ")];
+  }));
+ show("lateSensitivityNote",L("补题前一列截至第 "+fmt(W.last_common)+" 步，另外两列截至第 40,000 步。后段面积都从第 8,000 步起算，按实际区间长度归一。正、平、负按 36 组拆分计。",
+   "Before recycling uses step "+fmt(W.last_common)+". The last two columns use step 40,000. Each late area starts at 8,000 and divides by the length of that interval. Signs count all 36 partitions."));
+}
 function lateControls(){
  if(!W)return;
+ lateEvidence();
  select("latePair",W.plan.comparisons.map(pair=>[pair.join("-"),pair.map(lateLabel).join(" − ")]),lateChart.pair);
  showLate();
 }
 function bindLate(){
  if(!W)return;
- bind("latePair","change",e=>{lateChart.pair=e.target.value;showLate();});
+ bind("latePair","change",e=>{lateChart.pair=e.target.value;showLate();lateEvidence();});
  bind("lateAt","input",e=>{lateChart.at=Number(e.target.value);showLate();});
  bind("lateSwitch","click",()=>{lateChart.at=W.switch/2000;showLate();});
  bind("lateChart","click",e=>{

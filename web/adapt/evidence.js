@@ -9,8 +9,8 @@ function mainResults(){
  };
  show("headline",heading[v.feedback_089]);
  show("verdict",L(
-   "在 36 组起点上，每组 32 个配对种子，每名学生训练 40,000 步。原分箱下，实时 1023 末次成功率相对固定课表的差为 "+pp(fixed.end.mean)+"，相对同伴课表的差为 "+pp(peer.end.mean)+"。新分箱下的反馈结论为“"+resolve(v.feedback_cut)+"”。",
-   "36 partitions, 32 paired seeds each and 40,000 paid steps per student. With 089, the endpoint difference for live 1023 is "+pp(fixed.end.mean)+" from fixed and "+pp(peer.end.mean)+" from peer. With 1011, the joint feedback verdict is "+resolve(v.feedback_cut).toLowerCase()+"."
+   "在 36 组起点上，每组 32 个配对种子，每名学生训练 40,000 步。原分箱下，实时 1023 末次成功率相对固定课表的差为 "+pp(fixed.end.mean)+"，相对同伴课表的差为 "+pp(peer.end.mean)+"。与 106 比较的结论为“"+resolve(v["live-bridge"])+"”，新分箱下反馈独立收益的结论为“"+resolve(v.feedback_cut)+"”。",
+   "36 partitions, 32 paired seeds each and 40,000 paid steps per student. With 089, the endpoint difference for live 1023 is "+pp(fixed.end.mean)+" from fixed and "+pp(peer.end.mean)+" from peer. The comparison with 106 is "+resolve(v["live-bridge"]).toLowerCase()+". The full feedback claim with 1011 is "+resolve(v.feedback_cut).toLowerCase()+"."
  ));
  active("resultsMode","show",ui.mode);
  const methods=["clock","bridge","live","peer","cut","joint","shadow"];
@@ -117,6 +117,12 @@ function fuelPanel(){
    c.cut.wins+"/"+c.cut.attempts+" 与 "+c.clock.wins+"/"+c.clock.attempts+" 次。",
    "A strict error is a unique maximizer at the first irreversible mistake, which may occur after launch. The two stricter success columns retain all attempts. At 15 / −4 / 8, new and old fixed policies landed "+
    c.cut.wins+"/"+c.cut.attempts+" and "+c.clock.wins+"/"+c.clock.attempts+" times.")+"</p>");
+ const focus=D.launches.find(r=>r.state.join(",")==="15,-4,8").arms.joint;
+ show("defaultNote",L(
+  "高 15、速度 −4、燃料 8 时，新分箱实时组的 "+focus.landings+" 次成功中，只有 "+focus.strict_success+
+  " 次在首步有唯一首选。另有 "+focus.tie_success+" 次首步并列，"+focus.unvisited_success+" 次按未访问时的默认规则滑行。成功率本身无法说明动作偏好是否准确。",
+  "At 15 / −4 / 8, just "+focus.strict_success+" of "+focus.landings+" new-map live landings began with a unique preference. "+
+  focus.tie_success+" began on a tie and "+focus.unvisited_success+" used the default coast on an unvisited row. A landing alone cannot confirm a learned preference."));
  const list=["clock","cut","live","joint"];
  table("fuelTable",L("末次动作依据","Endpoint decisions"),[
     L("条件","Condition"),L("明确误选","Strict errors"),L("并列误选","Tied errors"),L("未访问误选","Unvisited errors"),
@@ -138,9 +144,9 @@ function supplement(){
  const good=Object.values(W.match).every(x=>x.adequate&&x.suffix_gate);
  show("supplement",L(
   "另取 36 组拆分、每组 16 个种子。两位教师与各自的后段互换组在 8,000 步前经历相同选题、动作和学习更新。实时 1023 相对后段互换的后段学习面积差为 "+
-   sign(obs.post_area.mean,6)+"，末次差为 "+pp(obs.end.mean)+"。",
+   sign(obs.post_area.mean,6)+"，末次差为 "+pp(obs.end.mean,5)+"。末次 "+obs.end.positive+" 组领先，"+obs.end.ties+" 组持平，"+obs.end.negative+" 组落后。",
   "On 36 new partitions of 16 seeds, each teacher and its late-swap control have identical lessons, moves and updates through 8,000 steps. Live 1023 minus its late swap has a post-switch area difference of "+
-   sign(obs.post_area.mean,6)+" and endpoint difference of "+pp(obs.end.mean)+"."));
+   sign(obs.post_area.mean,6)+" and endpoint difference of "+pp(obs.end.mean,5)+". At the endpoint, "+obs.end.positive+" partitions favor live, "+obs.end.ties+" tie and "+obs.end.negative+" favor the late swap."));
  const patterns=[[L("实时 1023","Live 1023"),false,false],[L("后段互换","Late swap"),false,true],[L("全程互换","Full swap"),true,true]];
  const part=p=>p?L("同伴课表","Peer tape"):L("本人反馈","Personal feedback");
  html("tapes",patterns.map(([name,p,q])=>'<div><b>'+name+'</b><span class="'+(p?"swap":"")+'">'+part(p)+

@@ -24,6 +24,10 @@ In each pair the student uses the same exploration seed. A partner has a differe
 5. Integrate the 21 points using the trapezoidal rule divided by 40,000. Equivalently, add the first and last rates to twice the sum of the interior rates and divide by 40. Use the same calculation over the shorter window for the W post-switch area, dividing by 32.
 6. Compute student differences on the same split and seed, retain exact fractions for signs and average 32 differences per split in LH or 16 in W. Bootstrap entire partitions. The 36 partition differences supply the variability for each interval. A launch repeated across seeds is never treated as additional independent evidence. The separate checks ask how much conclusions depend on a particular launch or partition.
 
+## Empty error counts
+
+A student with no errors of a particular type has an empty sum. Python returns the integer zero for this sum. The first report attempt stopped at the frozen requirement for exact fractions in every pair. The [input adapter](../autocurriculum/adapt/rational.py) checks that the classified error count really is zero and passes an exact 0/1 to the unchanged analysis. It rejects floating-point inputs, nonzero integers, and inconsistent counts. No observation was removed or rescored. This applied to 5,888 empty strict sums, 8,021 empty tied sums and 8,063 empty unvisited sums across the seven arms. The [regression checks](../tests/test_adapt_zeros.py) include two perfect controls and a rejected rounded zero.
+
 ## Which decision matters?
 
 A flight can start with a uniquely favored coast, yet lose the last feasible landing several moves later. Four different summaries answer different questions.
@@ -33,7 +37,9 @@ A flight can start with a uniquely favored coast, yet lose the last feasible lan
 - **Unique B5 path plus landing** asks the stricter question on every step, including late braking. This measure is limited to B5, where complete command sequences for successful and unsuccessful flights are available. For other buckets a single success flag cannot reconstruct that path.
 - **First different move** uses B5 endpoint pairs in which exactly one flight lands. The two flights received the same initial condition, so before their first different action they must have identical physical states. The winner's mask there shows whether the winner followed a unique estimate, a tie or a default. The losing student's first irreversible move can occur then or later. Restricting attention to opposite outcomes is descriptive. It does not identify the effect of forcing just one action.
 
-The viewer groups outcomes under *Action choices and fuel*. Open the last disclosure to choose the two arms, select the winning side and restrict the decision type. Replay goes directly to the different move. The altitude display clips at the surface as the world does. A flight download also includes the signed height from the last arithmetic update in `raw_end_height`. No alternate trajectories are generated.
+The viewer groups outcomes under *Action choices and fuel*. Open the launch table to examine all attempts from a particular height, velocity and fuel triple. The [launch census](../report/adapt_launches.csv) sums up the first action and its supporting mask, separately for each condition. The three kinds of successful first move partition the landings. The count of completely unambiguous successes is a subset. The last three fields count all first thrusts, even on a failed flight. These descriptive counts come from saved B5 data at step 40,000. They add no tests to the registered family.
+
+Use the button below that table for the same launch, or open the last disclosure for the full B5 comparison. Choose the two arms, select the winning side and restrict the decision type. Replay goes directly to the different move. The altitude display clips at the surface as the world does. A flight download also includes the signed height from the last arithmetic update in `raw_end_height`. No alternate trajectories are generated.
 
 ## Packet and policy formats
 

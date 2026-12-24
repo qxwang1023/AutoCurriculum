@@ -9,6 +9,7 @@ for key in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "NUMEX
 import argparse
 from base64 import b64decode
 from collections import Counter, defaultdict
+import csv
 from fractions import Fraction
 import json
 from pathlib import Path
@@ -168,6 +169,38 @@ def verify_comparisons(events, group, cfg, pool, roster):
                     verify_difference(pool[4][i], x, y, get_x, get_y, event, i)
 
 
+def check_launches(view, classes, groups):
+    """Compare all event counts from original policies against JSON and CSV."""
+    methods = view["config"]["order"]
+    path = ROOT/"report/adapt_launches.csv"
+    if view["exports"][path.name] != hash_file(path):
+        raise ValueError("wrong launch export digest")
+    states = [tuple(row["state"]) for row in view["launches"]]
+    if states != sorted(groups):
+        raise ValueError("missing or repeated launch")
+    fields = {"attempts", "landings", "strict", "tie", "unvisited", "strict_success",
+              "tie_success", "unvisited_success", "unique_path_success", "coast", "one", "two"}
+    with path.open("r", encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle)
+        for item in view["launches"]:
+            xyz = tuple(item["state"])
+            if sorted(groups[xyz]) != item["splits"] or set(item["arms"]) != set(methods):
+                raise ValueError("wrong launch enrollment")
+            for name in methods:
+                actual = item["arms"][name]
+                source = classes.pop((xyz, name))
+                if set(actual) != fields or Counter(actual) != source:
+                    raise ValueError("launch support differs from saved policies")
+                raw = next(reader)
+                h, v, f = xyz
+                expected = dict(height=h, speed=v, fuel=f, method=name, partitions=len(item["splits"]), **actual)
+                if raw != {k: str(v) for k, v in expected.items()}:
+                    raise ValueError("inconsistent launch CSV")
+        if next(reader, None) is not None or classes:
+            raise ValueError("incomplete launch support verification")
+    print("Verified launch and path support at", len(states), "distinct B5 starts", flush=True)
+
+
 def audit(timer):
     ctx = open_trial(timer, "1042")
     folder, cfg, data = ctx[:3]
@@ -180,6 +213,7 @@ def audit(timer):
             or list(packets["streams"]) != list(cfg["splits"])):
         raise ValueError("wrong source inventory")
     counts, rates = defaultdict(Counter), Counter()
+    classes, groups = defaultdict(Counter), defaultdict(set)
     events = {}
     for pair, series in view["flights"]["differences"].items():
         matches = {(row["split"], row["slot"], row["task"]): row for row in series}
@@ -197,6 +231,8 @@ def audit(timer):
             timer.between()
             pool = load_pool(ROOT, data, split, "sealed")
             block = check_packet(packets["streams"][split], cfg["splits"][split], pool)
+            for state in pool[4]:
+                groups[tuple(state)].add(split)
             previous = split
             if int(split[2:]) % 6 == 0:
                 print("Checking packets through", split, flush=True)
@@ -221,6 +257,15 @@ def audit(timer):
                     counts[name]["b5_success"] += flag == "1"
                     counts[name]["b5_unique"] += unique
                     counts[name]["b5_unique_success"] += unique and flag == "1"
+                    kind = KIND[get(*start, 20)]
+                    row = classes[tuple(start), name]
+                    row["attempts"] += 1
+                    row[("coast", "one", "two")[int(path_[0])]] += 1
+                    row[kind] += 1
+                    if flag == "1":
+                        row["landings"] += 1
+                        row[kind+"_success"] += 1
+                        row["unique_path_success"] += unique
         timer.check()
     if any(events.values()) or roster:
         raise ValueError("unexplained discordant flights")
@@ -231,6 +276,8 @@ def audit(timer):
         if (counts[m] != Counter(view["flights"]["first"][m])
                 or float(rates[m]/1152) != view["flights"]["unique"][m]):
             raise ValueError("wrong count of unambiguous actions and successful flights")
+    timer.between()
+    check_launches(view, classes, groups)
     print("Independently checked", flights, "recorded flights and", steps, "commands, plus all endpoint",
           "launch masks and irreversible decisions. Peak", working_set_peak(),
           "seconds", round(monotonic()-started, 2), flush=True)
