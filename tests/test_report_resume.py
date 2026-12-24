@@ -68,6 +68,17 @@ class ReportSequenceTests(unittest.TestCase):
         self.assertEqual([name for name, _ in self.calls],
                          ["original", "feedback", "practice", "choices", "precision"])
 
+    def test_supplement_only_follows_scored_confirmation(self):
+        marker = self.root/"runs/1042/scores.json"
+        marker.parent.mkdir()
+        with self.assertRaisesRegex(ValueError, "not available"):
+            self.execute("--from-study", "adapt")
+        marker.touch()
+        self.execute("--minutes", "3.5", "--from-study", "precision")
+        self.assertEqual(self.calls, [("precision", 3.5), ("adapt", 3.5)])
+        self.execute("--from-study", "adapt")
+        self.assertEqual(self.calls, [("adapt", 40)])
+
     def test_all_readers_use_same_start(self):
         from types import SimpleNamespace
         args = SimpleNamespace(run="009", sensitivity="010", minutes=2.5)
@@ -77,7 +88,8 @@ class ReportSequenceTests(unittest.TestCase):
                       feedback="autocurriculum.feedback.cli.main",
                       practice="autocurriculum.practice.cli.main",
                       choices="autocurriculum.practice.first_report.build",
-                      precision="autocurriculum.precision.cli.main")
+                      precision="autocurriculum.precision.cli.main",
+                      adapt="autocurriculum.adapt.cli.main")
         for name, target in stages.items():
             with self.subTest(name=name), patch(target) as reader:
                 run.rebuild_stage(name, args)

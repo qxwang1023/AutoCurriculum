@@ -56,3 +56,15 @@ python run.py adapt summarize 1042
 Preserve enrollment before starting training. Repeat the bounded training command while any of the 576 receipts are absent. Save the complete lock in version control **before** starting the scoring phase. The lesson command replays training only. The chosen example is the first observed residual selection, in enrollment order, whose cost-based decision differs from minimizing coast count on the same menu. It records the actual prefix and source, including an observed crash if one occurs. Its outcome is never used to choose the example.
 
 The scoring command takes the sealed list for the registered split, a policy snapshot at each checkpoint and one fixed height-shift list for the endpoint. It writes a separate verified file for each dyad. Interrupted scoring resumes missing batches with the same command. A complete inventory cannot be reopened to replace a flight. `summarize` reads outcomes and recomputes the prespecified LH statistics. It does not invoke the learner or score a policy.
+
+## Replay an exported course
+
+The [worked training decision](../runs/1042/lesson.json) and [its full schedule](../runs/1042/course.json) are derived before scoring, after the training lock. The replay viewer exposes that one sequence under Teaching evidence. The exported schedule contains no flight outcomes, commands, labels from a solver or Q values. Lesson pairs are zero-based bucket and task indices in the registered training pool. Each entry in `starts` is the number of actions already used when the corresponding lesson began. The learner receives only the ordered IDs.
+
+```sh
+python run.py adapt replay-course 1042 --file report/adapt_course.json
+python run.py adapt export 1042 --batch LH01-3329886138-3167211951 --member B --method shadow --file exports/shadow.json
+python run.py adapt replay-course 1042 --file exports/shadow.json
+```
+
+Choose any key from the [manifest](../runs/1042/manifest.json), member A or B in that order, and any registered method. An export regenerates the training stream from the enrollment, including the opposite student’s live tape for a peer. It requires a byte match to the audited source, then checks that the student retrains with the teacher disabled. On replay, neither the donor nor the instructor is executed. The budget, chronological lesson boundaries, all commands and outcomes, 21 numerical snapshots and all greedy action sets must match. The command refuses a different existing export. Put a file downloaded from the page under `exports/` to use it by its relative name. All reproduction work is outside the measured student budgets.

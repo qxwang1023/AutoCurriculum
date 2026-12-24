@@ -8,29 +8,43 @@ from .resources import SeriesBudget
 def main(argv, start):
     p = argparse.ArgumentParser(prog="python run.py adapt", description=__doc__)
     p.add_argument("phase", choices=("register", "prepare", "develop", "train", "replay",
-                                     "lock", "score", "summarize", "shortlist", "select", "report"))
+                                     "lock", "score", "summarize", "shortlist", "select", "report", "render",
+                                     "export", "replay-course"))
     p.add_argument("run", nargs="?", help="four-digit experiment ID")
     p.add_argument("--resume", action="store_true")
     p.add_argument("--batch", help="one registered dyad to reproduce")
+    p.add_argument("--method", help="course to export, defaults to live")
+    p.add_argument("--member", choices=("A", "B"), help="first or second student in a dyad")
+    p.add_argument("--file", help="relative course file, defaults to exports/adapt.json")
     p.add_argument("--max-batches", type=int)
     p.add_argument("--minutes", type=float, default=20)
     a = p.parse_args(argv)
-    if (a.run is None) != (a.phase in ("register", "report")):
-        p.error("specify one run except for register or report")
+    if (a.run is None) != (a.phase in ("register", "report", "render")):
+        p.error("specify one run except for register, report or render")
     if a.run and (len(a.run) != 4 or not a.run.isascii() or not a.run.isdecimal()):
         p.error("expected a four-digit run number")
     if a.max_batches is not None and (a.max_batches < 1 or a.phase not in ("develop", "train", "score")):
         p.error("limit batches only during training, development or scoring")
-    if bool(a.batch) != (a.phase == "replay"):
-        p.error("use --batch only with replay")
+    if (a.phase == "replay" and not a.batch) or (a.batch and a.phase not in ("replay", "export")):
+        p.error("specify --batch for replay or optionally for export")
+    if a.phase in ("export", "replay-course") and a.run != "1042":
+        p.error("choose the locked LH experiment 1042")
+    if (a.method or a.member) and a.phase != "export":
+        p.error("method and member identify an export")
+    if a.file and a.phase not in ("export", "replay-course"):
+        p.error("a course file is only used for export or replay-course")
     if a.resume and a.phase not in ("train", "develop"):
         p.error("--resume applies to train or develop")
-    timer = SeriesBudget(a.minutes, start=start, allow_acceptance=a.phase in ("replay", "report", "summarize"))
+    readers = ("replay", "report", "render", "summarize", "export", "replay-course")
+    timer = SeriesBudget(a.minutes, start=start, allow_acceptance=a.phase in readers)
     with exclusive(timer.root):
         timer.between()
         if a.phase == "register":
             from .registration import register
             return register(timer)
+        if a.phase == "render":
+            from .report import render
+            return render(timer)
         if a.phase == "report":
             if not (timer.root/"runs/1042/scores.json").is_file():
                 raise ValueError("the confirmation panel must be complete before reporting")
@@ -46,6 +60,9 @@ def main(argv, start):
         context = open_trial(timer, a.run, create=a.phase == "prepare")
         if a.phase == "prepare":
             return context
+        if a.phase in ("export", "replay-course"):
+            from .course import run as course
+            return course(timer, context, a)
         if a.phase == "train" and a.run == "1042":
             from .confirmation import run
             return run(timer, context, resume=a.resume, limit=a.max_batches)

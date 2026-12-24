@@ -9,6 +9,7 @@ from ..codec import canonical, hash_bytes
 from ..precision.policies import Frozen, unpack
 from .coverage import summarize, support
 from .decoding import row_function
+from .divergence import first_difference
 from .origins import FOCUS
 
 
@@ -86,6 +87,7 @@ class Atlas:
         self.cases = {}
         self.flights = 0
         self.pairs = {a+"-"+b: Counter() for a, b in self.comparisons}
+        self.differences = {key: [] for key in self.pairs}
         self.coverage = {m: Counter() for m in cfg["order"]}
         self.rates = {m: Fraction() for m in cfg["order"]}
 
@@ -108,7 +110,8 @@ class Atlas:
         entry = self.by_student[seed]
         if method in entry:
             raise ValueError("duplicate flight series")
-        entry[method] = data, masks, result["curve"][-1]["bits"]
+        errors = {event["i"]: event for event in result["errors"] if event["b"] == 4}
+        entry[method] = data, masks, result["curve"][-1]["bits"], errors
 
     def close(self):
         if self.current is None:
@@ -140,7 +143,14 @@ class Atlas:
                     tag = "won" if x == "1" else "lost"
                     counts[tag] += 1
                     counts[tag+"_"+support(left[1][j][i])] += 1
+                    counts[tag+"_other_"+support(right[1][j][i])] += 1
                     if j == 4:
+                        error = (right if x == "1" else left)[3][i]
+                        item = first_difference(self.pool[4][i], left[0][20].split()[i],
+                                                right[0][20].split()[i], error)
+                        if item["won"] != (x == "1"):
+                            raise ValueError("winner disagrees with endpoint bit")
+                        self.differences[key].append(dict(split=self.current, slot=slot, task=i, **item))
                         self.offer(key+"_"+tag, a, b, slot, i, 20)
                         if left[1][j][i].bit_count() == 1 and right[1][j][i].bit_count() == 1:
                             self.offer(key+"_strict_"+tag, a, b, slot, i, 20)
@@ -156,8 +166,10 @@ class Atlas:
                 self.offer("focus", "cut", "clock", slot, i, 20)
                 if student["cut"][2][4][i] == "1" and student["clock"][2][4][i] == "0":
                     self.offer("focus_gain", "cut", "clock", slot, i, 20)
-            if tuple(task) == (14, -4, 8) and student["cut"][2][4][i] == "0":
-                self.offer("braking", "cut", "clock", slot, i, 20)
+            if tuple(task) == (14, -4, 8):
+                self.offer("height14", "cut", "clock", slot, i, 20)
+                if student["cut"][2][4][i] == "0":
+                    self.offer("braking", "cut", "clock", slot, i, 20)
 
     def offer(self, label, a, b, slot, i, frame):
         self.cases.setdefault(label, dict(split=self.current, slot=slot, task=i, frame=frame, a=a, b=b))
@@ -170,5 +182,5 @@ class Atlas:
         for group in self.pairs.values():
             if sum(group[k] for k in ("won", "lost", "both", "neither")) != n*355:
                 raise ValueError("incomplete paired outcomes")
-        return dict(count=self.flights, examples=self.cases, paired=self.pairs,
+        return dict(count=self.flights, examples=self.cases, paired=self.pairs, differences=self.differences,
                     first=self.coverage, unique={m: float(r/n) for m, r in self.rates.items()})

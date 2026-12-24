@@ -1,5 +1,28 @@
 # Change log
 
+## 024 · Audit the confirmation training and register the late exchange
+
+- Locked [576 LH batches](runs/1042/lock.json) with 8,064 students, 322,560,000 paid actions and 169,344 policy checkpoints. The [first changed review](runs/1042/lesson.json) was lesson 1,226 at step 8,075. The selected flight crashed. Replaying the full sequence of 7,638 lessons without a teacher reproduced all 21 numerical checkpoints.
+- Added [outcome-free course export](docs/adapt-records.md), a paired flight viewer, a decoder for ties and missing rows, and [verification of each launch and its influence](docs/adapt-audit.md). This version precedes scoring.
+- Registered [W](docs/window-protocol.md) on 36 additional partitions with 16 students each to isolate the contribution of personal feedback after a shared opening. A rehearsal on LD reproduced six archived histories and rejected four corruptions of the opening or source links. Bound the separate [timing sample](docs/adapt-cost.md) without using any LH scores.
+
+## 023 · Freeze teacher 1023 before LH training
+
+- Retained all seven [candidate teachers](docs/adapt-teacher.md). A separate eight-partition panel selected 1023 from the frozen shortlist. The late priority only uses a current preference for burning fuel and a count of previously observed coasts. It does not require the last observed successor to have improved.
+- Verified the [single-threaded training loop](autocurriculum/adapt/efficient.py) against complete event histories and numerical Q tables from 22 development students. A separate ordered replay reproduced the first validation batch of 18 students.
+- Bound [seven arms](runs/1042/manifest.json), two reciprocal exchanges, both maps, the former teacher 106, twelve comparisons, budget checks, method implementations and audit code before any confirmation training.
+
+## 022 · Select a fuel map by observed training support
+
+- Evaluated ten [fuel maps](docs/adapt-fuel.md) on LD and fixed the top three before validation. Map 1011 combined two bounded adjustments derived only from completed training flights of the 48 fixed-profile LD students.
+- [LF](runs/1040/choice.json) selected 1011. The lower strict error count came with more tied errors and a weaker result under a unique-first-choice diagnostic. Kept both checks in the analysis code.
+
+## 021 · Register a separate study and recover an interrupted batch
+
+- Registered [58 new partitions](runs/1000/manifest.json) with distinct assignment and student seeds before training. The [protocol](docs/adapt-protocol.md) distinguishes discovery, two independent selection panels and one sealed confirmation.
+- Exited between the first compressed batch and its receipt. [Recovery](runs/1001/recovery.json) reused the bytes without modifying the file and a separate reproduction agreed on all six students.
+- Restricted four-digit records to 65,000,000 bytes including incomplete files. The previous storage limits, single-writer lock and stop-file behavior remain active.
+
 ## 020 · Verify which student lands at each linked launch
 
 - Clarified the [Z launch examples](docs/precision-findings.md). The links next to the discussion of 14, −3, 7 in 019 led to 12, +1, 6. The two student seeds give opposite live and peer outcomes at the two starts. The bilingual tables now identify both starts and both seeds.

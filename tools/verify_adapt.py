@@ -33,8 +33,8 @@ def mean(rows):
     return [fsum(column)/len(rows) for column in zip(*rows, strict=True)]
 
 
-def audit_exposure(stats, exposure, transfers, limits):
-    for comparison, observed in stats["match"].items():
+def audit_exposure(checks, exposure, transfers, limits, students):
+    for comparison, observed in checks.items():
         a, b = comparison.split("-")
         adequate = True
         for unit in ("step", "draw"):
@@ -55,7 +55,7 @@ def audit_exposure(stats, exposure, transfers, limits):
             adequate &= tv <= limits["max_mean_tv"] and gap <= limits["max_gap"]
         if b in ("peer", "shadow"):
             records = transfers[b]
-            if len(records) != 1152:
+            if len(records) != students:
                 raise ValueError("unpaired schedules")
             coverage = fsum(min(p["draws"], p["donor_draws"])/max(p["draws"], p["donor_draws"])
                             for p in records)/len(records)
@@ -65,6 +65,27 @@ def audit_exposure(stats, exposure, transfers, limits):
             adequate &= coverage >= limits["min_overlap"] and task_tv <= limits["max_task_tv"]
         if adequate != observed["adequate"]:
             raise ValueError("incorrect practice balance gate")
+
+
+def audit_verdict(stats):
+    teachers = {"live-peer", "live-clock", "live-bridge", "joint-shadow", "joint-cut"}
+    results = {}
+
+    def combine(*outcomes):
+        if "unmatched" in outcomes:
+            return "unmatched"
+        return outcomes[0] if len(set(outcomes)) == 1 else "unresolved"
+
+    for label in teachers:
+        cells = stats["effects"][label]
+        results[label] = (combine(cells["auc"]["verdict"], cells["end"]["verdict"])
+                          if stats["match"][label]["adequate"] else "unmatched")
+    results["fuel"] = combine(stats["effects"]["cut-clock"]["end"]["verdict"],
+                               stats["effects"]["clock-cut"]["strict"]["verdict"])
+    results["feedback_089"] = combine(results["live-peer"], results["live-clock"])
+    results["feedback_cut"] = combine(results["joint-shadow"], results["joint-cut"])
+    if results != stats["verdict"]:
+        raise ValueError("incorrect combined decision")
 
 
 def verify(timer):
@@ -78,6 +99,7 @@ def verify(timer):
     transfers = defaultdict(list)
     totals = defaultdict(Counter)
     by_split = defaultdict(Counter)
+    paired = {}
     n = 0
     previous = None
     for group, row, costs, result in observations(timer, context):
@@ -87,7 +109,9 @@ def verify(timer):
             pool = load_pool(timer.root, data, split, "sealed")
         method = row["method"]
         checks = verify_events(pool, result)
-        by_split[split, method].update(exact_units(result))
+        units = exact_units(result)
+        paired[split, row["seed"], method] = units
+        by_split[split, method].update(units)
         totals[method].update(checks)
         exposure[method, "step"].append(row["paid"])
         exposure[method, "draw"].append(row["draws"])
@@ -114,9 +138,26 @@ def verify(timer):
         changes = {s: by_split[s, a][field]-by_split[s, b][field] for s in cfg["splits"]}
         verified = verify_interval(changes, field, 32, stats["effects"][a+"-"+b][field],
                                    plan["analysis"], timer.check)
+        data = stats["effects"][a+"-"+b][field]
+        deltas = [paired[s, seed, a][field]-paired[s, seed, b][field]
+                  for s, seeds in cfg["splits"].items() for seed in seeds]
+        if (data["pair_positive"] != sum(x > 0 for x in deltas)
+                or data["pair_ties"] != deltas.count(0) or data["pair_negative"] != sum(x < 0 for x in deltas)):
+            raise ValueError("wrong paired student signs")
+        deleted = [sum(n for split, n in changes.items() if split != exclude)/(35*32*UNIT[field])
+                   for exclude in cfg["splits"]]
+        if data["leave_out"] != [min(deleted), max(deleted)]:
+            raise ValueError("incorrect omitted-partition interval")
         print(a, b, field, verified["verdict"], verified["positive"], flush=True)
     timer.between()
-    audit_exposure(stats, exposure, transfers, plan["match"])
+    audit_exposure(stats["match"], exposure, transfers, plan["match"], 1152)
+    for j, split in enumerate(cfg["splits"]):
+        timer.between()
+        section = slice(32*j, 32*(j+1))
+        subtotal = {key: rows[section] for key, rows in exposure.items()}
+        moved = {key: rows[section] for key, rows in transfers.items()}
+        audit_exposure(stats["by_partition"][split], subtotal, moved, plan["match"], 32)
+    audit_verdict(stats)
     for name, expected in view["exports"].items():
         timer.between()
         if Path(name).name != name or not name.startswith("adapt_"):

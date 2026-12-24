@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="AutoCurriculum · 同一起点下的真实着陆回放与配对分析">
+<title>双机复盘 · AutoCurriculum</title>
+<style>:root{--scene:url("@@SKY@@");--pad:url("@@PAD@@");--lander:url("@@LANDER@@")}@@CSS@@</style>
+</head>
+<body>
+<a href="#replays" class="skip" data-zh="跳到回放" data-en="Skip to replay"></a>
+<svg class="library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
+ <defs>
+  <symbol id="brand" viewBox="0 0 36 36"><path fill="currentColor" d="m3 27 13-22a2.4 2.4 0 0 1 4 0l13 22-6.4 0L18 12 9.5 27z"/><path fill="#47b6ac" d="m12 27 6-10 6 10z"/><path d="M6 31h24" stroke="currentColor" stroke-width="2.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4a1 1 0 0 1 1.5-.8l13 8a1 1 0 0 1 0 1.6l-13 8A1 1 0 0 1 6 20z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M5 5v14M19 5 9 12l10 7Z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7Z"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 1.5 6"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M4 16v4h16v-4m-8-13v12M7 10l5 5 5-5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="i-tune" viewBox="0 0 24 24"><path d="M4 7h5m4 0h7M4 17h9m4 0h3"/><circle cx="11" cy="7" r="2.25"/><circle cx="15" cy="17" r="2.25"/></symbol>
+ </defs>
+</svg>
+<header class="mast"><div class="wrap row">
+ <a class="brand" href="#replays"><svg aria-hidden="true"><use href="#brand"/></svg>AutoCurriculum</a>
+ <nav aria-label="导航">
+  <a href="#replays" data-zh="回放" data-en="Replay"></a>
+  <a href="#results" data-zh="结论" data-en="Results"></a>
+  <a href="#comparison" data-zh="拆分" data-en="Splits"></a>
+  <a href="#practice" data-zh="练习" data-en="Practice"></a>
+  <a href="#lesson" data-zh="选题" data-en="Lessons"></a>
+  <a href="#download" data-zh="下载" data-en="Downloads"></a>
+ </nav>
+ <span class="local"><i></i><span data-zh="离线数据" data-en="Offline"></span></span>
+ <button id="language" class="plain lang" lang="en">English</button>
+</div></header>
+<noscript>打开浏览器的 JavaScript 即可查看回放。Enable JavaScript to view the recorded flights.</noscript>
+<main class="wrap">
+ <section id="replays">
+  <div class="lead">
+   <div>
+    <div class="eyebrow"><span class="wave"></span><span data-zh="软着陆实验　/　封存回放" data-en="Soft landing　/　Held-out replay"></span></div>
+    <h1 data-zh="同一起点，两种着陆策略" data-en="One launch, two landing policies"></h1>
+   </div>
+   <div class="filters">
+    <label><span data-zh="实测案例" data-en="Recorded case"></span><select id="example"></select></label>
+    <label><span data-zh="对照条件" data-en="Comparison"></span><select id="pair"></select></label>
+    <button class="plain adjust" data-title-zh="自选拆分和学生" data-title-en="Choose partition and student" id="more" aria-controls="pick" aria-expanded="false">
+     <svg class="icon" aria-hidden="true"><use href="#i-tune"/></svg><span data-zh="自选" data-en="Select"></span>
+    </button>
+   </div>
+  </div>
+  <div id="pick" class="pick" hidden>
+   <label><span data-zh="起点拆分" data-en="Partition"></span><select id="split"></select></label>
+   <label><span data-zh="学生种子" data-en="Student seed"></span><select id="seed"></select></label>
+   <label><span data-zh="B5 起点" data-en="B5 launch"></span><select id="task"></select></label>
+   <label><span data-zh="左侧教师" data-en="Left condition"></span><select id="methodA"></select></label>
+   <label><span data-zh="右侧教师" data-en="Right condition"></span><select id="methodB"></select></label>
+  </div>
+  <div class="notice" id="notice" role="status" hidden></div>
+  <div id="flight" class="hero" aria-busy="true">
+   <article class="panel cockpit">
+    <div class="stage" id="stage">
+     <div class="caps"><div id="capA"></div><div id="capB"></div></div>
+     <div class="sky" role="img" id="sky">
+      <div id="scale" aria-hidden="true"></div>
+      <div class="lane a"><div class="trail"></div><div class="platform"></div><div class="craft"><i></i></div></div>
+      <div class="lane b"><div class="trail"></div><div class="platform"></div><div class="craft"><i></i></div></div>
+     </div>
+     <div class="instruments"><div id="metersA"></div><div id="metersB"></div></div>
+    </div>
+    <div class="transport">
+     <button id="play" class="solid"><svg class="icon" aria-hidden="true"><use id="playIcon" href="#i-play"/></svg><span id="playLabel"></span></button>
+     <button id="prev" class="iconbutton" data-title-zh="上一步" data-title-en="Previous step"><svg class="icon"><use href="#i-prev"/></svg></button>
+     <button id="next" class="iconbutton" data-title-zh="下一步" data-title-en="Next step"><svg class="icon"><use href="#i-next"/></svg></button>
+     <input type="range" id="tick" min="0" max="24" value="0" data-title-zh="飞行步" data-title-en="Flight step">
+     <output id="steps" for="tick"></output>
+     <button id="restart" class="iconbutton" data-title-zh="从起点重播" data-title-en="Replay from launch"><svg class="icon"><use href="#i-reset"/></svg></button>
+    </div>
+    <div class="meta"><span id="coordinates"></span><span id="identity"></span></div>
+   </article>
+   <aside class="panel insight">
+    <div class="row tight"><h2 id="divergence"></h2><button id="gotoChange" class="text" data-zh="定位" data-en="Jump"></button></div>
+    <div class="muted" id="event"></div>
+    <div class="thrusts" id="thrusts"></div>
+    <div class="reads" id="readouts"></div>
+    <div class="clock">
+     <div class="row tight">
+      <label for="frame" data-zh="训练步数" data-en="Training steps"></label>
+      <output for="frame" id="paid"></output>
+     </div>
+     <input type="range" min="0" max="20" value="20" id="frame">
+     <div class="shortcuts">
+      <button data-set="0" data-zh="初始" data-en="Initial"></button>
+      <button data-set="4">8k</button><button data-set="10">20k</button><button data-set="20">40k</button>
+      <label class="check"><input type="checkbox" id="linked" checked><span data-zh="两侧同步" data-en="Sync sides"></span></label>
+     </div>
+     <div id="secondClock" hidden>
+      <div class="row tight"><label for="rightFrame" data-zh="右侧训练步数" data-en="Right training steps"></label><output for="rightFrame" id="rightPaid"></output></div>
+      <input type="range" min="0" max="20" value="20" id="rightFrame">
+     </div>
+    </div>
+    <div class="why"><p id="why"></p><a href="#lesson" data-zh="查看真实选题记录" data-en="Inspect a training decision"></a></div>
+    <div class="row actions">
+     <button id="same" class="text" data-zh="同一教师看早晚" data-en="Compare early and late"></button>
+     <button id="exportFlight" class="text"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span data-zh="导出回放" data-en="Save flight"></span></button>
+    </div>
+   </aside>
+  </div>
+  <div class="underflight"><span id="outcomeNote"></span><button class="text" id="copyCase" data-zh="复制相对链接" data-en="Copy relative link"></button></div>
+  <div id="announcement" class="sr" role="status"></div>
+ </section>
+
+ <section id="results">
+  <div class="section-label"><span>01</span><span data-zh="封存确认" data-en="Held-out confirmation"></span></div>
+  <h2 class="headline" id="headline"></h2>
+  <p class="intro" id="verdict"></p>
+  <div class="panel statpanel">
+   <div class="row tight"><h3 data-zh="同预算下的七组学生" data-en="Seven arms on the same step budget"></h3>
+    <div class="segment" id="resultsMode"><button data-show="learn" aria-pressed="true" data-zh="未见起点" data-en="Held out"></button><button data-show="training" aria-pressed="false" data-zh="训练与开销" data-en="Training and cost"></button></div>
+   </div>
+   <div id="mainTable" class="scroll" tabindex="0"></div><p class="foot" id="mainNote"></p>
+  </div>
+ </section>
+
+ <section id="comparison">
+  <div class="section-label"><span>02</span><span data-zh="配对差异" data-en="Paired differences"></span></div>
+  <div class="row title-row"><h2 data-zh="优势在多少组起点上重现？" data-en="How often does the gain repeat?"></h2>
+   <label><span class="sr" data-zh="选择主要比较" data-en="Primary comparison"></span><select id="contrast"></select></label></div>
+  <div class="panel statpanel">
+   <div class="estimates"><div><span class="muted" id="effectLabel"></span><strong id="estimate"></strong></div><div><span class="muted" data-zh="多重比较校正区间" data-en="Multiplicity-adjusted interval"></span><strong id="interval"></strong></div><div><span class="muted" data-zh="正向 · 持平 · 反向" data-en="Positive · Tied · Negative"></span><strong id="votes"></strong></div></div>
+   <div id="bars" class="bars"></div>
+   <div class="readline"><div id="partition"></div><button id="openSplit" class="text" data-zh="回放这组起点" data-en="Replay this split"></button></div>
+   <p id="localMatch" class="foot"></p>
+   <p id="effectNote" class="foot"></p>
+   <details><summary data-zh="判定规则和全部 12 项结果" data-en="Decision rule and all 12 tests"></summary><p id="rule"></p><div class="scroll" id="allEffects" tabindex="0"></div></details>
+  </div>
+ </section>
+
+ <section id="practice">
+  <div class="section-label"><span>03</span><span data-zh="相同训练预算" data-en="Equal step budget"></span></div>
+  <div class="row title-row"><h2 data-zh="两位学生练了什么？" data-en="What did each group practise?"></h2>
+   <label><span class="sr" data-zh="练习对照" data-en="Practice comparison"></span><select id="practicePair"></select></label></div>
+  <div class="panel statpanel">
+   <div id="balance" class="balance"></div>
+   <div class="row subhead"><h3 data-zh="各桶练习份额" data-en="Practice share per bucket"></h3>
+    <div class="segment" id="units"><button data-unit="step" aria-pressed="true" data-zh="计费步数" data-en="Paid steps"></button><button data-unit="draw" aria-pressed="false" data-zh="抽题数" data-en="Draws"></button></div>
+   </div>
+   <div id="heatmap"></div>
+   <div id="windowNote" class="readline"></div>
+   <div class="row subhead"><h3 id="seriesTitle"></h3><label><span class="sr" data-zh="学习指标" data-en="Learning measure"></span><select id="measure"></select></label></div>
+   <div id="lines" class="line-chart"></div>
+   <div class="row scrub"><input type="range" min="0" max="20" id="at" value="20" data-title-zh="选择曲线时刻" data-title-en="Curve checkpoint"><output for="at" id="atValue"></output></div>
+   <div id="curveValue" class="readline"></div>
+   <p class="foot" id="exposureNote"></p>
+  </div>
+ </section>
+
+ <section id="lesson">
+  <div class="section-label"><span>04</span><span data-zh="教师的训练记录" data-en="Teaching evidence"></span></div>
+  <h2 data-zh="哪条记录改变了下一题？" data-en="Which record changed the next lesson?"></h2>
+  <div class="panel statpanel">
+   <p class="intro" id="choiceText"></p>
+   <div class="scroll" id="menu" tabindex="0"></div>
+   <p id="choiceReason"></p><p id="choiceResult" class="readline"></p>
+   <div class="row subhead">
+    <h3 data-zh="浏览完整训练课表" data-en="Explore the full training sequence"></h3>
+    <button class="plain" id="downloadCourse"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span data-zh="导出课表" data-en="Export lessons"></span></button>
+   </div>
+   <div class="course">
+    <div class="row tight">
+     <label for="courseAt" id="courseNumber"></label>
+     <button class="text" id="originLesson" data-zh="跳回上面的选题" data-en="Return to the decision above"></button>
+    </div>
+    <input type="range" min="1" id="courseAt" value="1">
+    <output for="courseAt" class="readline" id="courseResult"></output>
+    <p class="foot" data-zh="拖动查看同一名学生实际收到的题目。课表只记录起点编号、计费时刻和校验信息。重放时学生从零学习，教师不参与。" data-en="Scrub through the lessons assigned to this student. The file contains IDs, charged timestamps and verification data. On replay the student learns from scratch without a teacher."></p>
+   </div>
+   <details><summary data-zh="选题依据与开发过程" data-en="Selection evidence and development"></summary><div id="devProcess"></div></details>
+  </div>
+ </section>
+
+ <section id="fuel">
+  <div class="section-label"><span>05</span><span data-zh="动作与燃料" data-en="Action choices and fuel"></span></div>
+  <h2 data-zh="分箱改变了哪些错误？" data-en="Which errors changed with fuel grouping?"></h2>
+  <div class="panel statpanel">
+   <div id="fuelAnswer"></div><div class="scroll" id="fuelTable" tabindex="0"></div>
+   <div class="row subhead">
+    <h3 data-zh="相邻燃料值的训练记录" data-en="Training evidence near a fuel boundary"></h3>
+    <label><span class="sr" data-zh="高度与速度" data-en="Height and velocity"></span><select id="fuelState"></select></label>
+   </div>
+   <div class="fuel-grid"><div class="scroll" id="trainingEvidence" tabindex="0"></div><div id="fuelDetail"></div></div>
+   <div class="inline-actions" id="fuelExamples"></div>
+   <details id="differentMoves">
+    <summary data-zh="相同状态下，两边第一次选了什么不同的动作？" data-en="Which actions first differed at the same state?"></summary>
+    <div class="row subhead">
+     <h3 data-zh="一胜一负的 B5 飞行" data-en="B5 pairs with opposite outcomes"></h3>
+     <label><span class="sr" data-zh="选择比较" data-en="Choose a comparison"></span><select id="evidencePair"></select></label>
+    </div>
+    <div id="differenceTable" class="scroll" tabindex="0"></div>
+    <p class="foot" id="differenceNote"></p>
+    <div class="difference-inputs">
+     <label><span data-zh="成功一方" data-en="Landed"></span><select id="winsWhich"></select></label>
+     <label><span data-zh="动作依据" data-en="Decision"></span><select id="winsHow"></select></label>
+     <label><span data-zh="匹配的配对" data-en="Matching pairs"></span><select id="findPair"></select></label>
+     <button id="openPair" class="plain" data-zh="查看分歧 ↗" data-en="Replay move ↗"></button>
+    </div>
+    <p class="readline" id="pairWhere" aria-live="polite"></p>
+   </details>
+  </div>
+ </section>
+ <section id="late" hidden>
+  <div class="section-label"><span>06</span><span data-zh="独立补充检验" data-en="Independent diagnostic"></span></div>
+  <h2 data-zh="开局完全相同，后半程反馈还有用吗？" data-en="Does later feedback help after identical starts?"></h2>
+  <div class="panel statpanel">
+   <p id="supplement" class="intro"></p><div id="tapes"></div>
+   <div class="row subhead">
+    <h3 data-zh="成功率差 · 百分点" data-en="Success gap in percentage points"></h3>
+    <label><span class="sr" data-zh="互换课表对照" data-en="Select a swap control"></span><select id="latePair"></select></label>
+   </div>
+   <div id="lateChart" class="line-chart"></div>
+   <div class="row scrub">
+    <label for="lateAt" class="sr" data-zh="W 训练步数" data-en="W training steps"></label>
+    <button id="lateSwitch" class="text" data-zh="转到切换点" data-en="At switch"></button>
+    <input id="lateAt" type="range" min="0" max="20" value="20">
+    <output for="lateAt" id="lateValue"></output>
+   </div>
+   <div class="readline" id="lateReadout"></div>
+   <p class="foot" id="lateExplain"></p>
+   <div id="lateTable" class="scroll" tabindex="0"></div>
+   <p class="foot" id="lateNote"></p>
+  </div>
+ </section>
+ <section id="download">
+  <div class="section-label"><span>＋</span><span data-zh="数据与复核" data-en="Data and verification"></span></div>
+  <h2 data-zh="带走原始证据" data-en="Inspect the evidence"></h2>
+  <p class="intro" id="dataNote"></p>
+  <div class="inline-actions">
+   <button id="downloadZip" class="solid"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span data-zh="表格和统计包" data-en="Tables and statistics"></span></button>
+   <button id="downloadFlights" class="plain" data-zh="全部 B5 飞行" data-en="All B5 flights"></button>
+   <button id="downloadSummary" class="plain" data-zh="汇总数据" data-en="Summary JSON"></button>
+  </div>
+  <details><summary data-zh="校验值与复现命令" data-en="Digests and reproduction"></summary><div id="hashes"></div></details>
+ </section>
+</main>
+<footer><div class="wrap row"><span>AutoCurriculum</span><a href="index.html" data-zh="最初四种课表" data-en="Four original curricula"></a><a href="precision.html" data-zh="上一轮封存复验" data-en="Previous confirmation"></a><a href="#replays" data-zh="回到回放 ↑" data-en="Replay ↑"></a></div></footer>
+<script type="application/json" id="data">@@DATA@@</script>
+<script type="application/json" id="windowData">@@WINDOW@@</script>
+<script type="application/json" id="flights">@@FLIGHTS@@</script>
+<script type="application/json" id="examples">@@SAMPLES@@</script>
+<script type="application/json" id="courseData">@@COURSE@@</script>
+<script type="application/octet-stream" id="bundle">@@BUNDLE@@</script>
+<script>
+(()=>{"use strict";
+@@JS@@
+})();
+</script>
+</body>
+</html>

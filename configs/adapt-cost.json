@@ -1,0 +1,14 @@
+{
+  "schema":1,
+  "number":"1052",
+  "reference":"1042",
+  "teacher":"1023",
+  "methods":["live","joint"],
+  "student_index":0,
+  "orders":[["residual","preference"],["preference","residual"]],
+  "metrics":["teacher_s","training_s"],
+  "trials":72,
+  "min_faster_per_map":30,
+  "min_median_teacher_reduction":0.10,
+  "min_median_training_reduction":0.0
+}

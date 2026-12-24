@@ -6,6 +6,7 @@ from ..codec import hash_file, read_json
 from ..precision.run import paths
 from .atlas import Atlas
 from .confirmation import open_trial
+from .course import inspect as inspect_course
 from .evidence import before_tail, check_fuel, check_lesson, exact_curve, unique_pairs
 from .origins import add, describe
 from .registration import load_pool
@@ -51,7 +52,7 @@ def assemble(timer):
     folder, cfg, data, meta, plan = context
     recovery = check_fuel(timer, cfg)
     records = read_json(folder/"lock.json")
-    hashes = {k: hash_file(folder/(k+".json")) for k in ("manifest", "lock", "scores", "lesson", "config")}
+    hashes = {k: hash_file(folder/(k+".json")) for k in ("manifest", "lock", "scores", "lesson", "config", "course")}
     hashes.update(registration=hash_file(timer.root/"runs/1000/manifest.json"),
                   protocol=hash_file(timer.root/"docs/adapt-protocol.md"))
     atlas, regional, failures, evidence = Atlas(cfg), {}, [], {}
@@ -88,12 +89,20 @@ def assemble(timer):
     diagnostic, origins, omitted = describe(regional, plan, analysis, timer.check)
     timer.between()
     lesson = check_lesson(folder, analysis["table"], evidence)
+    course = read_json(folder/"course.json")
+    timer.between()
+    _, _, training_pool = inspect_course(timer, context, course)
+    index = lesson["number"]-1
+    b, i = course["lessons"][index]
+    if (course["learning"] != lesson["learning"] or course["starts"][index] != lesson["step"]
+            or b+1 != lesson["bucket"] or i != lesson["selected"] or training_pool[b][i] != lesson["origin"]):
+        raise ValueError("worked example is not the registered course choice")
     n = records["students"]
     if flights["count"] != n*21*35 or len(evidence) != n or n != 8064:
         raise ValueError("incomplete LH evidence")
     totals = {k: records[k] for k in ("students", "steps", "draws", "frames", "extra_steps")}
     view = dict(schema=1, config=cfg, hashes=hashes, totals=totals, costs=receipt_stats(timer, folder, meta),
                 plan=plan, analysis=analysis, origins=diagnostic, flights=flights, fuel=recovery,
-                lesson=lesson, cues=cues, selection=choices(timer.root),
+                lesson=lesson, training_pool=training_pool, cues=cues, selection=choices(timer.root),
                 before_tail=before_tail(rows, peers, analysis), unique=unique_pairs(rows, Atlas.comparisons))
     return view, rows, peers, failures, origins, omitted, atlas.packets

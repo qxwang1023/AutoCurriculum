@@ -45,6 +45,12 @@ def main():
             entry = dict(lock=hash_file(ctx[0]/"lock.json"), event=result)
             entry["digest"] = fingerprint(entry)
             store(ctx[0]/"lesson.json", entry, timer)
+            from autocurriculum.adapt.course import create
+            from autocurriculum.precision.run import groups, label
+            group = next(g for g in groups(ctx[1]) if g[0] == result["split"] and result["seed"] in g[1:])
+            lesson_sequence = create(timer, ctx, label(group), "live", result["seed"])
+            timer.between()
+            store(ctx[0]/"course.json", lesson_sequence, timer)
         print(json.dumps(result, indent=2, ensure_ascii=False))
 
 

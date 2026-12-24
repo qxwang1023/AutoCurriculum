@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "registry": "1050",
+  "run": "1051",
+  "panel": "W",
+  "source": "1042",
+  "generator": 2412241050,
+  "range": [4200000000,5200000000],
+  "partitions": 36,
+  "students": 16,
+  "methods": ["live","bridge","late","peer","prior"],
+  "swap": {"late":["live",false],"peer":["live",true],"prior":["bridge",false]},
+  "switch": 8000,
+  "steps": 40000,
+  "stride": 2000,
+  "teacher":"1023",
+  "fuel":"089",
+  "comparisons": [
+    ["live","late"], ["late","peer"], ["live","peer"], ["bridge","prior"]
+  ],
+  "metrics":["post_area","end"],
+  "analysis":{"resamples":48000,"bootstrap_seed":2412241051,"intervals":[[1200,46800],[120,47880]]}
+}
