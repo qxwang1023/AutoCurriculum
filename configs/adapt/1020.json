@@ -1,0 +1,17 @@
+{
+  "change": "Keep 106 through step 8000. Later halve the relative cost of a row where a burn is preferred and the updated target of a recorded coast exceeds the estimated maximum. Infer all targets sequentially from completed training logs.",
+  "hypothesis": "If the last recorded coast now leads to a row with better evidence than the currently preferred burn, the learner might benefit from practising the launch again. The other partner may not have that stale estimate.",
+  "id": "1020",
+  "parent": "106",
+  "rule": {
+    "alpha": 0.18,
+    "candidates": 8,
+    "condition": "overtake",
+    "focus": "next",
+    "gain": 2,
+    "gamma": 0.97,
+    "kind": "residual",
+    "probability": 0.55,
+    "until": 8000
+  }
+}

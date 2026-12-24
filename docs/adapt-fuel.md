@@ -24,3 +24,27 @@ python tools/adapt_support.py --inspect
 ```
 
 At 1006 the number of recovered failures was 24. Of those launches, 16 had a unique best action at the initial state, seven had ties and one used an unallocated row. There were also 13 new failures. The stricter success measure was 99.2704%, compared with 99.2824% on 089. The primary metric counts every soft landing, so a gain in it alone does not prove more reliable first-action estimates. A strict error refers to the first **irreversible** move, which can occur later than the first decision.
+
+## Paired development and validation
+
+Each LD row uses six partitions of eight student seeds. LF uses eight fresh partitions of eight seeds each. The fixed bucket profile, step budgets and learner parameters are identical. Percentages average the five bucket rates equally. The two counts are total missed launches with a unique best action at the first irreversible decision, and the subset choosing a burn when coasting remained feasible. The same initial condition can occur in more than one partition.
+
+|Panel|Map|Area|End %|Strict errors|Avoidable burns|
+|---|---|---:|---:|---:|---:|
+|LD|[089](../runs/1001/results.json)|0.961869|99.6905|26|26|
+|LD|[1002](../runs/1002/results.json)|0.958397|98.9048|92|92|
+|LD|[1003](../runs/1003/results.json)|0.962179|99.7381|22|20|
+|LD|[1004](../runs/1004/results.json)|0.962412|99.7738|19|17|
+|LD|[1005](../runs/1005/results.json)|0.960164|99.3498|59|58|
+|LD|[1006](../runs/1006/results.json)|0.962669|99.8214|15|15|
+|LD|[1007](../runs/1007/results.json)|0.961718|99.5952|34|34|
+|LD|[1008](../runs/1008/results.json)|0.961779|99.7262|23|23|
+|LD|[1009](../runs/1009/results.json)|0.963417|99.7976|17|17|
+|LD|[1010](../runs/1010/results.json)|0.962159|99.7024|25|25|
+|LD|[1011](../runs/1011/results.json)|0.964172|99.9048|8|8|
+|LF|[089](../runs/1040/results.json)|0.957116|99.4821|58|43|
+|LF|[1011](../runs/1040/results.json)|0.959411|99.6786|27|11|
+|LF|[1006](../runs/1040/results.json)|0.958896|99.6875|28|11|
+|LF|[1009](../runs/1040/results.json)|0.957352|99.4464|62|44|
+
+The [LD ranking](../runs/1040/shortlist.json) was frozen before LF. The [fresh ranking](../runs/1040/choice.json) selects **1011** using the exact prespecified score, regardless of how it compares to 089. Only the separate LH results can support a conclusion about the change. The LF endpoint of 1006 was slightly higher, while 1011 led on area and strict errors. On LF, 1011 had 27 strict errors and **nine tied errors**, compared with 58 strict and zero tied for 089. Counting only landings with a unique maximizer at the start changed the endpoint rates to 98.9955% and 99.0758% respectively. Use `python tools/adapt_validation.py LF` to check. A lower strict error rate can coexist with more ties.
