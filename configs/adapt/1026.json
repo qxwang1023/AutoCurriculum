@@ -1,0 +1,17 @@
+{
+  "change": "Ablate the second half of the bridge stage. Use the same post-switch rule after step 4000.",
+  "hypothesis": "Four of the 21 checkpoints still use the original bridge selector. Test whether feedback about the recorded next state is useful before the standard 8,000-step switch.",
+  "id": "1026",
+  "parent": "1021",
+  "rule": {
+    "alpha": 0.18,
+    "candidates": 8,
+    "condition": "overtake",
+    "focus": "next",
+    "gain": 4,
+    "gamma": 0.97,
+    "kind": "residual",
+    "probability": 0.55,
+    "until": 4000
+  }
+}

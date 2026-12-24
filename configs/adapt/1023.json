@@ -1,0 +1,17 @@
+{
+  "change": "Ablate the observed coast-target check. Prefer every logged row where a burn currently has the largest estimate.",
+  "hypothesis": "Does the recorded successor carry information beyond the provisional preference for burning? Remove that test and keep the same priority multiplier for a burn.",
+  "id": "1023",
+  "parent": "1020",
+  "rule": {
+    "alpha": 0.18,
+    "candidates": 8,
+    "condition": "burn",
+    "focus": "next",
+    "gain": 2,
+    "gamma": 0.97,
+    "kind": "residual",
+    "probability": 0.55,
+    "until": 8000
+  }
+}

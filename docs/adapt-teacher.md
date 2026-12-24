@@ -11,3 +11,21 @@ The first version uses [106](../configs/practice/106.json) until 8,000 charged s
 Suppose the teacher's estimates favor a burn. A coast from this row was actually observed. With the most recent recorded successor, the coast's target now exceeds the best current estimate at this row. After the early period, 1020 prioritizes these rows by multiplying the comparison cost of **other** known rows by two. The cost before multiplication is still the number of coast attempts. An unseen ID keeps priority −1. The student is free to burn on a repeated launch and may arrive with a different reserve. A cue is evidence for a lesson, not a command or proof of feasibility.
 
 The [independent audit](../autocurriculum/adapt/audit_residual.py) reconstructs the cue using separately recorded before-action states and a second implementation of the arithmetic. A [separate transcript check](../autocurriculum/adapt/transcript.py) accounts for student exploration, every legal action, terminal conditions and all 21 numerical Q checkpoints. Teacher timing includes the running evidence updates. Offline audit time is kept separate.
+
+## Discovery on LD
+
+Six partitions, eight students each. The same 48 training seeds and development lists are used for each change. Each entry is a new teacher and its own reciprocal control. The fixed comparator is common. AUC differences use a 0–1 scale, endpoint differences are percentage points. Error counts pool 17,040 student–launch pairs for diagnosis only. All seven rules passed both exposure gates. These are selection data.
+
+|Run|Change from parent|Strict errors|Area above peer|End above peer|End above fixed|Rank score|
+|---|---|---:|---:|---:|---:|---:|
+|1020|106 with coast overtaking best, factor 2|7|0.002194|0.1429|0.2262|0.0015511|
+|1021|1020 with factor 4|5|0.002576|0.1786|0.2500|0.0018800|
+|1022|1020 with coast improving on itself|9|0.002445|0.1071|0.2024|0.0013050|
+|1023|1020 with burn preference alone|3|0.002478|0.1667|0.2738|0.0017791|
+|1024|1021 with burn preference alone|8|0.002063|0.0714|0.2143|0.0009761|
+|1025|1021 with factor 8|8|0.002422|0.1429|0.1786|0.0015482|
+|1026|1021 with switch at 4,000|9|0.002432|0.1786|0.2024|0.0017295|
+
+The highest endpoint belongs to 1023. The larger advantage over its own peer and the registered worst-partition term favor 1021 in the composite ranking. After the last three variants failed to improve the leading score, the [shortlist](../runs/1041/shortlist.json) closed at 1021, 1023 and 1026. The [LT roster](../runs/1041/manifest.json) includes the original 106, its peer and the fixed comparator. Validation starts again on eight different partitions. Each candidate keeps its own controls.
+
+For a concrete change use `python tools/adapt_lesson.py 1021`. The first paired LD training histories agree for 1,249 lessons. At paid step 8,057 the teacher selects ID 43 in place of ID 61. The repeated flight crashes. A favorable log signal does not guarantee immediate success. The example is a training event and has no role in scoring.

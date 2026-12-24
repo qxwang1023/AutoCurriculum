@@ -1,0 +1,17 @@
+{
+  "change": "Raise the relative cost of other known rows from two to four.",
+  "hypothesis": "Three of seven remaining errors were at height 16 and velocity -2 with fuel 7. Stronger priority for an observed coast target that has overtaken the preferred burn might accelerate its revision.",
+  "id": "1021",
+  "parent": "1020",
+  "rule": {
+    "alpha": 0.18,
+    "candidates": 8,
+    "condition": "overtake",
+    "focus": "next",
+    "gain": 4,
+    "gamma": 0.97,
+    "kind": "residual",
+    "probability": 0.55,
+    "until": 8000
+  }
+}

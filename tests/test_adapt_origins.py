@@ -1,4 +1,3 @@
-from fractions import Fraction
 from unittest import TestCase
 
 from autocurriculum.adapt.origins import add, combine, leave_out

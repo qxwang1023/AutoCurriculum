@@ -39,13 +39,16 @@ def main(argv, start):
         if a.phase in ("shortlist", "select"):
             from .selection import shortlist, select
             return (shortlist if a.phase == "shortlist" else select)(timer, a.run)
-        from .design import prepare
+        from .confirmation import open_trial
         from .run import develop, train, lock, score
         if a.phase == "develop":
             return develop(timer, a.run, resume=a.resume, limit=a.max_batches)
-        context = prepare(timer, a.run, create=a.phase == "prepare")
+        context = open_trial(timer, a.run, create=a.phase == "prepare")
         if a.phase == "prepare":
             return context
+        if a.phase == "train" and a.run == "1042":
+            from .confirmation import run
+            return run(timer, context, resume=a.resume, limit=a.max_batches)
         if a.phase in ("train", "replay"):
             return train(timer, context, resume=a.resume, limit=a.max_batches, replay=a.batch)
         if a.phase == "lock":

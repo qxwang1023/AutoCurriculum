@@ -1,0 +1,17 @@
+{
+  "change": "Test sensitivity to an eight-fold multiplier for the recorded overtake condition.",
+  "hypothesis": "If the stale coast cue is reliable, another doubling of practice priority should retain the peer advantage. Excessive repetition could instead exhaust useful exploratory updates.",
+  "id": "1025",
+  "parent": "1021",
+  "rule": {
+    "alpha": 0.18,
+    "candidates": 8,
+    "condition": "overtake",
+    "focus": "next",
+    "gain": 8,
+    "gamma": 0.97,
+    "kind": "residual",
+    "probability": 0.55,
+    "until": 8000
+  }
+}
