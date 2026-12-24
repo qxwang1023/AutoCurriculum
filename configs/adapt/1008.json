@@ -1,0 +1,68 @@
+{
+  "change": "Raise the pooled burn trigger from 50 to 55 percent, preserving the coast and burn criterion.",
+  "fuel": {
+    "cuts": [
+      [
+        10,
+        -2,
+        6
+      ],
+      [
+        11,
+        -3,
+        7
+      ],
+      [
+        15,
+        -4,
+        9
+      ],
+      [
+        15,
+        -3,
+        8
+      ],
+      [
+        16,
+        -4,
+        9
+      ],
+      [
+        17,
+        -2,
+        8
+      ],
+      [
+        18,
+        -3,
+        9
+      ],
+      [
+        18,
+        -2,
+        8
+      ],
+      [
+        20,
+        -3,
+        9
+      ]
+    ],
+    "estimator": {
+      "clean": false,
+      "criterion": "coast",
+      "direction": "up",
+      "radius": 1,
+      "support": 1
+    },
+    "evidence": "8fd334c5d5924008be3bd2da9c2e57eaacfb7b2a4de7a5db0d2e800f5bd08f05",
+    "filter_by": {
+      "mode": "upper",
+      "percent": 55
+    },
+    "kind": "empirical"
+  },
+  "hypothesis": "Some gains at a threshold were launches on which a tie or a default selected coast. A more conservative pooled trigger might retain practice at the lower side.",
+  "id": "1008",
+  "parent": "1006"
+}

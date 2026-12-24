@@ -1,0 +1,93 @@
+{
+  "change": "Require training landings under all three actions for the fuel boundary, retaining the 50 percent burn filter.",
+  "fuel": {
+    "cuts": [
+      [
+        6,
+        2,
+        5
+      ],
+      [
+        7,
+        -2,
+        6
+      ],
+      [
+        7,
+        2,
+        6
+      ],
+      [
+        8,
+        -2,
+        6
+      ],
+      [
+        9,
+        -1,
+        6
+      ],
+      [
+        11,
+        -2,
+        7
+      ],
+      [
+        12,
+        -3,
+        8
+      ],
+      [
+        12,
+        -1,
+        7
+      ],
+      [
+        13,
+        -3,
+        8
+      ],
+      [
+        14,
+        -3,
+        8
+      ],
+      [
+        14,
+        -2,
+        8
+      ],
+      [
+        15,
+        -4,
+        9
+      ],
+      [
+        15,
+        -2,
+        8
+      ],
+      [
+        18,
+        -3,
+        9
+      ]
+    ],
+    "estimator": {
+      "clean": false,
+      "criterion": "all",
+      "direction": "up",
+      "radius": 1,
+      "support": 1
+    },
+    "evidence": "8fd334c5d5924008be3bd2da9c2e57eaacfb7b2a4de7a5db0d2e800f5bd08f05",
+    "filter_by": {
+      "mode": "burn",
+      "percent": 50
+    },
+    "kind": "empirical"
+  },
+  "hypothesis": "A single successful low thrust does not imply that a full burn works with the same reserve. At height 15 and velocity -2, full thrust first landed with fuel 8. Separating such cases might reduce full-burn errors.",
+  "id": "1005",
+  "parent": "1003"
+}

@@ -1,0 +1,53 @@
+{
+  "change": "Keep an upward move only where a coast landed and at least half of all LD clock actions at the original threshold burned fuel.",
+  "fuel": {
+    "cuts": [
+      [
+        6,
+        2,
+        5
+      ],
+      [
+        7,
+        2,
+        6
+      ],
+      [
+        14,
+        -3,
+        8
+      ],
+      [
+        15,
+        -4,
+        9
+      ],
+      [
+        18,
+        -3,
+        9
+      ],
+      [
+        25,
+        0,
+        10
+      ]
+    ],
+    "estimator": {
+      "clean": false,
+      "criterion": "coast",
+      "direction": "up",
+      "radius": 1,
+      "support": 1
+    },
+    "evidence": "8fd334c5d5924008be3bd2da9c2e57eaacfb7b2a4de7a5db0d2e800f5bd08f05",
+    "filter_by": {
+      "mode": "burn",
+      "percent": 50
+    },
+    "kind": "empirical"
+  },
+  "hypothesis": "Raising every boundary replaced 26 strict mistakes with 92. At the old cut, burns account for over half of recorded attempts at height 14 and velocity -3, but only 28 percent at height 15 and velocity -1, which 1002 often broke. Limit reassignment to rows with strong behavioral conflict.",
+  "id": "1003",
+  "parent": "1002"
+}

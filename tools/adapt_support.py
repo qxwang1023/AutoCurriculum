@@ -12,7 +12,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from autocurriculum.adapt.fit import collect_training, observed_minima, old_boundary, fit
+from autocurriculum.adapt.fit import collect_training, observed_minima, old_boundary
+from autocurriculum.adapt.calibration import calibrate
 from autocurriculum.adapt.resources import SeriesBudget
 from autocurriculum.codec import read_json
 from autocurriculum.runtime import exclusive
@@ -40,7 +41,7 @@ def main():
             timer.between()
             spec = read_json(file).get("fuel", {})
             if spec.get("kind") == "empirical":
-                if spec != fit(stats, **spec["estimator"]):
+                if spec != calibrate(stats, spec["estimator"], spec.get("filter_by"), spec.get("support")):
                     raise ValueError("fuel fit changed for " + file.stem)
                 print(file.stem, len(spec["cuts"]), "changed rows", spec["evidence"])
                 n += 1
