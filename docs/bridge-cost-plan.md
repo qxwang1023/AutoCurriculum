@@ -1,0 +1,16 @@
+# Can the same teacher use less CPU time?
+
+This engineering check follows the [031 cost study](teacher-cost-plan.md). The [plan](../configs/bridge-cost.json) fixes the inputs and criteria before implementation. R and Z retain their original teacher, training, costs and decisions. The check reuses R **training logs only**, with no new students, probes, scores, or use of Z for optimization.
+
+## Initial measurement
+
+A local cProfile run on the R01 live teacher for student 1609861994 used the recorded actions. There were 7,655 draws and 7,654 completed lessons. The instrumented pass took 196 ms. Rule observation accounted for 58 ms inclusive, with 46,401 calls to the fuel grouping function consuming 15 ms. Random sampling took 61 ms inclusive. Profiling timings are diagnostic and will be excluded from the comparison.
+
+After 8,000 steps, the only part of a row used in ranking is its count of zero-thrust actions. Check whether projecting the history onto those counts reduces the cost of the whole teacher loop. Keep the original early rule, lesson boundary, sampling calls, first-minimum tie break and group function. The projected implementation may remember an association between a known training ID and its counter only **after** a completed lesson. Observe intermediate coasts even if no training ID for their row has been seen. Never deduce the position of an unseen ID from its index or inspect a candidate's launch.
+
+## Gates
+
+1. Read all 288 recorded R histories of live 106 in the original order. Use each adjacent pair's first seed for the teacher streams. Before each draw compare every field of the reference and projected decisions, including the sampling probability, proposal, gate and winning evidence. Require the recorded bucket and ID, the original decision at every saved checkpoint and identical random states after the final draw. Include any incomplete lesson in the draws and withhold its feedback. Verify all final projected counts, including those for shared rows visited from intermediate states. Any mismatch invalidates the implementation.
+2. Time the first enrolled live student from each R partition, 36 histories in all. Each pass starts with a fresh classroom and streams. Include setup, draws, access to the recorded lessons, index checks and feedback. Exclude disk I/O, student learning, physics, timing instrumentation inside the classroom, and the separate full comparison. Neither rule uses exploration flags. Use the same placeholder for both.
+3. Use one warm-up pair and six measured pairs per history. Alternate order between successive pairs and between partitions, with three of each order measured. Store every measured pair in nanoseconds in reference, projected order. No outlier removal or retiming of completed histories. Report wall time from `perf_counter_ns`. Calculate each history's relative reduction as one minus the median of its six projected/reference ratios. Require a median reduction of at least 10% and positive reductions in at least 32 histories. Report the range, quartiles and separate reductions by execution order.
+4. Keep a passing implementation as an **optional** rule for fresh classrooms. If the gate fails, retain the evidence and keep using the original. No claim about end-to-end training speed, CPU models in general or success rates follows from these timings.
