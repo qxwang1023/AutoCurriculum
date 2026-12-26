@@ -1,0 +1,20 @@
+{
+  "id": "1122",
+  "parent": "1120",
+  "hypothesis": "Do disagreements get enough practice when only eight choices are proposed?",
+  "change": "Increase only the late menu to 24 candidate indices. The early teacher, cost rule, gate and profile remain unchanged.",
+  "rule": {
+    "alpha": 0.18,
+    "candidates": 8,
+    "condition": "burn",
+    "focus": "next",
+    "gain": 2,
+    "gamma": 0.97,
+    "kind": "duration",
+    "probability": 0.55,
+    "until": 8000,
+    "scope": "any",
+    "extra": 4,
+    "late_candidates": 24
+  }
+}
