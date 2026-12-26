@@ -21,6 +21,9 @@ TRIALS = {
              "Join levels two or three with the band of level four only if the same unique "
              "shortest move succeeded at both levels, with wins for fewer than half of the "
              "students at that move at the lower level."),
+    "1104": ("1103", "Does borrowing also help partially supported low reserves?",
+             "Relax the sparsity criterion from fewer than 24 to fewer than 48 winning students. "
+             "Keep the shortest logged move and the same donor band."),
 }
 
 
@@ -72,9 +75,9 @@ def make(number, stats, sd_data=None):
     links = {}
     if number == "1102":
         updated = widen(cuts, stats)
-    elif number == "1103":
+    elif number in ("1103", "1104"):
         digest, sd = sd_data
-        updated, links = cuts, borrow(cuts, sd)
+        updated, links = cuts, borrow(cuts, sd, 24 if number == "1103" else 48)
     else:
         raise ValueError("unknown fuel candidate")
     selected = [[*k, q] for k, q in sorted(updated.items()) if q != old_boundary(*k)]
