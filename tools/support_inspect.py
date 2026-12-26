@@ -22,6 +22,7 @@ def inspect(timer, number):
     mistakes = defaultdict(Counter)
     seen = defaultdict(Counter)
     outcomes = {}
+    default = defaultdict(Counter)
     which = defaultdict(list)
     previous = None
     for group, row, result, item in observations(timer, ctx):
@@ -39,6 +40,8 @@ def inspect(timer, number):
             for i, start in enumerate(bucket):
                 key = name, row["seed"], *start
                 outcomes.setdefault(m, {})[key] = int(flags[b][i])
+                if (b, i) in result["missing"] and flags[b][i] == "1":
+                    default[m][tuple(start), classify(result["missing"][b, i])] += 1
                 if b == 4:
                     launch = decisions[i]
                     kind = classify(int(launch[0]))
@@ -50,6 +53,7 @@ def inspect(timer, number):
     print("SD/SF/ST", number, dict(which))
     for m, trials in outcomes.items():
         print(m, "success", sum(trials.values()), "of", len(trials))
+        print("  Nonunique successes", sum(default[m].values()), default[m].most_common(12))
         for k, n in mistakes[m].most_common(8):
             print("  ", n, k)
         for s in CHALLENGE:

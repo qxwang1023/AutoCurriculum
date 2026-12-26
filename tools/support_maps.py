@@ -1,4 +1,4 @@
-"""Fit candidate boundaries to the original completed LD training flights."""
+"""Fit candidate boundaries to the completed LD and SD clock flights."""
 import argparse
 import json
 from pathlib import Path
@@ -11,11 +11,16 @@ from autocurriculum.adapt.fit import collect_training, old_boundary
 from autocurriculum.adapt.resources import SeriesBudget
 from autocurriculum.codec import atomic, fingerprint, read_json
 from autocurriculum.runtime import exclusive
+from tools.support_evidence import saved
 
 TRIALS = {
     "1102": ("1011", "Can a second observed reserve support a sparse lower row?",
              "Move the nearest recorded successful upper reserve into the lower row when it "
              "contains just one successful reserve. Move by one level at most."),
+    "1103": ("1011", "Can low reserves borrow from level four where logging is sparse?",
+             "Join levels two or three with the band of level four only if the same unique "
+             "shortest move succeeded at both levels, with wins for fewer than half of the "
+             "students at that move at the lower level."),
 }
 
 
@@ -39,18 +44,43 @@ def widen(cuts, stats, width=1):
     return changes
 
 
-def make(number, stats):
+def fastest(row):
+    """Require a unique shortest recorded successful action at this exact reserve."""
+    lengths = [x or 25 for x in row[4::5]]
+    best = min(lengths)
+    return lengths.index(best) if best < 25 and lengths.count(best) == 1 else None
+
+
+def borrow(cuts, sd, limit=24):
+    links = {}
+    for (h, v, f), row in sd.items():
+        if f not in (2, 3) or (h, v, 4) not in sd:
+            continue
+        a = fastest(row)
+        if (a is not None and row[5*a+3] < limit and
+                fastest(sd[h, v, 4]) == a):
+            links[h, v, f] = 5 if cuts.get((h, v), old_boundary(h, v)) == 4 else 4
+    return links
+
+
+def make(number, stats, sd_data=None):
     base = read_json(ROOT / "configs/adapt/1011.json")["fuel"]
     evidence = fingerprint([[*k, *stats[k]] for k in sorted(stats)])
     if evidence != base["evidence"]:
         raise ValueError("training evidence changed")
     cuts = {(h, v): q for h, v, q in base["cuts"]}
+    links = {}
     if number == "1102":
         updated = widen(cuts, stats)
+    elif number == "1103":
+        digest, sd = sd_data
+        updated, links = cuts, borrow(cuts, sd)
     else:
         raise ValueError("unknown fuel candidate")
     selected = [[*k, q] for k, q in sorted(updated.items()) if q != old_boundary(*k)]
     spec = dict(kind="empirical", cuts=selected, evidence=evidence)
+    if links:
+        spec.update(kind="neighbor", training=digest, links=[[*k, g] for k, g in sorted(links.items())])
     parent, hypothesis, change = TRIALS[number]
     return dict(id=number, parent=parent, hypothesis=hypothesis, change=change, fuel=spec)
 
@@ -64,9 +94,10 @@ def main(argv):
     with exclusive(ROOT):
         tm.between()
         evidence = collect_training(tm)
+        sd_data = saved(tm) if any(n != "1102" for n in args.number) else None
         for number in args.number:
             tm.between()
-            spec = make(number, evidence)
+            spec = make(number, evidence, sd_data)
             path = ROOT / "configs/support" / (number+".json")
             if args.create and not path.exists():
                 if (ROOT / "runs" / number).exists() or (ROOT / "runs/1140/shortlist.json").exists():
@@ -76,7 +107,7 @@ def main(argv):
                 raise ValueError("fuel specification differs from its training records")
             cuts = {(h, v): q for h, v, q in spec["fuel"]["cuts"]}
             print(number, "changes to 089", len(cuts), "thresholds at 14 and 15",
-                  [cuts.get((h, -4), old_boundary(h, -4)) for h in (14, 15)], fingerprint(spec))
+                  [cuts.get((h, -4), old_boundary(h, -4)) for h in (14, 15)], "links", len(spec["fuel"].get("links", [])), fingerprint(spec))
 
 
 if __name__ == "__main__":
