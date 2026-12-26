@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "run": "1144",
+  "reference": "1142",
+  "teacher": "1127",
+  "pilot": "1127",
+  "student_index": 0,
+  "methods": ["live", "joint"],
+  "partitions": 36,
+  "orders": [
+    ["duration", "shortest", "shortest", "duration"],
+    ["shortest", "duration", "duration", "shortest"]
+  ],
+  "need_faster": 32,
+  "median_teacher_saving": 0.20,
+  "median_training_saving": 0.05,
+  "cap": 145000
+}

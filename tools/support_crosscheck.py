@@ -142,6 +142,30 @@ def match(left, right, expected):
     require(ok == expected["adequate"], "independent exposure check differs")
 
 
+def check_duration(left, right, target):
+    """Swap one factor at a time in both orders using independently decoded fractions."""
+    require(len(left) == len(right) and len(target) == 5, "unpaired shares")
+    for j, bucket in enumerate(target):
+        contrasts = []
+        empty = 0
+        for a, b in zip(left, right, strict=True):
+            x, y = a[100+j], b[100+j]
+            tx, ty = a[205+j], b[205+j]
+            if not x or not y:
+                empty += 1
+                contrasts.append([x-y, tx-ty, tx-ty, 0.])
+                continue
+            # Replace the draw share on B's history, and separately on A's history.
+            b_with_a = ty*x/y
+            a_with_b = tx*y/x
+            contrasts.append([x-y, tx-ty, ((b_with_a-ty)+(tx-a_with_b))/2,
+                              ((a_with_b-ty)+(tx-b_with_a))/2])
+        require(empty == bucket["empty_pairs"], "wrong number of missing practice rates")
+        for key, entries in zip(("draw_gap", "step_gap", "draw_contribution", "length_contribution"),
+                                zip(*contrasts, strict=True), strict=True):
+            close(bucket[key], fmean(entries))
+
+
 def read_panel(timer, number, study=None):
     folder = timer.root/"runs"/number
     registry = timer.root/"runs/1100"
@@ -205,6 +229,7 @@ def read_panel(timer, number, study=None):
         for pair, overall in study["match"].items():
             a, b = pair.split("-")
             match(shares[a], shares[b], overall)
+            check_duration(shares[a], shares[b], study["diagnostics"]["comparisons"][pair]["buckets"])
             pos = 0
             for name, members in cfg["splits"].items():
                 after = pos+len(members)

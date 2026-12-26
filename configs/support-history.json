@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "run": "1146",
+  "training": "1142",
+  "methods": ["live", "joint"],
+  "dyad": 0,
+  "partitions": 36,
+  "students": 144,
+  "sample": 24,
+  "switch": 8000,
+  "price": 4,
+  "bytes": 145000
+}

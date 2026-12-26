@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>同一场着陆 · AutoCurriculum</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<a class="jump" href="#flight" data-en="Skip to replay">跳到回放</a>
+<header>
+ <div class="wrap topline">
+  <a class="brand" href="#flight"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#0a2d43"/><path d="M8 27h20M13 24l5-16 5 16-5-4Z" fill="none" stroke="#79ecda" stroke-width="2.4" stroke-linejoin="round"/><circle cx="18" cy="8" r="2" fill="#ffcd76"/></svg>AutoCurriculum</a>
+  <nav aria-label="章节" data-label="Sections">
+   <a href="#flight" data-en="Replay">飞行</a><a href="#results" data-en="Results">结果</a>
+   <a href="#practice" data-en="Practice">练习</a><a href="#lessons" data-en="Teacher">选题</a>
+   <a href="#records" data-en="Data">数据</a>
+  </nav>
+  <div class="end"><a href="index.html" class="history" data-en="Original study ↗">初版实验 ↗</a>
+   <button id="language" type="button" aria-label="Switch to English">EN</button></div>
+ </div>
+</header>
+<main class="wrap">
+ <div id="warning" role="alert" hidden></div>
+ <noscript>本地交互需要启用 JavaScript。表格可直接查看 <a href="support_primary.csv">CSV</a>。</noscript>
+ <section id="flight">
+  <div class="intro">
+   <div><div class="tag"><i></i><span data-en="SAVED FLIGHTS · SAME INITIAL CONDITIONS">保存的试飞记录 · 相同起点</span></div>
+    <h1 data-en="Does the next lesson matter?">下一题怎么选，会改变着陆吗？</h1>
+    <p id="flightIntro" data-en="Each student trained for 40,000 steps. Compare two recorded flights, then check the paired results below.">每名学生训练 40,000 步。先看同题的两次试飞，再核对全部配对结果。</p>
+   </div>
+   <button id="copyCase" class="lineButton" type="button" data-en="Save this view">保存当前对照</button>
+  </div>
+  <div class="pills" id="presets" role="group" aria-label="示例" data-label="Examples"></div>
+  <div class="cockpit">
+   <div class="board">
+    <div class="boardTop"><strong id="launch"></strong><span id="reading" class="mono"></span></div>
+    <div class="viewport">
+     <svg id="scene" role="img" aria-label="同步飞行" data-label="Synchronized flight" viewBox="0 0 800 304" preserveAspectRatio="none"></svg>
+     <div class="lanes"><div id="laneA"></div><div id="laneB"></div></div>
+     <div class="meters"><div id="meterA"></div><div id="meterB"></div></div>
+    </div>
+    <div class="transport">
+     <button type="button" id="play"></button>
+     <button type="button" id="back" aria-label="上一步" data-label="Step back">‹</button>
+     <button type="button" id="next" aria-label="下一步" data-label="Next step">›</button>
+     <input id="moment" type="range" min="0" max="10" step="1" value="0" aria-label="飞行步" data-label="Flight step">
+     <button type="button" id="restart" aria-label="从头回放" data-label="Replay from start">↺</button>
+    </div>
+    <div id="thrusts"></div>
+   </div>
+   <aside class="picker">
+    <div class="pickerHead"><h2 data-en="Flight pair">试飞对照</h2><span id="nStudent" class="mono"></span></div>
+    <label class="full"><span data-en="Study">研究范围</span><select id="panel"></select></label>
+    <div class="splitSelect">
+     <label><span data-en="Split">拆分</span><select id="split"></select></label>
+     <label><span data-en="Student seed">学生种子</span><select id="member"></select></label>
+    </div>
+    <label class="full"><span data-en="B5 launch · height, speed, fuel">B5 起点 · 高度、速度、燃料</span><select id="origin"></select></label>
+    <label class="full a"><span data-en="A · Course and fuel map">A · 课表和分箱</span><select id="sideA"></select></label>
+    <label class="full b"><span data-en="B · Course and fuel map">B · 课表和分箱</span><select id="sideB"></select></label>
+    <div class="timeline">
+     <label for="checkpoint"><span data-en="Paid steps">已训练步数</span><output id="paid"></output></label>
+     <input id="checkpoint" type="range" min="0" max="20" value="20" step="1">
+     <div class="bounds"><span>0</span><span>20,000</span><span>40,000</span></div>
+     <p id="availability" class="minor"></p><button id="allFrames" class="textButton" type="button" hidden data-en="Open all checkpoints">查看首名学生的完整时间线</button>
+    </div>
+   </aside>
+  </div>
+  <div class="annotation" id="selectedNote"></div>
+  <p class="quiet" id="teachHint"></p>
+  <div class="card" id="opening"><div class="subhead"><h2 data-en="Where did the first action come from?">首步动作从哪来？</h2>
+   <span id="caseCode" class="mono"></span></div>
+   <div class="two" id="launchDetails"></div>
+   <p id="supportNote" class="quiet"></p>
+  </div>
+ </section>
+ <section id="results">
+  <div class="chapter"><b>01</b><h2 data-en="Personal feedback and transfer">实时反馈与同伴课表</h2></div>
+  <div id="resultIntro" class="lead"></div>
+  <div class="pills" id="families" role="group" aria-label="检验组" data-label="Test family"></div>
+  <section class="card">
+   <div class="subhead"><h3 id="question"></h3><span id="confidence"></span></div>
+   <div id="plot"></div><div id="conclusion" class="annotation"></div>
+   <div class="subhead"><h3 id="splitTitle"></h3><label><span class="sr" data-en="Contrast">效应</span><select id="contrast"></select></label></div>
+   <p class="quiet" id="splitInfo"></p><div id="splitBars"></div>
+   <div class="note" id="sensitivity"></div>
+  </section>
+  <section class="card">
+   <div class="subhead"><h3 data-en="All methods">完整成绩</h3><label><span class="sr" data-en="Table population">成绩范围</span><select id="scorePanel"></select></label></div>
+   <div id="outcomes" class="scroll" role="region" aria-label="各课表成绩" data-label="Course outcomes" tabindex="0"></div><p class="quiet" id="metricNote"></p>
+   <div id="stressSummary"></div>
+  </section>
+ </section>
+ <section id="practice">
+  <div class="chapter"><b>02</b><h2 data-en="How the course unfolded">学习与练习份额</h2></div>
+  <p class="lead" id="studyNote"></p>
+  <div class="card">
+   <div class="lineFilters"><label><span data-en="Compare">选择比较</span><select id="practicePair"></select></label>
+    <label><span data-en="Measure">观察指标</span><select id="curveMode"></select></label></div>
+   <div class="legend" id="legend"></div><div id="curve"></div>
+   <label class="chartCursor"><span data-en="Training window">训练窗口</span><input id="window" type="range" min="1" max="20" value="20"><output id="windowEnd"></output></label>
+   <div id="chartRead" aria-live="polite"></div>
+   <div class="subhead"><h3 data-en="Practice by bucket">分桶练习</h3>
+    <label><span class="sr" data-en="Practice unit">练习单位</span><select id="practiceUnit"></select></label></div>
+   <div id="heat"></div><p id="matched" class="note"></p>
+   <div id="contribution"></div>
+   <details><summary data-en="How close were the schedules?">练习份额怎样算匹配？</summary><div id="composition"></div><div id="gates"></div></details>
+  </div>
+ </section>
+ <section id="lessons">
+  <div class="chapter"><b>03</b><h2 data-en="Inside one teaching decision">还原一次选题</h2></div>
+  <p class="lead" id="lessonIntro"></p>
+  <div class="card">
+   <div class="lineFilters"><label><span data-en="Training group">训练组</span><select id="teachingArm"></select></label>
+    <label><span data-en="Observed event">真实课例</span><select id="event"></select></label></div>
+   <div id="lessonText"></div>
+   <div id="menu"></div>
+   <div id="evidence" class="note" aria-live="polite"></div>
+   <div class="minor" id="exampleCount"></div>
+   <div id="historyResult"></div>
+  </div>
+  <details class="card"><summary data-en="What happened when we removed the priority rules?">关掉优先规则后，开发集发生了什么？</summary><div id="factorial"></div></details>
+ </section>
+ <section id="records">
+  <div class="chapter"><b>04</b><h2 data-en="Evidence and downloads">复核与下载</h2></div>
+  <div class="card">
+   <div id="accounting"></div><div id="timed"></div><div class="files" id="downloads"></div>
+   <p id="replayHelp" class="quiet"></p><pre id="commands"></pre>
+   <div class="references"><a href="../docs/support-protocol.md" data-en="Preregistration">预注册</a>
+    <a href="../docs/support-development.md" data-en="Development">开发实验</a>
+    <a href="../docs/support-checks.md" data-en="Independent audit">独立复核</a>
+    <a href="../docs/support-diagnostics.md" data-en="Diagnostic definitions">诊断口径</a>
+    <a href="../docs/support-history.md" data-en="Past histories">交换历史</a>
+    <a href="../docs/support-credit.md" data-en="Update contributions">更新贡献</a>
+    <a href="../docs/support-cost-protocol.md" data-en="Timing design">计时方案</a>
+    <a href="adapt.html" data-en="Previous study">前轮研究</a></div>
+  </div>
+ </section>
+</main>
+<footer class="wrap"><span>AutoCurriculum</span><a href="#flight" data-en="Back to replay ↑">返回回放 ↑</a></footer>
+<script id="payload" type="application/json">@@EVIDENCE@@</script>
+<script>@@SCRIPT@@</script>
+</body>
+</html>

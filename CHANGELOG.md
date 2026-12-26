@@ -1,5 +1,27 @@
 # Change log
 
+## 029 · Seal both training inventories and record the lesson decisions
+
+- Locked 360 [SH batches](runs/1142/lock.json) and 48 [SC batches](runs/1143/lock.json). All 6,240 students received exactly 40,000 interactions, for 249,600,000 steps and no extra probes. A timing guard paused training after 198 complete SH batches. Resuming reused all 198 original receipts.
+- Extracted the [training menus](docs/support-checks.md) from each panel's first live and combined student. For SH01, removing only the later priority for shorter successful routes changes 256 of 3,693 menu choices on map 089 and 360 of 3,513 on 1104. These single draws use the actual prior history. They cannot describe the results of a different course.
+- Specified how to separate [lesson mix and flight length](docs/support-diagnostics.md), compare [paired histories](docs/support-history.md), trace [updates by reserve and entry path](docs/support-credit.md), and [time the same teacher implemented in one pass](docs/support-cost-protocol.md). The training evidence and code precede both scoring passes.
+
+## 028 · Fix the teacher and bind two independent studies
+
+- Tried [eight lesson rules](docs/support-development.md) under identical budgets. The new rule 1127 compares the lengths of successful suffixes from familiar states against the history of coasting. It prices a candidate using the student's own past flights.
+- The [ST validation](runs/1141/choice.json) selected 1127. All three finalists met the partner checks. All exceeded the limit on the largest paid step share difference against the fixed clock. Kept the original selection and interpretation requirements.
+- Bound [SH](runs/1142/manifest.json) on 36 new ordinary partitions and [SC](runs/1143/manifest.json) on 16 separate stress partitions. The [planned comparisons](docs/support-protocol.md) include 16 SH tests and four SC tests. Both designs were committed before the first confirmation student.
+
+## 027 · Select a fuel representation from training evidence
+
+- Retained all eight [map trials](docs/support-development.md). A [new validation panel](runs/1140/choice.json) of 48 students per arm selected 1104. This rule joins 21 additional low-reserve pairs of rows using evidence from training flights.
+- Compared both total success and success with a unique first choice. On SF the new grouping gave more unambiguous landings than 1011 and slightly fewer landings overall. Kept both outcomes for confirmation.
+
+## 026 · Register the next partitions and demonstrate recovery
+
+- Registered [76 partitions and 960 student seeds](runs/1100/manifest.json) before fitting, separating development, two selection stages and two confirmation panels. The second confirmation panel holds out both 14 / −4 / 8 and 15 / −4 / 8 for every student.
+- Reproduced the [interrupted pilot](runs/1101/recovery.json) while preserving its original training bytes and timestamp. Saved the [rules for reconstructing the records](docs/support-records.md).
+
 ## 025 · Separate personal feedback from the opening lessons
 
 - Scored the [locked LH students](runs/1042/scores.json) once. On map 089, 1023 improved learning area and the endpoint against the partner and the fixed clock. Both comparisons passed the planned exposure gates. The comparison with 106 remains unresolved. A [report input check](autocurriculum/adapt/rational.py) represents a verified empty error sum as the exact fraction zero. All scores and the frozen comparison code are unchanged.

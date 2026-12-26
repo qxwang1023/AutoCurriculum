@@ -5,7 +5,10 @@ from ..codec import atomic, canonical, hash_bytes, hash_file, read_json
 from ..precision.run import paths
 from .ablation import measure as ablation
 from .atlas import Atlas
+from .credit import include as include_credit
 from .design import prepare
+from .diagnostics import Diagnostics, export as diagnostic_files
+from .history import include as include_history
 from .inference import analyze
 from .lesson import read_lessons
 from .ranking import select, shortlist
@@ -73,9 +76,33 @@ def timing(timer, tags):
     return rollup, table(columns, details)
 
 
+def speed_check(timer, payloads):
+    """Include verified measured timings only. Never start new measurements."""
+    folder = timer.root/"runs/1144"
+    if not (folder/"summary.json").is_file():
+        return None
+    from .speed import execute
+    checked = execute(timer, check=True)
+    manifest = read_json(folder/"manifest.json")
+    rows = []
+    for key, plan in manifest["jobs"].items():
+        timer.between()
+        path = folder/"checks"/(key+".json")
+        if hash_file(path) != checked["files"][key]:
+            raise ValueError("modified timing after verification")
+        unit = read_json(path)
+        for i, measurement in enumerate(unit["samples"], 1):
+            rows.append([plan["group"][0], plan["group"][1], plan["method"], unit["draws"],
+                         i, *measurement, unit["sha"], unit["history"], unit["choices"]])
+    columns = ["split", "seed", "method", "lessons", "order", "implementation", "teacher_seconds",
+               "training_seconds", "student", "history", "decisions"]
+    payloads["support_speed.csv"] = table(columns, rows)
+    return {k: v for k, v in checked.items() if k != "files"}
+
+
 def organize(timer):
     plan, data, choices = materials(timer)
-    panels, captures, replay = {}, {}, {}
+    panels, captures, replay, diagnostic = {}, {}, {}, {}
     tags = {plan["baseline"], plan["confirmation"], plan["stress"], *plan["validation"].values()}
     for section in choices.values():
         tags.update(r["id"] for r in section["development"])
@@ -85,7 +112,15 @@ def organize(timer):
         block = ctx.cfg["panel"]
         print("Reading", block, len(ctx.meta["jobs"]), "checked batches", flush=True)
         collector = Atlas(timer, ctx)
-        analysis = analyze(timer, ctx, visit=collector.record, verbose=False)
+        observer = Diagnostics(ctx.cfg)
+
+        def observe(group, row, result, item):
+            collector.record(group, row, result, item)
+            observer.collect(group, row, result, item, collector.origins[group[0]][4])
+
+        analysis = analyze(timer, ctx, visit=observe, verbose=False)
+        analysis["diagnostics"] = observer.summary(timer, analysis)
+        diagnostic[block] = observer
         atlas = collector.package(analysis)
         replay[block] = dict(roster=atlas["roster"], dictionary=atlas["dictionary"])
         analysis["analysis_digest"] = analysis.pop("digest")
@@ -96,30 +131,37 @@ def organize(timer):
         timer.between()
     totals, times = timing(timer, tags)
     payloads = artifacts(panels, captures)
+    payloads.update(diagnostic_files(diagnostic))
     payloads["support_training.csv"] = times
     payloads["support_candidates.csv"] = candidates(choices)
     factorial, payloads["support_ablation.csv"] = ablation(timer)
+    history = include_history(timer, payloads)
+    attribution = include_credit(timer, replay, payloads)
+    speed = speed_check(timer, payloads)
     winner = choices["teacher"]["selected"]
     spec = read_json(timer.root/"configs/support"/(winner+".json"))
     assignment = dict(identity=data["identity"], protocol=data["protocol"], enrollment=plan["registration"],
                       limits=plan["match"], steps=plan["steps"], stride=plan["stride"])
     data = envelope(dict(schema=1, assignment=assignment, selection=choices, panels=panels,
-                         accounting=totals, ablation=factorial, teacher=spec, downloads=sorted(payloads)))
+                         accounting=totals, ablation=factorial, teacher=spec, attribution=attribution,
+                         history=history, speed=speed, downloads=sorted(payloads)))
     payloads["support.json"] = canonical(data)+b"\n"
     return data, replay, payloads
 
 
 def viewer(root, summary, replay):
     """Embed all replay data. No fetch, module loading, browser storage or local server."""
-    web = root/"web"
-    template = (web/"support.html").read_text(encoding="utf8")
+    web = root/"web/support"
+    template = (web/"index.html").read_text(encoding="utf8")
+    source = "\n".join((web/(k+".js")).read_text(encoding="utf8")
+                       for k in ("data", "scene", "replay", "analysis", "contributions", "lessons", "start"))
     keep = ("number", "methods", "table", "match", "tests", "effects",
-            "verdict", "cases", "deletion", "by_split", "lessons")
+            "verdict", "cases", "deletion", "by_split", "lessons", "diagnostics")
     panels = {p: {k: d[k] for k in keep} for p, d in summary["panels"].items()}
     body = dict(summary, panels=panels, replay=replay)
     data = canonical(body).decode("utf8").replace("<", "\\u003c").replace("&", "\\u0026")
-    for token, value in [("@@STYLE@@", (web/"support.css").read_text(encoding="utf8")),
-                         ("@@SCRIPT@@", (web/"support.js").read_text(encoding="utf8")),
+    for token, value in [("@@STYLE@@", (web/"base.css").read_text(encoding="utf8")),
+                         ("@@SCRIPT@@", "(() => {\n"+source+"\n})();"),
                          ("@@EVIDENCE@@", data)]:
         if template.count(token) != 1:
             raise ValueError("incomplete view template")

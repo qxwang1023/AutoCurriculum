@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "study": "1145",
+  "training": "1143",
+  "targets": [[14, -4, 8], [15, -4, 8]],
+  "methods": ["clock", "empirical", "cut", "live", "joint"],
+  "steps": 40000,
+  "students": 480,
+  "dyads": 48,
+  "learning_rate": 0.18,
+  "discount": 0.97,
+  "tolerance": 2e-12,
+  "bytes": 285000
+}
