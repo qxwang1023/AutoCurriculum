@@ -9,7 +9,7 @@ def main(argv, start):
     p = argparse.ArgumentParser(prog="python run.py support", description=__doc__)
     p.add_argument("phase", choices=("register", "prepare", "develop", "shortlist", "select",
                                      "train", "replay", "lock", "score", "summarize", "report",
-                                     "export", "replay-course"))
+                                     "export", "replay-course", "explain"))
     p.add_argument("run", nargs="?", help="four-digit run ID")
     p.add_argument("--resume", action="store_true")
     p.add_argument("--max-batches", type=int)
@@ -52,6 +52,9 @@ def main(argv, start):
         if a.phase in ("export", "replay-course"):
             from .course import process
             return process(timer, context, a)
+        if a.phase == "explain":
+            from .lesson import explain
+            return explain(timer, context)
         if a.phase == "lock":
             return lock(timer, context, create=True)
         if a.phase == "score":

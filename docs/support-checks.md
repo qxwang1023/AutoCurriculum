@@ -29,3 +29,25 @@ python tools/support_crosscheck.py --development 1101 1122 1124 1125 1126 1140
 ```
 
 The sealed recount uses `python tools/support_crosscheck.py` after the complete local report is available.
+
+## Independent reconstruction of the first pair
+
+After writing one training receipt in each confirmation panel, run `python tools/support_blind.py 1142` and `python tools/support_blind.py 1143`. The checker first opens the registered configuration, then removes non-training roles from the in-memory assignment. During reference replay it restricts access to experiment records to the one training list, the batch and its receipt. A second engine must reproduce the complete deterministic record for every method and both members. The reconstruction throws away its in-memory result. It cannot add training steps to the enrolled student.
+
+## Teaching examples fixed before confirmation
+
+Use the first enrolled student of the first split, separately in SH and SC. Reconstruct the live teacher and the joint teacher using only their completed training logs and verify each student's commitment before writing an example. Store the first completed lesson in each of four categories when the category occurs.
+
+1. An early choice that links an uncredited row to one already credited.
+2. A late menu won by the duration cue for which removing that multiplier would change the chosen index.
+3. A late independent uniform proposal.
+4. A late covered row chosen without the duration cue.
+
+For the alternate selection, freeze the candidate menu and preceding history. Change only the instantaneous cost and resolve ties by menu order. The resulting index shows the local effect on that selection. It does not predict a different flight or the rest of the course. The menu shows the actual launch state only for indices the teacher has already observed. The subsequent flight is identified separately. This is training evidence and cannot be construed as the teacher assigning the held-out example.
+
+The following commands write one compact teaching record per panel after both training locks and before either scoring pass. Repeating a command checks the record, never replaces it. The report reads those examples from disk. It does not rerun the teacher.
+
+```sh
+python run.py support explain 1142
+python run.py support explain 1143
+```
