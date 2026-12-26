@@ -28,6 +28,9 @@ TRIALS = {
              "Where a full burn first earns a logged win one level above the boundary, "
              "move the boundary up one if at least 36 of 48 students won there with a "
              "common smaller move and no full burn won there."),
+    "1106": ("1104", "Can one adjacent successful donor reduce full burns on descent?",
+             "When the boundary had wins only for thrust one and full burns first succeeded "
+             "at the next reserve, keep both together below a cutoff moved up by two."),
 }
 
 
@@ -83,6 +86,18 @@ def protect(cuts, sd, support=36):
     return changed
 
 
+def brake(cuts, sd, width=2):
+    """Detect success with the middle move only, never consult feasibility."""
+    updated = dict(cuts)
+    for (h, v, f), row in sd.items():
+        if f < 4 or f != cuts.get((h, v), old_boundary(h, v)):
+            continue
+        above = sd.get((h, v, f+1))
+        if above and above[11] and row[6] and not (row[1] or row[11]):
+            updated[h, v] = min(25, f+width)
+    return updated
+
+
 def make(number, stats, sd_data=None):
     base = read_json(ROOT / "configs/adapt/1011.json")["fuel"]
     evidence = fingerprint([[*k, *stats[k]] for k in sorted(stats)])
@@ -92,11 +107,13 @@ def make(number, stats, sd_data=None):
     links = {}
     if number == "1102":
         updated = widen(cuts, stats)
-    elif number in ("1103", "1104", "1105"):
+    elif number in ("1103", "1104", "1105", "1106"):
         digest, sd = sd_data
         updated, links = cuts, borrow(cuts, sd, 24 if number == "1103" else 48)
         if number == "1105":
             updated = protect(cuts, sd)
+        elif number == "1106":
+            updated = brake(cuts, sd)
     else:
         raise ValueError("unknown fuel candidate")
     selected = [[*k, q] for k, q in sorted(updated.items()) if q != old_boundary(*k)]
