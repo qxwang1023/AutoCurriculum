@@ -28,3 +28,14 @@ Development batches keep the evaluated flags, the final B5 action sets and suffi
 Each of twenty windows counts both launches and paid steps by bucket. A flight crossing a window boundary counts as one draw in its original window. Its steps count where they were taken. All nonterminal actions at the training cut still bootstrap. The completion rate excludes the truncated flight. The teacher observes completed flights only. The reference trainer and an independent audit check all proposals, masks, actions and Q updates.
 
 The SC diagnostic counts every training visit to the two aggregate rows after learning. Its tally includes exact fuel, action and the final numerical estimates. It can therefore detect a policy whose first action is unique while the evidence came from a different reserve or the selected action was never tried. No such tally is provided to the teacher.
+
+## Replay the same course
+
+For a short check use the second recipient of the first development pair. The export regenerates the donor and recipient from the training list alone, checks the decisions, and saves ordered bucket and task indices, paid offsets, identities and one-way commitments. It contains no state values, actions or outcomes. The disconnected replay receives **only the ordered index pairs**. Offsets are checked afterwards. Replaying the same schedule with the same exploration seed must reproduce every training action, all 21 complete numerical checkpoints and the policy commitment. It cannot replace another export. The charge for verifying a course is separate from the original comparison.
+
+```sh
+python run.py support export 1120 --method peer --member B --file exports/support-1120-peer.json
+python run.py support replay-course 1120 --file exports/support-1120-peer.json
+```
+
+The recipient in this example used 7,842 lessons and all 40,000 interactions. Its digest including full precision estimates is `e8eaa3f1650bd0f5d631088a726dcd6c5e84545cafef0217519d015177e91705`. When the same commands are used on the sealed panels, the verifier also matches the saved policy stream. Export and replay never load a sealed launch list.
