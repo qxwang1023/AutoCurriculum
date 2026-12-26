@@ -31,6 +31,9 @@ TRIALS = {
     "1106": ("1104", "Can one adjacent successful donor reduce full burns on descent?",
              "When the boundary had wins only for thrust one and full burns first succeeded "
              "at the next reserve, keep both together below a cutoff moved up by two."),
+    "1107": ("1104", "Are the low-fuel gains explained by sparse ascending states alone?",
+             "Ablate all links at zero or negative velocity. Keep every ascending link "
+             "and all higher fuel cutoffs unchanged."),
 }
 
 
@@ -107,13 +110,15 @@ def make(number, stats, sd_data=None):
     links = {}
     if number == "1102":
         updated = widen(cuts, stats)
-    elif number in ("1103", "1104", "1105", "1106"):
+    elif number in ("1103", "1104", "1105", "1106", "1107"):
         digest, sd = sd_data
         updated, links = cuts, borrow(cuts, sd, 24 if number == "1103" else 48)
         if number == "1105":
             updated = protect(cuts, sd)
         elif number == "1106":
             updated = brake(cuts, sd)
+        elif number == "1107":
+            links = {k: value for k, value in links.items() if k[1] > 0}
     else:
         raise ValueError("unknown fuel candidate")
     selected = [[*k, q] for k, q in sorted(updated.items()) if q != old_boundary(*k)]
