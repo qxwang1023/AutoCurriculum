@@ -1,0 +1,20 @@
+{
+  "id": "1124",
+  "parent": "1122",
+  "hypothesis": "Is the generic preference for a burn still needed with the larger menu and successful suffix evidence?",
+  "change": "Ablate the old twofold burn priority. Keep the conflict term, menu sizes, proposal rate and clock unchanged.",
+  "rule": {
+    "alpha": 0.18,
+    "candidates": 8,
+    "condition": "burn",
+    "focus": "next",
+    "gain": 1,
+    "gamma": 0.97,
+    "kind": "duration",
+    "probability": 0.55,
+    "until": 8000,
+    "scope": "any",
+    "extra": 4,
+    "late_candidates": 24
+  }
+}
