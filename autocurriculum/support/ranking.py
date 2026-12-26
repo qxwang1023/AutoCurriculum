@@ -1,7 +1,6 @@
 """Rank discovery and validation trials using the precommitted rules."""
 from fractions import Fraction
 
-from ..adapt.selection import compare, fraction_rows, mean, rank
 from ..codec import fingerprint, hash_file, read_json
 from ..feedback.files import store
 from ..feedback.metrics import balance
@@ -9,6 +8,34 @@ from .design import prepare, stage, trial, verify
 from .registry import registered
 from .results import summarize
 from .workflow import envelope
+
+
+def mean(values):
+    data = list(values)
+    if not data:
+        raise ValueError("empty average")
+    return sum(data, Fraction(0)) / len(data)
+
+
+def fraction_rows(result, method):
+    return {split: {k: Fraction(x) for k, x in metrics.items()}
+            for split, metrics in result["fractions"][method].items()}
+
+
+def compare(answers, other):
+    if len(answers) < 2 or answers.keys() != other.keys():
+        raise ValueError("unpaired confirmation of development ranking")
+    gains = sorted(r["end"]-other[k]["end"] for k, r in answers.items())
+    area = mean(r["auc"]-other[k]["auc"] for k, r in answers.items())
+    final, tail = mean(gains), mean(gains[:2])
+    return dict(score=str((6*final+3*area+tail)/10), area=float(area),
+                end=float(final), worst_two=float(tail))
+
+
+def rank(items):
+    if not items or len({item["id"] for item in items}) != len(items):
+        raise ValueError("missing or repeated candidates")
+    return sorted(items, key=lambda r: (not r.get("matched", True), -Fraction(r["score"]), int(r["id"])))
 
 
 def validation(timer, number):
