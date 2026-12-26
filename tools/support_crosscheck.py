@@ -270,6 +270,12 @@ def main(argv):
                         and 1101 <= int(number) <= 1141, "choose development only")
                 read_panel(timer, number)
         else:
+            bindings = {n: hash_file(ROOT/"runs"/n/"lock.json") for n in ("1142", "1143")}
+            for n in bindings:
+                lock = certified(ROOT/"runs"/n/"lock.json")
+                scores = certified(ROOT/"runs"/n/"scores.json")
+                require(scores["locks"] == bindings and set(lock["files"]) == set(scores["files"]),
+                        "both panels must have complete sealed observations")
             ready = certified(ROOT/"report/support_ready.json")
             data = certified(ROOT/"report/support.json", ready["files"]["support.json"])
             for n, p in [("1142", "SH"), ("1143", "SC")]:
