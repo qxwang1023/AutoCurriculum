@@ -1,0 +1,20 @@
+{
+  "id": "1126",
+  "parent": "1124",
+  "hypothesis": "Does the short-success cue add value without any special treatment of a preferred burn?",
+  "change": "Ablate the conflict multiplier in 1124, retaining the 24-way late menu. Only the coast count and unseen index priority affect late draws. This completes the two-factor ablation at width 24.",
+  "rule": {
+    "alpha": 0.18,
+    "candidates": 8,
+    "condition": "burn",
+    "focus": "next",
+    "gain": 1,
+    "gamma": 0.97,
+    "kind": "duration",
+    "probability": 0.55,
+    "until": 8000,
+    "scope": "any",
+    "extra": 1,
+    "late_candidates": 24
+  }
+}
