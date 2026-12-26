@@ -34,6 +34,12 @@ TRIALS = {
     "1107": ("1104", "Are the low-fuel gains explained by sparse ascending states alone?",
              "Ablate all links at zero or negative velocity. Keep every ascending link "
              "and all higher fuel cutoffs unchanged."),
+    "1108": ("1104", "Are the low reserve gains robust to removing the empirical cutoffs?",
+             "Switch all thresholds back to 089. Use the same support test, linking to the "
+             "current band of level four at each affected height and velocity."),
+    "1109": ("1104", "What do the original coast-specific overrides contribute?",
+             "Ablate the coast-specific overrides of 1011 by returning to 1009. Keep the "
+             "same borrowing rule for two and three units of remaining fuel."),
 }
 
 
@@ -110,8 +116,15 @@ def make(number, stats, sd_data=None):
     links = {}
     if number == "1102":
         updated = widen(cuts, stats)
-    elif number in ("1103", "1104", "1105", "1106", "1107"):
+    elif number in ("1103", "1104", "1105", "1106", "1107", "1108", "1109"):
         digest, sd = sd_data
+        if number == "1108":
+            cuts = {}
+        elif number == "1109":
+            baseline = read_json(ROOT / "configs/adapt/1009.json")["fuel"]
+            if baseline["evidence"] != evidence:
+                raise ValueError("the ablation must use the same completed LD flights")
+            cuts = {(h, v): q for h, v, q in baseline["cuts"]}
         updated, links = cuts, borrow(cuts, sd, 24 if number == "1103" else 48)
         if number == "1105":
             updated = protect(cuts, sd)
