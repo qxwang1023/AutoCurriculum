@@ -1,5 +1,14 @@
 # Change log
 
+## 030 · Separate feedback gains from unvisited fuel rows
+
+- Completed [SH](runs/1142/scores.json) and [SC](runs/1143/scores.json) once from the two training locks. On 089, the selected teacher 1127 improved area and endpoint over both the clock and partner at matched practice. Its endpoint gains were 0.33810 and 0.15079 percentage points. Against 1023 the area improved, but only 21 of 36 partitions favored 1127 at the end. The joint 1104 condition missed the step-share requirement against fixed practice.
+- Checked the [21 additional low-fuel links](docs/support-links.md). Under fixed lessons 1104 reduced strict mistakes from 471 on 089 to 262, with 14 further tied errors. Only 22 partitions improved. The two-start test recorded 74 of 96 successful pairs with unique openings for 1127 on 089 and one on 1104. In the latter arm, 70 successful flights at height 15 started from an empty row.
+- Traced [103,360 updates](report/support_updates.csv) to actual reserves. When the first attribution volume reached its limit, [a second volume](docs/support-continuation.md) retained the same inputs and resumed with pair 34. No enrolled observations changed.
+- Replaced only the history available at each [recorded review menu](report/support_history.csv). For 1127 on 089 this changed 167,676 of 253,821 late choices. The fixed-menu diagnostic covers 144 recorded histories and never trains on the hypothetical choice.
+- Compared [two implementations](report/support_speed.csv) on 72 first-student cases. The single pass reduced median paired teacher cost by 53.69% on 089 and 53.98% on 1104. All 288 training replays matched the original selections, actions and checkpoints. Existing training retains the original implementation.
+- Added an [offline bilingual comparison](report/support.html?lang=en) with paired trajectories, practice windows, evidence for both openings, the actual candidate menus and downloadable records. The [independent analysis](tools/support_crosscheck.py) reproduced all 20 comparisons and checked 476,000 saved flights. [Reproduction steps](docs/support-reproduction.md) cover training-only checks, the paired results, disconnected course replay and report reconstruction.
+
 ## 029 · Seal both training inventories and record the lesson decisions
 
 - Locked 360 [SH batches](runs/1142/lock.json) and 48 [SC batches](runs/1143/lock.json). All 6,240 students received exactly 40,000 interactions, for 249,600,000 steps and no extra probes. A timing guard paused training after 198 complete SH batches. Resuming reused all 198 original receipts.

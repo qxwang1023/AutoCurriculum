@@ -1,5 +1,7 @@
 """Regenerate the local evidence explorer from complete stored observations."""
+from base64 import b64encode
 from fractions import Fraction
+import zlib
 
 from ..codec import atomic, canonical, hash_bytes, hash_file, read_json
 from ..precision.run import paths
@@ -149,7 +151,7 @@ def organize(timer):
     return data, replay, payloads
 
 
-def viewer(root, summary, replay):
+def viewer(root, summary, replay, files):
     """Embed all replay data. No fetch, module loading, browser storage or local server."""
     web = root/"web/support"
     template = (web/"index.html").read_text(encoding="utf8")
@@ -158,7 +160,13 @@ def viewer(root, summary, replay):
     keep = ("number", "methods", "table", "match", "tests", "effects",
             "verdict", "cases", "deletion", "by_split", "lessons", "diagnostics")
     panels = {p: {k: d[k] for k in keep} for p, d in summary["panels"].items()}
-    body = dict(summary, panels=panels, replay=replay)
+    # file:// links can navigate away from the viewer despite the download attribute.
+    # Package the exact bytes, including line endings. The readiness receipt hashes
+    # the generated HTML and must remain a separate local document.
+    if set(files) != {"support.json", *summary["downloads"]}:
+        raise ValueError("incomplete evidence attachments")
+    attachments = {key: b64encode(zlib.compress(raw, 7)).decode("ascii") for key, raw in files.items()}
+    body = dict(summary, panels=panels, replay=replay, attachments=attachments)
     data = canonical(body).decode("utf8").replace("<", "\\u003c").replace("&", "\\u0026")
     for token, value in [("@@STYLE@@", (web/"base.css").read_text(encoding="utf8")),
                          ("@@SCRIPT@@", "(() => {\n"+source+"\n})();"),
@@ -195,5 +203,5 @@ def publish(timer, payloads):
 def build(timer):
     snapshot, replay, files = organize(timer)
     timer.between()
-    files["support.html"] = viewer(timer.root, snapshot, replay)
+    files["support.html"] = viewer(timer.root, snapshot, replay, files)
     return publish(timer, files)

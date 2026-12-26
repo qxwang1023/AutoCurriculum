@@ -88,6 +88,41 @@ function changeCheckpoint(v) {
   sceneStart(false);
   opening();
 }
+function bothHeights(m) {
+  const current=launch()[0], rows=[14,15].map(h=>{
+    const j=roster().starts.findIndex(s=>s[0]===h&&focusLaunch(s));
+    const trace=readTrace("SC",block(),S.member,j,m,20);
+    const mask=Number(trace[1]), landed=trace[0]==="1";
+    const firm=landed&&[1,2,4].includes(mask);
+    const result=landed?txt("着陆","Landed"):txt("失败","Failed");
+    const label=txt("高度 ","Height ")+h;
+    const counts=D.panels.SC.cases[m].targets[String(h)];
+    const evidence=txt("同组","Cohort")+" "+counts.firm+" / "+counts.n;
+    return {firm,html:`<div class="heightLine ${current===h?"current":""}" data-height="${h}" data-trace="${trace}">
+      <b>${label}</b><span>${actionName(action(mask))} · ${certainty(mask)} · ${result}</span>
+      <span class="cohort">${evidence}</span></div>`};
+  });
+  const cohort=D.panels.SC.table[m], total=Math.round(cohort.both.mean*cohort.n);
+  const met=rows.every(r=>r.firm);
+  const decision=met?txt("这名学生两题都通过","Both passed"):txt("这名学生未同时通过","Did not pass both");
+  return `<div class="twoHeight">${rows.map(r=>r.html).join("")}
+   <p class="bothScore"><strong>${decision}</strong> · ${txt("全组同时通过","Both in cohort")} ${total} / ${cohort.n}</p></div>`;
+}
+function heightSwitch(detail){
+  const area=$("pairedLaunch");
+  area.hidden=!detail;
+  if(!detail){area.replaceChildren();return;}
+  const other=29-launch()[0];
+  const explanation=txt(
+    "每题通过都要求成功着陆，且起飞时有唯一首选。表中同组人数按这条规则统计。速度 −4、燃料 8 相同，从高度 14 必须先用推力 1，从高度 15 必须先滑行。",
+    "Passing a start requires a landing with a unique first choice. Cohort counts use that rule. With velocity −4 and fuel 8, a landing requires thrust 1 from height 14 and a coast from 15.");
+  html("pairedLaunch",`<p>${explanation}</p><button type="button" id="swapHeight">${txt("同一学生改看高度 ","Same student at height ")+other} ↑</button>`);
+  $("swapHeight").onclick=()=>{
+    preset("h"+other,false);
+    $("moment").focus({preventScroll:true});
+    $("scene").scrollIntoView({block:"center"});
+  };
+}
 function firstPanel(rec, side, m) {
   const [h,v,f]=launch(), a=rec.moves[0], mask=rec.masks[0];
   let tag;
@@ -105,6 +140,7 @@ function firstPanel(rec, side, m) {
     <span class="quiet">${rec.hit?txt("软着陆","Soft landing"):txt("未着陆成功","Failed")}</span></div>
     <h3>${actionName(a)} · ${certainty(mask)}</h3><p>${tag}</p>`;
   if(S.panel==="SC"&&S.frame===20&&focusLaunch(launch())){
+    body+=bothHeights(m);
     const [q,source]=roster().support[m][S.member][h-14];
     const count=(fn)=>source.reduce((n,row)=>n+(fn(row)?row[2]:0),0);
     const all=count(()=>true), exact=count(r=>r[0]===f), selected=count(r=>r[1]===a);
@@ -166,6 +202,7 @@ function opening(){
   html("launchDetails",firstPanel(flights[0],0,S.left)+firstPanel(flights[1],1,S.right));
   set("caseCode",block()+" · "+seed()+" · "+number(2000*S.frame));
   const detail=S.panel==="SC"&&S.frame===20&&focusLaunch(launch());
+  heightSwitch(detail);
   set("supportNote",detail?
     txt("Q 是训练后对动作回报的估计，显示至五位小数。并列按原始精度判断。计数覆盖共享此行的所有燃料档，包括预算结束时未飞完的动作。",
         "Q estimates action return after training. Ties use the full stored precision. Counts include the final partial flight and all reserves in this row."):

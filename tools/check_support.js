@@ -44,9 +44,17 @@ async function ready(page,query=""){
 }
 async function download(page,selector){
   check();
-  const event=page.waitForEvent("download");
-  await page.click(selector);
-  const file=await event, bytes=fs.readFileSync(await file.path());
+  const isLink=selector.startsWith("#downloads");
+  let file;
+  try{
+    [file]=await Promise.all([
+      page.waitForEvent("download"),
+      page.locator(selector).click({delay:isLink?180:0})
+    ]);
+  }catch(error){
+    throw Error("Download failed for "+selector+" at "+page.url().split("/").at(-1),{cause:error});
+  }
+  const bytes=fs.readFileSync(await file.path());
   assert.ok(bytes.length>0);
   const name=file.suggestedFilename();
   await file.delete();
@@ -110,7 +118,7 @@ async function fit(page,width,lang){
         out.push([element.id||element.className||element.tagName,element.scrollWidth,element.clientWidth]);
     }
     line(document.documentElement);
-    for(const e of document.querySelectorAll(".wrap,.topline,.intro,.cockpit,.board,.boardTop,.pills,.viewport,.meters,.lanes,.picker,.splitSelect,.transport,.ribbon,.moves,.first,.value,.card,.rowplot,.effectText,.measure,.legend,.barCell,.lineFilters,.subhead,.annotation,#heat,#curve,#lessonText,#menu,#menu button,.chapter,.files,.download")){
+    for(const e of document.querySelectorAll(".wrap,.topline,.intro,.cockpit,.board,.boardTop,.pills,.viewport,.meters,.lanes,.picker,.splitSelect,.transport,.ribbon,.moves,.two,.first,.value,.twoHeight,.heightLine,.attribution,.card,.rowplot,.effectText,.measure,.legend,.barCell,.lineFilters,.subhead,.annotation,#heat,#curve,#lessonText,#menu,#menu button,.chapter,.files,.download")){
       line(e);
     }
     for(const b of document.querySelectorAll("button,select,input[type=range]")){
@@ -132,6 +140,35 @@ async function fit(page,width,lang){
 function signedField(x){
   if(x===0)return "0";
   return (x>0?"+":"−")+(Math.abs(x)<.00001?Math.abs(x).toExponential(3):Math.abs(x).toFixed(6));
+}
+async function compareHeights(page,v){
+  const cohort=payload.replay.SC.roster[v.split], place=cohort.seeds.indexOf(v.seed);
+  const cards=page.locator("#launchDetails .twoHeight");
+  assert.equal(await cards.count(),2);
+  for(const [i,name] of [v.left,v.right].entries()){
+    const card=cards.nth(i);
+    let passed=true;
+    for(const h of [14,15]){
+      const j=cohort.starts.findIndex(s=>s.join()===h+",-4,8");
+      const saved=payload.replay.SC.dictionary[cohort.flights[name][place].at(-1)[j]];
+      const line=card.locator('[data-height="'+h+'"]');
+      assert.equal(await line.getAttribute("data-trace"),saved);
+      assert.equal((await line.getAttribute("class")).includes("current"),v.launch[0]===h);
+      const count=summary.panels.SC.cases[name].targets[String(h)].firm;
+      assert.ok((await line.textContent()).includes(count+" / 96"));
+      passed=passed&&saved[0]==="1"&&"124".includes(saved[1]);
+    }
+    const txt=await card.locator(".bothScore").textContent();
+    const n=Math.round(summary.panels.SC.table[name].both.mean*96);
+    assert.ok(txt.includes(n+" / 96"));
+    assert.equal(txt.includes("两题都通过"),passed);
+  }
+  await page.click("#swapHeight");
+  const other=await view(page);
+  assert.deepEqual(other.launch,[29-v.launch[0],-4,8]);
+  for(const f of ["seed","split","left","right","checkpoint"])assert.equal(other[f],v[f]);
+  await page.click("#swapHeight");
+  assert.deepEqual(await view(page),v);
 }
 async function verifyAttribution(page,v){
   const first=page.locator("#launchDetails .first");
@@ -229,6 +266,7 @@ async function playback(page){
     await page.evaluate(()=>window.scrollTo(0,0));
     await shot(page,lang+"-reference");
     await page.click('[data-key="h15"]');
+    await page.locator("#opening .attribution summary").first().click();
     await page.evaluate(()=>window.scrollTo(0,0));
     for(const w of [1440,1280,1040,870,760,650,430,390,360,320]){
       await fit(page,w,lang);
@@ -246,12 +284,19 @@ async function playback(page){
     if(key==="h14"||key==="h15"){
       assert.deepEqual(v.launch,[+key.slice(1),-4,8]);
       assert.equal(await page.locator(".actionValues .value").count(),6);
+      await compareHeights(page,v);
       await verifyAttribution(page,v);
     }
+    assert.equal(await page.isVisible("#pairedLaunch"),key==="h14"||key==="h15");
     if(key==="feedback"||key==="map")assert.ok(one.hit&&!two.hit);
     if(key==="counter")assert.ok(!one.hit&&two.hit);
     if(key==="early")assert.equal(v.checkpoint,2000);
-    if(key==="h14")await shot(page,"evidence","#opening");
+    if(key==="h14"){
+      assert.equal(await page.locator("#opening .attribution[open]").count(),2);
+      await fit(page,1360,"zh");
+      await shot(page,"evidence","#opening");
+      for(const w of [870,760,390,320,1360])await fit(page,w,"zh");
+    }
   }
   await page.selectOption("#member","2");
   assert.equal(await page.isDisabled("#checkpoint"),true);
@@ -409,6 +454,31 @@ async function charts(page){
   for(const w of [1366,760,375,320])await fit(page,w,"en");
   console.log("All 20 comparisons, split links, seven practice contrasts, two share definitions and eight curve modes agree");
 }
+async function verifyRepricing(page,entry,alternate){
+  const prices={actual:entry.menu.map(x=>x.cost)};
+  if(alternate)prices.partner=alternate.menu.map(x=>x[1]);
+  if(entry.t>=8000&&entry.menu.length)prices.reduced=entry.menu.map(x=>x.base);
+  const target=page.locator("#pricing");
+  assert.equal(await target.isVisible(),Object.keys(prices).length>1);
+  if(Object.keys(prices).length===1)return;
+  const original=await page.textContent("#lessonText");
+  for(const key of [...Object.keys(prices).slice(1),"actual"]){
+    const button=target.locator('[data-key="'+key+'"]');
+    await button.click();
+    assert.equal(await button.getAttribute("aria-pressed"),"true");
+    const offered=prices[key], j=offered.indexOf(Math.min(...offered));
+    const selected=entry.menu[j].index;
+    const values=await page.locator("#menu button strong").allTextContents();
+    assert.deepEqual(values.map(Number),offered);
+    const tile=page.locator("#menu button").nth(j);
+    assert.equal(await tile.getAttribute("aria-pressed"),"true");
+    assert.ok((await page.textContent("#priceNote")).includes("#"+selected+" "));
+    assert.ok((await page.textContent("#evidence")).includes("#"+selected+" "));
+    assert.equal(await page.textContent("#lessonText"),original);
+    assert.equal(await page.locator("#menu button.hypothetical").count(),key==="actual"?0:1);
+    if(key==="partner"&&entry.index===99)await shot(page,"history-swap","#lessons");
+  }
+}
 async function lessons(page){
   await page.emulateMedia({reducedMotion:"reduce"});
   await ready(page);
@@ -438,6 +508,7 @@ async function lessons(page){
             assert.ok(note.includes(alternate.completed.toLocaleString("en-US")));
           }
         }else assert.equal(note,"");
+        await verifyRepricing(page,entry,alternate);
         await page.click("#lessonText summary");
         assert.equal(await page.locator("#lessonText tbody tr").count(),entry.actions.length+1);
         const info=await page.locator("#menu button").evaluateAll(nodes=>nodes.map(b=>[
@@ -484,11 +555,20 @@ async function linked(page){
   const entries=await page.locator("#downloads a").evaluateAll(nodes=>nodes.map(x=>x.getAttribute("href")));
   assert.deepEqual(entries.sort(),[...summary.downloads,"support.json","support_ready.json"].sort());
   let bytes=0;
-  for(const src of entries){
+  const receipt=page.locator('#downloads a[href="support_ready.json"]');
+  assert.equal(await receipt.getAttribute("download"),null);
+  const [tab]=await Promise.all([page.context().waitForEvent("page"),receipt.click()]);
+  await tab.waitForLoadState("domcontentloaded");
+  assert.equal(tab.url(),new URL("support_ready.json",url).href);
+  assert.deepEqual(JSON.parse(await tab.locator("pre").first().innerText()),published);
+  await tab.close();
+  const attachments=entries.filter(s=>s!=="support_ready.json");
+  for(const src of attachments){
     const [file,result]=await download(page,'#downloads a[href="'+src+'"]');
     assert.equal(file,src);
     assert.equal(sha(result),sha(read(file)));
-    if(file!=="support_ready.json")assert.equal(sha(result),published.files[file]);
+    assert.equal(sha(result),published.files[file]);
+    assert.equal(new URL(page.url()).pathname,new URL(url).pathname);
     bytes+=result.length;
   }
   for(const key of ["feedback","counter","h15","early"]){
@@ -500,10 +580,16 @@ async function linked(page){
     await ready(page,target.search);
     assert.deepEqual(await view(page),data);
   }
+  await ready(page,"?lang=zh&panel=SH&split=SH02&seed=6067133438&origin=4&a=cut&b=empirical&frame=20&tick=0");
+  const lost=await view(page);
+  assert.deepEqual(lost.launch,[3,1,2]);
+  assert.deepEqual(lost.records.map(x=>[x.method,x.hit,x.moves[0],x.masks[0]]),[
+    ["cut",false,1,2],["empirical",true,0,1]
+  ]);
   await ready(page,"?lang=en&panel=SH&split=__proto__&a=constructor&b=invalid&seed=0&origin=1");
   assert.equal(await page.getAttribute("html","lang"),"en");
   assert.equal(await page.inputValue("#sideA"),"live");
-  console.log("Verified",entries.length,"downloads,",bytes,"bytes, four deep links and invalid input fallback");
+  console.log("Verified",attachments.length,"downloads,",bytes,"bytes, receipt, five deep links and invalid input fallback");
 }
 async function verify(){
   const tasks={"replay-only":playback,"charts-only":charts,"examples-only":lessons,"links-only":linked};

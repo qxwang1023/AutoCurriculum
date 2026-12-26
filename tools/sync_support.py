@@ -71,8 +71,8 @@ def with_sd(cell, digits, scale=100):
     return f"{scale*cell['mean']:.{digits}f} ± {scale*cell['sd']:.{digits}f}"
 
 
-def signs(d, prefix=""):
-    return " / ".join(str(d[prefix+k]) for k in ("positive", "ties", "negative"))
+def signs(d, prefix="", *, tie="ties"):
+    return " / ".join(str(d[prefix+k]) for k in ("positive", tie, "negative"))
 
 
 def bounds(d, adjusted=True):
@@ -247,7 +247,7 @@ class Writer:
             q = self.sh["diagnostics"]["comparisons"][k]["before_recycling"]
             f = self.sh["effects"][k]["end"]["no_recycling"]
             rows.append([self.title(k), percent(d["overlap"]), percent(d["task_tv"]), d["padded_runs"],
-                         f"{d['tail_steps']:,}", f"{q['at']:,}", signed(100*q["delta"], 5), signs(q),
+                         f"{d['tail_steps']:,}", f"{q['at']:,}", signed(100*q["delta"], 5), signs(q, tie="tied"),
                          f["n"], signed(100*f["mean"], 5) if f["n"] else "—"])
         return table(heads, rows)
 
@@ -341,6 +341,55 @@ class Writer:
                           *[percent(x[k]["mean"]) for k in ("end", "firm", "b5")]])
         return table(heads, lines)
 
+    def training_checks(self):
+        t = self.t
+        history = self.body.get("history")
+        speed = self.body.get("speed")
+        blocks = []
+        if history:
+            headers = t(["Teacher · map", "Phase", "Menus", "Changed", "Changed %", "Both known",
+                         "Changed in B5", "B5 menus", "Priority alone"],
+                        ["教师 · 分箱", "阶段", "复习次数", "换历史改选", "改选 %", "双方都练过",
+                         "B5 改选", "B5 复习次数", "只关闭优先规则改选"])
+            rows = []
+            for m in ("live", "joint"):
+                for phase in ("early", "late"):
+                    r = history["totals"][m][phase]
+                    when = t("Early", "前段") if phase == "early" else t("Late", "后段")
+                    rows.append([self.name(m), when, r["menus"], r["different"],
+                                 percent(r["different"]/r["menus"], 2), r["both_known"], r["b5_different"],
+                                 r["b5_menus"], r["own_multiplier_changes"]])
+            blocks += [t("## What changes with another student's history?", "## 只换成另一名学生的历史"),
+                       t("Use the first pair in each ordinary partition. Hold time, bucket and ordered menu fixed. "
+                         "Count the choices that change when the teacher reads the partner's completed flights. "
+                         "Both known requires each student to have practiced both selected starts before that draw. "
+                         "The last column restores the original history and turns off just the shorter-route priority. "
+                         "It is inactive before 8,000 steps. No alternative flight is played.",
+                         "普通组每个拆分取第一对学生。固定计费时点、训练桶和候选顺序，换成同伴当时已完成的飞行记录，"
+                         "统计教师改选的次数。双方都练过指改选时，两人都练过这两道题。最后一列保留本人历史，"
+                         "仅关闭较短成功路线的优先规则。该规则在 8,000 步前尚未生效。这里没有继续练习改选的题。"),
+                       table(headers, rows, 2)]
+        if speed:
+            headers = t(["Map", "Lessons", "Teacher s", "Single pass s", "Teacher saving %", "Training saving %",
+                         "Teacher faster", "Meets limits"],
+                        ["分箱", "抽题次数", "教师秒", "单次遍历秒", "教师节省 %", "整段节省 %", "教师更快", "达到要求"])
+            rows = []
+            for m in ("live", "joint"):
+                q = speed["metrics"][m]
+                c = q["teacher"]
+                rows.append(["089" if m == "live" else self.fuel, q["draws"], f"{c['reference_s']:.5f}",
+                             f"{c['specialized_s']:.5f}", percent(c["median_saving"], 2),
+                             percent(q["training"]["median_saving"], 2), f"{c['faster']}/{q['n']}",
+                             t("Yes", "是") if q["passed"] else t("No", "否")])
+            blocks += [t("## Time for identical decisions", "## 做出同样选择需要多久"),
+                       t("Each implementation was timed twice for the first student per split, in counterbalanced "
+                         "order. Times are medians after averaging the two repeats. Savings are medians of paired "
+                         "reductions. The original implementation trained every enrolled student.",
+                         "每个拆分取第一名学生，两种实现各计时两次，交错排列。秒数先平均两次计时，再取中位数。"
+                         "节省比例先逐人配对，再取中位数。全部正式训练均采用原实现。"),
+                       table(headers, rows)]
+        return "\n\n".join(blocks)
+
     def appendix(self):
         t = self.t
         doc = t("support-statistics.zh-CN.md", "support-statistics.md")
@@ -430,9 +479,11 @@ class Writer:
               "无燃料 8 访问表示训练途中也没有在这个燃料量到达此状态。"),
             self.launch_census(),
             self.attributions(),
+            self.training_checks(),
             t("[Training contributions](support-credit.md) · [Paired diagnostics](support-diagnostics.md) · "
-              "[Audits](support-checks.md)", "[更新贡献](support-credit.md) · [配对诊断](support-diagnostics.md) · "
-              "[检查方法](support-checks.md)")
+              "[Audits](support-checks.md) · [Low fuel](support-links.md) · [Timings](support-cost-protocol.md)",
+              "[更新贡献](support-credit.md) · [配对诊断](support-diagnostics.md) · "
+              "[检查方法](support-checks.md) · [低燃料](support-links.md) · [计时](support-cost-protocol.md)")
         ]
         return "\n\n".join(i for i in parts if i)+"\n"
 

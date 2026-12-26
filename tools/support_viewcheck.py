@@ -8,6 +8,7 @@ for name in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "OPENB
     os.environ[name] = "1"
 
 import argparse
+from base64 import b64decode
 from collections import Counter
 import csv
 from fractions import Fraction
@@ -15,6 +16,7 @@ import json
 from pathlib import Path
 from statistics import fmean
 import sys
+import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -55,6 +57,12 @@ def publication(timer):
                 "asset mismatch "+name)
     html = (REPORT/CONTENT).read_text(encoding="utf8")
     payload = json.loads(html.split('<script id="payload" type="application/json">')[1].split("</script>")[0])
+    expected = {SUMMARY, *data["downloads"]}
+    require(set(payload["attachments"]) == expected, "missing evidence downloads")
+    for key in expected:
+        timer.between()
+        attached = zlib.decompress(b64decode(payload["attachments"][key], validate=True))
+        require(attached == (REPORT/key).read_bytes(), "embedded download differs from "+key)
     for k, v in data.items():
         if k != "panels":
             require(v == payload[k], "embedded summary differs from "+k)

@@ -47,7 +47,7 @@ function renderContribution(){
   const turns=["gain","loss"].map((k,j)=>{
     const t=r.turns[k];
     const title=j?txt("只 B 着陆","Only B lands"):txt("只 A 着陆","Only A lands");
-    const control=t.n?`<button type="button" class="textButton" data-turn="${k}">${title} ↑</button>`:title;
+    const control=t.n?`<button type="button" class="textButton" data-turn="${k}" aria-label="${txt("回放","Replay")} · ${title}">${title} ↑</button>`:title;
     return [control,t.n,t.launch,t.immediate,t.both_strict,t.strict_immediate,t.focus];
   });
   const help=txt("按同一拆分、学生和起点配对。把各桶贡献相加得到总差。只看 B5 一胜一负的记录，若落败一方还有别的补救办法，那么动作分歧并没有立即导致失败。可点行名回放，优先选有完整时间线的第一例。以上均为描述性检查。",

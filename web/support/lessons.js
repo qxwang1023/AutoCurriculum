@@ -20,7 +20,7 @@ function armInfo(){
 function lesson(){
   return armInfo().examples[S.example];
 }
-function renderLessonFilters(){
+function renderLessonFilters(keep=false){
   const list=["SH-live","SH-joint","SC-live","SC-joint"];
   options("teachingArm",list.map(k=>{
     const [p,m]=k.split("-");
@@ -32,7 +32,7 @@ function renderLessonFilters(){
   set("lessonIntro",txt(
     `这是每组第一名学生的真实训练记录，与上方的留出试飞分开。每个时段按固定比例选桶。抽到题后，教师 ${tID} 有 ${pct(spec.probability,0)} 的机会改从同桶 ${spec.late_candidates} 道候选题中挑选。它只知道已完成的训练回合。`,
     `These are actual training decisions for the first enrolled student, separate from the held-out flights. The bucket profile is fixed by time. Teacher ${tID} has a ${pct(spec.probability,0)} chance to review ${spec.late_candidates} options from that bucket. It sees only completed training flights.`));
-  renderLesson();
+  renderLesson(keep);
 }
 function teachingTrace(r){
   const title=txt("查看这次训练的动作","Inspect this training flight");
@@ -72,27 +72,70 @@ function renderLesson(keep=false){
     `选中 #${r.index}，该回合起点为 ${point(r.origin)}。推力顺序 ${Array.from(r.actions).join(" · ")}，结果为${local(outcomes[r.outcome])}。`,
     `The teacher picked #${r.index}. The logged launch was ${point(r.origin)}. Thrust sequence ${Array.from(r.actions).join(" · ")}. ${local(outcomes[r.outcome])}.`);
   const titles=txt(
-    "方格按抽取顺序排列，小号是桶内编号，大号是代价。取代价最小的第一题。绿色标出实际选择，橙色标出取消短程优先后会选的题。点选查看当时的证据。",
-    "Tiles follow the draw order. Each shows an index and a cost. The first minimum wins. Green marks the actual choice, orange the alternative without the shorter-success rule. Select a tile to inspect its history.");
+    "方格按抽取顺序排列，小号是桶内编号，大号是代价。选代价最小的第一题。点方格查看当时的证据。",
+    "Tiles follow the draw order. Each shows an index and a cost. The first minimum wins. Select any tile to inspect its history.");
   const info=menu.length?`<p>${reason}</p>`:"";
   html("lessonText",`<div class="line"><strong>${arm.split} · ${arm.seed} · ${id}</strong>
     <span class="flag neutral">B${r.b+1} · #${r.index}</span></div>
     <p>${line}</p>${info}<p>${selected}</p>${teachingTrace(r)}
     ${menu.length?`<p class="quiet sectionText">${titles}</p>`:""}`);
-  html("menu",menu.map((item,j)=>{
-    const status=j===chosen?"chosen":j===alt?"alternate":"";
-    const marker=j===chosen?" ✓":j===alt?" *":"";
-    const title=txt("顺位 ","Draw ")+(j+1)+" · #"+item.index+" · "+local(cues[item.cue])+" · "+txt("代价 ","Cost ")+item.cost+
-      (j===chosen?txt(" · 选中"," · chosen"):j===alt?txt(" · 备选"," · alternative"):"");
-    return `<button type="button" title="${title}" class="${status}" aria-label="${title}"><span>#${item.index}${marker}</span><strong>${item.cost}</strong></button>`;
-  }).join(""));
-  $("menu").querySelectorAll("button").forEach((el,j)=>el.onclick=()=>{S.entry=j;showEvidence();});
-  showEvidence();
+  priceMenu(r,keep);
   html("historyResult",historyText(arm.method));
   set("exampleCount",txt(
     `这名学生一共抽题 ${number(arm.draws)} 次。在后段 ${number(arm.late_menus)} 次菜单中，只取消短程优先，会改变 ${number(arm.choices_changed)} 次选择。这是沿真实历史做的单次重排，不能推断换题后的学习成绩。`,
     `This student received ${number(arm.draws)} lessons. Removing only the shorter-success rule would change ${number(arm.choices_changed)} of ${number(arm.late_menus)} late menus on the observed history. These single-draw changes do not predict alternative training outcomes.`));
 }
+// Reprice the logged menu at one instant. The recorded flight and its outcome stay fixed.
+function priceMenu(r,keep) {
+  const other=pairedHistory(), menu=r.menu;
+  const choices=[["actual",txt("本人历史","Original history")]];
+  if(menu.length&&other)choices.push(["partner",txt("换同伴历史","Partner history")]);
+  if(menu.length&&r.t>=spec.until)choices.push(["reduced",txt("取消短程优先","No shorter-route priority")]);
+  if(!keep||!choices.some(x=>x[0]===S.pricing))S.pricing="actual";
+  const enabled=choices.length>1;
+  $("pricing").hidden=!enabled;
+  $("pricing").replaceChildren();
+  $("priceNote").hidden=!menu.length;
+  if(!menu.length){
+    set("priceNote","");
+    $("menu").replaceChildren();
+    showEvidence();
+    return;
+  }
+  function select(key,keepEntry=false){
+    S.pricing=key;
+    const partner=key==="partner", actual=key==="actual";
+    const costs=menu.map((item,j)=>partner?other.menu[j][1]:actual?item.cost:item.base);
+    const winner=costs.indexOf(Math.min(...costs));
+    const index=menu[winner].index;
+    requireRecord(index===(partner?other.alternate:actual?r.index:r.alternate));
+    const focus=txt("最小代价 ","Minimum cost ")+costs[winner];
+    const selected=txt("第 "+(winner+1)+" 个候选","Candidate "+(winner+1));
+    const what=actual?txt("实际选择","Actual choice"):txt("只改变这一次排序","This choice only");
+    const note=actual?
+      txt("绿色为实际选择，橙色为去掉短程优先后的备选。","Green marks the actual choice, orange the alternative without the shorter-route priority."):
+      txt("蓝色为重新排序后的选择，✓ 标记真实选择。下方练习记录仍来自本人，未模拟另一条飞行。",
+          "Blue marks the new choice. The check mark stays on the actual choice. The evidence below keeps the original student's record. No alternate flight was simulated.");
+    set("priceNote",what+" · "+selected+" · #"+index+" · "+focus+txt("。",". ")+note);
+    if(enabled)pressed($("pricing"),key);
+    html("menu",menu.map((item,j)=>{
+      const current=j===winner, played=item.index===r.index;
+      const status=!actual&&current?"hypothetical":played?"chosen":actual&&item.index===r.alternate?"alternate":"";
+      const marker=played?" ✓":current?" ◆":status==="alternate"?" *":"";
+      const source=partner?other.menu[j][2]:item.cue;
+      const annotation=key==="reduced"&&item.known?txt("按滑行次数","Coast count"):local(cues[source]);
+      const hint=txt("顺位 ","Draw ")+(j+1)+" · #"+item.index+" · "+annotation+" · "+txt("代价 ","Cost ")+costs[j]+
+        (played?txt(" · 实际选择"," · actual choice"):"")+(current?txt(" · 当前最优先"," · selected here"):"");
+      return `<button type="button" title="${hint}" class="${status}" aria-label="${hint}"><span>#${item.index}${marker}</span><strong>${costs[j]}</strong></button>`;
+    }).join(""));
+    $("menu").querySelectorAll("button").forEach((el,j)=>el.onclick=()=>{S.entry=j;showEvidence();});
+    if(!keepEntry||!menu[S.entry])S.entry=winner;
+    showEvidence();
+  }
+  if(enabled)pillGroup("pricing",choices,S.pricing,select);
+  select(S.pricing,keep);
+}
+
 function showEvidence(){
   const ev=lesson();
   const item=ev.menu[S.entry];
@@ -159,7 +202,9 @@ function records(){
     `Development, selection and both locked panels used ${number(v.students)} student runs in ${number(v.batches)} batches. They paid for ${number(v.steps)} steps and ${v.extra_steps} extra probe steps. The longest batch took ${fmt(v.longest,2)} seconds. Recorded peak training memory was ${fmt(v.peak_training_bytes/1e6,1)} MB. All formal comparisons use saved observations.`);
   set("accounting",intro);
   html("downloads",Object.entries(files).filter(([file])=>file.endsWith(".json")||D.downloads.includes(file)).map(([file,labels])=>
-    `<a class="download" href="${file}" download="${file}">${local(labels)}<span>${file.split(".").at(-1).toUpperCase()} ↓</span></a>`).join(""));
+    has(D.attachments,file)?
+      `<a class="download" href="${file}" target="_blank" rel="noopener" download="${file}">${local(labels)}<span>${file.endsWith(".csv")?"CSV":"JSON"} ↓</span></a>`:
+      `<a class="download" href="${file}" target="_blank" rel="noopener">${local(labels)}<span>JSON ↗</span></a>`).join(""));
   set("replayHelp",txt(
     "表格中的比率使用 0 至 1。按拆分识别面板，用种子和方法关联。以下命令导出普通留出组第一名学生的真实练习顺序，随后断开教师，核对学生的 21 个时点。",
     "CSV rates use fractions from 0 to 1. Join by split, student seed and method. These commands export the first ordinary student's actual lessons, disconnect the teacher and check all 21 checkpoints."));

@@ -1,9 +1,11 @@
 """Smoke checks for the standalone bilingual viewer without any evaluation outcomes."""
+from base64 import b64decode
 from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
 import unittest
+import zlib
 
 from autocurriculum.support.report import viewer
 
@@ -42,8 +44,9 @@ def render():
     fields = ("number", "methods", "table", "match", "tests", "effects", "verdict", "cases",
               "deletion", "by_split", "lessons", "diagnostics")
     panel = {key: {} for key in fields}
-    data = dict(title="</script><img src=invalid>&", panels={"SH": panel, "SC": panel})
-    return viewer(ROOT, data, {"SH": {}, "SC": {}}).decode("utf8")
+    data = dict(downloads=["support_primary.csv"], title="</script><img src=invalid>&", panels={"SH": panel, "SC": panel})
+    files = {"support_primary.csv": "Δ,m\r\n1,2\r\n".encode(), "support.json": b"{}\n"}
+    return viewer(ROOT, data, {"SH": {}, "SC": {}}, files).decode("utf8")
 
 
 class ExplorerTests(unittest.TestCase):
@@ -60,7 +63,8 @@ class ExplorerTests(unittest.TestCase):
         self.assertEqual(structure.scripts, 2)
         self.assertNotIn("@@", page)
         for key in ("play", "sideA", "sideB", "moment", "checkpoint", "window", "practiceUnit", "menu",
-                    "supportNote", "scorePanel", "teachingArm", "downloads", "language", "contribution"):
+                    "supportNote", "scorePanel", "teachingArm", "downloads", "language", "contribution",
+                    "pricing", "priceNote", "pairedLaunch"):
             self.assertIn(key, structure.ids)
         for disallowed in ("fetch(", "XMLHttpRequest(", "localStorage", "sessionStorage", "navigator.sendBeacon"):
             self.assertNotIn(disallowed, page)
@@ -73,6 +77,13 @@ class ExplorerTests(unittest.TestCase):
         self.assertEqual(parsed["title"], "</script><img src=invalid>&")
         self.assertEqual(set(parsed["replay"]), {"SH", "SC"})
         self.assertIn("diagnostics", parsed["panels"]["SH"])
+
+    def test_embedded_downloads_are_exact(self):
+        page = render()
+        payload = json.loads(page.split('<script id="payload" type="application/json">')[1].split("</script>")[0])
+        unpacked = {k: zlib.decompress(b64decode(data, validate=True))
+                    for k, data in payload["attachments"].items()}
+        self.assertEqual(unpacked, {"support_primary.csv": "Δ,m\r\n1,2\r\n".encode(), "support.json": b"{}\n"})
 
     def test_all_resources_named(self):
         page = render()

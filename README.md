@@ -1,8 +1,53 @@
 # AutoCurriculum
 
-[简体中文](README.zh-CN.md) · [Feedback and fuel](report/adapt.html?lang=en) · [019 replication](report/precision.html?lang=en) · [First different lesson](report/choices.html?lang=en) · [Flight comparison](report/practice.html?lang=en) · [Original flight lab](report/index.html?lang=en) · [Change log](CHANGELOG.md)
+[简体中文](README.zh-CN.md) · [Personal feedback](report/support.html?lang=en) · [025 study](report/adapt.html?lang=en) · [019 replication](report/precision.html?lang=en) · [First different lesson](report/choices.html?lang=en) · [Flight comparison](report/practice.html?lang=en) · [Original flight lab](report/index.html?lang=en) · [Change log](CHANGELOG.md)
 
-Can a teacher that observes a student's flights improve both learning speed and final landings within the same training budget? Open [adapt.html](report/adapt.html?lang=en) offline in Chrome or Edge, or run `python run.py demo`. All flights use a synthetic integer environment. Training and analysis use the Python standard library.
+Can a teacher that observes a student's flights improve both learning speed and final landings within the same training budget? Open [support.html](report/support.html?lang=en) offline in Chrome or Edge, or run `python run.py demo`. All flights use a synthetic integer environment. Training and analysis use the Python standard library.
+
+## 030 · When do two identical landings mean different things?
+
+**On map 089, the new teacher 1127 improves both learning area and end success over a fixed course and a partner's course.** For each 40,000-step student, both comparisons met the planned practice limits across the full study. Against the previous teacher 1023, area improved. Only 21 of 36 partitions had higher end success, short of the required 27.
+
+In [two flights from height 15](report/support.html?lang=en&panel=SC&split=SC01&seed=5624029235&origin=27&a=live&b=joint&frame=20&tick=0), both students coast first, then brake four times and land with no fuel. On 089 the first move has a unique best estimate. On 1104 the row was never visited. [One level lower](report/support.html?lang=en&panel=SC&split=SC01&seed=5624029235&origin=25&a=live&b=joint&frame=20&tick=0) coasting would lose the landing immediately. With both starts held out together, 74 of 96 live students on 089 landed from both with unique first choices. Only one did on 1104.
+
+[![Side by side replay of two archived flights](docs/support-en.png)](report/support.html?lang=en)
+
+[Inspect a review menu](report/support.html?lang=en#lessons) · [Compare charged practice](report/support.html?lang=en#practice) · [Download the evidence](report/support.html?lang=en#records)
+
+The [teacher](configs/support/1127.json) reviews completed flights and draws from 24 candidates when its review gate opens. From step 8,000 it gives priority to starts where the student's own records suggest a shorter successful route. A partner receives another student's actual lesson sequence. The exchange tests whether it matters **whose** flight history the teacher used. Each donor already belongs to the live arm. Training a separate donor would cost another 40,000 steps.
+
+The combination of 1127 and 1104 has the highest mean endpoint, but the largest difference in paid bucket share from its fixed course is 1.9295 points, above the 1.5 limit. With fixed lessons, moving from 089 to 1104 reduces unique wrong choices in only 22 of 36 partitions. The new grouping does not meet the stability requirement. At [the 21 newly shared reserves](docs/support-links.md), 295 flights that already landed on 1011 gained a unique first choice. Another 16 lost a landing with a unique first choice. Counting landings alone, switching to 1104 cost 22 at these starts.
+
+[Study design](docs/support-protocol.md) · [Development](docs/support-development.md) · [Interpretation](docs/support-findings.md) · [Full tables](docs/support-statistics.md) · [Reproduction](docs/support-reproduction.md) · [20 registered tests](report/support_primary.csv)
+
+<!-- support-measured-begin -->
+SH uses 36 independent partitions with 720 students per method and 40,000 steps each. Area and end weight the five buckets equally. ± is the sample SD across partitions. Firm landings require a unique opening maximizer. Drop uses each bucket’s own peak. Strict errors count the first irreversible move if it was uniquely preferred.
+
+|Course · map|Area|End %|Firm %|B5 %|Drop in pp|Strict errors|
+|:---|---:|---:|---:|---:|---:|---:|
+|Fixed · 089|0.960771 ± 0.003436|99.6262 ± 0.3080|99.2485|98.131|0.041|471|
+|Live 1023 · 089|0.963409 ± 0.002749|99.8357 ± 0.2275|99.4205|99.179|0.021|207|
+|Live 1127 · 089|0.964909 ± 0.002362|99.9643 ± 0.0539|99.5414|99.821|0.021|45|
+|Peer · 089|0.962572 ± 0.002829|99.8135 ± 0.1722|99.4054|99.067|0.026|235|
+|Fixed · 1011|0.962687 ± 0.002784|99.8000 ± 0.1808|99.2612|99.000|0.024|244|
+|Fixed · 1104|0.962401 ± 0.002486|99.7810 ± 0.1915|99.4349|98.905|0.020|262|
+|Live 1127 · 1104|0.965853 ± 0.001911|99.9897 ± 0.0195|99.6198|99.948|0.003|10|
+|Peer · 1104|0.964028 ± 0.002140|99.9032 ± 0.0794|99.5333|99.516|0.016|122|
+
+Differences below are in percentage points, including area multiplied by 100. The decision requires matching practice, positive adjusted lower bounds and at least 27 positive splits for both metrics. All splits enter every test. A partner transfers a live course without adapting it to the recipient.
+
+|Contrast|Area Δ|End Δ and adjusted bounds|Max paid gap|Matched splits|Decision|
+|:---|---:|---:|---:|---:|---:|
+|Live 1127 · 089 − Peer · 089|+0.23374|+0.15079 [+0.07857, +0.24048]|0.0896|36/36|Gain|
+|Live 1127 · 089 − Fixed · 089|+0.41385|+0.33810 [+0.20159, +0.49524]|1.2189|28/36|Gain|
+|Live 1127 · 089 − Live 1023 · 089|+0.15003|+0.12857 [+0.03651, +0.24841]|0.2676|36/36|Unresolved|
+|Live 1127 · 1104 − Peer · 1104|+0.18244|+0.08651 [+0.05000, +0.12937]|0.0735|36/36|Gain|
+|Live 1127 · 1104 − Fixed · 1104|+0.34516|+0.20873 [+0.12381, +0.30714]|1.9295|10/36|Unmatched|
+
+Independent feedback on 089 · **Gain**. On 1104 · **Unmatched**. In B5, live on 089 alone landed in 230 paired cases and the partner alone in 40. The separate two-launch study SC has 96 students per method.
+
+[Live lands · SH15 · 14 / −4 / 8](report/support.html?lang=en&panel=SH&split=SH15&seed=5410892248&origin=28&a=live&b=peer&frame=20&tick=0) · [Partner lands · SH07 · 10 / −2 / 6](report/support.html?lang=en&panel=SH&split=SH07&seed=5526187616&origin=15&a=live&b=peer&frame=20&tick=0)
+<!-- support-measured-end -->
 
 ## 025 · Which lesson should this student revisit?
 

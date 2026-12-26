@@ -4,11 +4,12 @@ function renderPage(launchDemo){
   if(launchDemo) preset("feedback",true);
   else showReplay(false);
   prepareAnalysis();
-  renderLessonFilters();
+  renderLessonFilters(S.pricing!==undefined);
   factorial();
   records();
 }
 function attach(){
+  $("downloads").onclick=exportEvidence;
   $("play").onclick=()=>running?jump(S.tick):play();
   $("back").onclick=()=>jump(S.tick-1);
   $("next").onclick=()=>jump(S.tick+1);
@@ -57,6 +58,7 @@ function attach(){
 }
 try{
   requireRecord([...D.downloads,"support.json","support_ready.json"].every(key=>has(files,key)));
+  requireRecord([...D.downloads,"support.json"].every(key=>has(D.attachments,key)));
   attach();
   renderPage(!loadURL());
   document.documentElement.dataset.ready="true";

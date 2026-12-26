@@ -110,7 +110,10 @@ function localeText() {
   $("language").setAttribute("aria-label",txt("Switch to English","切换为中文"));
 }
 function downloadJSON(file, body) {
-  const url=URL.createObjectURL(new Blob([JSON.stringify(body,null,2)+"\n"],{type:"application/json"}));
+  downloadBlob(file,new Blob([JSON.stringify(body,null,2)+"\n"],{type:"application/json"}));
+}
+function downloadBlob(file,blob) {
+  const url=URL.createObjectURL(blob);
   const link=document.createElement("a");
   link.href=url;
   link.download=file;
@@ -118,6 +121,24 @@ function downloadJSON(file, body) {
   link.click();
   link.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1200);
+}
+function exportEvidence(event) {
+  const link=event.target.closest("a[download]");
+  if(!link||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  const file=link.download;
+  if(!has(D.attachments,file)||typeof DecompressionStream==="undefined")return;
+  event.preventDefault();
+  unpackEvidence(file).catch(()=>{
+    // A direct link still works from the project folder if decoding is unavailable.
+    link.removeAttribute("download");
+    link.querySelector("span").textContent=txt("打开文件 ↗","Open file ↗");
+  });
+}
+async function unpackEvidence(file) {
+  const raw=Uint8Array.from(atob(D.attachments[file]),ch=>ch.charCodeAt(0));
+  const input=new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate"));
+  const mime=file.endsWith(".csv")?"text/csv":"application/json";
+  downloadBlob(file,new Blob([await new Response(input).arrayBuffer()],{type:mime}));
 }
 function requireRecord(condition) {
   if(!condition) throw Error("Invalid observation");

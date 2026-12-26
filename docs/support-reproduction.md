@@ -14,10 +14,11 @@ python run.py support report --minutes 25
 python tools/support_crosscheck.py
 python tools/support_viewcheck.py
 python tools/support_origins.py
+python tools/support_links.py
 python tools/sync_support.py
 ```
 
-The dedicated report command reads both complete scoring indices, training locks, attribution and timing records when present. It checks the development rankings as well. It does not call a student, teacher, simulator or optimal-action routine. The independent recount decodes each recorded action set and the raw windows and checks the 20 paired estimates. The viewer audit connects the two summary files, embedded replay pointers, error and support tables and archived observations. The origins check independently intersects each launch row with its actual training pool, then verifies the assigned and in-flight counts. The documentation tool fails if the measured sections no longer agree with the source.
+The dedicated report command reads both complete scoring indices, training locks, attribution and timing records when present. It checks the development rankings as well. It does not call a student, teacher, simulator or optimal-action routine. The independent recount decodes each recorded action set and the raw windows and checks the 20 paired estimates. The viewer audit connects the two summary files, embedded replay pointers, error and support tables and archived observations. The origins check independently intersects each launch row with its actual training pool, then verifies the assigned and in-flight counts. The [link analysis](support-links.md) compares the 21 low-reserve links with the original membership in 1011 and checks the paired counts against each bucket. The documentation tool fails if the measured sections no longer agree with the source.
 
 `python run.py report --minutes 65` rebuilds the original experiment and the subsequent studies in order. The same wall clock applies across the studies. If interrupted, repeat from the named study as shown in the terminal, for example `python run.py report --from-study support --minutes 25`. The original `report/index.html` remains intact. The SH and SC page is `report/support.html`. It works offline and may be opened directly. Optional browser tests use an existing Node, Playwright and Chrome or Edge installation.
 
@@ -29,6 +30,24 @@ node tools/check_support.js --links-only
 ```
 
 Add `--edge` to check Edge where installed. Each scope closes its browser before returning. For example `--replay-only` compares the instrument readings and downloaded states with saved action sets. The two browsers use the same Chromium engine.
+
+The report embeds the original 18 CSV files and `support.json` as individually compressed attachments. Chrome and Edge can save them without leaving the replay. For readers without a built-in decompressor, the links also point to the adjacent files. Keep the report folder together. The separate `support_ready.json` link opens the local receipt in another tab. Its hash inventory covers the HTML itself, so the receipt stays outside the page. The independent viewer audit compares the decompressed bytes to the published files.
+
+## Check a copy of 030
+
+From the complete checkout, `python tools/package.py 030 --check-report` checks the source ZIP, its members, the indexed runs and all published reports against the version manifest. It never starts training. Add `--restore` to extract the archived sources into an unused `.work/restore-030` folder. Extraction refuses to overwrite an existing folder. The data stay in the main project.
+
+The release checks cover different layers of the result.
+
+|Check|What it compares|
+|:---|:---|
+|Standard-library tests|382 tests on CPython 3.14.6. The smoke test finds 1,782 feasible starts.|
+|Observation audit|20 paired estimates recomputed from the complete SH and SC observations.|
+|Page audit|476,000 saved flights with 2,230,875 actions, 960 rows of training evidence, 288 menu entries and the decompressed attachments.|
+|Offline browsers|Chrome 159 and Edge 159 on Windows. Both languages at ten viewport widths from 320 to 1,440 pixels, the six examples, 21 checkpoints, charts, keyboard actions and all 19 downloads. Each set of downloads totaled 6,123,634 bytes and matched its originals.|
+|Disconnected lessons|The first SH live and transferred courses on 089, the transferred course on 1104, and the first SC live course on 1104 reproduced all 21 checkpoints after 7,965, 7,942, 7,728 and 7,556 lessons respectively.|
+
+The viewport checks simulate narrow screens. They do not cover real touch hardware or additional browser engines. The 476,000 flights are the records made available for interactive replay. Statistical computation uses the entire sealed observations.
 
 ## Two short reconstructions
 

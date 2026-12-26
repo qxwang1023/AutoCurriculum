@@ -3,7 +3,7 @@ from copy import deepcopy
 from unittest import TestCase
 from urllib.parse import parse_qs, urlsplit
 
-from tools.sync_support import END, START, examples, flight_link, table, update
+from tools.sync_support import END, START, examples, flight_link, signs, table, update
 
 
 class PublicationTests(TestCase):
@@ -33,6 +33,12 @@ class PublicationTests(TestCase):
         for malformed in (body+START, END+START, "abc"):
             with self.assertRaises(ValueError):
                 update(malformed, "text")
+
+    def test_ties_in_main_and_pre_recycling_tables(self):
+        self.assertEqual(signs(dict(positive=29, ties=5, negative=2)), "29 / 5 / 2")
+        self.assertEqual(signs(dict(positive=30, tied=5, negative=1), tie="tied"), "30 / 5 / 1")
+        self.assertEqual(signs(dict(pair_positive=184, pair_ties=510, pair_negative=26), "pair_"),
+                         "184 / 510 / 26")
 
     def test_table_shape(self):
         self.assertEqual(table(["x", "y"], [["a", 2]]), "|x|y|\n|:---|---:|\n|a|2|")
