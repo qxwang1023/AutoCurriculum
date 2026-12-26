@@ -21,7 +21,7 @@ def local_file(name):
     return target
 
 
-REPORT_STUDIES = ("original", "matched", "multi", "feedback", "practice", "choices", "precision", "adapt")
+REPORT_STUDIES = ("original", "matched", "multi", "feedback", "practice", "choices", "precision", "adapt", "support")
 
 
 def report_sequence(args):
@@ -43,6 +43,8 @@ def report_sequence(args):
             stages.append("precision")
         if scored("1042"):
             stages.append("adapt")
+        if scored("1142") and scored("1143"):
+            stages.append("support")
     if args.from_study not in stages:
         raise ValueError("study not available for this rebuild: " + args.from_study)
     return stages[stages.index(args.from_study):]
@@ -72,6 +74,9 @@ def rebuild_stage(stage, args):
     if stage == "precision":
         from autocurriculum.precision.cli import main as precision
         return precision(command, STARTED)
+    if stage == "support":
+        from autocurriculum.support.cli import main as support
+        return support(command, STARTED)
     if stage == "adapt":
         from autocurriculum.adapt.cli import main as adapt
         return adapt(command, STARTED)
@@ -110,6 +115,9 @@ def main():
     if sys.argv[1:2] == ["window"]:
         from autocurriculum.window.cli import main as window
         return window(sys.argv[2:], STARTED)
+    if sys.argv[1:2] == ["support"]:
+        from autocurriculum.support.cli import main as support
+        return support(sys.argv[2:], STARTED)
     if sys.argv[1:2] == ["adapt"]:
         from autocurriculum.adapt.cli import main as adapt
         return adapt(sys.argv[2:], STARTED)
@@ -124,6 +132,7 @@ def main():
     subs.add_parser("feedback", help="personalized practice and peer schedules, see feedback --help")
     subs.add_parser("practice", help="independent feedback study, see practice --help")
     subs.add_parser("precision", help="replication of 106 with 32 seeds per partition")
+    subs.add_parser("support", help="test learned actions and feedback on new assignments")
     subs.add_parser("adapt", help="independent tests of feedback and fuel grouping")
     subs.add_parser("window", help="exchange only the later part of a curriculum")
     choices = subs.add_parser("choices", help="inspect the first different lesson for each R pair")
@@ -230,7 +239,8 @@ if __name__ == "__main__":
     except (KeyboardInterrupt, Pause) as exc:
         needs_flag = sys.argv[1:2]==["experiment"] or sys.argv[1:3] in (
             ["multi","train"], ["matched","train"], ["feedback","train"], ["practice","train"],
-            ["precision","train"], ["adapt","train"], ["adapt","develop"], ["window","train"])
+            ["precision","train"], ["adapt","train"], ["adapt","develop"], ["window","train"],
+            ["support","develop"], ["support","train"])
         hint = "Re-run with --resume." if needs_flag else "Repeat this command to continue."
         print("Paused.", str(exc) or "Interrupted.",
               "" if sys.argv[1:2] == ["report"] else hint)

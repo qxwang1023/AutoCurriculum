@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "registration": "1100",
+  "baseline": "1101",
+  "discovery": {
+    "fuel": [1102, 1109],
+    "teacher": [1120, 1127]
+  },
+  "validation": {
+    "fuel": "1140",
+    "teacher": "1141"
+  },
+  "confirmation": "1142",
+  "stress": "1143",
+  "generator": 2612261100,
+  "range": [5300000000, 6300000000],
+  "blocks": {
+    "SD": [8, 6],
+    "SF": [8, 6],
+    "ST": [8, 6],
+    "SH": [36, 20],
+    "SC": [16, 6]
+  },
+  "focus": [
+    [
+      14,
+      -4,
+      8
+    ],
+    [
+      15,
+      -4,
+      8
+    ]
+  ],
+  "config_1042": "ea1edd6ef04293eb82afd39ba24395b3a5100f08f1c9a30bd8b516616d1831cf",
+  "lock_1042": "67927ddbebfd9cd13624dbab9088a0debd16abf753a121be034272347a75e45f",
+  "steps": 40000,
+  "stride": 2000,
+  "cap": 65000000,
+  "methods": ["clock", "prior", "live", "peer", "empirical", "cut", "joint", "shadow"],
+  "stress_methods": ["clock", "empirical", "cut", "live", "joint"],
+  "match": {
+    "max_mean_tv": 0.03,
+    "max_gap": 0.015,
+    "min_overlap": 0.97,
+    "max_task_tv": 0.03
+  },
+  "primary": [
+    ["live", "peer", "auc"],
+    ["live", "peer", "end"],
+    ["live", "clock", "auc"],
+    ["live", "clock", "end"],
+    ["live", "prior", "auc"],
+    ["live", "prior", "end"],
+    ["joint", "shadow", "auc"],
+    ["joint", "shadow", "end"],
+    ["joint", "cut", "auc"],
+    ["joint", "cut", "end"],
+    ["cut", "clock", "end"],
+    ["clock", "cut", "strict"],
+    ["cut", "clock", "firm"],
+    ["cut", "clock", "path"],
+    ["cut", "empirical", "end"],
+    ["cut", "empirical", "firm"]
+  ],
+  "analysis": {
+    "resamples": 64000,
+    "bootstrap_seed": 2612261142,
+    "positive_splits": 27,
+    "intervals": [
+      [1600, 62400],
+      [100, 63900]
+    ]
+  },
+  "stress_tests": [
+    ["cut", "clock", "both"],
+    ["cut", "empirical", "both"],
+    ["joint", "live", "both"],
+    ["joint", "cut", "both"]
+  ],
+  "stress_analysis": {
+    "resamples": 32000,
+    "bootstrap_seed": 2612261143,
+    "positive_splits": 12,
+    "intervals": [
+      [800, 31200],
+      [200, 31800]
+    ]
+  }
+}
