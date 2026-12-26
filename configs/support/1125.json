@@ -1,0 +1,20 @@
+{
+  "id": "1125",
+  "parent": "1122",
+  "hypothesis": "Would seeing a wider menu be sufficient without distinguishing short successful suffixes?",
+  "change": "Remove the conflict multiplier while retaining its diagnostic tag. All late costs are now exactly those of 1023 on the wider menu.",
+  "rule": {
+    "alpha": 0.18,
+    "candidates": 8,
+    "condition": "burn",
+    "focus": "next",
+    "gain": 2,
+    "gamma": 0.97,
+    "kind": "duration",
+    "probability": 0.55,
+    "until": 8000,
+    "scope": "any",
+    "extra": 1,
+    "late_candidates": 24
+  }
+}
