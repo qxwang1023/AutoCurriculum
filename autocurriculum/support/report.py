@@ -5,7 +5,7 @@ from ..codec import atomic, canonical, hash_bytes, hash_file, read_json
 from ..precision.run import paths
 from .ablation import measure as ablation
 from .atlas import Atlas
-from .credit import include as include_credit
+from .continuation import include as include_credit
 from .design import prepare
 from .diagnostics import Diagnostics, export as diagnostic_files
 from .history import include as include_history

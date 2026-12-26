@@ -13,10 +13,11 @@ python -m unittest discover -s tests
 python run.py support report --minutes 25
 python tools/support_crosscheck.py
 python tools/support_viewcheck.py
+python tools/support_origins.py
 python tools/sync_support.py
 ```
 
-The dedicated report command reads both complete scoring indices, training locks, attribution and timing records when present. It checks the development rankings as well. It does not call a student, teacher, simulator or optimal-action routine. The independent recount decodes each recorded action set and the raw windows and checks the 20 paired estimates. The viewer audit connects the two summary files, embedded replay pointers, error and support tables and archived observations. The documentation tool fails if the measured sections no longer agree with the source.
+The dedicated report command reads both complete scoring indices, training locks, attribution and timing records when present. It checks the development rankings as well. It does not call a student, teacher, simulator or optimal-action routine. The independent recount decodes each recorded action set and the raw windows and checks the 20 paired estimates. The viewer audit connects the two summary files, embedded replay pointers, error and support tables and archived observations. The origins check independently intersects each launch row with its actual training pool, then verifies the assigned and in-flight counts. The documentation tool fails if the measured sections no longer agree with the source.
 
 `python run.py report --minutes 65` rebuilds the original experiment and the subsequent studies in order. The same wall clock applies across the studies. If interrupted, repeat from the named study as shown in the terminal, for example `python run.py report --from-study support --minutes 25`. The original `report/index.html` remains intact. The SH and SC page is `report/support.html`. It works offline and may be opened directly. Optional browser tests use an existing Node, Playwright and Chrome or Edge installation.
 
@@ -63,13 +64,18 @@ python tools/support_credit.py prepare
 python tools/support_history.py prepare
 ```
 
-After saving both score indices, reproduce only the original training records selected in those manifests. Each script supports `--max-batches 1` for a short continuation. All three process their batches serially. They can stop safely on the same file, time and space conditions as the main study.
+After saving both score indices, reproduce only the original training records selected in those manifests. Each script supports `--max-batches 1` for a short continuation. All process their batches serially. The elapsed time, file and space checks are the same as in the main study.
+
+The original attribution writer stopped at the 1145 capacity guard. The [storage addendum](support-continuation.md) explains the second volume, 1147. In the original sequence only, switch commands at the capacity stop. On a complete checkout **skip the run and prepare lines**. Run the three checks below. The continuation check verifies both volumes.
 
 ```sh
 python tools/support_credit.py run --resume --minutes 25
+# After the first volume reaches its capacity
+python tools/support_continuation.py prepare
+python tools/support_continuation.py run --resume --minutes 20
 python tools/support_history.py run --resume --minutes 20
 python tools/support_speed.py run --resume --minutes 15
-python tools/support_credit.py check
+python tools/support_continuation.py check
 python tools/support_history.py check
 python tools/support_speed.py check
 ```
