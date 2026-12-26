@@ -24,6 +24,10 @@ TRIALS = {
     "1104": ("1103", "Does borrowing also help partially supported low reserves?",
              "Relax the sparsity criterion from fewer than 24 to fewer than 48 winning students. "
              "Keep the shortest logged move and the same donor band."),
+    "1105": ("1104", "Does a well-supported boundary need protection from stronger thrusts?",
+             "Where a full burn first earns a logged win one level above the boundary, "
+             "move the boundary up one if at least 36 of 48 students won there with a "
+             "common smaller move and no full burn won there."),
 }
 
 
@@ -66,6 +70,19 @@ def borrow(cuts, sd, limit=24):
     return links
 
 
+def protect(cuts, sd, support=36):
+    """Isolate a minimum with no recorded full burns when the next level has them."""
+    changed = dict(cuts)
+    for (h, v, f), row in sd.items():
+        if f < 4 or f != cuts.get((h, v), old_boundary(h, v)):
+            continue
+        above = sd.get((h, v, f+1))
+        if (above and above[11] > 0 and not row[11]
+                and max(row[3], row[8]) >= support):
+            changed[h, v] = f+1
+    return changed
+
+
 def make(number, stats, sd_data=None):
     base = read_json(ROOT / "configs/adapt/1011.json")["fuel"]
     evidence = fingerprint([[*k, *stats[k]] for k in sorted(stats)])
@@ -75,9 +92,11 @@ def make(number, stats, sd_data=None):
     links = {}
     if number == "1102":
         updated = widen(cuts, stats)
-    elif number in ("1103", "1104"):
+    elif number in ("1103", "1104", "1105"):
         digest, sd = sd_data
         updated, links = cuts, borrow(cuts, sd, 24 if number == "1103" else 48)
+        if number == "1105":
+            updated = protect(cuts, sd)
     else:
         raise ValueError("unknown fuel candidate")
     selected = [[*k, q] for k, q in sorted(updated.items()) if q != old_boundary(*k)]
