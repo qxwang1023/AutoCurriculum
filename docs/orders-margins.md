@@ -1,0 +1,14 @@
+# Why can a majority of partitions and the mean gap point in opposite directions?
+
+## Scope of this follow-up
+
+The original SH table already shows a negative 1104 minus 089 mean under 102 and 120 for teacher 1127, despite 20 and 21 of 36 positive partitions respectively. The three starts (15, −4, 8), (16, −2, 7) and (14, −3, 7) were identified **after** examining single-coordinate omissions. This motivates a descriptive check of heterogeneity at the existing final checkpoint. The starts are selected examples. No additional interval, significance test, decision cutoff or evidence on new students is implied.
+
+Use the original five bucket widths, all 20 paired students per arm and all 36 SH partitions for each of the four endpoint contrasts and six joint priorities. Match each split's integer score, positive, tied and negative counts, and total with the release tables. As a second calculation, reconstruct each arm from the individual sparse records of failure and compare against the original bucket counts. Use exact rational numbers for every reported sign. No SC enrollment or count enters these calculations.
+
+- Keep the original weighted mean. Also show the median of the 36 split differences, the mean conditional on a strict win, and the mean conditional on a strict loss. Retain ties in the original sum and the median. Verify exact balance of positive and negative subtotals, including zeros. Identify the terms in which the direction of the mean differs from a strict majority of **all 36** partitions.
+- For each contrast and priority omit one whole split at a time. Give the range of means over the remaining 35 splits and list strict reversals and exact ties relative to the full mean. This is a sensitivity check only. Do not apply a 27-of-36 gate or infer a new interval from any reduced subset.
+- For the map comparison 102 and 120, account for the weighted positive and negative subtotals from the three listed physical starts, and from all other starts. Assign each contribution to the sign of the original full split, even if component signs differ. Include ties so cancellation remains visible. Count partitions with each launch and the joint exposure patterns. Report their original signs and gaps. Do not exclude any of these launches from the mean. Conditional outcomes cannot identify a causal effect of changing the roster.
+- Explain the map shifts using changes at the same 36 splits under the registered missing-only, tie-only and both interventions. Check this accounting against the first-change and continuation totals on the exported positions. Keep the teacher contrast on 089 separate and include it as an interpretive reference.
+
+The check reads only existing SH records, launch inventories and release tables. All numeric conclusions below will be added after running it. No raw evidence is produced.
