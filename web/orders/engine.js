@@ -216,12 +216,80 @@ globalThis.OrdersFlight = (() => {
     return {original:diagnose(original),changed:diagnose(changed),
             once:once && diagnose(once),first:first?.tick ?? null};
   }
-  function probability(read,start) {
+  // After the two flights finish, revert to 012 at each actual override on
+  // the alternative path. Re-query all suffix states using the original clock.
+  function prefixes(read,{original,changed,first,once}) {
+    const series=[];
+    let previous=original.terminal;
+    for(const row of changed.moves){
+      const base=select(row.mask,row.state[2],"both","012");
+      if(base===row.action)continue;
+      let state=row.after,end=row.end;
+      for(let left=row.left-1;!end && left>0;left--){
+        const a=select(read(...state),state[2],"both","012");
+        [state,end]=step(...state,a,left);
+      }
+      check(!!end,"unterminated suffix");
+      const difference=Number(end==="soft")-Number(previous==="soft");
+      series.push({tick:row.tick,state:row.state,mask:row.mask,base,action:row.action,terminal:end,difference});
+      previous=end;
+    }
+    check((series[0]?.tick??null)===first && series[0]?.terminal===once?.terminal,"prefix mismatch");
+    check(previous===changed.terminal,"final prefix mismatch");
+    return series;
+  }
+  // The same launch under all 16 distinct conditions, keeping failure types.
+  function outcomes(read,start){
+    const original=fly(read,start).terminal;
+    const yes=end=>Number(end==="soft");
+    return ORDERS.map(order=>{
+      const row={order};
+      for(const scope of SCOPES)row[scope]=order==="012"?original:fly(read,start,scope,order).terminal;
+      row.interaction=yes(row.both)-yes(row.empty)-yes(row.tie)+yes(original);
+      return row;
+    });
+  }
+  // After an observed flip only. Keep the cheapest, then earliest, prefix reaching
+  // each state at a fixed depth. Each changed action is a choice the student offered.
+  function minimum(read,start,scope,order,landed) {
+    function earlier(candidate,previous){
+      if(!previous)return true;
+      if(previous.length!==candidate.length)return candidate.length<previous.length;
+      for(let i=0;i<candidate.length;i++){
+        if(candidate[i][0]!==previous[i][0])return candidate[i][0]<previous[i][0];
+        if(candidate[i][1]!==previous[i][1])return candidate[i][1]<previous[i][1];
+      }
+      return false;
+    }
+    let best=null,layer=[{state:start,trace:[]}];
+    for(let t=1;t<=24 && layer.length;t++){
+      const next=new Map();
+      for(const {state,trace} of layer){
+        const m=read(...state),f=state[2],a=select(m,f,"both","012"),b=select(m,f,scope,order);
+        for(const move of a===b?[a]:[a,b]){
+          const trial=move===a?trace:trace.concat([[t,move]]);
+          if(best && !earlier(trial,best))continue;
+          const [child,end]=step(...state,move,25-t);
+          if(end){
+            if((end==="soft")===landed && earlier(trial,best))best=trial;
+          }else{
+            const k=child.join(",");
+            if(earlier(trial,next.get(k)?.trace))next.set(k,{state:child,trace:trial});
+          }
+        }
+      }
+      layer=Array.from(next.values());
+    }
+    return best;
+  }
+  function probability(read,start,scope="both") {
+    check(SCOPES.includes(scope),"unknown randomization scope");
     const cache=new Map();
     function value(h,v,f,left) {
       const k=((h*64+v+32)*25+f)*25+left;
       if (cache.has(k)) return cache.get(k);
-      const choices=eligible(read(h,v,f),f);
+      const m=read(h,v,f),legal=eligible(m,f);
+      const choices=scope==="both" || scope===kind(m)?legal:legal.slice(0,1);
       let sum=0n;
       for (const a of choices) {
         const [after,end]=step(h,v,f,a,left);
@@ -234,6 +302,145 @@ globalThis.OrdersFlight = (() => {
     }
     return value(...start,24);
   }
+  // Minimum changes to the lowest eligible action, within the support of fresh draws.
+  // No action outside the policy's eligible set can enter the search.
+  function eligibleWitness(read,start,goal) {
+    check(typeof goal==="boolean","binary target");
+    const cache=new Map();
+    function solve(state,left){
+      const id=state.join()+","+left;
+      if(cache.has(id))return cache.get(id);
+      const options=eligible(read(...state),state[2]),base=options[0];
+      let n=Infinity,choice=null;
+      for(const a of options){
+        const [dest,last]=step(...state,a,left);
+        const remaining=last?((last==="soft")===goal?0:Infinity):solve(dest,left-1).n;
+        if(!Number.isFinite(remaining))continue;
+        const value=remaining+Number(a!==base);
+        // At equal cost, the first changed tick comes first, then the lower thrust.
+        if(value<n || (value===n && choice===base && a!==base)){
+          n=value;choice=a;
+        }
+      }
+      const result={n,choice};cache.set(id,result);return result;
+    }
+    const best=solve(start,24);
+    if(!Number.isFinite(best.n))return null;
+    const route=[];
+    let point=start;
+    for(let t=1;t<=24;t++){
+      const {choice}=solve(point,25-t);
+      const m=read(...point),options=eligible(m,point[2]);
+      check(options.includes(choice),"unavailable choice");
+      if(choice!==options[0])route.push([t,point,m,options[0],choice]);
+      const [next,last]=step(...point,choice,25-t);
+      if(last){
+        check((last==="soft")===goal && route.length===best.n,"incorrect support witness");
+        return route;
+      }
+      point=next;
+    }
+    throw new Error("missing support terminal");
+  }
+  // Physics-only count after flight. Integer touchdown forces final velocity -1,
+  // so a successful t-step continuation spends exactly t-v-1. Nonnegative costs
+  // make t <= f+v+1 sufficient for affordability at every earlier prefix.
+  const lengths=new Map();
+  function safePaths(h,v,limit) {
+    if(h<=0)return v>=-1?[1,1]:[0,0];
+    if(h>40 || limit<1)return [0,0];
+    const key=((h*128+v+64)*25)+limit;
+    if(lengths.has(key))return lengths.get(key);
+    let n=0,times=0;
+    for(let thrust=0;thrust<=2;thrust++){
+      const w=v+thrust-1;
+      const [x,bits]=safePaths(h+w,w,limit-1);
+      n+=x;times|=bits<<1;
+    }
+    const pair=[n,times];
+    lengths.set(key,pair);
+    return pair;
+  }
+  function continuations(state,left){
+    const [h,v,f]=state;
+    check(state.length===3 && [h,v,f,left].every(Number.isInteger) && h>=1 && h<=40 &&
+          v>=-32 && v<=31 && f>=0 && f<=24 && left>0 && left<=24,"physical state");
+    const limit=Math.min(left,f+v+1);
+    const counts=[],actions=[];
+    let times=0,total=0;
+    for(const a of legal(f)){
+      const w=v+a-1;
+      const [n,bits]=limit>0?safePaths(h+w,w,limit-1):[0,0];
+      if(n)actions.push(a);
+      counts.push(n);total+=n;times|=bits<<1;
+    }
+    check(Number.isSafeInteger(total) && total>=0 && total<=3**left,"invalid continuation count");
+    return {counts,total,times,actions};
+  }
+  function scoreStudent(read,starts,scope,order,metric,selected) {
+    // The two SC launches are a within-student intersection. SH uses five equal weights.
+    const stress=metric!=="landing",widths=[107,89,71,53,35];
+    const scale=stress?1:5*widths.reduce((a,b)=>a*b,1);
+    const buckets=stress?[1,1]:widths;
+    const counts=buckets.map(()=>0),hits=buckets.map(()=>0);
+    let current=null,unique=1;
+    for(let i=0;i<starts.length;i++){
+      const [b,k,...state]=starts[i];
+      const p=fly(read,state,scope,order);
+      const lane=stress?i:b-1;
+      check(lane>=0 && lane<buckets.length && (stress?state.join()===[14+i,-4,8].join():k===counts[lane]),"launch list");
+      counts[lane]++;
+      hits[lane]+=Number(p.terminal==="soft");
+      if(i===selected)current=p.terminal;
+      if(stress && kind(p.moves[0].mask)!=="strict")unique=0;
+    }
+    check(current!==null && buckets.every((w,i)=>counts[i]===w),"incomplete student");
+    const [x,y]=hits;
+    const score=stress ? ({h14:x,h15:y,both:x*y,firm:x*y*unique})[metric]:
+         hits.reduce((v,num,i)=>v+num*(scale/(5*buckets[i])),0);
+    check(Number.isSafeInteger(score) && score>=0 && score<=scale,"unavailable student score");
+    return {hits,score,scale,current};
+  }
+  // In a deployment the same draw applies to every partition and to both arms.
+  // Keep exact integers until display, especially when a break-even point is selected.
+  function mixture(base,other,n,d) {
+    const valid=Number.isSafeInteger;
+    check(valid(n)&&valid(d)&&0<=n&&n<=d&&d>0,"invalid deployment probability");
+    check(base.split.length===other.split.length && base.split.length>0,"unpaired partitions");
+    const blend=(x,y)=>{
+      check(valid(x)&&valid(y),"inexact partition score");
+      return BigInt(d-n)*BigInt(x)+BigInt(n)*BigInt(y);
+    };
+    const values=base.split.map((x,i)=>blend(x,other.split[i]));
+    const total=blend(base.delta,other.delta);
+    check(values.reduce((a,b)=>a+b,0n)===total,"uncounted partition");
+    const count=x=>[x.filter(v=>v>0).length,x.filter(v=>v===0n).length,x.filter(v=>v<0).length];
+    const interval=base.interval.map((q,k)=>Number(blend(q,other.interval[k]))/d);
+    const expected=Number(blend(base.split.filter(x=>x>0).length,other.split.filter(x=>x>0).length))/d;
+    return {delta:Number(total)/d,interval,expected,signs:count(values),
+            bySplit:values.map(x=>x>0n?1:x<0n?-1:0)};
+  }
+  function mixtureKnots(base,other) {
+    const table=new Map();
+    const left=[base.delta,...base.split], right=[other.delta,...other.split];
+    check(left.length===right.length,"unpaired partitions");
+    for(let i=0;i<left.length;i++){
+      const a=left[i],b=right[i];
+      check(Number.isSafeInteger(a)&&Number.isSafeInteger(b)&&Number.isSafeInteger(a-b),"inexact knot");
+      if(a===b || (a>0 && b>0) || (a<0 && b<0))continue;
+      let t=Math.abs(a),u=Math.abs(a-b);
+      while(u){const next=t%u;t=u;u=next;}
+      const n=Math.abs(a)/t, d=Math.abs(a-b)/t, key=n+"/"+d;
+      if(!table.has(key))table.set(key,{n,d,mean:false,partitions:[]});
+      if(i===0)table.get(key).mean=true;
+      else table.get(key).partitions.push(i-1);
+    }
+    return [...table.values()].sort((a,b)=>{
+      const cross=BigInt(a.n)*BigInt(b.d)-BigInt(a.d)*BigInt(b.n);
+      return cross<0n?-1:cross>0n?1:0;
+    });
+  }
   return Object.freeze({ORDERS,SCOPES,kind,ruleID,decode,authenticate,fuelKey,policy,eligible,
-                        select,step,fly,compare,probability,diagnose});
+                        mixture,mixtureKnots,eligibleWitness,
+                        select,step,fly,compare,prefixes,outcomes,probability,diagnose,scoreStudent,continuations,minimum});
 })();

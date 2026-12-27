@@ -3,9 +3,78 @@ from collections import Counter
 from fractions import Fraction
 
 from .flight import ORDERS
-from .paired import PAIRS, SCALE, indices, ordinary, require
+from .paired import PAIRS, SCALE, SIZES, WEIGHTS, WIDTH, indices, ordinary, require, signs
 
 CATEGORIES = ("positive", "with_wins", "tied", "with_losses", "negative", "mixed")
+OPENINGS = ("h14", "h15", "single", "several")
+
+
+def classify(start):
+    from .divergence import feasible
+    for h in (14, 15):
+        if start == (h, -4, 8):
+            return "h"+str(h)
+    actions = feasible(start, 24)
+    require(bool(actions), "original SH position has no winning continuation")
+    return "single" if len(actions) == 1 else "several"
+
+
+def same_launches(source, analysis, records):
+    """Attribute SH only. The two physical coordinates are the only link to SC."""
+    names = analysis["sh"]
+    slots = Counter()
+    groups = {}
+    labels = {}
+    for name in names:
+        source.timer.check()
+        view = []
+        for b, bucket in enumerate(source.starts(name)):
+            for origin in bucket:
+                if origin not in labels:
+                    labels[origin] = classify(origin)
+                category = labels[origin]
+                view.append((b,category))
+                slots[category] += 1
+        require(len(view) == WIDTH, "original SH starts")
+        groups[name] = view
+    require(sum(slots.values()) == 36*WIDTH and len(labels) == analysis["coverage"]["covered"],
+            "coverage across launch groups")
+    counts = Counter(labels.values())
+    results = {}
+    for left, right in PAIRS:
+        key = left+"-"+right
+        rows = []
+        for j, idx in enumerate(indices("both")):
+            baseline = analysis["effects"][key]["both"]["rows"][j]
+            contributions = {k:0 for k in OPENINGS}
+            reduced = []
+            for pos, name in enumerate(names):
+                source.timer.check()
+                arms = records[name]
+                view = groups[name]
+                kept = [0]*5
+                size = [0]*5
+                for b, category in view:
+                    size[b] += int(category in ("single","several"))
+                require(min(size)>0 and tuple(size[:4])==tuple(SIZES[:4]), "wrong retained buckets")
+                total = 0
+                # All-success cases cancel. Debit only actual misses for each arm.
+                for arm, sign in ((left,-1),(right,1)):
+                    for p, mask in arms[arm]["misses"]:
+                        if mask & (1<<idx):
+                            bucket, group = view[p%WIDTH]
+                            contributions[group] += sign*WEIGHTS[bucket]
+                            total += sign*WEIGHTS[bucket]
+                            if group in ("single","several"):
+                                kept[bucket] += sign
+                require(total == baseline["split"][pos], "contributions changed the partition")
+                reduced.append(sum(Fraction(x, 5*20*n) for x,n in zip(kept,size,strict=True)))
+            require(sum(contributions.values()) == baseline["delta"], "contribution sum")
+            rows.append(dict(order=ORDERS[j], components=contributions, without_both=str(sum(reduced)/36),
+                             remaining_signs=signs(reduced)))
+        results[key]=rows
+    structure = {k:dict(slots=slots[k],unique=counts[k]) for k in OPENINGS}
+    return dict(post_hoc=True, panel="SH", groups=structure, pairs=results)
 
 
 def sign_pattern(six):

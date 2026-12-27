@@ -20,6 +20,7 @@ from .budget import STUDY
 from .flight import RULES, eligible, kind
 from .inputs import Member, checked_frames, registration
 from .paired import require
+from .randomness import Breakdown
 from .replay import Accumulator, audit_positions, locations
 from .switches import explain
 
@@ -41,7 +42,7 @@ def choices(values):
 
 class Index:
     """Compact UI lookup and exact CSV for every different action path."""
-    def __init__(self, writer, source, split, seeds, starts):
+    def __init__(self, writer, source, split, seeds, starts, probabilities):
         self.writer = writer
         self.starts = starts
         self.split = split
@@ -51,6 +52,7 @@ class Index:
         self.counts = Counter()
         self.examples = {}
         self.persons = defaultdict(set)
+        self.probabilities = probabilities
 
     def emit(self, member, arm, event):
         offset, j, tick, state, mask, max_move, old, new, loss0, loss1, local, a, b, c = event
@@ -59,6 +61,8 @@ class Index:
         seed = self.seeds[who]
         require(member.arm == arm and member.seed == seed and min(state[2], 2) == max_move,
                 "event membership or fuel")
+        if offset not in self.flags[arm]:
+            self.probabilities.add(member, origin, group, pos, link, self.guard)
         row = self.flags[arm].setdefault(offset, [0]*5)
         require(not row[0] & (1 << j), "duplicate departure")
         category = kind(mask)
@@ -82,6 +86,10 @@ class Index:
         left = 25-tick
         address = link(self.split, arm, seed, group, pos, *rule)
         key = self.split[:2] + "-" + arm + "-" + "-".join(rule) + "-" + category + "-"
+        if (self.split.startswith("SC") and arm == "joint" and rule == ("empty","102")
+                and origin == (15,-4,8) and tick == 1 and mask == 0 and old == 0 and new == 1
+                and a == "soft" and c != "soft" and local == 1):
+            self.examples.setdefault(key+"control", address)
         kind_change = ("gain" if b == "soft" else "loss") if change else "same"
         for tag, present in ((kind_change, True), ("one", len(trace) == 1), ("later", longer),
                              ("multiple", len(trace) >= 2), ("cancelled", cancelled)):
@@ -137,7 +145,7 @@ def projection(source, group, starts, arms, consume):
     return {"data": payload, "sha": sha256(payload.encode("ascii")).hexdigest()}
 
 
-def split_view(timer, source, name, reference, sample, writer, pilot=False):
+def split_view(timer, source, name, reference, sample, writer, probabilities, pilot=False):
     """Build one partition. Limit each compute batch to one historical pair."""
     stress = source.name == "SC"
     with timer.batch():
@@ -148,7 +156,7 @@ def split_view(timer, source, name, reference, sample, writer, pilot=False):
         seeds = source.splits[name][:2] if pilot else source.splits[name]
         arms = [a for a in source.methods if a in source.arms]
         results = {a: Accumulator(a, seeds, launches, stress) for a in arms}
-        index = Index(writer, source, name, seeds, launches)
+        index = Index(writer, source, name, seeds, launches, probabilities)
         packets = []
 
     def gather(member):
@@ -169,7 +177,7 @@ def split_view(timer, source, name, reference, sample, writer, pilot=False):
         return slate, index.counts, index.examples
 
 
-def atlas(timer, sources, replay, *, pilot=False):
+def atlas(timer, sources, replay, *, pilot=False, uniform=None, resume_command=None):
     view = {}
     aggregate = defaultdict(Counter)
     links = {}
@@ -178,6 +186,7 @@ def atlas(timer, sources, replay, *, pilot=False):
         buffer = StringIO(newline="")
         writer = csv.writer(buffer, lineterminator="\n")
         writer.writerow(EVENT_FIELDS)
+        probabilities = Breakdown()
         fuels = {a: sources["SH"].ctx.cfg["arms"][a]["fuel"] for a in ("live", "joint")}
         for source in sources.values():
             for a in source.arms:
@@ -191,23 +200,25 @@ def atlas(timer, sources, replay, *, pilot=False):
         size = buffer.tell()
         with timer.batch():
             ref = None if pilot else replay.read(name)
-        slate, details, examples = split_view(timer, source, name, ref, sample, writer, pilot)
+        slate, details, examples = split_view(timer, source, name, ref, sample, writer, probabilities, pilot)
         with timer.batch():
             if pilot:
                 print(name, "timing only, first pair", round(monotonic()-begin, 2), "seconds",
                       len(canonical(slate)), "display bytes and", buffer.tell()-size, "CSV bytes", flush=True)
                 continue
+            probabilities.verify(name, ref, uniform.read(name))
             view[name] = slate
             for key, href in examples.items():
                 links.setdefault(key, href)
             aggregate[source.name].update(details)
-            checkpoint(timer.root, "python run.py orders report --minutes 90", STUDY,
-                       "report " + name, pos, len(replay.keys))
+            if resume_command:
+                checkpoint(timer.root, resume_command, STUDY, "report " + name, pos, len(replay.keys))
             print("report", name, len(canonical(slate)), "display bytes", buffer.tell()-size,
                   "CSV bytes", round(monotonic()-begin, 2), "s", flush=True)
     if pilot:
         return None
     with timer.batch():
         require(list(view) == list(replay.keys), "incomplete report")
+        require("SC-joint-empty-102-empty-control" in links, "missing one-decision SC witness")
         return (dict(partitions=view, fuel=fuels, links=links, totals=dict(aggregate)),
-                buffer.getvalue().encode("utf-8"))
+                buffer.getvalue().encode("utf-8"), probabilities)

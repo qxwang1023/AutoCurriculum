@@ -4,7 +4,7 @@ from fractions import Fraction
 
 from ..codec import fingerprint, read_json
 from ..support.registry import CHALLENGE
-from .consistency import describe_overlap
+from .consistency import describe_overlap, same_launches
 from .events import change_patterns, locator
 from .flight import ORDERS, SCOPES
 from .lattice import marginal_checks
@@ -110,6 +110,8 @@ def collect(timer, sources, audit, replay, result, uniform, *, extension=None, h
     with timer.batch():
         overlap = describe_overlap(result, data, timer.check)
     with timer.batch():
+        physical = same_launches(sources["SH"], result, data)
+    with timer.batch():
         overview = uniform_details(sources, dict(uniform.all()), result)
     numerical = marginal_checks(timer, result["effects"]["live-peer"]["both"])
     further = None
@@ -136,7 +138,8 @@ def collect(timer, sources, audit, replay, result, uniform, *, extension=None, h
                     population="existing_students_only", recommendation=["1127", "089"],
                     analysis=result, original=audit_totals, individual=transitions,
                     buckets=buckets, primary_splits=partitions, uniform=overview,
-                    numerical=numerical, secondary=further, history=timeline, overlap=overlap)
+                    numerical=numerical, secondary=further, history=timeline, overlap=overlap,
+                    openings=physical)
 
 
 def examine(report):
@@ -164,12 +167,25 @@ def examine(report):
               "by student", group["students"])
         print("Omitting one partition reverses signs", {r["order"]:r["reversals"]
                                                       for r in group["omission"] if r["reversals"]})
+    print("SH coverage", result["coverage"], "groups", report["openings"]["groups"])
+    for pair, grid in report["openings"]["pairs"].items():
+        for row in grid:
+            print(pair, row["order"], "physical contribution pp",
+                  {k:pp(Fraction(v,denom)) for k,v in row["components"].items()},
+                  "without both starts", pp(row["without_both"]), row["remaining_signs"])
     print("Uniform fresh choices vs equally weighted common priorities (pp)")
     for panel in ("SC", "SH"):
         for name, x in report["uniform"][panel].items():
             print(panel, name, pp(x["delta"]), pp(x["global_mean"]), "A, B", pp(x["a"]), pp(x["b"]))
     print("Uniform checks", {k: dict(v) for k, v in report["uniform"]["counts"].items()})
     print("Replays", result["controls"])
+    for pair in ("joint-live","live-peer"):
+        values=result["effects"][pair]
+        for i, row in enumerate(values["both"]["rows"]):
+            diff = [values[k]["rows"][i]["delta"]-values["both"]["d0"] for k in SCOPES]
+            print(pair,row["order"],"single and both, interaction, first empty/tie, once/later pp",
+                  [pp(Fraction(x,denom)) for x in [*diff,row["interaction"],
+                    *(row["mechanism"][k] for k in ("empty","tie","once","later"))]])
     if report["secondary"]:
         extra = report["secondary"]
         print("Shifted starts", extra["diagnostic"], "before step", extra["before_step"])

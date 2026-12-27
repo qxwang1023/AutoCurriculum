@@ -21,7 +21,8 @@ def local_file(name):
     return target
 
 
-REPORT_STUDIES = ("original", "matched", "multi", "feedback", "practice", "choices", "precision", "adapt", "support")
+REPORT_STUDIES = ("original", "matched", "multi", "feedback", "practice", "choices",
+                  "precision", "adapt", "support", "orders")
 
 
 def report_sequence(args):
@@ -45,6 +46,10 @@ def report_sequence(args):
             stages.append("adapt")
         if scored("1142") and scored("1143"):
             stages.append("support")
+            study = ROOT / "runs" / "1148"
+            if all((study / part / "index.json").is_file()
+                   for part in ("audit", "replay", "analyze", "uniform", "extension", "history")):
+                stages.append("orders")
     if args.from_study not in stages:
         raise ValueError("study not available for this rebuild: " + args.from_study)
     return stages[stages.index(args.from_study):]
@@ -77,6 +82,9 @@ def rebuild_stage(stage, args):
     if stage == "support":
         from autocurriculum.support.cli import main as support
         return support(command, STARTED)
+    if stage == "orders":
+        from autocurriculum.orders.cli import main as orders
+        return orders(command, STARTED)
     if stage == "adapt":
         from autocurriculum.adapt.cli import main as adapt
         return adapt(command, STARTED)

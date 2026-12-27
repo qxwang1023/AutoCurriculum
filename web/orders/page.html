@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>动作顺序与教师排名 · AutoCurriculum</title>
+<style>@@style.css@@</style>
+</head>
+<body>
+<a class="skip" href="#lab" data-to="lab" data-en="Skip to comparison">跳到对照</a>
+<header class="mast"><div class="wrap head">
+  <a href="index.html" class="brand"><svg width="37" height="36" viewBox="0 0 42 40" aria-hidden="true">
+    <circle cx="20" cy="20" r="14" fill="#144378"/><path d="M9 29C-14 36 33-4 39 8C42 15 17 33 6 31" fill="none" stroke="#138775" stroke-width="2.6" stroke-linecap="round"/><path fill="#fff" d="m12 26 8-16 8 16-8-4z"/><circle cx="35" cy="10" r="4" fill="#28ad96"/></svg>
+    AutoCurriculum
+  </a>
+  <nav><a href="#lab" data-to="lab" data-en="Flights">航迹对照</a><a href="#numbers" data-to="numbers" data-en="Results">结果拆解</a><a href="#methods" data-to="methods" data-en="Evidence">证据与导出</a></nav>
+  <div class="language" role="group" aria-label="语言" data-aria-en="Language"><button id="zh" lang="zh-CN">中文</button><button id="en" lang="en">English</button></div>
+</div></header>
+<main class="wrap">
+<noscript>请启用 JavaScript 读取本地策略。Enable JavaScript to read the offline policies.</noscript>
+<div id="fatal" class="error" role="alert" hidden></div>
+<section class="intro">
+  <div>
+    <h1 id="question">换一种动作顺序，教师还领先吗？</h1>
+    <p id="answer"></p>
+  </div>
+  <div class="cohorts" role="group" aria-label="测试集" data-aria-en="Evaluation panel">
+    <button id="SH" data-en="Held out · SH">普通留出 SH</button><button id="SC" data-en="Stress · SC">双起点压力 SC</button>
+  </div>
+</section>
+<section id="lab" aria-label="航迹对照" data-aria-en="Flight comparison">
+  <div class="settings">
+    <label><span id="comparisonTitle"></span><select id="comparison"></select></label>
+    <label><span data-en="Change priority on">改变规则的范围</span><select id="scope"></select></label>
+    <label><span data-en="Action priority">共同动作顺序</span><select id="order"></select></label>
+    <div class="key-note"><div><b>0</b><span data-en="Coast">滑行</span><b>1</b><span data-en="Hold speed">保持速度</span><b>2</b><span data-en="Thrust up">向上加速</span></div>
+      <span data-en="Skip unaffordable choices. Unique decisions stay fixed.">跳过燃料不足的动作，唯一首选不变。</span>
+    </div>
+  </div>
+  <div class="duo">
+    <section class="chart">
+      <div class="chart-title"><h2 data-en="Lead by priority order">六种顺序下的优势</h2><span class="unit" data-en="Percentage points">单位为百分点</span></div>
+      <p id="chartLabel" class="muted"></p>
+      <div id="forest"></div>
+      <div id="metricSummary" aria-live="polite"></div>
+      <p id="supported"></p>
+      <button class="as-link" data-to="numbers"><span data-en="All intervals and partitions">查看完整区间与拆分</span> ↓</button>
+    </section>
+    <section class="viewer" id="viewer">
+      <div class="viewer-head">
+        <div><h2 data-en="One student, two flights">同一名学生的两次飞行</h2><p id="caseName"></p></div>
+        <button class="edit-case" data-to="locator" data-en="Choose case">切换个例</button>
+      </div>
+      <div class="sky" id="sky">
+        <svg id="flight" aria-hidden="true" viewBox="0 0 720 270" preserveAspectRatio="none"></svg>
+        <div class="side left"><strong id="lhs"></strong><span id="out0"></span></div>
+        <div class="side right"><strong id="rhs"></strong><span id="out1"></span></div>
+        <div class="scale" id="scale"></div>
+        <div class="gauges" id="gauges"></div>
+      </div>
+      <div class="playbar">
+        <button id="play" class="circle on"></button>
+        <button id="previous" class="circle"></button>
+        <input id="scrub" type="range" min="0" max="24" value="0" aria-label="飞行进度" data-aria-en="Flight time">
+        <button id="next" class="circle"></button><output id="tick" for="scrub">0/24</output>
+        <button id="jump" data-en="First change">首个分歧</button>
+      </div>
+      <div class="caption"><span id="why" aria-live="polite"></span>
+        <label class="inline"><input type="checkbox" id="once"> <span data-en="First change only">只改首次分歧</span></label></div>
+      <div id="pairLine" aria-live="polite"></div>
+      <div id="unknown" class="error" role="alert" hidden></div>
+    </section>
+  </div>
+  <section id="locator" class="location">
+    <div class="title-line"><h2 data-en="Locate a flight">定位航迹</h2><div class="actions">
+      <button id="permalink" data-en="Copy link">复制个例链接</button>
+      <button id="download" data-en="Save flight JSON">导出航迹 JSON</button></div>
+    </div>
+    <div id="message" role="status"></div><input id="copyFallback" aria-label="链接" data-aria-en="Link" readonly hidden>
+    <div class="pickers">
+      <label><span data-en="Teacher / schedule">教师或课表</span><select id="teacher"></select></label>
+      <label><span data-en="Fuel map">燃料分箱</span><select id="map"></select></label>
+      <label><span data-en="Partition">拆分</span><select id="split"></select></label>
+      <label><span data-en="Student seed">学生种子</span><select id="seed"></select></label>
+      <label><span data-en="Bucket">题桶</span><select id="bucket"></select></label>
+      <label><span data-en="Height / velocity / fuel">高度 / 速度 / 燃料</span><select id="origin"></select></label>
+      <label><span data-en="Training steps">训练步数</span><select id="frame"></select></label>
+    </div>
+    <div id="jumpCases" class="chips"></div>
+    <div id="caseDetail"></div>
+    <details id="prefixes" hidden>
+      <summary data-en="What if we switch back to 012 partway through?">飞到哪一步恢复 012，会改变结局？</summary>
+      <div id="prefixDetail"></div>
+    </details>
+    <details id="caseOutcomes">
+      <summary data-en="Try all six priorities on this launch">同一名学生、同一起点，六种顺序各会怎样？</summary>
+      <div id="outcomeGrid"></div>
+    </details>
+    <details id="paired">
+      <summary data-en="Compare this student across the two arms">查看同一名学生在两组中的配对结果</summary>
+      <div id="pairedDetail"></div>
+    </details>
+    <details id="logbook">
+      <summary data-en="Step through legal actions, masks and reachability">逐步查看合法动作、掩码与着陆机会</summary>
+      <p class="muted" id="traceHint"></p><div id="traces"></div>
+    </details>
+  </section>
+</section>
+<section id="numbers" class="results block">
+  <h2 data-en="Inspect the paired differences">核对配对差</h2>
+  <p class="lead" id="estimand"></p>
+  <div id="table"></div><p id="mixture"></p>
+  <details id="deployment" hidden>
+    <summary data-en="What if a deployment switches priority only some of the time?">若只在部分部署中整次改变规则，会怎样？</summary>
+    <div id="mixControls"></div>
+  </details>
+  <div class="partition-top"><h3 id="partitionTitle"></h3><span class="unit" id="partitionUnits"></span></div>
+  <div id="splitMap"></div>
+  <p id="fragility"></p>
+  <details><summary data-en="Student counts and bucket contributions">学生胜平负与分桶贡献</summary>
+    <div id="students"></div></details>
+</section>
+<section class="block">
+  <h2 data-en="What changed on the way down?">优势变化发生在哪里？</h2>
+  <p class="lead" id="attribution"></p>
+  <div class="mechanism"><div id="contributions"></div><div id="causes"></div></div>
+  <div id="interactionCases"></div>
+  <div id="flow"></div>
+  <div class="sampling"><div><h3 data-en="Draw afresh at every choice">每步重新均匀抽取</h3><p id="samplingNote"></p></div><div id="random"></div></div>
+  <details id="probabilityProof"><summary data-en="Where does the probability gap arise?">两种随机方式的差别从哪里来？</summary>
+    <div id="probabilityEffect"></div>
+  </details>
+  <details id="sharedTicks" hidden>
+    <summary data-en="What if everyone shares a new priority at each step?">若每一步都允许重选共同顺序</summary>
+    <div id="sharedBody"></div>
+  </details>
+</section>
+<section id="trajectory" class="block">
+  <h2 data-en="Do the same priorities matter earlier?">把同一顺序带到更早的检查点</h2>
+  <p id="curveNote" class="lead"></p>
+  <div id="curve"></div>
+  <div id="leadCurve"></div><div id="followup"></div>
+  <section id="freshStudy" hidden>
+    <div id="freshPoint"></div>
+    <details id="freshAll">
+      <summary data-en="Show all checkpoints and fuel shifts">查看全部检查点与燃料偏移</summary>
+      <div id="freshTable"></div>
+    </details>
+  </section>
+  <div id="diagnostics"></div>
+</section>
+<section class="block" id="challenge">
+  <h2 data-en="Two launches, one student">两道题必须由同一人完成</h2>
+  <p class="lead" id="stressNote"></p><div id="stressResults"></div>
+  <div id="stressControl"></div>
+</section>
+<section id="methods" class="block">
+  <h2 data-en="How to check these results">如何核验这些结果</h2>
+  <div id="methodText"></div>
+  <details><summary data-en="Precision check and practice balance">数值精度与练习份额核对</summary><div id="precision"></div></details>
+  <div id="files"></div>
+</section>
+</main>
+<footer><div class="wrap"><span data-en="Synthetic landings · Offline reanalysis of existing policies">合成着陆任务 · 已有策略的离线再分析</span><a href="support.html" data-en="Original evidence">原评测与证据</a><a href="index.html" data-en="Project home">项目首页</a></div></footer>
+<script type="application/json" id="findings">@@findings@@</script>
+<script type="application/json" id="catalogue">@@catalogue@@</script>
+<script type="application/json" id="attachments">@@attachments@@</script>
+<script>@@engine.js@@</script>
+<script>@@scene.js@@</script>
+<script>@@synchronized.js@@</script>
+<script>@@evidence.js@@</script>
+<script>@@interface.js@@</script>
+</body>
+</html>

@@ -28,8 +28,8 @@ const flags=["--disable-gpu","--disable-background-networking","--disable-extens
   "--no-default-browser-check","--disable-logging","--no-pings","--disable-breakpad","--num-raster-threads=1",
   "--renderer-process-limit=1","--js-flags=--single-threaded","--disk-cache-size=1048576",
   "--disable-features=OptimizationHints,MediaRouter,Translate"];
-async function browserTest(run){
-  const browser=await chromium.launch({headless:true,executablePath:exe,args:flags});
+async function browserTest(run,extraFlags=[]){
+  const browser=await chromium.launch({headless:true,executablePath:exe,args:[...flags,...extraFlags]});
   const errors=[];
   try{
     console.log(flag("edge")?"Edge":"Chrome",browser.version(),"| synthetic, local | CPU");
