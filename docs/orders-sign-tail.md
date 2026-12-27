@@ -47,6 +47,34 @@ python tools/orders_sign_tail.py --size
 python tools/orders_sign_tail.py --minutes 20
 ```
 
+## How many whole splits must change?
+
+The average and the win count respond quite differently. With one substitution, SH01 for SH36, the sampled 201 and 210 counts fall to 26. Their average advantages remain +0.126176 and +0.126969 pp. A single common composition with no more than two copies of any split drops **all six** counts below 27 in three substitutions. Replace SH34, SH35 and SH36 by second copies of SH01, SH02 and SH10. The six counts become 26, 26, 26, 25, 24 and 24.
+
+For a **negative mean**, even the most adverse nine substitutions leave all six columns positive. The minimum number of substitutions is the same if an exact tie is allowed.
+
+| Priority | Fewest substitutions | Smallest feasible repetition cap | Substitutions needed at that cap | Fewest substitutions for <27 wins |
+|---|---:|---:|---:|---:|
+| 012 | 15 | 4 | 21 | 3 |
+| 021 | 15 | 4 | 21 | 3 |
+| 102 | 10 | 2 | 17 | 3 |
+| 120 | 10 | 2 | 18 | 2 |
+| 201 | 10 | 2 | 17 | 1 |
+| 210 | 10 | 2 | 18 | 1 |
+
+These minima have concrete witnesses. Keep each unlisted split once in the first two examples. The third example lists the entire sample.
+
+- Omit SH06, 12, 15, 19, 22, 24, 25, 34, 35 and 36. Use SH01 eleven times in total. The six mean differences in pp become +0.050000, +0.050000, −0.006888, −0.005316, −0.006364 and −0.005571.
+- Omit SH06, 12, 13, 15, 19, 20, 22, 24, 25, 30, 31, 33, 34, 35 and 36. Use SH21 sixteen times. Even 012 is negative at −0.002381 pp. So are all five alternatives. No shorter substitution list can make 012 negative.
+- With at most four copies, a common negative example uses four copies each of SH01, 02, 10, 21, 23, 27 and 32 and one each of SH05, 08, 14, 16, 17, 26, 28 and 29. It takes 21 substitutions. The largest of the six mean differences is −0.000794 pp.
+
+The [finite check](../tools/orders_word_witness.py) compared the exchange solution with a bounded integer recurrence on all 1,165 feasible distance and cap pairs per score vector. The 12 columns of totals and counts have nine distinct vectors. The entire table digest is `85b53c91fe44bb2e70cc7a1ff72d41ee1a9d8b1359b63e0e9c93b43af981f026`. The full check took 56.067 seconds with a 0.332-second longest batch and a 32,956,416-byte peak. It refits no interval. These substitutions reweight the original 36 partitions and introduce no new flights.
+
+```powershell
+python tools/orders_word_witness.py --pilot
+python tools/orders_word_witness.py --detail --minutes 15
+```
+
 Small literal checks used 4, 256 and 46,656 ordered words. Including the extra vectors for the pair bounds, the largest actual half-word histogram had fewer than 57,241 keys. The run covered 18 one-dimensional distributions in 57.432 seconds with a 6.147-second maximum job and a 45,465,600-byte peak. The resulting outer bounds on the probability that at least one order is strictly negative are 7.18961 × 10⁻⁸ to 1.29074 × 10⁻⁷. With ties included they are 7.32200 × 10⁻⁸ to 1.30659 × 10⁻⁷. These values round outward.
 
 ## A composition witness for the rare signs
@@ -56,3 +84,33 @@ After obtaining the one-dimensional empirical probabilities, and while the joint
 For a word of length 36 let k be 36 minus its number of distinct indices. Equivalently it takes k substitutions, after ignoring the order of positions, to obtain that composition from one occurrence of each SH split. A previously represented split may be repeated up to a common bound m. Use every feasible k from 0 through 35 and every m from 1 through 36, including unrestricted repetition at m = 36. This is a worst-case question within the same empirical probability law. A chosen composition is no estimate of the typical outcome. Analyze each of the six fixed rules on 089 with 1127 against peer, with the original integer gaps. Require the **same** composition across both arms and report all six results for any illustrative word. Do not reestimate the simultaneous intervals or the original pass rate.
 
 For a particular order and (k,m), the lowest achievable total keeps the 36 − k smallest scores at least once and assigns each extra occurrence to the cheapest still-eligible score, through multiplicity m. This follows by exchanging one included high value for an omitted lower value, then exchanging individual duplicates. Break numerical ties by ascending split index to give a reproducible witness. Check the complete table against an independent bounded multiplicity recursion on integers, and check both against literal enumeration on small fixtures. Report the shortest unrestricted distances to strict negative and nonpositive averages, the smallest maximum multiplicity permitting each event, and the same quantities for falling below 27 positive entries. If a witness also changes all six means, compare it to the necessary lower bound from the hardest individual column. Otherwise make no claim of joint optimality. All non-displayed cells remain reproducible from the inputs.
+
+## Joint sign bounds after conditioning
+
+At least one common rule has a strictly negative sample mean with probability about **9.23656 × 10⁻⁸** under the finite SH resampling law. Counting a tie as well gives about **9.33707 × 10⁻⁸**. In 64,000 rows the expected number with a negative minimum is less than 0.006 under that law. Seeing none in the original draws is entirely consistent with these bounds. One row can have a positive mean under every priority while failing the 27-win condition. These results describe resampling the same 36 partitions and say nothing about fresh training.
+
+| Event for at least one of the six columns | Lower bound | Upper bound | Unresolved probability, at most |
+|---|---:|---:|---:|
+| Negative | 9.2365644276 × 10⁻⁸ | 9.2365644981 × 10⁻⁸ | 7.036 × 10⁻¹⁶ |
+| Nonpositive | 9.3370747687 × 10⁻⁸ | 9.3370748976 × 10⁻⁸ | 1.288 × 10⁻¹⁵ |
+
+Bounds here are rounded outward. The exact lower-bound numerators over `36^36`, obtained for the union over 102, 120 and 201, are
+
+- `9826536949861772243772814272432397235820552535654` for negative.
+- `9933467247202599906281061038801282736663208627536` for nonpositive.
+
+For the upper bounds add at most `74846772650524956159298572250065663818261` and `136988432846757206969930000616847413704213` respectively. These are the exact 012 marginal numerators. Only the additional words on which 012 is adverse and the three already-counted columns are not adverse remain unresolved. Thus the three-column counts are exact, the full six-column count is bracketed. The difference between the two events also bounds the probability that the minimum is exactly zero. A zero minimum requires that **no** column be negative.
+
+### Implementation and cross-checks
+
+[The conditional reader](../tools/orders_sign_joint.py) uses a common score unit of 676,133 raw integer units. Write the A totals as (p, q) after minimizing over 102 and 120 on A alone, the B totals as (r, s), and the common C total as t. The score used for the event is `min(p+r,q+s) + t`. The condition `p-q + r-s <= 0` selects the first contribution. The strict complementary test selects the second, counting exact equality only once. A direct sum reads the C histogram and cumulative counts. A second method sorts the differences and maintains a cumulative distribution of the eligible second-group scores plus C using a Fenwick tree. It counts the equality atom separately. An initial A or B subtotal is discarded only when it is already impossible to reach zero with the best remaining scores.
+
+The first sizing check stopped at a self-imposed limit of 1,450,000 stored pairs before reporting an estimate. The final implementation retained that limit. It removed obsolete A lengths and streamed B in pieces of at most 32,000 score pairs. Re-sizing took 148.707 seconds, with a 1.935-second maximum batch. The largest retained raw A layer had 113,358 keys, and 1,063,990 A pairs were needed across lengths. The B scan passed 2,301,214 entries through 95 pieces. The full calculation used 71,548,337 inner updates and took 706.933 seconds, with a longest batch of 3.390 seconds and peak process memory of 278,511,616 bytes.
+
+All 111 still-feasible ranges for A's 201 score and B's two scores matched their own unpruned one-dimensional recurrence. Each check includes the zero boundary. The direct and sorted methods agreed on 45 overlapping length pieces and on every piece of a small 46,656-word fixture. The fixture was also exhaustively enumerated in its original order. Further tests check ties, all-positive groups, repeated letters and different streaming limits. The residual bound above is retained in full.
+
+```powershell
+python tools/orders_sign_joint.py --pilot
+python tools/orders_sign_joint.py --size
+python tools/orders_sign_joint.py --count --minutes 65
+```
