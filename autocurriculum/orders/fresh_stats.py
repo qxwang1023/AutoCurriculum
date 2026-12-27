@@ -3,8 +3,10 @@ from fractions import Fraction
 
 from ..codec import read_json
 from .curve_stats import macro
+from .flight import ORDERS, TABLES, fly
 from .fresh import LABELS, MEMBERS, N, POSITIONS, UNITS, series_for, unpack
 from .paired import SCALE, require, signs
+from .uniform import DEN, Value
 
 
 def integrate(points):
@@ -60,6 +62,61 @@ def reduce_scores(scores):
     return info
 
 
+def recoveries(member, frame, starts, guard):
+    """Find actual 012 failures with positive fresh probability, in enrollment order."""
+    policy = member.policy(frame)
+    value = Value(policy, guard)
+    recorded = member.original["curve"][frame]["bits"]
+    for b, (pool, flags) in enumerate(zip(starts, recorded, strict=True), 1):
+        guard()
+        require(len(pool) == len(flags) and not set(flags)-{"0", "1"}, "malformed original flags")
+        for i, (origin, ok) in enumerate(zip(pool, flags, strict=True)):
+            if ok == "1":
+                continue
+            p = value(origin)
+            require(0 <= p < DEN, "012 failure outside probability support")
+            if p:
+                hits = [o for o in ORDERS if fly(policy, origin, TABLES["both", o]).landed]
+                require("012" not in hits, "recovery is not an original failure")
+                yield dict(split=member.split, arm=member.arm, frame=frame, seed=member.seed,
+                           bucket=b, index=i, origin=list(origin), hits=hits, units=str(p))
+
+
+def last_recoveries(source, records, rows):
+    """Focus on the last nonzero checkpoint per arm in the 12k–40k follow-up."""
+    timer = source.timer
+    with timer.batch():
+        last = {}
+        for arm in MEMBERS:
+            frames = [f for f in range(6, 21) if rows[f][arm]["recoverable"]]
+            if frames:
+                last[arm] = frames[-1]
+        cases = []
+    for split, data in records.items():
+        with timer.batch():
+            targets = {a: data[a][f][1] for a, f in last.items() if data[a][f][1]}
+            if not targets:
+                continue
+            starts = source.starts(split)
+            counts = dict.fromkeys(targets, 0)
+        for group in source.jobs[split]:
+            with timer.batch():
+                for member in source.members(group):
+                    arm = member.arm
+                    if arm not in targets:
+                        continue
+                    for case in recoveries(member, last[arm], starts, timer.check):
+                        cases.append(case)
+                        counts[arm] += 1
+        require(counts == targets, "last recoverable cases disagree by partition")
+    with timer.batch():
+        require(len(cases) == sum(rows[f][a]["recoverable"] for a,f in last.items()),
+                "incomplete recovery catalogue")
+        require(len({(x["split"], x["arm"], x["seed"], x["bucket"], x["index"])
+                     for x in cases}) == len(cases), "duplicated recovery example")
+    return cases
+
+
 def attach(timer, sources, result, extension):
     """A missing stage is optional. Never publish an incomplete one."""
     if not (timer.folder/"fresh").exists():
@@ -71,3 +128,5 @@ def attach(timer, sources, result, extension):
         result["fresh_history"] = summarize(records, dict(extension.all()),
                                              result["uniform"]["SH"]["live-peer"])
         result["seals"]["fresh"] = read_json(series.index)["science"]
+    table = result["fresh_history"]
+    table["rescues"] = last_recoveries(sources["SH"], records, table["rows"])

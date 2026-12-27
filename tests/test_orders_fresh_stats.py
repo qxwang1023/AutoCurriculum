@@ -2,10 +2,11 @@
 from base64 import b85encode
 from fractions import Fraction as Q
 from itertools import product
+from types import SimpleNamespace
 import unittest
 
 from autocurriculum.orders.fresh import DEN, LABELS, MEMBERS, N, POSITIONS, UNITS, pack, profile
-from autocurriculum.orders.fresh_stats import integrate, reduce_scores, summarize
+from autocurriculum.orders.fresh_stats import integrate, recoveries, reduce_scores, summarize
 from autocurriculum.orders.paired import SIZES
 from tools.orders_fresh_verify import joint, propagate, unpack_independent
 
@@ -19,6 +20,20 @@ class Empty:
 
 
 class FreshChecks(unittest.TestCase):
+    def test_last_cases_include_fresh_only_and_limited_reserves(self):
+        member = SimpleNamespace(arm="live", split="fixture", seed=7, policy=lambda f: Empty({}),
+                                 original={"curve": [{"bits": ("001",)}]})
+        positions = [[(15, -4, 8), (1, -1, 1), (1, 0, 0)]]
+        first, second = recoveries(member, 0, positions, lambda: None)
+        self.assertEqual((first["units"], first["hits"]), (str(DEN//243), []))
+        self.assertEqual(second["units"], str(DEN//2))
+        self.assertEqual(second["hits"], ["102", "120", "210"])
+        self.assertEqual((second["index"], second["bucket"]), (1, 1))
+        for invalid in ("000", "0-1", "00"):
+            member.original["curve"][0]["bits"] = (invalid,)
+            with self.assertRaises(ValueError):
+                list(recoveries(member, 0, positions, lambda: None))
+
     def test_two_readers(self):
         cases = {k:[(UNITS-i, i, POSITIONS-i) for i in range(23)] for k in MEMBERS}
         cases["peer"][4] = 0,0,0
