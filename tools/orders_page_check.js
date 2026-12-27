@@ -7,7 +7,7 @@ require("../web/orders/engine.js");
 const E=globalThis.OrdersFlight;
 const priority=["012","021","102","120","201","210"];
 const rules=[["both","012"],...["empty","tie","both"].flatMap(k=>priority.slice(1).map(o=>[k,o]))];
-const choices=["masks","baseline","endpoint","uniform","curve","history","fresh","crossing","shortcuts","sync","separated"];
+const choices=["masks","baseline","endpoint","uniform","curve","history","fresh","crossing","shortcuts","sync","separated","add-ties"];
 const mode=option("stage","endpoint"),pilot=flag("pilot");
 assert(choices.includes(mode),"choose --stage "+choices.join(" | "));
 const hash=()=>crypto.createHash("sha256"), sha=x=>hash().update(x).digest("hex");
@@ -33,7 +33,7 @@ function application(){
   return {book,summary};
 }
 let {book,summary}=application();
-const primaryOnly=["history","fresh","crossing","shortcuts"].includes(mode);
+const primaryOnly=["history","fresh","crossing","shortcuts","add-ties"].includes(mode);
 const ordinary=mode==="curve" || mode==="sync" || primaryOnly;
 const names=Object.keys(book.partitions).filter(s=>!ordinary||s.startsWith("SH"));
 assert.equal(names.length,ordinary?36:52);
@@ -504,6 +504,45 @@ function gridFlights(ctx,k,seed,read) {
   }
   gridProof.push([ctx.name,k,seed,sha(buf)]);
 }
+// Compare a new fallback with the same fallback plus a new tie priority.
+// The isolated first tie restores the new fallback, including off-prefix rows.
+const tieProof=hash();
+function addTies(ctx,k,seed,read){
+  const digit=trip=>Number(soft(trip));
+  const tape=trip=>trip.moves.map(t=>t.action).join("");
+  const person=ctx.p.seeds.indexOf(seed);
+  assert(person>=0);
+  for(const [rank,o] of priority.entries()){
+    const flags=["","",""],events=[];
+    for(const [z,[bucket,j,...origin]] of ctx.p.starts.entries()){
+      if(!(z%64))guard();
+      const first=E.fly(read,origin,"empty",o),last=E.fly(read,origin,"both",o);
+      const lost=ctx.arm[k].fail.get(person*size+z)||0;
+      assert.equal(soft(first),!(lost&(1<<rank)));
+      assert.equal(soft(last),!(lost&(1<<(rank?10+rank:0))));
+      const move=last.moves.find((r,i)=>first.moves[i]?.action!==r.action);
+      let centre=first;
+      if(move){
+        assert.equal(E.kind(move.mask),"tie");
+        assert.deepEqual(move.state,first.moves[move.tick-1].state);
+        centre=E.fly(read,origin,"empty",o,move);
+        const all=[first,centre,last];
+        const event=[all.map(digit),move.tick,move.state,move.mask,all.map(tape),
+                     all.map(path=>E.diagnose(path).lost)];
+        events.push([ctx.name,k,seed,o,bucket,j,origin,event]);
+        stats.events++;
+        stats.flips+=Number(digit(first)!==digit(last));
+      }else{
+        assert.equal(first.moves.length,last.moves.length);
+        assert.equal(first.terminal,last.terminal);
+      }
+      flags[0]+=digit(first);flags[1]+=digit(centre);flags[2]+=digit(last);
+      stats.flights+=2+Number(!!move);
+    }
+    tieProof.update(emit([ctx.name,k,seed,o,flags]));
+    for(const entry of events)tieProof.update(emit(entry));
+  }
+}
 async function runSplit(name) {
   const p=book.partitions[name], kind=name.slice(0,2);
   const cfg=json(old[kind],"config.json");
@@ -546,6 +585,7 @@ async function runSplit(name) {
       else if(mode==="shortcuts")short.record(ctx,k,seed,rows,keys[k]);
       else if(mode==="sync")sync.record(ctx,k,seed,read);
       else if(mode==="separated")gridFlights(ctx,k,seed,read);
+      else if(mode==="add-ties")addTies(ctx,k,seed,read);
       else curve(ctx,k,seed,rows,keys[k]);
       stats.students++;
     }
@@ -607,6 +647,12 @@ async function main(){
     if(mode==="crossing")checkCrossing();
     if(mode==="shortcuts")short.verify(summary);
     if(mode==="sync")sync.verify();
+    if(mode==="add-ties"){
+      assert.equal(stats.flights-stats.events,2*1440*355*6);
+      const digest=tieProof.digest("hex"),expected=option("tie-digest","");
+      console.log("Additional tied choices",stats.events,stats.flips,digest);
+      if(expected)assert.equal(digest,expected,"new fallback and isolated tied decisions");
+    }
     if(mode==="separated"){
       assert.equal(stats.flights,1278384*36);
       assert.equal(gridProof.length,3792);

@@ -97,3 +97,46 @@ The table above has a puzzling pair of entries. With 201 on missing rows and 012
 For the final SH 089 live and peer comparison, consider all six orders o without selecting by win count. Start with the missing-only rule E(o). Compare it with the joint rule J(o). In both, use o on missing rows throughout the flight. Under E(o) ties use 012, under J(o) ties use o. In the third path C(o), make only the first divergent tied decision as J(o) would and immediately restore E(o). If there is no divergence keep E(o). This third path differs from the viewer's isolated action, whose reference is 012 on all rows. Use the original 030 scorer and verified inputs, including the remaining step count and fuel. Check individual binary outcomes for E and J against all enrolled positions. Where paths differ, require the first divergence to be a real tie and inspect reachability only after flying. Include unchanged outcomes.
 
 Account for all 36 signed gap transitions, and identify every strict positivity gained or lost and each switch between negative and zero. Use the exact five-bucket mean, original partition weights, and all zero contributions. Recover the E and J differences independently from the published splits and from the individual positions. Report how many signs change from E to C and C to J, and the number of successes gained or lost in each arm. Check which student and launch outcomes contribute in partitions crossing the positive boundary. A change in the number of positive partitions is not a new test. Do not change the statistical rule, original sample or timeline. Use only the first SH01 dyad for timing. Discard the timing output and run all partitions in order.
+
+### Why the win count rises when the average falls
+
+Changing the tie priority on top of a missing-row fallback can move different splits in opposite directions. The steps below are E, C and J as defined above. The mean is the original SH teacher gap on 089, in percentage points. The loss counts in the last two columns compare E with J on each matched start. A number in parentheses counts how many of those still landed under C. In these data there were no successful rescues on either transition, even though the paired advantage improved in some splits.
+
+| Priority | E mean | C mean | J mean | E / C / J wins | 1127 losses (later) | Peer losses (later) |
+|---|---:|---:|---:|---:|---:|---:|
+| 012 | +0.150794 | +0.150794 | +0.150794 | 29 / 29 / 29 | 0 (0) | 0 (0) |
+| 021 | +0.150794 | +0.150794 | +0.150794 | 29 / 29 / 29 | 0 (0) | 0 (0) |
+| 102 | +0.140506 | +0.141779 | +0.139668 | 26 / 29 / 29 | 158 (4) | 160 (1) |
+| 120 | +0.140506 | +0.140716 | +0.139922 | 26 / 28 / 28 | 164 (4) | 167 (3) |
+| 201 | +0.141285 | +0.138619 | +0.138619 | 26 / 27 / 27 | 169 (0) | 167 (0) |
+| 210 | +0.141285 | +0.139413 | +0.139413 | 26 / 27 / 27 | 169 (0) | 168 (0) |
+
+The first different tied decision already gave the final **sign of each split gap**, including all exact ties, at each of the six priorities. Under 102 and 120 further tied decisions did change individual landings. For example [SH28, student 5959703216](../report/orders.html?lang=en#split=SH28&arm=live&seed=5959703216&b=5&i=6&frame=20&scope=both&order=102) lands with `01011` and `10002` under E and C. The full 102 path `110001` loses feasibility on step two. This is one of the four later losses in the 1127 arm under 102.
+
+**At 201 three splits started winning, two stopped winning.** This gives 24 retained wins plus three new ones. The table shows every partition whose sign changed. B4 and B5 count lost peer landings minus lost live landings on the way from E to J. The contribution to a split is B4 / 53 + B5 / 35 in percentage points. Positions in other buckets did not contribute to these eight changes.
+
+| Split | E gap, pp | J gap, pp | B4 | B5 | Transition |
+|---|---:|---:|---:|---:|---|
+| SH01 | 0 | −0.142857 | 0 | −5 | Tie to loss |
+| SH07 | +0.076550 | −0.046900 | −2 | −3 | Win to loss |
+| SH10 | 0 | −0.028571 | 0 | −1 | Tie to loss |
+| SH11 | 0 | +0.057143 | 0 | +2 | Tie to win |
+| SH23 | 0 | −0.085714 | 0 | −3 | Tie to loss |
+| SH28 | −0.142857 | +0.085175 | +3 | +6 | Loss to win |
+| SH29 | +0.028571 | 0 | 0 | −1 | Win to tie |
+| SH32 | −0.028571 | +0.085714 | 0 | +4 | Loss to win |
+
+[SH29, student 5830958612](../report/orders.html?lang=en#split=SH29&arm=live&seed=5830958612&b=5&i=1&frame=20&scope=both&order=201) accounts for the entire erosion of that split's lead. The initial tied set at (2, 1, 2) is {0, 2}. Using 201 on the tie changes the first thrust from 0 to 2. The original landing becomes impossible at that instant. The single lost B5 landing consumes exactly 1/35 pp. In SH11, in contrast, the 1127 arm lost 13 B5 landings and peer lost 15. The split moved from a tie to a win with **fewer successes in both arms**.
+
+The sign changes at 210 involve the same eight splits. For 102, SH11 and SH32 went from tied to winning and SH28 from losing to winning. SH01, SH10 and SH23 went from tied to losing. For 120 these same transitions were accompanied by a win becoming a tie in SH29. Neither 012 nor 021 changed any split sign. For 021, 6 live and 58 peer trajectories differed from E, all of them already failures. Every unchanged position and tie remains in the denominator.
+
+Over all 36 splits, adding 201 tie priority to the 201 fallback changes the mean by **−0.002665 pp**. This is the sum of the tie-only effect relative to 012 (−0.001872 pp) and the interaction (−0.000794 pp), before rounding. The difference between 169 and 167 raw losses alone does not determine the magnitude. In B4 the peer lost four more landings, whereas in B5 the live arm lost six more. The other three buckets each had zero net change. The weighted sum is `4/(36 × 53) − 6/(36 × 35)` pp. This comparison of two registered settings explains the win count and does not introduce an additional support claim.
+
+The [030 implementation](../tools/orders_add_ties.py) matched all 432 E and J split rows and 6,134,400 individual endpoint indicators. Among 3,067,200 pairs of flights there were 2,180 different action histories and 1,322 changes in landing. The record digest includes all E, C and J indicators, and the first split in actions, three complete action strings and irreversible times for each changed path. The original 030 routines and the [page engine](../tools/orders_page_check.js) independently gave `93c9bdb45925385c01307cae094a54f2cdfc4efd0cadd97be623bac3d8e8e509`. Python took 591.452 seconds across bounded jobs, with a 1.948-second maximum and a 56,782,848-byte peak. The JavaScript child took 29.739 seconds with a 0.438-second maximum and 280,948,736-byte peak.
+
+```powershell
+python tools/orders_add_ties.py --pilot
+python tools/orders_add_ties.py --detail --minutes 40
+python tools/orders_node.py --minutes 8 page --stage add-ties --pilot
+python tools/orders_node.py --minutes 15 page --stage add-ties --tie-digest 93c9bdb45925385c01307cae094a54f2cdfc4efd0cadd97be623bac3d8e8e509
+```

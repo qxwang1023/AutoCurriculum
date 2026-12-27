@@ -80,3 +80,32 @@ python tools/orders_margins.py --detail
 Planned after seeing the three selected launches and the omission results. Reread the roster and policy streams under the 030 record hashes. Run the existing 030 decoder, row mapper, frozen model, original evaluation loop and world implementation directly. Require all reused source modules to match the 030 bundle. Implement a separate greedy policy wrapper for action priority. Do not use the 1148 flight loop, its changed-action tables or any feasibility result to plan a move. Verify full 012 flags for the relevant SH arms and both SC launches, and check the SC control directly. Replay the original six joint priorities on live, peer and joint in SH and both fixed-teacher arms in SC. Require each individual binary outcome to match the release, and check the paired partition totals with no rounding.
 
 For SH, highlight the 14 B5 occurrences across the 13 splits carrying at least one of the three post-selected coordinates. Record the initial masks under the three arms. Reconstruct the full sequences, including all single interventions, and independently count first deviations by type and tick, later effects, and the signed deficit on each coordinate. Only after selecting all actions, obtain the first irreversible step from the 030 path diagnostic. Compare the matched event records with the published CSV, including any unchanged outcomes on changed paths. In particular check the two map reversals and which features make SH19 sensitive. The SC positive control stays restricted to the one original first missing row condition. The three selected SH examples are explanatory cases only. Report if the separate score or any event disagrees. Timing dyads are excluded from all estimates and are reread in full for the validation pass.
+
+### What the 030 scorer found at the three launches
+
+The two map reversals have a shared, local explanation on these coordinates. On 1104 the original 279 landings fell to 41 under either 102 or 120. On 089 the live and peer totals stayed at 273 and 167 respectively in all 16 settings. These are **280 paired launch positions per arm** in SH. They do not represent 280 independently sampled students. For example SH19 contributes two starts for each student.
+
+| SH launch | Positions | 089 live | 089 peer | 1104 under 012 | 1104 under 102 or 120 | Lost on a missing row | Lost on a tie |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| (15, −4, 8) | 140 | 133 | 80 | 140 | 5 | 105 | 30 |
+| (16, −2, 7) | 100 | 100 | 66 | 100 | 26 | 5 | 69 |
+| (14, −3, 7) | 40 | 40 | 21 | 39 | 10 | 7 | 22 |
+| Total | 280 | 273 | 167 | 279 | 41 | 117 | 121 |
+
+All 238 lost landings changed at the very first action and became physically impossible then. Switching only this action and going back to 012 sufficed in every case. **Within the three selected starts**, ties accounted for slightly more of the lost landings. In contrast, on the **full** SH roster a missing-only change was sufficient to reverse the map average and the tie-only effect was positive. Counting only these three launches would thus misrepresent the relative effects of the two mechanisms. The three missing-row terms sum to −117/1260 pp, and the tied terms to −121/1260 pp, a combined −0.188889 pp change. The other positions partially offset these losses. The full changes were −0.043786 and −0.039563 pp under 102 and 120.
+
+**Where SH19 differs from SH22.** On SH19, 089 landed all 40 times over the two selected starts. Under 102 and 120 the 1104 arm landed 5/20 times at (14, −3, 7) and 0/20 at (15, −4, 8). The within-split shortfall is 35 / 35 = 1 pp. All other positions contributed +0.2 pp, giving −0.8 pp in total. SH22 had just the height-15 launch and a deficit of 19 among 20 paired attempts. This accounts for the entire net −19 / 35 pp gap, even though other positions may have changed. Both map gaps had been exactly zero under 012.
+
+For a direct comparison on SH19, [student 5930455091](../report/orders.html?lang=en#split=SH19&arm=joint&seed=5930455091&b=5&i=32&frame=20&scope=both&order=102) has a three-way tie while [student 5669429889](../report/orders.html?lang=en#split=SH19&arm=joint&seed=5669429889&b=5&i=32&frame=20&scope=both&order=102) has a missing row. They lose the same previously successful launch. The two mechanisms need different evidence despite the shared outcome.
+
+A further [two-way tie on SH36](../report/orders.html?lang=en#split=SH36&arm=joint&seed=5542028810&b=5&i=33&frame=20&scope=both&order=102) illustrates why the eligible set matters. The student can afford two units of thrust, yet only 0 and 1 maximize the row. Order 102 chooses 1. Order 201 skips 2 and chooses 0, giving 27 landings at (16, −2, 7) on 1104 instead of 26. Another [tie on SH20](../report/orders.html?lang=en#split=SH20&arm=joint&seed=5480619663&b=5&i=26&frame=20&scope=both&order=201) permits 1 or 2, both of which lose reachability immediately. Counting every different action as a changed landing would include this failure twice.
+
+The corresponding live-minus-peer subtotal on 089 is +106/1260 = **+0.084127 pp** under all 16 assignments. The 089 failures sometimes took different actions after a strict first choice had already lost reachability. A large, constant positive contribution to the teacher contrast can therefore coexist with a large, order-sensitive contribution to the map contrast on exactly the same starts.
+
+The [original implementation check](../tools/orders_legacy_score.py) matched the digests of 40 imported project modules against 030, then recomputed 840 student–arm–launch combinations in 16 settings each. All 13,440 results and 2,654 changed-path records agreed, including the legal and eligible sets, first thrusts that differed, irreversible steps and results of restoring 012. The event digest was `78aa5d4e4b88a9feaef4ebe3c614d4933a53d178130c6ae6dea323a6e50e75ae`. The focused run took 123.691 seconds across bounded jobs, with a longest job of 1.181 seconds and a peak of 45,064,192 bytes. The initial timing attempt omitted the `1100` directory when reading the original starts and stopped before scoring. The corrected reader checks each roster against both the 030 and 1100 hashes. The repeated timing used only the first dyads of SC01 and SH01.
+
+```powershell
+python tools/orders_legacy_score.py --pilot
+python tools/orders_legacy_score.py --focus --detail --minutes 25
+python tools/orders_legacy_score.py --detail --minutes 55
+```
