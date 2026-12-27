@@ -63,3 +63,34 @@ python tools/orders_sync.py --pilot
 python tools/orders_sync.py --minutes 75
 python tools/orders_node.py --minutes 120 page --stage sync --paired-digest 87ca316e3b74f5255368ba9bf99889b2f92c480c6d727629754ca18169033de0 --sequences-digest bb61089dee490a5d16a8393f5d24ca8fe86373cb7c3de29948813f107de169e8 --laws-digest f98361f921f2e889137123588ba0567bd5f625753fed6a58007d0edc779aeed6
 ```
+
+### Which flight steps still matter?
+
+A step is relevant to a given landing indicator if there are two complete schedules that differ only at that step and give different binary outcomes. The table counts arm-specific starts with more than one possible result. The columns are mutually exclusive sets of relevant steps. These statements apply to the final SH checkpoint with both row types adjustable.
+
+| Teacher and map | Step 1 alone | Step 2 alone | Steps 1 and 2 | Steps 2 and 3 | Total |
+|---|---:|---:|---:|---:|---:|
+| 1127 × 089 | 459 | 0 | 33 | 0 | 492 |
+| Peer × 089 | 438 | 3 | 35 | 2 | 478 |
+| Fixed × 089 | 407 | 1 | 32 | 0 | 440 |
+| 1023 × 089 | 456 | 0 | 27 | 0 | 483 |
+| 1127 × 1104 | 366 | 1 | 0 | 0 | 367 |
+
+The two third-step exceptions are both peer policies on SH28, B4[3], from (1, 1, 4). Student 6179704226 lands with 012, 102, 012 and fails with 012, 102, 102. Student 5310854357 lands with the same first schedule and fails with 012, 102, 120. Later priorities are free in all four statements. They follow from checking the conditional landing probability at the end of each prefix. Each reachable suffix has probability exactly zero or one, and every eligible choice has positive probability. This also explains why a fourth relevant step would have invalidated the compact display.
+
+The preview used the probability check on each flexible position and recovered all 216 integer split differences in each of 36 splits and four contrasts. A separate JavaScript check started from the complete assignments for 1,278,000 flights and matched all 31,104 split entries, relevant-step patterns, exception rows and four new paired outcomes. The ordered grid digest is `c8c9a240d716ad8e30d06dec7486a4625829b56cc080c66ad2dbc350123bdfdc`. Supply it as `--grid-digest` on the page command above to check the full grid. The two implementations also agree on the distribution of the four mean gaps and four win counts from the complete schedules.
+
+### A direct explanation of the third step
+
+After seeing the two SH28 cases we asked what remains sensitive if the first two choices are held fixed. Use all 36 initial pairs of priorities and all six possible third choices on this same endpoint. Keep all starts, including the 2,258 other positions where a changed order can affect success, and the invariant flights. For each of the 36 pairs, check any change in split scores or signs over the six suffixes, and attribute a change to exactly the two named students by replaying the original policy states. A one-student change at a B4 start has weight 1/(36 × 20 × 5 × 53). Record the observed maximum range, including zero, without making a new selection rule. The detail page must label these as two third-step examples distinct from the paired outcomes missed by constant rules.
+
+In 24 of the 36 two-priority prefixes the third choice has no effect on the mean. For the other 12 prefixes the second priority is either 102 or 120 and the first priority can be any of the six. Both students above take thrust 1 at a unique initial decision and then 1 again at a three-way tie. At the resulting state (3, 1, 2) the two students differ as follows.
+
+| Peer seed | Third-step evidence | 012 | 021 | 102 | 120 | 201 | 210 |
+|---|---|---|---|---|---|---|---|
+|6179704226|Missing row|Land|Land|Fail|Fail|Fail|Fail|
+|5310854357|Tie between 0 and 2|Land|Land|Land|Fail|Fail|Fail|
+
+Only SH28 changes. Switching between the two extremes changes the primary gap by exactly 2/(36 × 20 × 5 × 53), or about **0.00104822 percentage points**. It changes no split sign. The displayed trajectories keep the third priority for the suffix. The full path enumeration already showed that no other suffix changes the terminal indicator once these three choices are set.
+
+The [JavaScript audit](../tools/orders_sync_check.js) replayed the two students with all 216 schedules each, checked the order hit patterns against the disjoint path count, and accounted for the change in every split. Pass `--third-digest 77ca37f612e78847b05cdc2a84f1caa850704e5c83c26fc856950619ec62f15e` to verify the 432 path records, including masks, actions, states, terminal labels and first lost ticks. A separate check from the released split sums in [the guide verifier](../tools/orders_text.py) confirmed the 24 zero spans and 12 two-position spans. The offline page offers two controls per student to vary only the first differing order at step three.

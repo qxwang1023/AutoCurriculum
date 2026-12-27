@@ -8,6 +8,7 @@ from ..world import step
 from .flight import ORDERS, TABLES, eligible, fly
 from .paired import PAIRS, SCALE, WEIGHTS, indices, require
 from .uniform import DEN, POWERS, Value
+from .synchronized import Synchronized
 
 CELLS = ("EE", "ET", "TE", "TT")
 UNIT = 6*DEN
@@ -73,11 +74,14 @@ class Breakdown:
         self.counters = defaultdict(Counter)
         self.units = defaultdict(Counter)
         self.proof = defaultdict(Counter)
+        self.synchronized = Synchronized()
 
     def add(self, member, start, bucket, index, make_link, guard):
         v, hits, first, times, credits = difference(member.policy(), start, guard)
         name, arm = member.split, member.arm
         stress = name.startswith("SC")
+        if not stress:
+            self.synchronized.add(member, start, bucket, index, v, hits, guard)
         gap = sum(credits.values())
         weight = 1 if stress else WEIGHTS[bucket]
         key = name[:2]+"-"+arm+("-h"+str(start[0]) if stress else "")
@@ -103,6 +107,8 @@ class Breakdown:
                               *(str(Fraction(credits[k], UNIT)) for k in CELLS), address))
 
     def verify(self, name, records, random):
+        if name.startswith("SH"):
+            self.synchronized.include(name, records, random["arms"])
         for arm, row in records.items():
             proof = self.proof[name, arm]
             source = random["arms"][arm]
@@ -134,5 +140,6 @@ class Breakdown:
                     require(sum(data.values()) == Fraction(registered[panel][metric]["difference"]),
                             "incorrect fresh-choice component")
                     effects[metric] = {k: str(v) for k, v in data.items()}
-        return (dict(post_hoc=True, counts=dict(self.counters), terms=effects),
+        return (dict(post_hoc=True, counts=dict(self.counters), terms=effects,
+                     synchronized=self.synchronized.result(registered["SH"])),
                 self.buffer.getvalue().encode("utf-8"))

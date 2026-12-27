@@ -114,13 +114,42 @@ function verifyDigest(name,proof){
   if(selected)assert.equal(proof,selected,name+" mismatch");
 }
 
-module.exports=({E,stats,priority,columns,common})=>{
+function verifyThird(result,flights,common){
+  assert.equal(flights.length,2);
+  const d=result.comparisons["live-peer"];
+  const unit=Number(common)/53;
+  assert(Number.isSafeInteger(unit));
+  const ranges={},witness=[];
+  let signChanges=0;
+  for(let k=0;k<216;k+=6){
+    const first=d.columns[d.index[k]],sh=result.splits.indexOf("SH28");
+    const gaps=[];
+    for(let q=k;q<k+6;q++){
+      const row=d.columns[d.index[q]];
+      const delta=flights.reduce((n,x)=>n+x.word[k]-x.word[q],0);
+      for(let s=0;s<36;s++){
+        assert.equal(row[s]-first[s],s===sh?unit*delta:0);
+        if(Math.sign(row[s])!==Math.sign(first[s]))signChanges++;
+      }
+      gaps.push(delta);
+    }
+    const extent=Math.max(...gaps)-Math.min(...gaps);
+    ranges[extent]=(ranges[extent]||0)+1;
+    if(extent)witness.push([k,flights.map(x=>x.word.slice(k,k+6).join(""))]);
+  }
+  console.log("Third tick span in B4 positions",encode(ranges),"sign changes",signChanges,encode(witness));
+  verifyDigest("third",hash(flights.map(x=>[x.seed,x.logs])));
+}
+
+module.exports=({E,stats,priority,columns,common,summary})=>{
   const proof=digest(),examples=[],partitions=new Map(),freq=new Map();
+  const result=summary.randomness.synchronized;
+  const patterns={},third=[],thirdProof=[],vectorProof=digest();
   let pairs=0,maxPaths=0;
   function record(ctx,arm,seed,read){
     if(!partitions.has(ctx.name))partitions.set(ctx.name,{items:new Map(),arms:{}});
     const {items,arms}=partitions.get(ctx.name);
-    const info=arms[arm]??={base:0,paths:[],n:0};
+    const info=arms[arm]??={base:0,paths:[],n:0,shift:Array(216).fill(0)};
     const index=ctx.p.seeds.indexOf(seed);
     let pos=index*355;
     for(const [bucket,i,...start] of ctx.p.starts){
@@ -143,6 +172,31 @@ module.exports=({E,stats,priority,columns,common})=>{
         assert.deepEqual(hits,bits);
         const winning=paths.filter(x=>x.hit);
         assert.equal(winning.reduce((n,x)=>n+mass(x.codes),0n),p);
+        assert(paths.every(x=>x.codes.slice(3).every(m=>m===63)),"later tick still matters");
+        const word=Array.from({length:216},(_,q)=>Number(winning.some(x=>
+          x.codes[0]&(1<<Math.floor(q/36)) && x.codes[1]&(1<<(Math.floor(q/6)%6)) &&
+          x.codes[2]&(1<<(q%6)))));
+        assert.equal(BigInt(word.reduce((x,y)=>x+y))*6n**21n,p);
+        const dependence=[36,6,1].map((step,k)=>word.some((x,j)=>
+          Math.floor(j/step)%6!==5 && x!==word[j+step])?String(k+1):"").join("");
+        const counts=patterns[arm]??={};
+        counts[dependence]=(counts[dependence]||0)+1;
+        if(dependence.includes("3")){
+          const j=word.findIndex((x,k)=>x!==word[k-k%6]);
+          third.push({split:ctx.name,arm,seed,bucket,index:i,origin:start,
+                      first:j-j%6,second:j,hits:[word[j-j%6],word[j]]});
+          assert(arm==="peer" && ctx.name==="SH28" && bucket===4 && i===3);
+          const logs=word.map((h,q)=>{
+            if(q%36===0)guard();
+            const codes=q.toString(6).padStart(3,"0");
+            const flight=trace(E,priority,read,start,codes.padEnd(24,codes[2]));
+            assert.equal(Number(flight[1]==="soft"),h);
+            return flight;
+          });
+          console.log("Third tick paths",seed,encode([logs[j-j%6],logs[j]]));
+          thirdProof.push({seed,word,logs});
+        }
+        for(let q=0;q<216;q++)info.shift[q]+=w*word[q];
         if(!items.has(pos))items.set(pos,{seed,bucket,i,start,group:index>>1});
         items.get(pos)[arm]={paths,hits,p,read};
         for(const row of winning){
@@ -170,6 +224,17 @@ module.exports=({E,stats,priority,columns,common})=>{
       }
     }
     for(const side of Object.values(arms))assert.equal(side.n,20);
+    if(result){
+      const i=result.splits.indexOf(name);
+      assert(i>=0);
+      for(const label of labels){
+        const [a,b]=label.split("-").map(k=>arms[k]);
+        const data=result.comparisons[label];
+        const row=a.shift.map((x,q)=>a.base+x-b.base-b.shift[q]);
+        assert.deepEqual(row,data.index.map(j=>data.columns[j][i]),"wrong prefix table");
+        vectorProof.update(encode([name,label,row]));
+      }
+    }
     items.clear(); // Release policy closures before the next partition.
     batch();
   }
@@ -179,6 +244,31 @@ module.exports=({E,stats,priority,columns,common})=>{
     assert.equal(pairs,1107);
     verifyDigest("paired",proof.digest("hex"));
     verifyDigest("sequences",hash(examples));
+    console.log("Relevant ticks",encode(patterns),"positions at tick three",encode(third));
+    if(result){
+      assert.deepEqual(result.patterns,patterns);
+      const id=x=>[x.split,x.arm,x.seed,x.bucket,x.index].join("/");
+      const sorted=items=>items.slice().sort((a,b)=>id(a).localeCompare(id(b)));
+      assert.deepEqual(sorted(result.third),sorted(third));
+      verifyThird(result,thirdProof,common);
+      assert.equal(result.ticks,3);assert.equal(result.scope,"both");
+      assert.deepEqual(result.priorities,priority);
+      for(const label of labels){
+        const actual=result.comparisons[label].examples;
+        const expected=examples.filter(x=>x[0]===label);
+        assert.equal(actual.length,expected.length);
+        for(const [_,split,seed,bucket,index,origin,,code,p,switches] of expected){
+          const entry=actual.find(r=>r.split===split && r.seed===seed && r.bucket===bucket && r.index===index);
+          assert(entry && entry.mass===p && fraction(BigInt(entry.multiplicity),216n)===p);
+          assert.deepEqual(entry.origin,origin);
+          assert.deepEqual(entry.pair,[code>>1,code&1]);
+          let key=0;
+          for(let tick=1;tick<=3;tick++)key=6*key+priority.indexOf(switches.filter(x=>x[0]<=tick).at(-1)[1]);
+          assert.equal(entry.at,key);
+        }
+      }
+      verifyDigest("grid",vectorProof.digest("hex"));
+    }
     console.log("Joint",pairs,"new outcomes",examples.length,"largest path set",maxPaths);
     const codes=Array.from(freq.values(),x=>x.codes);
     const parts=Array.from(partitions.values(),p=>p.arms);
