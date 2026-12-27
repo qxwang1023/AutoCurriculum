@@ -1,5 +1,14 @@
 # Change log
 
+## 031 · Compare shared action priorities on frozen students
+
+- [Registered](docs/orders-protocol.md) six common action orders on the complete final SH panel. On 089, 1127 led its reciprocal peer schedule by 0.138619 to 0.150794 percentage points. The lowest simultaneous bound was +0.062908 points. Each order won at least 27 of 36 splits. Keep 1127 with 089. No new student or training step was added.
+- Recovered the 030 policies for all 6,240 historical enrollments. [Cross-checked](docs/orders-validation.md) individual outcomes from launch in 20,454,144 endpoint replays across the 16 distinct configurations, including unchanged paths. The [event table](report/orders_cases.csv) traces 22,774 departures and 14,717 changes in landing outcome.
+- Separated missing decisions, tied maxima and later departures. On 201 the reduction in the primary advantage was mostly associated with missing rows. In the separate comparison of two fuel maps under 1127, 1104 fell behind 089 under 102 and 120. Both intervals included zero.
+- Kept [the stress test](docs/orders-pressure.md) separate. Substituting thrust 1 only for missing opening decisions at (15, −4, 8) changed the 1104 landing count from 95 to 25 of 96 and left the 089 count at 74. With two landings and two unique first decisions required, the full-order counts were 1 on 1104 and 74 on 089.
+- Checked 21 training checkpoints and both final fuel offsets. The [6,000-step comparison](docs/orders-followup.md) changed sign between 012 and 210. [Fresh choices](docs/orders-randomness.md) and uniform whole-order draws gave different endpoint probabilities at 118 student and launch positions.
+- Added an [offline flight viewer](report/orders.html?lang=en) and a [Chinese guide](docs/orders-guide.zh-CN.md). Individual links preserve the trained policy, student, launch, checkpoint, scope and order. Each branch consults the policy again at its actual state.
+
 ## 030 · Separate feedback gains from unvisited fuel rows
 
 - Completed [SH](runs/1142/scores.json) and [SC](runs/1143/scores.json) once from the two training locks. On 089, the selected teacher 1127 improved area and endpoint over both the clock and partner at matched practice. Its endpoint gains were 0.33810 and 0.15079 percentage points. Against 1023 the area improved, but only 21 of 36 partitions favored 1127 at the end. The joint 1104 condition missed the step-share requirement against fixed practice.

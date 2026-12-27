@@ -1,8 +1,39 @@
 # AutoCurriculum
 
-[简体中文](README.zh-CN.md) · [Personal feedback](report/support.html?lang=en) · [025 study](report/adapt.html?lang=en) · [019 replication](report/precision.html?lang=en) · [First different lesson](report/choices.html?lang=en) · [Flight comparison](report/practice.html?lang=en) · [Original flight lab](report/index.html?lang=en) · [Change log](CHANGELOG.md)
+[简体中文](README.zh-CN.md) · [Action priority](report/orders.html?lang=en) · [Personal feedback](report/support.html?lang=en) · [025 study](report/adapt.html?lang=en) · [019 replication](report/precision.html?lang=en) · [First different lesson](report/choices.html?lang=en) · [Flight comparison](report/practice.html?lang=en) · [Original flight lab](report/index.html?lang=en) · [Change log](CHANGELOG.md)
 
-Can a teacher that observes a student's flights improve both learning speed and final landings within the same training budget? Open [support.html](report/support.html?lang=en) offline in Chrome or Edge, or run `python run.py demo`. All flights use a synthetic integer environment. Training and analysis use the Python standard library.
+Can a teacher that observes a student's flights improve both learning speed and final landings within the same training budget? Open [orders.html](report/orders.html?lang=en) offline in Chrome or Edge for the current study. The [earlier feedback and practice comparison](report/support.html?lang=en) and the original `python run.py demo` command remain available. All flights use a synthetic integer environment. Training and analysis use the Python standard library.
+
+## 031 · Does the teacher still lead if action priority changes?
+
+**On fuel map 089, all six common orders support live teacher 1127 over the peer schedule.** At the final SH checkpoint the lead was 0.1508 percentage points with the original order 0→1→2. Even the weakest order 2→0→1 retained a 0.1386 point lead. The smallest of six simultaneous lower bounds was 0.0629 points. With 27 wins, 2 ties and 7 losses across partitions, this order just met the required win count. Retain **1127 × 089**.
+
+Open the [offline flight comparison](report/orders.html?lang=en). The chart compares two arms under a shared rule. The paired landers show one student flying twice, with a fresh lookup at every state after a change. Select a student, partition, launch and checkpoint to inspect legal actions, tied choices and the first move that ruled out a landing. In [this two-step example from SH05](report/orders.html?lang=en#split=SH05&arm=live&seed=5331806928&b=4&i=2&frame=20&scope=both&order=102), the student lands after changing just the first action. Changing both actions loses the landing.
+
+[![Six simultaneous intervals and two flights by one student under 012 and 201](docs/orders-en.png)](report/orders.html?lang=en)
+
+**Changing only the missing-row fallback preserves the positive mean but gives just 26 wins for four orders.** The primary conclusion assumes that missing rows and ties use the same priority. A post hoc [grid of 36 separate priority pairs](docs/orders-separated.md) found a minimum lead of +0.136777 points, with 16 settings at 26 wins. For the two map reversals the [majority and mean pointed in opposite directions](docs/orders-margins.md). Map 1104 won more often but lost by larger margins.
+
+|Final comparison|Range across orders (percentage points)|Scope|
+|---|---:|---|
+|1127 vs peer on 089|+0.1386 to +0.1508|Primary. SH07 and SH17 changed sign under 201|
+|1127 vs fixed on 089|+0.2870 to +0.3381|Secondary. All six passed the criteria|
+|1127 vs 1023 on 089|+0.1135 to +0.1286|Only 21 or 22 winning partitions per order|
+|1104 vs 089 under 1127|−0.0184 to +0.0824|Point estimates reversed under 102 and 120. Both intervals crossed zero|
+
+At the endpoint, moving from 012 to 201 narrowed the primary lead by 0.0122 percentage points. Missing rows accounted for most of that change. The missing-only, tie-only and interaction terms were −0.0095, −0.0019 and −0.0008 points. The same 26 splits favored 1127 under all six orders. Earlier results can differ. At step 6,000 the peer led narrowly under 012 and 1127 led under 210. See the [post hoc analysis](docs/orders-followup.md).
+
+SC is a separate stress test. From height 15, velocity −4 and fuel 8, the original order landed 74/96 on 089 and 95/96 on 1104. Change thrust to 1 only on a missing first row of this question, then restore the original rule. The counts become 74/96 and 25/96. Requiring the same student to land from both heights with unique first choices gives 74/96 and 1/96 across all orders.
+
+This is a reanalysis of existing synthetic policies. No students, training or selection stages were added. Each order applies to missing rows and ties, pairing whole partitions. See the [registered plan](docs/orders-protocol.md), [verification methods](docs/orders-validation.md), [effect table](report/orders_effects.csv) and [changed flights](report/orders_cases.csv).
+
+The primary mean gap was +0.143806 percentage points with fresh uniform decisions and +0.143202 with a uniform draw of one common order for the entire evaluation. The lotteries gave different chances of landing at 118 positions across all endpoint arms. The [flight-level table](report/orders_random_paths.csv) retains all positions with a choice, including exact ties. With [unequal probabilities for the six orders](docs/orders-mixtures.md) and one draw for the entire evaluation, 27 to 30 partitions have positive expected gaps in the primary comparison.
+
+```shell
+python run.py orders findings --minutes 10
+python run.py orders analyze --verify --minutes 10
+python run.py report --from-study orders --minutes 90
+```
 
 ## 030 · When do two identical landings mean different things?
 

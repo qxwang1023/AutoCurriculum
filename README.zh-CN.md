@@ -1,8 +1,39 @@
 # AutoCurriculum · 会调整课程的飞行教练
 
-[English](README.md) · [个人反馈](report/support.html) · [025 实验](report/adapt.html) · [019 独立复验](report/precision.html) · [首次选题分歧](report/choices.html) · [双机回放](report/practice.html) · [原版训练场](report/index.html) · [版本记录](CHANGELOG.md)
+[English](README.md) · [动作顺序对照](report/orders.html) · [个人反馈](report/support.html) · [025 实验](report/adapt.html) · [019 独立复验](report/precision.html) · [首次选题分歧](report/choices.html) · [双机回放](report/practice.html) · [原版训练场](report/index.html) · [版本记录](CHANGELOG.md)
 
-同样多的训练步数，观察学生的实际飞行再出题，能否让它学得更快，最后也飞得更好？用 Chrome 或 Edge 双击打开 [support.html](report/support.html)，也可以运行 `python run.py demo`。全部数据来自合成的整数软着陆环境。训练和分析只用 Python 标准库。
+同样多的训练步数，观察学生的实际飞行再出题，能否让它学得更快，最后也飞得更好？用 Chrome 或 Edge 打开 [orders.html](report/orders.html) 查看本轮对照。上一轮的[个人反馈与练习份额](report/support.html)和原演示命令 `python run.py demo` 仍可用。全部数据来自合成的整数软着陆环境。训练和分析只用 Python 标准库。
+
+## 031 · 换一种默认动作，教师还领先吗？
+
+**固定燃料分箱 089，实时教师 1127 对同伴课表在六种共同顺序下均有支持。** 普通留出组 SH 的末次检查点，原序 0→1→2 领先 0.1508 个百分点。最弱的 2→0→1 仍领先 0.1386 个百分点，六项同时下界中的最小值为 0.0629 个百分点，拆分 27 胜、2 平、7 负，刚好达到预设胜数门槛。继续推荐 **1127 × 089**。
+
+双击打开[离线飞行对照](report/orders.html)。左侧比较同一规则下的两组，右侧用同一名学生重飞，第一次动作不同之后每一步都重新查表。可以换学生、拆分、起点与检查点，查看当时的合法动作、并列首选和哪一步失去着陆机会。试试 [SH05 的两步反例](report/orders.html#split=SH05&arm=live&seed=5331806928&b=4&i=2&frame=20&scope=both&order=102)，只改第一步仍能着陆，继续改第二步才失败。
+
+[![六种优先顺序的同时区间，以及同一名学生按原序和 201 的两次飞行](docs/orders-zh.png)](report/orders.html)
+
+**只换空行的默认动作时，平均仍领先，四种顺序只有 26 胜。** 主结论要求空行和并列用同一个全局顺序。若两类分别采用固定顺序，[36 种搭配](docs/orders-separated.md)中最低优势为 +0.136777 个百分点，16 种只有 26 胜。这是事后核对。分箱反转中，[胜数与均值方向不同](docs/orders-margins.md)，1104 赢得较多，输时幅度更大。
+
+|末次对比|六序差值范围（百分点）|适用范围|
+|---|---:|---|
+|1127 对同伴，089|+0.1386 至 +0.1508|主比较。SH07、SH17 在 201 下变号|
+|1127 对固定课表，089|+0.2870 至 +0.3381|次比较，六序均达标|
+|1127 对 1023，089|+0.1135 至 +0.1286|各序只有 21 或 22 个拆分获胜|
+|1104 对 089，教师固定 1127|−0.0184 至 +0.0824|102、120 下点估计反转，区间都跨零|
+
+末次从 012 换成 201，教师优势缩小 0.0122 个百分点，主要来自空行。只改空行、只改并列和二者交互分别贡献 −0.0095、−0.0019 和 −0.0008 个百分点。六种规则共同获胜的拆分有 26 个。更早的检查点有例外，在 6,000 步时 012 下同伴略胜，210 下 1127 略胜。见[事后追查](docs/orders-followup.md)。
+
+压力组 SC 另算。高度 15、速度 −4、燃料 8 时，原序下 089 和 1104 各有 74/96 和 95/96 次着陆。只把这道题首步缺行时的默认推力换成 1，后续恢复原序，分别剩 74/96 和 25/96。要求同一人在两道题都着陆且两次首选唯一，则始终为 74/96 和 1/96。
+
+本轮只重新读取已有合成策略，未新增学生、训练或重新选优。按拆分配对，六种顺序同时改变空行和并列。详见[中文复核指南](docs/orders-guide.zh-CN.md)、[预登记](docs/orders-protocol.md)、[效应表](report/orders_effects.csv)和[全部分歧个例](report/orders_cases.csv)。
+
+每步独立均匀选与整次共同抽一个顺序，主比较的期望差分别为 +0.143806 和 +0.143202 个百分点。两者在全部末次记录中有 118 个位置的成功概率不同。[逐例表](report/orders_random_paths.csv)保留所有多选位置，包括差值为零的记录。整次共同抽取时，即使[六序概率不等](docs/orders-mixtures.md)，主比较的期望差仍有 27 至 30 个拆分为正。
+
+```shell
+python run.py orders findings --minutes 10
+python run.py orders analyze --verify --minutes 10
+python run.py report --from-study orders --minutes 90
+```
 
 ## 030 · 同样的着陆，学生都学会了吗？
 
