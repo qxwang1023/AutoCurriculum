@@ -5,3 +5,4 @@
 *.jpg binary
 *.cmd text eol=crlf
 *.bin.gz binary
+/runs/1148/**/*.bin binary
