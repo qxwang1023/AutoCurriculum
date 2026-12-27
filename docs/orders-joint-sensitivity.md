@@ -68,3 +68,20 @@ The table gives ranks 266 and 63,733 on each column of paired **changes**, in pe
 At the observed primary minimum, 201, the missing-only term was strictly largest in absolute value 32,634 times. The tie-only term was largest 30,833 times and the interaction 383 times. There were 150 ties for largest magnitude. Including ties, a largest component agreed in nonzero sign with the total on 62,817 rows. The original sample attributes most movement to missing rows, but which term dominates depends on the split mix. In the separate map comparison at 102 the corresponding counts were 53,072, 10,559, 368 and one tied row. A largest component agreed in sign 61,013 times.
 
 Run [the verifier](../tools/orders_joint.py) with `--pilot` on synthetic rows, then `--size` and `--detail`. It reports every tied set of minimizing orders and the exact integer masses. An ordered index hash and both six-column joint digests match the original registration. In the component lines, E denotes missing, T ties and I interaction. A code such as `E-+` records a negative missing term with positive total. The same calculation uses the 012 baseline in that draw for all subtractions.
+
+### A shorter proof of the count
+
+Only four rows have a mixture of strict wins and other signs. In the order 012, 021, 102, 120, 201, 210 their win indicators are
+
+| Partition | Strict wins | Group |
+|---|---|---|
+| SH07 | 111100 | A |
+| SH17 | 110000 | A |
+| SH29 | 111000 | A |
+| SH32 | 001111 | B |
+
+Let g denote the multiplicity of all-win rows, a the multiplicity drawn from A and b the multiplicity of SH32. Every other occurrence contributes zero wins. The first two columns have g + a wins each. The last two have g + b wins each. The middle two have at least g + b wins each, because SH32 is a win for them too. The minimum count is exactly **g + min(a,b)**. For the original roster these numbers are 26, 3 and 1. This identity concerns signs. The minimum mean must still be evaluated over the six actual paired sums.
+
+Using group sizes 26, 3, 1 and 6, [the reduced count](../tools/orders_count_proof.py) needs just 9,139 allocations. It reproduces all 361 integer masses from the six-column recurrence. For the event of 27 or more wins in each column, the exact numerator is `60795868198843878045325964884266575214246223078534152192` over `36^36`. This gives 0.571457631939 to twelve decimal places. In contrast, a minimum of **zero or less in the mean gap** is a different event. See [the mean-sign calculation](orders-sign-tail.md).
+
+The reduced check also rebuilds the split scores from per-position failure bits and compares them with independent bucket counts. It reproduces the two ordered six-column digests, the paired movement ranges, the minimizing-order frequencies, the four count totals above and the component counts. Run `python tools/orders_count_proof.py --pilot` for a literal 3,125-word example and `python tools/orders_count_proof.py --minutes 10` for the full calculation. The code uses the numbered receipts directly.

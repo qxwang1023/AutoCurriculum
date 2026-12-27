@@ -23,3 +23,28 @@ The 021 score always equals 012. On each partition 210 scores at least as high a
 For a tighter count consider first the union for 102, 120 and 201. Classify rows where the first two differ as A, where they agree but the third differs as B, and where all three agree as C. In this table A and B each have seven rows, C has 22. The three-score minimum on every word can be evaluated by combining three shorter words drawn from the individual groups. On A take the lesser total of 102 and 120 and keep the 201 total separately. On B retain the common first-two total and the 201 total. On C all three totals are the same. Thus the test on any given pair of A and B words requires just a one-dimensional cumulative count on C. The split into A, B and C positions carries its usual multinomial weight. Raw split scores and the possible zero boundary must be retained everywhere. A combination may be skipped only if even choosing the most negative available remaining entries cannot achieve the threshold or its full contribution is covered by an explicit remainder bound.
 
 If the three-column count can be completed, the possible addition of 012 cannot exceed its own marginal mass. Otherwise use a proved bound for any omitted part and print its exact weight. This refinement uses the differing rows already visible in the same endpoint scores. It is exploratory and subject to the same pre-sizing, resource checks and small-case comparisons. Only the original six intervals and win counts govern the decision.
+
+## Observed one-order counts
+
+The following are probabilities under uniform sampling of 36 indices with replacement **from the 36 observed SH splits**. Each column is a mean teacher gap compared with zero. Numbers are rounded scientific notation. None of these events was observed in the registered 64,000 ordered rows.
+
+| Priority | Strictly negative | Exactly zero | Nonpositive |
+|---|---:|---:|---:|
+| 012 | 7.035306958244e−16 | 5.841075558685e−16 | 1.287638251693e−15 |
+| 021 | 7.035306958244e−16 | 5.841075558685e−16 | 1.287638251693e−15 |
+| 102 | 5.889953233320e−8 | 8.614996108395e−10 | 5.976103194404e−8 |
+| 120 | 4.106714163453e−8 | 5.513752360163e−10 | 4.161851687055e−8 |
+| 201 | 6.671265168346e−8 | 6.576205609055e−10 | 6.737027224437e−8 |
+| 210 | 5.723979698735e−8 | 5.616021887398e−10 | 5.780139917609e−8 |
+
+To obtain the integer numerator without rounding, run [the half-word checker](../tools/orders_sign_tail.py). Its lines for the six priorities print strict, tied and closed masses in that order. The denominator is `106387358923716524807713475752456393740167855629859291136`. The count retains 508 distinct half-word sums for 012 and 021, 21,369 for 102, 22,097 for 120, 22,393 for 201 and 22,390 for 210. It independently checks the published marginal empirical quantiles at 1/240 and 239/240 by evaluating the exact cumulative mass at each endpoint and at the preceding integer. The empirical quantiles and the sampled simultaneous intervals remain separate.
+
+For an illustration of the sign boundary, repeating just SH21 gives 36 negative summands for every priority. Repeating SH27 gives a zero gap for every priority. Removing either word or pooling its outcome with a neighboring integer would fail the exact count. The real question is the mass of **all** words giving each sign.
+
+```powershell
+python tools/orders_sign_tail.py --pilot
+python tools/orders_sign_tail.py --size
+python tools/orders_sign_tail.py --minutes 20
+```
+
+Small literal checks used 4, 256 and 46,656 ordered words. Including the extra vectors for the pair bounds, the largest actual half-word histogram had fewer than 57,241 keys. The run covered 18 one-dimensional distributions in 57.432 seconds with a 6.147-second maximum job and a 45,465,600-byte peak. The resulting outer bounds on the probability that at least one order is strictly negative are 7.18961 × 10⁻⁸ to 1.29074 × 10⁻⁷. With ties included they are 7.32200 × 10⁻⁸ to 1.30659 × 10⁻⁷. These values round outward.
