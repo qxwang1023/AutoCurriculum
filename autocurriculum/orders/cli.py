@@ -134,22 +134,51 @@ def extension_series(timer, sources, create=False):
     return Series(timer, "extension", modules, list(sources["SH"].splits), create=create)
 
 
+def history_series(timer, sources, create=False):
+    modules = ["divergence", "replay", "paired", "extension", "curve_stats", "history"]
+    return Series(timer, "history", modules, list(sources["SH"].splits), create=create)
+
+
+def history_pilot(timer, sources):
+    from .evidence import packed
+    from .history import History
+    with timer.batch():
+        ready(extension_series(timer, sources))
+        t = monotonic()
+        source = sources["SH"]
+        trial = History(source, "SH01")
+        trial.pair(source.jobs["SH01"][0])
+        item = trial.finish(None, None, pilot=True)
+        elapsed = monotonic()-t
+        print("SH01 follow-up timing only", round(elapsed, 3), "s/pair",
+              round(10*elapsed, 2), "s/partition estimate", round(360*elapsed, 2), "s/panel estimate",
+              len(packed("0"*64, "SH01", item, elapsed)), "bytes for trial including header",
+              "worst-case allowance", 5000 + 2950*36, "bytes")
+
+
 def extensions(timer, sources, replay, args):
     """Bound each original dyad separately and persist only complete split reductions."""
     from ..runtime import checkpoint
     from .budget import STUDY
     from .extension import Extension
+    from .history import History
 
     with timer.batch():
         ready(uniform_series(timer, sources))
-        series = extension_series(timer, sources, create=not args.verify)
+        additional = args.stage == "history"
+        if additional:
+            previous = extension_series(timer, sources)
+            ready(previous)
+            series = history_series(timer, sources, create=not args.verify)
+        else:
+            series = extension_series(timer, sources, create=not args.verify)
         if args.verify:
             ready(series)
         elif not args.resume and any(p.exists() for p in series.paths.values()):
             raise ValueError("existing extensions, choose --resume or --verify")
     source = sources["SH"]
     new = 0
-    command = "python run.py orders extension " + ("--verify" if args.verify else "--resume")
+    command = f"python run.py orders {series.name} " + ("--verify" if args.verify else "--resume")
     for pos, split in enumerate(series.keys, 1):
         begin = monotonic()
         with timer.batch():
@@ -159,18 +188,21 @@ def extensions(timer, sources, replay, args):
             if not args.verify and series.paths[split].exists():
                 series.read(split)
                 continue
-            trial = Extension(source, split)
+            trial = (History if additional else Extension)(source, split)
         for group in source.jobs[split]:
             with timer.batch():
                 trial.pair(group)
         with timer.batch():
-            new += int(series.compute(split, lambda: trial.finish(replay.read(split), 20),
-                                      verify=args.verify))
-            checkpoint(timer.root, command, STUDY, "extension " + split, pos, len(series.keys))
-            print("extension", split, "new", new, "seconds incl. 10 dyads", round(monotonic()-begin, 3),
+            def reduce_split():
+                if additional:
+                    return trial.finish(previous.read(split), replay.read(split))
+                return trial.finish(replay.read(split), 20)
+            new += int(series.compute(split, reduce_split, verify=args.verify))
+            checkpoint(timer.root, command, STUDY, series.name + " " + split, pos, len(series.keys))
+            print(series.name, split, "new", new, "seconds incl. 10 dyads", round(monotonic()-begin, 3),
                   "study bytes", timer.new_bytes, flush=True)
     with timer.batch():
-        print("extension reduction receipts only", series.summary() if series.closed else series.close())
+        print(series.name, "reduction receipts only", series.summary() if series.closed else series.close())
 
 
 def ready(series):
@@ -243,11 +275,15 @@ def reductions(timer, sources, audit, replay, *, require_extension=False):
         uniform = uniform_series(timer, sources)
         ready(uniform)
         extension = None
+        history = None
         if require_extension or (timer.folder / "extension/index.json").exists():
             extension = extension_series(timer, sources)
             ready(extension)
+        if (timer.folder / "history/index.json").exists():
+            history = history_series(timer, sources)
+            ready(history)
     result = analysis_pass(timer, sources, audit, replay)
-    return collect(timer, sources, audit, replay, result, uniform, extension=extension)
+    return collect(timer, sources, audit, replay, result, uniform, extension=extension, history=history)
 
 
 def run(args, timer):
@@ -287,7 +323,9 @@ def run(args, timer):
         return stochastic(timer, sources, series, args)
     if args.stage == "extension-pilot":
         return extension_pilot(timer, sources)
-    if args.stage == "extension":
+    if args.stage == "history-pilot":
+        return history_pilot(timer, sources)
+    if args.stage in ("extension", "history"):
         return extensions(timer, sources, series, args)
     if args.stage == "analyze":
         from .analysis import display
@@ -296,6 +334,10 @@ def run(args, timer):
     if args.stage == "findings":
         from .findings import examine
         return examine(reductions(timer, sources, audit, series))
+    if args.stage == "report":
+        from .report import build
+        result = reductions(timer, sources, audit, series, require_extension=True)
+        return build(timer, sources, series, result, verify=args.verify)
     raise ValueError("unsupported replay phase")
 
 
@@ -303,8 +345,10 @@ def main(argv, start):
     parser = argparse.ArgumentParser(prog="python run.py orders", description=__doc__)
     parser.add_argument("stage", choices=("pilot", "audit", "replay-pilot", "replay", "analyze",
                                           "uniform-pilot", "uniform", "extension-pilot", "extension",
-                                          "findings", "report-pilot", "case"))
-    parser.add_argument("--minutes", type=float, default=20)
+                                          "history-pilot", "history",
+                                          "findings", "report-pilot", "report", "case"))
+    parser.add_argument("--minutes", type=float, default=None,
+                        help="total wall allowance for this invocation (report 90, others 20)")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--resume", action="store_true", help="verify completed units and continue")
     mode.add_argument("--verify", action="store_true", help="recompute each unit without changing evidence")
@@ -317,13 +361,17 @@ def main(argv, start):
     parser.add_argument("--scope", choices=SCOPES, default="both")
     parser.add_argument("--order", choices=ORDERS, default="012")
     args = parser.parse_args(argv)
+    if args.minutes is None:
+        args.minutes = 90 if args.stage == "report" else 20
     if args.max_batches is not None and (args.max_batches <= 0 or args.verify):
         parser.error("use a positive limit for new units only")
-    if args.stage not in ("audit", "replay", "analyze", "uniform", "extension") and (
+    if args.stage not in ("audit", "replay", "analyze", "uniform", "extension", "history", "report") and (
             args.resume or args.verify or args.max_batches):
         parser.error("this phase writes no evidence")
     if args.stage == "analyze" and (args.max_batches or args.resume):
         parser.error("analyze uses complete panels only, omit --max-batches and --resume")
+    if args.stage == "report" and (args.max_batches or args.resume):
+        parser.error("report requires a complete study, omit --max-batches and --resume")
     selectors = (args.split, args.seed, args.arm, args.origin)
     if args.stage == "case":
         if not all(selectors) or args.split[:2] not in ("SH", "SC"):
@@ -331,7 +379,8 @@ def main(argv, start):
     elif any(x is not None for x in selectors) or args.scope != "both" or args.order != "012" or args.frame != 20:
         parser.error("per-flight options are for case only")
     timer = ReplayBudget(args.minutes, start=start,
-                         allow_acceptance=args.verify or args.stage in ("case", "findings"))
+                         allow_acceptance=args.verify or args.stage in ("case", "findings",
+                                                                       "report-pilot", "report"))
     with exclusive(timer.root):
         try:
             timer.begin()

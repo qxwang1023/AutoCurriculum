@@ -33,6 +33,7 @@ def change_patterns(source, baselines, results):
             patterns = {k: Counter() for k in (a, b)}
             count = units = reaction = 0
             examples = {}
+            crossings = []
             person_transitions = [[0] * 3 for _ in range(3)]
             for split, arm in groups.items():
                 source.timer.check()
@@ -41,6 +42,7 @@ def change_patterns(source, baselines, results):
                 cases = set(arm[a]) | set(arm[b])
                 table[1][1] += n - len(cases)
                 people = [[0, 0] for _ in source.splits[split]]
+                witnesses = {}
                 for key in (a, b):
                     patterns[key]["1111"] += n - len(cases)
                 for pos in sorted(cases):
@@ -66,11 +68,16 @@ def change_patterns(source, baselines, results):
                     if before != after:
                         count += 1
                         label = "narrows" if after < before else "widens"
+                        side = a if states[a][0] != states[a][1] else b
+                        witnesses.setdefault((person, after > before), (pos, side))
                         if label not in examples:
-                            side = a if states[a][0] != states[a][1] else b
                             examples[label] = dict(arm=side, **locator(source, split, pos))
-                for before, after in people:
+                for person, (before, after) in enumerate(people):
                     person_transitions[1+(before>0)-(before<0)][1+(after>0)-(after<0)] += 1
+                    if before*after < 0:
+                        pos, side = witnesses[person, after > before]
+                        crossings.append(dict(arm=side, before=before, after=after,
+                                              **locator(source, split, pos)))
             target = pair["both"]["rows"][i]
             require(sum(map(sum, table)) == WIDTH * 720
                     and all(sum(x.values()) == WIDTH*720 for x in patterns.values())
@@ -78,7 +85,9 @@ def change_patterns(source, baselines, results):
                     and reaction == target["interaction"], "unbalanced order transitions")
             require(list(map(sum, zip(*person_transitions, strict=True)))[::-1] == target["students"],
                     "student transition signs differ")
+            require(len(crossings) == person_transitions[0][2]+person_transitions[2][0],
+                    "missing student reversal")
             rows.append(dict(order=order, paired=table, persons=person_transitions, changed=count,
-                             patterns=patterns, examples=examples))
+                             patterns=patterns, examples=examples, crossings=crossings))
         all_effects[name] = rows
     return all_effects

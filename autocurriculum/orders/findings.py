@@ -4,6 +4,7 @@ from fractions import Fraction
 
 from ..codec import fingerprint, read_json
 from ..support.registry import CHALLENGE
+from .consistency import describe_overlap
 from .events import change_patterns, locator
 from .flight import ORDERS, SCOPES
 from .lattice import marginal_checks
@@ -98,7 +99,7 @@ def worst_local(results):
     return out
 
 
-def collect(timer, sources, audit, replay, result, uniform, *, extension=None):
+def collect(timer, sources, audit, replay, result, uniform, *, extension=None, history=None):
     """Compute reports only after checking the sealed primary digest."""
     with timer.batch():
         data = dict(replay.all())
@@ -107,6 +108,8 @@ def collect(timer, sources, audit, replay, result, uniform, *, extension=None):
         transitions = change_patterns(sources["SH"], result, data)
         partitions = worst_local(result)
     with timer.batch():
+        overlap = describe_overlap(result, data, timer.check)
+    with timer.batch():
         overview = uniform_details(sources, dict(uniform.all()), result)
     numerical = marginal_checks(timer, result["effects"]["live-peer"]["both"])
     further = None
@@ -114,10 +117,18 @@ def collect(timer, sources, audit, replay, result, uniform, *, extension=None):
         from .curve_stats import summary
         with timer.batch():
             further = summary(dict(extension.all()), result)
+    timeline = None
+    if history is not None:
+        from .timeline import build
+        with timer.batch():
+            require(extension is not None, "follow-up requires the joint curves")
+            timeline = build(sources["SH"], history, extension, result, further)
     with timer.batch():
         series = [audit, replay, uniform]
         if extension is not None:
             series.append(extension)
+        if history is not None:
+            series.append(history)
         receipts = {key.name: read_json(key.index)["science"] for key in series}
         seals = timer.folder / "analyze"
         receipts["analyze"] = read_json(seals / "index.json")["science"]
@@ -125,7 +136,7 @@ def collect(timer, sources, audit, replay, result, uniform, *, extension=None):
                     population="existing_students_only", recommendation=["1127", "089"],
                     analysis=result, original=audit_totals, individual=transitions,
                     buckets=buckets, primary_splits=partitions, uniform=overview,
-                    numerical=numerical, secondary=further)
+                    numerical=numerical, secondary=further, history=timeline, overlap=overlap)
 
 
 def examine(report):
@@ -148,6 +159,11 @@ def examine(report):
               "numerical check pp", [pp(Fraction(v, denom)) for v in
                                      report["numerical"]["rows"][i]["endpoints"]])
     print("Weakest individual partition", min(report["primary_splits"], key=lambda x: x["minimum"]))
+    for pair, group in report["overlap"].items():
+        print(pair, "six-order signs by split", {k:len(v) for k,v in group["partitions"].items()},
+              "by student", group["students"])
+        print("Omitting one partition reverses signs", {r["order"]:r["reversals"]
+                                                      for r in group["omission"] if r["reversals"]})
     print("Uniform fresh choices vs equally weighted common priorities (pp)")
     for panel in ("SC", "SH"):
         for name, x in report["uniform"][panel].items():
@@ -161,3 +177,6 @@ def examine(report):
             print(pair, "min to max pp", {k: [pp(Fraction(v[x], v["denominator"]))
                                                   for x in ("minimum", "maximum")]
                                            for k, v in metrics.items()})
+    if report.get("history"):
+        from .timeline import display
+        display(report["history"])
