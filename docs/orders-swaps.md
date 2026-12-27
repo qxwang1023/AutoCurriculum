@@ -43,3 +43,44 @@ The first joint departure must be the earlier of the two separate departures, wi
 The input covers the same five SH and two SC arms, every bucket, member and split. Check every held-out 012 launch against its stored flag. Flights with no opportunity to change an eligible choice on their 012 path cannot depart under any of these priorities. Preserve those flights in all totals. Recompute flexible flights with independent scalar dynamics. Compare every divergence and the named outcome bits with the report event table, including unchanged results. Require identical weighted differences to the sealed per-split results for all three scopes. In addition to the algebraic identities above, test all legal masks at all three affordability levels and exercise each possible four-outcome class. Report no new inferential claim.
 
 Work in memory, one guarded CPU batch at a time. Time only the designated first dyad in each panel before the complete read. Check the stop flag, memory, wall time, archive identity and output digests. Use only report data already needed for the public calculations. Do not create new raw records. A disagreement blocks the affected explanatory statement. Preserve the original estimates and investigate before reporting a mechanism.
+
+## What happened at the last checkpoint?
+
+The [audit](../tools/orders_swaps.py) checked 1,278,384 arm-specific positions and all 22,774 changed paths. The 2,354 positions with different outcomes under different common priorities all changed exactly twice along the cycle. There were zero cases with four or six outcome changes. The leading digit alone cannot explain all outcomes.
+
+| SH arm | Has multiple choices | Varies across six | Top digit sufficient among varying cases | Needs lower priority information |
+|---|---:|---:|---:|---:|
+| 1127 on 089 | 515 | 492 | 366 | 126 |
+| Peer on 089 | 635 | 478 | 350 | 128 |
+| Fixed on 089 | 729 | 440 | 308 | 132 |
+| 1023 on 089 | 626 | 483 | 353 | 130 |
+| 1127 on 1104 | 376 | 367 | 240 | 127 |
+
+In SC only the 94 vulnerable height-15 successes on 1104 varied. All 94 depended on the leading digit alone. Among the other SC positions 20 had multiple choices. None changed outcome.
+
+### The same swap can affect the two comparisons differently
+
+Each number is the gap after the swap minus the gap before it in percentage points. The two middle columns split the 1127 minus peer change on 089 by evidence at the first actual departure. The last column changes the map under 1127, in the 1104 minus 089 direction. Each column sums to zero before rounding.
+
+| Edge | 1127 minus peer | Missing first | Tied first | 1104 minus 089 |
+|---|---:|---:|---:|---:|
+| 012→021 | 0 | 0 | 0 | 0 |
+| 021→201 | −0.012174 | −0.010302 | −0.001872 | +0.057053 |
+| 201→210 | +0.000794 | 0 | +0.000794 | −0.005556 |
+| 210→120 | +0.000509 | +0.003145 | −0.002636 | −0.091060 |
+| 120→102 | −0.000255 | 0 | −0.000255 | −0.004223 |
+| 102→012 | +0.011126 | +0.007682 | +0.003444 | +0.043786 |
+
+The 012→021 edge changes six live and 58 peer trajectories on 089, all on tied rows. None changes a landing. The 201→210 edge loses 120 landings in each primary arm following a first difference on a missing row with exactly one fuel unit. Those terms also cancel after weighting. An additional peer landing lost after a tied decision produces the net movement.
+
+### One overlapping loss accounts for the 201 interaction
+
+In the primary 201 comparison, 203 live and 189 peer landings were lost under the missing-only and joint changes but retained under the tied-only change. A further 169 live and 167 peer landings were lost under the tied-only and joint changes but retained under the missing-only change. Exactly **one** peer launch failed in all three interventions after landing under 012. No position in either arm required the joint change alone. These disjoint groups give 372 and 357 losses.
+
+The overlap is SH04, peer student 6269598473, B5 index 17, start (9, 1, 4). The original first move coasts from a three-way tie. Following the three alternative links gives the same failure through different decisions.
+
+- [Ties only](../report/orders.html?lang=en#split=SH04&arm=peer&seed=6269598473&b=5&i=17&frame=20&scope=tie&order=201) changes tick 1 from 0 to 2. That step already removes every possible landing.
+- [Missing only](../report/orders.html?lang=en#split=SH04&arm=peer&seed=6269598473&b=5&i=17&frame=20&scope=empty&order=201) keeps the original first action. At (9, 0, 4) on tick 2, an unallocated row gives a switch from 0 to 2. That action loses reachability.
+- [Both](../report/orders.html?lang=en#split=SH04&arm=peer&seed=6269598473&b=5&i=17&frame=20&scope=both&order=201) changes tick 1 and loses the same landing once.
+
+The peer's four bits B, E, T, J are 1, 0, 0, 0. Its interaction is +1. The paired gap subtracts the peer, giving **−100 / (36 × 20 × 5 × 35) = −0.0007936508 percentage points**. This explains a nonzero interaction while the later-action term at 201 is exactly zero. Under 102, 15 live and 22 peer cases instead required changes to both types of row, and the one overlapping peer case remained. The interactive table separates the two patterns and links each to three replays.
