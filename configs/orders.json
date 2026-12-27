@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "number": "1148",
+  "source_commit": "6953d6ad90c071b4f76272da193a5ab7cf8460cb",
+  "source_version": "030",
+  "source_manifest": "6cff75f7c6a7ef3c808803048a0a46f4f3cbe5a09e4c116ac1bf59a1a42d19e1",
+  "enrollment": "f6c0ada1cce33ab9c5fb7aa432089ee84769baefbd73dba216f35de398bf116d",
+  "panels": {
+    "SH": {
+      "run": "1142",
+      "config": "a56d720d566d18170d348e98e415b4cd77f6d7be07a34cd14b06d0a3dc154339",
+      "manifest": "39d59bdf2ea8bcca04f8b9f92f1c8eb97cc4ea82e18d601ed49df3c8a946e907",
+      "lock": "69d777a918e014ddae7c64d3124d080862c63b7e68cf65595f61adb7d9adad1a",
+      "scores": "a7f540b8788566ce8226f7e777e92c23a130615dc272b1609b7fa6816f06150f",
+      "n": 36,
+      "size": 20,
+      "arms": [
+        "live",
+        "peer",
+        "clock",
+        "prior",
+        "joint"
+      ]
+    },
+    "SC": {
+      "run": "1143",
+      "config": "8a0bf7fe75b834b77c2aafb94bad5b28ad004aa25656f3362e2737008983178d",
+      "manifest": "903ae88aba7d5c0d3ea377c722d13490a9d630b2ccc2dd859a6313645b8fd30c",
+      "lock": "405dea80aac59266dc4605a01e3ab5fa412ccbec90a717ee69be88689e19235b",
+      "scores": "6350ebae1774eaf33de5f38e4c749b34e1f39fc388ddf81ee71c44b53e2a87e1",
+      "n": 16,
+      "size": 6,
+      "arms": [
+        "live",
+        "joint"
+      ],
+      "focus": [
+        [
+          14,
+          -4,
+          8
+        ],
+        [
+          15,
+          -4,
+          8
+        ]
+      ]
+    }
+  },
+  "starts": [
+    107,
+    89,
+    71,
+    53,
+    35
+  ],
+  "steps": 40000,
+  "stride": 2000,
+  "new_students": 0,
+  "new_training_steps": 0,
+  "new_probes": 0,
+  "orders": [
+    "012",
+    "021",
+    "102",
+    "120",
+    "201",
+    "210"
+  ],
+  "changes": [
+    "empty",
+    "tie",
+    "both"
+  ],
+  "primary": [
+    "SH",
+    "live",
+    "peer",
+    "both",
+    "end"
+  ],
+  "secondaries": [
+    [
+      "live",
+      "clock"
+    ],
+    [
+      "live",
+      "prior"
+    ]
+  ],
+  "fuel": [
+    "joint",
+    "live"
+  ],
+  "bootstrap": {
+    "seed": 2612271148,
+    "draws": 64000,
+    "size": 36,
+    "simultaneous": [
+      266,
+      63733
+    ],
+    "family": 6,
+    "positive_splits": 27
+  },
+  "controls": {
+    "sc15_empty_first": 1,
+    "expected": [
+      74,
+      25
+    ],
+    "negative": "all_strict",
+    "fast_audit_seed": 2612271149
+  },
+  "resources": {
+    "four_digit_limit": 65000000,
+    "since_013_limit": 235929600,
+    "current_limit": 320000,
+    "max_seconds": 165,
+    "memory_guard_bytes": 943718400,
+    "cpu_threads": 1,
+    "cu": 0
+  }
+}
