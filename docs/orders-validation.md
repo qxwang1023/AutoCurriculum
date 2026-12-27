@@ -119,6 +119,47 @@ python tools/orders_text.py
 python run.py orders report --verify --minutes 90
 ```
 
+### Checks on the released files
+
+The full Edge 159 pass used the actual `report` directory. It completed 14 modes, including 27 direct guide links and all 107 example types in disjoint groups of 36, 36 and 35. Those groups closed normally. The earlier preview shutdown failure remains recorded above. The release pass verified 144 chart selections, 24 width and language combinations, all 21 time points, two fuel shifts, 87 exact mixture thresholds, 24 interaction totals, 60 case addresses and 864 step-synchronized combinations. It checked both languages, invalid locations, truncated policy data, three forms of damaged export, paired playback with and without reduced motion, the independent checksum window and ten saved data files. No external requests or uncaught errors occurred.
+
+The final guide includes four new direct cases relative to the 23-link preview. Two SH19 links distinguish a first-step tie from an absent row. The SH29 link checks that choosing 2 from {0, 2} consumes a split's lead. The SH28 link checks two successive tied decisions and loss of reachability on tick two. The headless browser downloads the individual trajectory and verifies the actions and outcomes in each case. [The guide](orders-guide.zh-CN.md) also shows why changing a fallback before tie priority is a distinct comparison from changing tie priority alone.
+
+The targeted Python suite completed 328 tests with no skips or failing groups. It excludes routines that train students. The supplemental recovery fixtures check an intact temporary file, an incomplete temporary file, a simulated stop before promotion, and interruption after the last unit before sealing. The tests verify byte counts, modification times and idempotent reuse. The actual interruption in SC01 is separate evidence. The stop flag in the fixtures lives under a synthetic temporary root.
+
+The original 030 source archive, 645 members, 35,255 indexed measurements and 124 old outputs passed the original package verifier. This took 611.025 seconds across bounded groups, with a 10.115-second maximum and a 49,045,504-byte peak. A separate check of the previous extracted tree matched all 645 source files before testing the 031 extraction.
+
+### Moving the HTML alone
+
+The [official report](../report/orders.html) is 8,679,733 bytes, with SHA-256 `913b273f0cf2bfeeed948a3b129f9b13217c09d317b0b898349c5d379fa8c672`. The standard build produced 12 files totaling 14,275,415 bytes. The release and the checked preview matched byte for byte, including the checksum index. The build took 1,072.091 seconds over 811 bounded jobs, with a maximum job of 3.241 seconds and a 113,426,432-byte peak.
+
+In a new empty project-local test directory, the optional `portable` check gives the browser only a renamed copy called `飞行 对照.html`. It starts at a SH04 tie, compares the paired arms, switches to SC and reloads the location. Then it saves the embedded JSON and all nine CSVs separately and compares their bytes with the release hashes. Chrome 159.0.8154.113 and Edge 159.0.4402.78 both passed offline. The only requested document was that single HTML, with the program and data inside. The local test copy is removed only after its own bytes have been checked.
+
+The checksum index, configuration, receipt and documentation links are relative to the original project. The links in exported tables also use the canonical name `orders.html`. Keep the complete tree with the original filenames for these references. The playback, comparisons and ten embedded exports work without those other files. Both tested browsers use Chromium. This test provides no result for Firefox, Safari or a physical mobile device.
+
+```powershell
+python tools/orders_node.py --minutes 3 browser --mode portable
+python tools/orders_node.py --minutes 3 browser --mode portable --edge
+```
+
+### Reproduction from the local candidate
+
+There are three distinct checks. The package verifier compares archived sources, indexed measurements and existing outputs with a manifest. The [extraction check](../tools/orders_restore.py) verifies a previously extracted source tree, requires the same source bytes in the checkout and runs with the extracted implementation and web templates. The [030 scoring check](../tools/orders_legacy_score.py) uses the older evaluation code for a separate comparison. In each case keep the original runs in place. The source archive by itself does not include the runs.
+
+Start in the repository root, retaining the previous manifests. The incremental storage guard uses `versions/013/manifest.json`. The older score verification uses `versions/030/manifest.json`. For 031 use the standard package tools. Make only one initial extraction, omitting `--restore` if `.work/restore-031` already exists. The package tool refuses to replace an existing extraction. Do not overwrite or modify the archived files to force agreement.
+
+```powershell
+python tools/package.py 031 --check-report
+python tools/package.py 031 --check-report --restore
+python -B tools/orders_restore.py source
+python -B tools/orders_restore.py analyze --minutes 10
+python -B tools/orders_restore.py report --minutes 90
+```
+
+In the local working tree the first step is enough if the checked extraction already exists. For the other commands the launcher retains the checkout's lock and budget. It checks all extracted source bytes, rejects missing or extra files including bytecode in the extraction, and loads the research modules from the separate directory. The sources used to check the recorded bindings in the original tree must also match those delivered in 031. The report step passes the archive's own web assets into the renderer. It compares the resulting files in memory against the released report. No stage of this launcher writes a new experiment or replaces an output. Other accepted stage names include `replay`, `audit` and `uniform` for inspecting the individual calculations. All use verification mode.
+
+Run each command individually. The optional browser checks use existing local programs. A complete machine-readable check without any browser can start with `python tools/orders_quick.py`, `python tools/orders_text.py` and `python tools/orders_tables.py --exact --minutes 15`.
+
 Use `python run.py report --from-study orders --minutes 90` to build just the derived files on a checkout with the completed result indices. The original inputs under 1100, 1142 and 1143 are read in place. The viewer includes its own policy lookup and flight simulation, so a server is unnecessary. For an independent runtime, use an existing Node installation with `python tools/orders_node.py --minutes 90 page --stage endpoint`. The other stages are `masks`, `baseline`, `uniform`, `curve`, `history`, `fresh`, `crossing`, `shortcuts`, `sync` and `separated`. Optional browser acceptance uses the existing project Playwright setup, Chrome or Edge, and no network connections.
 
 For a mechanical check of every SH sign under the two per-tick stream assumptions, capture UTF-8 stdout from `tools/orders_coupling.py --detail` and `tools/orders_pairs.py --direct --detail` in separate local logs and pass those two paths to `python tools/orders_signs.py`, in that order. The probability calculation reserves the literal zero for exact absence. Even probabilities smaller than the smallest positive binary float retain a nonzero decimal coefficient. The checker requires two methods, four contrasts, three signs, 36 partitions and the pooled result.

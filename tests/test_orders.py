@@ -201,6 +201,76 @@ class Evidence(unittest.TestCase):
                 self.timer.write_once("../x.bin", b"b")
             self.assertEqual(path.read_bytes(), b"a")
 
+    def test_intact_temp_is_counted_and_promoted_once(self):
+        # Interrupt after flushing an ordinary payload, before the rename.
+        folder = self.timer.folder
+        folder.mkdir()
+        partial = folder/".a.bin.tmp"
+        partial.write_bytes(b"exactly this payload")
+        before = partial.stat()
+        again = ReplayBudget(2,self.root)
+        again.begin()
+        self.assertEqual(again.new_bytes,before.st_size)
+        balance = again.used_bytes,again.since,again.new_bytes
+        with again.batch():
+            digest = again.write_once("a.bin",b"exactly this payload")
+            self.assertEqual(hash_file(folder/"a.bin"),digest)
+            self.assertEqual((folder/"a.bin").stat().st_mtime_ns,before.st_mtime_ns)
+            self.assertFalse(partial.exists())
+            self.assertEqual(again.write_once("a.bin",b"exactly this payload"),digest)
+        self.assertEqual((again.used_bytes,again.since,again.new_bytes),balance)
+
+    def test_truncated_temp_and_stop_preserve_prior_evidence(self):
+        folder = self.timer.folder
+        folder.mkdir()
+        partial = folder/".b.bin.tmp"
+        partial.write_bytes(b"broken")
+        digest = hash_file(partial)
+        when = partial.stat().st_mtime_ns
+        fresh = ReplayBudget(2,self.root)
+        fresh.begin()
+        with fresh.batch():
+            with self.assertRaisesRegex(Pause,"incomplete temporary file"):
+                fresh.write_once("b.bin",b"broken and unfinished")
+            self.assertFalse((folder/"b.bin").exists())
+        with self.assertRaises(Pause):
+            with fresh.batch():
+                (self.root/"STOP_REQUESTED").touch()
+                fresh.write_once("b.bin",b"broken")
+        self.assertTrue((self.root/"STOP_REQUESTED").is_file())
+        self.assertEqual((hash_file(partial),partial.stat().st_mtime_ns),(digest,when))
+        self.assertFalse((folder/"b.bin").exists())
+        self.assertEqual(fresh.new_bytes,len(b"broken"))
+
+    @patch("autocurriculum.orders.evidence.provenance",return_value=dict(source="sample"))
+    def test_interruption_after_last_unit_before_index(self,_):
+        def series():
+            return Series(self.timer,"audit",[],["a","b"],create=True)
+        def interrupt(key):
+            self.assertEqual(key,"b")
+            raise Pause("interrupt after flush")
+        with self.timer.batch():
+            s = series()
+            s.compute("a",lambda:[0])
+            with self.assertRaisesRegex(Pause,"interrupt after flush"):
+                s.compute("b",lambda:[1],after_write=interrupt)
+            before = [(hash_file(p),p.stat().st_mtime_ns) for p in s.paths.values()]
+            self.assertFalse(s.index.exists())
+            repeat = series()
+            self.assertFalse(repeat.closed)
+            with self.assertRaises(ValueError):
+                list(repeat.all())
+            for key in repeat.keys:
+                self.assertFalse(repeat.compute(key,self.fail))
+            proof = repeat.close()
+        with self.timer.batch():
+            resumed = series()
+            self.assertTrue(resumed.closed)
+            self.assertEqual(resumed.summary(),proof)
+            for j,key in enumerate(resumed.keys):
+                self.assertFalse(resumed.compute(key,lambda:[j],verify=True))
+            self.assertEqual(before,[(hash_file(p),p.stat().st_mtime_ns) for p in resumed.paths.values()])
+
     @patch("autocurriculum.orders.evidence.provenance", return_value=dict(source="sample"))
     def test_partial_and_complete(self, _):
         def series():

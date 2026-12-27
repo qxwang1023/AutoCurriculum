@@ -169,6 +169,132 @@ def witness_claims(folder, guide, timer):
     print("Endpoint signs, shortest witness counts and SH05 example agree")
 
 
+def focus_claims(folder, body, timer):
+    """Recover the three post-selected B5 subtotals from integer failure masks."""
+    from tools.orders_tables import read_record
+    targets = ((15,-4,8),(16,-2,7),(14,-3,7))
+    arms = ("live","peer","joint")
+    expected = Counter()
+    totals = Counter()
+    splits = set()
+    for j in range(1,37):
+        timer.check()
+        split = f"SH{j:02}"
+        bucket = read_json(ROOT/"runs/1100"/split/"sealed.json.gz")[4]
+        records = read_record("replay",split)
+        for offset,xyz in enumerate(bucket):
+            s = tuple(xyz)
+            if s not in targets:
+                continue
+            splits.add(split)
+            totals[s,"n"]+=20
+            for arm in arms:
+                failed = dict(records[arm]["misses"])
+                for i in range(20):
+                    bits = failed.get(355*i+320+offset,0)
+                    if arm!="joint":
+                        verify(bits in (0,65535),"changed 089 outcome at a selected start")
+                    for bit in (0,12,13):
+                        totals[s,arm,bit]+=int(not (bits>>bit&1))
+    with (folder/"orders_cases.csv").open(encoding="utf-8-sig",newline="") as stream:
+        n = 0
+        for j,row in enumerate(csv.DictReader(stream)):
+            if j%256==0:
+                timer.check()
+            s = tuple(int(row[k]) for k in ("h","v","fuel"))
+            if s not in targets or row["arm"] not in arms or row["split"] not in splits:
+                continue
+            n += 1
+            if row["scope"]!="both" or row["order"] not in ("102","120"):
+                continue
+            if (row["original"]=="soft")==(row["changed"]=="soft"):
+                continue
+            verify(row["arm"]=="joint" and row["original"]=="soft" and
+                   row["tick1"]==row["changed_lost1"]==row["once_lost1"]=="1",
+                   "selected first-step loss")
+            expected[s,row["order"],row["kind"]]+=1
+    verify(n==2654 and len(splits)==13,"coverage of post-selected launches")
+    for o,bit in (("102",12),("120",13)):
+        total = [0]*7
+        for s in targets:
+            row = [totals[s,"n"],*(totals[s,a,0] for a in arms),totals[s,"joint",bit],
+                   expected[s,o,"empty"],expected[s,o,"tie"]]
+            verify(row[3]-row[4]==row[5]+row[6],"loss count decomposition "+str(s))
+            label = str(s).replace("-","−")
+            verify("| "+label+" | "+" | ".join(map(str,row))+" |" in body,"missing launch totals")
+            total = [x+y for x,y in zip(total,row,strict=True)]
+        verify("| Total | "+" | ".join(map(str,total))+" |" in body,"inconsistent launch sum")
+        verify(f"+{(total[1]-total[2])/1260:.6f} pp" in body,"incorrect constant teacher subtotal")
+    print("Selected SH launch totals, 089 invariance and",n,"event locations checked")
+
+
+def ties_on_top(folder, body, timer):
+    """Audit the 201 win transitions using final failures and a second, exact weighting."""
+    from tools.orders_tables import MAPPING,ORDERS,WIDTHS,read_record
+    score = Counter()
+    lost = Counter()
+    inventory = Counter()
+    for j in range(1,37):
+        timer.check()
+        s = f"SH{j:02}"
+        replay = read_record("replay",s)
+        for a,sign in (("live",1),("peer",-1)):
+            for pos,mask in replay[a]["misses"]:
+                b = MAPPING[pos%355]
+                for rank,o in enumerate(ORDERS):
+                    first = mask>>rank&1
+                    joint = mask>>(10+rank if rank else 0)&1
+                    verify(first<=joint,"unexpected recovery after adding ties")
+                    score[s,o,"empty"]-=Fraction(first*sign,WIDTHS[b])
+                    score[s,o,"both"]-=Fraction(joint*sign,WIDTHS[b])
+                    lost[s,o,b]-=(joint-first)*sign
+                    inventory[o,a]+=joint-first
+    with (folder/"orders_splits.csv").open(encoding="utf-8-sig",newline="") as stream:
+        seen = set()
+        for i,r in enumerate(csv.DictReader(stream)):
+            if i%128==0:
+                timer.check()
+            if (r["A"],r["B"])!=("live","peer") or r["scope"]=="tie":
+                continue
+            tag = r["split"],r["order"],r["scope"]
+            verify(tag not in seen and score[tag]==Fraction(int(r["delta_units"])*100,
+                   int(r["denominator"])),"different signed gap at "+str(tag))
+            seen.add(tag)
+    verify(len(seen)==432,"incomplete E-J comparison table")
+    def fmt(x):
+        return f"{float(x):+.6f}".replace("-","−") if x else "0"
+    for o in ORDERS:
+        gaps = [(score[f"SH{j:02}",o,"empty"],score[f"SH{j:02}",o,"both"]) for j in range(1,37)]
+        first,last = zip(*gaps,strict=True)
+        wins = [sum(x>0 for x in v) for v in (first,last)]
+        target = next(l for l in body.splitlines() if l.startswith("| "+o+" | +"))
+        fields = [v.strip() for v in target.strip("|").split("|")]
+        verify(fields[1]==fmt(sum(first)/36) and fields[3]==fmt(sum(last)/36),"missing increment")
+        verify(fields[4]==f"{wins[0]} / {wins[1]} / {wins[1]}","wrong split signs")
+        for a,col in (("live",5),("peer",6)):
+            verify(fields[col].startswith(str(inventory[o,a])+" ("),"number of lost launches")
+        if o!="201":
+            continue
+        visits = 0
+        by_bucket = Counter()
+        for j,(e,f) in enumerate(gaps,1):
+            s = f"SH{j:02}"
+            row = [lost[s,o,b] for b in range(5)]
+            by_bucket.update(dict(enumerate(row,1)))
+            verify(sum(Fraction(x,n) for x,n in zip(row,WIDTHS,strict=True))==f-e,"bucket sum")
+            if (e>0)-(e<0)==(f>0)-(f<0):
+                continue
+            visits+=1
+            verify(not any(row[:3]),"contribution in another bucket")
+            cells = [s,fmt(e),fmt(f),*(f"{x:+d}".replace("-","−") if x else "0" for x in row[3:])]
+            verify("| "+" | ".join(cells)+" |" in body,"incorrect partition "+s)
+        verify(visits==8,"unexpected number of sign transitions")
+        verify(dict(by_bucket)=={1:0,2:0,3:0,4:4,5:-6} and "4/(36 × 53) − 6/(36 × 35)" in body,
+               "additional tie effects by bucket")
+        print("Adding ties at 201, net by bucket",sorted(by_bucket.items()))
+    print(len(seen),"E and J split gaps, six pairs of counts and the eight 201 transitions agree")
+
+
 def check_fresh(data, text):
     """A signed percentage in the time-course notes must match the exact fractions."""
     study = data["fresh_history"]
@@ -268,6 +394,10 @@ def main():
                 path = ROOT/"docs"/(key+".md")
                 body = path.read_text(encoding="utf-8")
                 count += links(path,body,folder)
+                if key=="orders-margins":
+                    focus_claims(folder,body,timer)
+                if key=="orders-separated":
+                    ties_on_top(folder,body,timer)
                 if key=="orders-fresh-results":
                     check_fresh(data,body)
                 if key in ("orders-guide.zh-CN","orders-synchronized"):

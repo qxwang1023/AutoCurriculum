@@ -21,7 +21,7 @@ const summary=JSON.parse(read("orders.json"));
 assert.equal(sha(read("orders.html")),reportIndex.outputs["orders.html"].sha256);
 assert.equal(summary.digest,reportIndex.results);
 const labels=["012","021","102","120","201","210"];
-const checkNames=["basic","cases","matrix","responsive","downloads","language","failures","playback","guide","timeline","mixtures","interactions","synchronized"];
+const checkNames=["basic","cases","matrix","responsive","downloads","language","failures","playback","guide","timeline","mixtures","interactions","synchronized","portable"];
 assert(modes.length && modes.every(k=>checkNames.includes(k)),"unknown mode");
 assert.equal(modes.length,new Set(modes).size,"duplicate mode");
 const part=option("part","1/1");
@@ -1024,7 +1024,7 @@ async function guide(page){
   const guide=fs.readFileSync(path.join(root,"docs","orders-guide.zh-CN.md"),"utf8");
   const refs=[...guide.matchAll(/\]\(\.\.\/report\/orders\.html(#[^)]+)\)/g)].map(x=>x[1]);
   assert(new Set(refs).size>=3);
-  const covered=new Set(),checkedLengths=new Set();
+  const covered=new Set(),checkedLengths=new Set(),masks19=new Set(),tieCases=new Set();
   const earlyPlans=new Map([
     ["5696161972/2/84/102",[2,1,1]],["6286436179/4/3/102",[3,1,-1]],
     ["6103697480/1/7/210",[4,2,-1]],["6103697480/1/8/201",[5,2,-1]]
@@ -1038,6 +1038,39 @@ async function guide(page){
       assert.equal(String(file[key]),args[key]);
     assert.equal(file.bucket,Number(args.b));assert.equal(file.index,Number(args.i));
     assert.equal(file.steps,2000*Number(args.frame));
+      if(file.split==="SH19" && file.arm==="joint" && file.index===32 && file.order==="102"){
+        assert.deepEqual(file.origin,[15,-4,8]);
+        assert.equal(file.first,1);
+        assert.equal(file.changed.lost,1);
+        const mask=file.original.moves[0].mask;
+        assert.equal(mask,({5930455091:7,5669429889:0})[file.seed]);
+        assert.equal(file.original.moves[0].action,0);
+        assert.equal(file.changed.moves[0].action,1);
+        assert.deepEqual(file.paired.rows.map(r=>r.arm),["joint","live"]);
+        assert.deepEqual(file.paired.rows.map(r=>r.base.current),["soft","soft"]);
+        assert.deepEqual(file.paired.rows.map(r=>r.test.current),["crash","soft"]);
+        masks19.add(mask);
+      }
+      if(file.split==="SH29" && file.seed===5830958612 && file.order==="201"){
+        assert.deepEqual(file.origin,[2,1,2]);
+        assert.equal(file.changed.moves[0].mask,5);
+        assert.deepEqual(file.changed.moves[0].eligible,[0,2]);
+        assert.equal(file.original.terminal,"soft");
+        assert.equal(file.changed.lost,1);
+        assert.equal(file.once.lost,1);
+        assert.deepEqual(file.minimum,[[1,2]]);
+        tieCases.add("SH29");
+      }
+      if(file.split==="SH28" && file.seed===5959703216 && file.order==="102"){
+        assert.deepEqual(file.origin,[3,1,3]);
+        assert.equal(file.changed.lost,2);
+        assert.equal(file.once.terminal,"soft");
+        assert.equal(file.changed.moves[0].evidence,"tie");
+        assert.equal(file.changed.moves[1].evidence,"tie");
+        assert.equal(file.changed.moves.map(x=>x.action).join(""),"110001");
+        assert.deepEqual(file.minimum,[[1,1],[2,1]]);
+        tieCases.add("SH28");
+      }
     if(file.split==="SH04" && file.seed===5888858693 && file.steps===40000 && file.order==="102"){
       assert.deepEqual(file.origin,[9,1,4]);
       assert.equal(file.first,1);
@@ -1084,6 +1117,8 @@ async function guide(page){
   }
   assert.deepEqual([...covered].sort(),Object.keys(summary.history.examples).sort());
   assert.deepEqual([...checkedLengths].sort(),[2,3,4,5]);
+  assert.deepEqual([...masks19].sort(),[0,7]);
+  assert.deepEqual([...tieCases].sort(),["SH28","SH29"]);
   await action(page,"#caseOutcomes > summary");
   const initial=await checkTrace(page);
   for(const row of initial.outcomes){
@@ -1159,7 +1194,64 @@ async function failures(page){
   }finally{await target.close();}
   console.log("Invalid link disclosed and incomplete policy rejected");
 }
-const actions={basic,cases,matrix,responsive,downloads,language,failures,playback,guide,timeline,mixtures,interactions,synchronized};
+async function portable(page){
+  // Give the browser only a renamed copy, without the project's directory tree.
+  assert.equal(fs.realpathSync(scratch),scratch);
+  const folder=fs.mkdtempSync(path.join(scratch,"portable-"));
+  const copy=path.join(folder,"飞行 对照.html"), url=pathToFileURL(copy).href;
+  const bytes=read("orders.html"), receipt=sha(bytes);
+  assert.equal(path.dirname(fs.realpathSync(folder)),scratch);
+  assert.equal(receipt,reportIndex.outputs["orders.html"].sha256);
+  fs.writeFileSync(copy,bytes,{flag:"wx"});
+  const requests=[];
+  const inspect=req=>{
+    if(!/^(blob|data|about):/.test(req.url()))requests.push(req.url().split("#")[0]);
+  };
+  page.on("request",inspect);
+  try{
+    const link="#split=SH04&arm=peer&seed=5888858693&b=5&i=17&frame=20&scope=tie&order=102&lang=en";
+    await page.goto(url+link);
+    await ready(page);
+    assert.equal(await page.locator("html").getAttribute("lang"),"en");
+    const initial=await checkTrace(page);
+    assert.equal(initial.seed,5888858693);
+    assert.equal(initial.scope,"tie");
+    assert.equal(initial.changed.terminal,"crash");
+    assert.deepEqual(initial.paired.rows.map(r=>r.test.current),["soft","crash"]);
+    await action(page,"#pairLine button");
+    const live=await checkTrace(page);
+    assert.equal(live.arm,"live");assert.equal(live.seed,initial.seed);
+    assert.equal(live.changed.terminal,"soft");
+    await action(page,"#zh");
+    await action(page,"#SC");
+    assert.equal(await page.locator("html").getAttribute("lang"),"zh-CN");
+    assert.equal((await checkTrace(page)).split.slice(0,2),"SC");
+    assert.equal(page.url().split("#")[0],url);
+    const stored=page.url();
+    await page.reload();await ready(page);
+    assert.equal(page.url(),stored);
+    assert.equal(await page.locator("html").getAttribute("lang"),"zh-CN");
+    batch();
+    for(const item of Object.keys(reportIndex.outputs)){
+      if(item==="orders.html")continue;
+      const [name,content]=await save(page,'#files [data-export="'+item+'"]');
+      assert.equal(name,item);assert.equal(sha(content),reportIndex.outputs[item].sha256);
+      assert.equal(page.url(),stored);
+      batch();
+    }
+    assert.deepEqual(fs.readdirSync(folder),[path.basename(copy)]);
+    assert(requests.length>=1 && requests.every(u=>u===url),"unexpected resource "+JSON.stringify(requests));
+    console.log("One renamed offline HTML, paired SH, SC, reload and 10 exports. No companion files requested.");
+  }finally{
+    page.off("request",inspect);
+    await page.goto("about:blank");
+    assert.equal(fs.realpathSync(copy),copy);
+    assert.equal(sha(fs.readFileSync(copy)),receipt);
+    fs.unlinkSync(copy);
+    fs.rmdirSync(folder);
+  }
+}
+const actions={basic,cases,matrix,responsive,downloads,language,failures,playback,guide,timeline,mixtures,interactions,synchronized,portable};
 browserTest(async page=>{
   batch();
   for(const mode of modes){
