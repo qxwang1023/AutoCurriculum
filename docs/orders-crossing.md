@@ -22,3 +22,53 @@ For illustration of a repeated transition take the earliest available example pe
 ## Verification
 
 Compute full joint paths from the archived policies. Check complete outcomes, original 012 flags and the per-bucket counts for all six orders against the earlier records. Check the isolated first change and first missing-row contribution against each partition's previously sealed [mechanism terms](orders-followup.md). Check 25 physical cutoffs by a second run from launch or an independent reader which does not share the suffix calculation. Include unchanged paths in every denominator and validate exact decompositions. Retain a digest of each ordered launch result and of its marks with states, first lost ticks and prefix indicators. Check any illustrated cases in the offline viewer. Use the same timing dyad SH01, per-dyad batch, lock, CPU, memory, time and stop rules. Store only reproducible summaries and links, without new histories.
+
+## Findings at 6,000 training steps
+
+The two clocks agree on the first positive gap. They measure different quantities. For example, 102 can be used for the first two physical ticks or for the first two actions that disagree with the old lookup. These give +0.009503 and +0.008440 percentage points respectively. In both cases the sign stays positive at every later cutoff.
+
+All entries below are percentage points for live minus peer on 089, rounded after weighting. The common unmodified gap is −0.009355 at both zero cutoffs.
+
+| Priority | Through tick 1 | Through tick 2 | First change | First two changes | Entire flight | First positive cutoff on each clock |
+|---|---:|---:|---:|---:|---:|---|
+|012|−0.009355|−0.009355|−0.009355|−0.009355|−0.009355|None|
+|021|−0.003237|−0.006856|−0.003696|−0.003696|−0.003696|None|
+|102|−0.008291|+0.009503|−0.013862|+0.008440|+0.007916|2|
+|120|−0.014478|+0.004110|−0.021636|+0.002778|+0.002253|2|
+|201|+0.002141|+0.005382|+0.004208|+0.005773|+0.006683|1|
+|210|+0.010078|+0.010937|+0.009763|+0.011328|+0.012239|1|
+
+Among 3,067,200 arm, student, launch and order combinations, 33,399 differed in action at least once. Of those, 12,942 differed in landing. There were **zero** temporary or repeated changes of the landing indicator as the prefixes grew. A change at the fifth mark occurred in four flights under each of 201 and 210, with two losses in either arm. The weighted gap there stays constant even though the trajectories matter. Under each of 102 and 120 the third mark costs one live landing in B4. A mark here is defined relative to the old lookup at a newly reached state. It need not occur on the historical path.
+
+For 102, admitting the second mark gains one landing and loses 150 on the live side. The peer side gains two and loses 184. At that mark the missing-row contribution is −107,505,147 units and the tie contribution is +1,114,479,900 units. Their sum moves the gap numerator from −625,892,325 to +381,082,428. The gain from the second mark differs from the effect of changing ties alone for the whole flight. Which tie a student meets can depend on earlier missing rows.
+
+## How concentrated is the crossing?
+
+| Omit one item at a time, across all orders | Both signs | All positive | All negative |
+|---|---:|---:|---:|
+|Partition|23 / 36|7|6|
+|Enrolled dyad within its partition|353 / 360|3|4|
+|Physical launch wherever it occurs|1,779 / 1,782|1|2|
+
+There were no exact zero gaps in these omissions. The next table gives each column's range over each family, including the combinations that retain a crossing. Values are in percentage points.
+
+|Priority|Partition|Dyad|Launch|
+|---|---:|---:|---:|
+|012|−0.030258 to +0.010269|−0.025973 to +0.002890|−0.019485 to +0.006121|
+|021|−0.024438 to +0.016090|−0.020490 to +0.008549|−0.013850 to +0.011734|
+|102|−0.012266 to +0.031815|−0.007217 to +0.021486|−0.009661 to +0.021945|
+|120|−0.018090 to +0.025991|−0.012791 to +0.015824|−0.015277 to +0.016282|
+|201|−0.017893 to +0.028099|−0.008411 to +0.017873|−0.010824 to +0.020642|
+|210|−0.008913 to +0.034629|−0.002856 to +0.025809|−0.005245 to +0.026314|
+
+For example, leaving out SH05 puts all six below zero. Leaving out the launch (12, 1, 5) everywhere it appears puts all six above zero. Both remain in every published gap. The early crossing is sensitive to the mix of held-out problems and enrolled students. It establishes a counterexample for the recorded history only.
+
+## Independent computation
+
+The [Python replay](../tools/orders_early.py) and a second [page-engine calculation](../tools/orders_page_check.js) agreed on the ordered event digest including all 71,286 marks and on the profiles for both clocks. Python launches all 25 tick cutoffs on affected paths, including the extremes. The viewer switches to the original lookup at the successor of each mark. A changed result must follow a mark. This also checks the mark cutoffs, with untouched paths contributing their unchanged result to both series.
+
+```powershell
+python tools/orders_early.py --pilot
+python tools/orders_early.py --minutes 90 --detail
+python tools/orders_node.py --minutes 120 page --stage crossing --early-digest 0464b13764ab81ce11d75f987563ca38f315ff227aacff18247c501283663711 --profiles-digest c8d47c7c185f86f54f36a41ee38dcd3d8b5cbb97525391a5858b1f4b3459a127
+```
