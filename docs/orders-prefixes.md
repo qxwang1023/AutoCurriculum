@@ -1,0 +1,17 @@
+# What changes after the first divergent action?
+
+This is a **post hoc mechanism check** of the same final SH and SC flights. Before defining it we knew the registered differences, the isolated first changes, and the preview counts, including 315 changes requiring two overrides. The prior diagnostic compared three paths per departure. It can miss a temporary change in the binary landing result if later choices restore the initial outcome. No new students, policies, comparison rules, tests or thresholds enter the recommendation.
+
+## Switch back to 012 at each possible point
+
+For each recorded departure replay the whole alternative flight from launch. At each state on that path compare the actual thrust with the thrust that 012 would take **on that state**. Mark only ticks where they differ. If there are m marks, compute m + 1 landing indicators. Indicator j follows the changed priority through the jth mark, then returns to 012 for all remaining states. Indicator zero is the initial 012 result. The prefix runs along the alternative path, so the state, remaining time and fuel at the switch are well defined. The old action tape cannot supply a suffix.
+
+The first and final indicators must equal the archived 012 and changed outcomes. Indicator one must give the isolated first change. The difference of successive indicators is the signed change attributable to taking that next action, conditional on earlier decisions already having changed. These differences telescope. Count increases, decreases, reversals within a prefix series and changes that later disappear. Tabulate the type of row at each mark, the first mark where a landing result changes and the last such mark. The type of the initial departure need not be the type of the decisive action.
+
+Within each contrast report exact contributions by mark number with the original weights. All unaltered flights contribute zero. SH has 36 partitions, 20 students and five equally weighted buckets. SC has 16 partitions and six students, and its two single-launch results are tabulated separately. For a same-student joint event, apply the prefix length separately to each launch, clamping to the last mark if necessary. Never add prefix contributions to the factorial or first-trigger decompositions.
+
+## Check short explanations without a shortest-path algorithm
+
+For a change of landing status, exhaust the possible **single** overrides on the original 012 path. At a valid override use only the alternative action available under the designated rule, then follow 012 again. Count how many single interventions suffice and verify the earliest certificate. For the reported two-override cases, exhaust the second overrides on each newly reached path in the same way. Check the earliest pair, its masks, its states and whether every shortest explanation requires the original first divergence. If a shorter explanation works or the report's witness is inconsistent, withhold the affected minimality claim and keep the discrepancy.
+
+The inputs are the compiled event list, stored receipts, archived policies and starts. A second reconstruction sweeps actual time cutoffs from zero to 24, independent of mark number. It must recover the same prefix results. Verify exact totals and split signs against the sealed stage, keep the original denominators and check all endpoints with no changes. Time only the designated first dyads of SC01 and SH01. Obey the project lock, local memory, time, storage and stop constraints. Keep summaries in the validation log without another raw archive.
