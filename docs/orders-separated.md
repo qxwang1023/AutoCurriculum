@@ -1,0 +1,17 @@
+# Does it matter that the two types of decision share one priority?
+
+## Question added after observing the registered effects
+
+On the SH endpoint the joint 201 result has a small interaction term. In particular one position in SH04 explains the entire interaction for that order. The registered three interventions compare both mechanisms together and each separately with 012. They do not tell us what happens if a deployment has one persistent fallback for a missing row and a different persistent convention for genuine ties.
+
+This is a **descriptive follow-up**. Keep all 16 SC splits at the two pressure launches, all 36 SH splits at all 355 launches, the same enrollment, payment, physical map, 40,000-step histories and the four existing SH comparisons. In each cell fix an ordered pair (e,t) for all students, flights, arms and steps. Apply e to missing rows, t to tied legal maximizers, and keep unique actions unchanged. Use all six permutations for each coordinate. Ask no new inferential question. Do not use the resulting 36 cells as new samples or apply the registered six-order support rule to them. Retain the original intervals and gates.
+
+The 36 pairs include the six registered joint orders on the diagonal, the six missing-only assignments with t = 012 and the six tie-only assignments with e = 012. After accounting for their common origin these are 16 distinct settings. The other 20 are new combinations of the existing two interventions. In particular a missing row may have fewer than three legal options. Priorities with the same first action can therefore require separate evaluation.
+
+## Measurements and checks
+
+1. Compute all 36 end-to-end results at each position with no suffix reuse after an action changes. Require all 16 embedded assignments to reproduce the original failure bits. Compare the entire 36-bit outcome per position with a separate loop from launch using the offline page policy decoder. Include failures, unique rows and all zeros. Pilot on the first SC01 and SH01 dyads only. Use the same single-worker limits as 1148, leave the numbered evidence untouched and record any validation failure.
+2. Keep the original paired SH bucket and partition weights. For each contrast give the span of the mean gap, the counts of winning partitions and the residual `d(e,t) − d(e,012) − d(012,t) + d(012,012)`. Compare the diagonal range with the full grid, list individual interactions for the primary minimum, and identify any change of sign. Count positions with an outcome requiring different priorities, and separately count positions with a paired result absent on the diagonal. A paired result is the ordered pair of binary landing indicators. One launch can have more than one new result. For SC report the two single-launch counts, same-person joint landings and both first choices unique with joint landings, without pooling the two arms.
+3. The mean of all 36 cells corresponds to choosing the two deployment priorities independently and uniformly **once**, keeping both for the entire deployment. Compare it with drawing one shared order once and with fresh independent choices on each visit. These are expectations under different decision conventions, conditional on the frozen roster. They do not introduce any random draws.
+
+Record only compact, reproducible witnesses and checksums in the report. Flag a failed equality before interpreting results. The diagnostic changes no recommendation, student or selected teacher.
