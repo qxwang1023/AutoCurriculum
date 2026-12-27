@@ -74,3 +74,9 @@ The [margin checker](../tools/orders_margins.py) agreed with all 2,592 SH compar
 python tools/orders_margins.py --pilot
 python tools/orders_margins.py --detail
 ```
+
+## Additional check through the original scorer
+
+Planned after seeing the three selected launches and the omission results. Reread the roster and policy streams under the 030 record hashes. Run the existing 030 decoder, row mapper, frozen model, original evaluation loop and world implementation directly. Require all reused source modules to match the 030 bundle. Implement a separate greedy policy wrapper for action priority. Do not use the 1148 flight loop, its changed-action tables or any feasibility result to plan a move. Verify full 012 flags for the relevant SH arms and both SC launches, and check the SC control directly. Replay the original six joint priorities on live, peer and joint in SH and both fixed-teacher arms in SC. Require each individual binary outcome to match the release, and check the paired partition totals with no rounding.
+
+For SH, highlight the 14 B5 occurrences across the 13 splits carrying at least one of the three post-selected coordinates. Record the initial masks under the three arms. Reconstruct the full sequences, including all single interventions, and independently count first deviations by type and tick, later effects, and the signed deficit on each coordinate. Only after selecting all actions, obtain the first irreversible step from the 030 path diagnostic. Compare the matched event records with the published CSV, including any unchanged outcomes on changed paths. In particular check the two map reversals and which features make SH19 sensitive. The SC positive control stays restricted to the one original first missing row condition. The three selected SH examples are explanatory cases only. Report if the separate score or any event disagrees. Timing dyads are excluded from all estimates and are reread in full for the validation pass.
