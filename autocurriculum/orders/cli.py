@@ -238,6 +238,9 @@ def replay_pilot(timer, sources, sample):
 def show_case(timer, sources, args):
     from .divergence import case
     from .replay import locate
+    from .switches import inspect_witness, witness
+    from .uniform import DEN, Value
+    from .flight import TABLES, fly
     with timer.batch():
         panel = sources[args.split[:2]]
         starts = panel.starts(args.split)
@@ -251,6 +254,19 @@ def show_case(timer, sources, args):
         data = dict(split=args.split, seed=args.seed, arm=args.arm, origin=origin,
                     bucket=bucket + 1, index=starts[bucket].index(origin), steps=args.frame * 2000,
                     scope=args.scope, order=args.order, **case(policy, origin, args.scope, args.order))
+        target = data["changed"]["terminal"] == "soft"
+        data["minimum"] = []
+        if target != (data["original"]["terminal"] == "soft"):
+            rule = args.scope, args.order
+            choices = witness(policy, origin, rule, target, timer.check)
+            if not choices:
+                raise ValueError("could not explain a changed landing")
+            inspect_witness(policy, origin, rule, choices, target)
+            data["minimum"] = choices
+        independent = Fraction(Value(policy, timer.check)(origin), DEN)
+        whole = Fraction(sum(fly(policy, origin, TABLES["both", o]).landed for o in ORDERS), 6)
+        data["probabilities_both"] = dict(fresh=str(independent), whole=str(whole),
+                                          gap=str(independent-whole))
         print(json.dumps(data, indent=2))
 
 
@@ -279,9 +295,11 @@ def reductions(timer, sources, audit, replay, *, require_extension=False):
         if require_extension or (timer.folder / "extension/index.json").exists():
             extension = extension_series(timer, sources)
             ready(extension)
-        if (timer.folder / "history/index.json").exists():
+        if require_extension or (timer.folder / "history/index.json").exists():
             history = history_series(timer, sources)
             ready(history)
+        elif (timer.folder / "history").is_dir():
+            print("Post hoc history is incomplete. Reporting only sealed analyses.", flush=True)
     result = analysis_pass(timer, sources, audit, replay)
     return collect(timer, sources, audit, replay, result, uniform, extension=extension, history=history)
 
@@ -327,6 +345,14 @@ def run(args, timer):
         return history_pilot(timer, sources)
     if args.stage in ("extension", "history"):
         return extensions(timer, sources, series, args)
+    if args.stage in ("fresh-pilot", "fresh"):
+        from . import fresh
+        with timer.batch():
+            extension = extension_series(timer, sources)
+            uniform = uniform_series(timer, sources)
+            ready(extension)
+            ready(uniform)
+        return fresh.run(timer, sources["SH"], extension, uniform, args)
     if args.stage == "analyze":
         from .analysis import display
         result = analysis_pass(timer, sources, audit, series, create=not args.verify)
@@ -345,7 +371,7 @@ def main(argv, start):
     parser = argparse.ArgumentParser(prog="python run.py orders", description=__doc__)
     parser.add_argument("stage", choices=("pilot", "audit", "replay-pilot", "replay", "analyze",
                                           "uniform-pilot", "uniform", "extension-pilot", "extension",
-                                          "history-pilot", "history",
+                                          "history-pilot", "history", "fresh-pilot", "fresh",
                                           "findings", "report-pilot", "report", "case"))
     parser.add_argument("--minutes", type=float, default=None,
                         help="total wall allowance for this invocation (report 90, others 20)")
@@ -365,7 +391,7 @@ def main(argv, start):
         args.minutes = 90 if args.stage == "report" else 20
     if args.max_batches is not None and (args.max_batches <= 0 or args.verify):
         parser.error("use a positive limit for new units only")
-    if args.stage not in ("audit", "replay", "analyze", "uniform", "extension", "history", "report") and (
+    if args.stage not in ("audit", "replay", "analyze", "uniform", "extension", "history", "fresh", "report") and (
             args.resume or args.verify or args.max_batches):
         parser.error("this phase writes no evidence")
     if args.stage == "analyze" and (args.max_batches or args.resume):
