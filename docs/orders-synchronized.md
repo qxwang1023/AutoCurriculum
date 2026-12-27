@@ -19,3 +19,47 @@ If feasible, count the exact full-panel gap distribution over the `6^24` equipro
 Use the original hashes, timing dyad SH01, one CPU thread, per-dyad batches, lock, stop, memory, time and storage limits. Project each reachable landing indicator onto the ticks relevant to it. Collapse nodes with identical children. Verify each marginal against the previous exact fresh table and the fixed priorities against the original per-launch data. For each distinct shared sequence, a deterministic sign check on the paired gap must include all the common, originally matched terms. Omitted ticks have six choices and count toward total mass. Sum with exact integer weights and require every total mass to be `6^24`. Check each mean against the separate-stream mean. Verify records against a second implementation and replay any examples from actual masks.
 
 A sizing pass bounds the distinct decision nodes and tick domains before constructing the aggregate. If exhaustive integration is infeasible, retain the individual examples and enumerate only the six constant sequences plus the 690 possible single changes (23 boundaries, 6 first priorities, 5 distinct second priorities). Clearly label any restricted range. No new run files, models or policy edits. No cross-arm minimization or recombination of mutually incompatible choices. Keep the official original 012 and six-order comparisons unchanged.
+
+## What the two readers found
+
+The [state recursion](../tools/orders_decisions.py) enumerates the six decisions from each visited state and merges branches whose complete binary landing functions coincide. The [second reader](../tools/orders_sync_check.js) takes the disjoint paths in the embedded policies, records the set of priority indices permitting each step and intersects those sets at common ticks. Both retain every equiprobable choice at all 24 ticks, including steps after a terminal event.
+
+On this particular final SH panel only the first **three** priority indices can affect any landing indicator. The remaining sequence can change actions and states. It has six choices on each of 21 ticks and cannot change this binary outcome conditional on the initial three priorities. This was discovered by following the complete policies to termination. Thus there are 216 equally weighted initial words, each standing for `6^21` complete assignments, out of `6^24` in total. The independent calculation from 1,278,000 arm-specific starts found that 2,260 had a fractional landing probability. By arm the counts were 492 for live, 478 for peer, 440 for fixed, 483 for 1023, and 367 for live with 1104.
+
+### Four matched outcomes missed by whole orders
+
+Among 1,107 positions counted across four comparisons with both sides variable, four acquired a paired outcome absent from all six whole orders. The same position can appear in multiple comparisons. Each case in the table requires only one change of priority. The listed second priority can be held from tick two onwards. Probabilities include **all** sequences giving that paired outcome, assuming a fresh order shared by the two arms each tick.
+
+| A vs B | Split and seed | Launch | First and then remaining ticks | Newly possible outcome | Probability |
+|---|---|---|---|---|---:|
+|1127 vs peer|SH28 · 5780589582|B4[2] (1, 1, 3)|102 then 201|Peer alone lands|1/18|
+|1127 vs peer|SH32 · 5949277143|B5[6] (3, 1, 3)|012 then 201|1127 alone lands|1/9|
+|1127 vs 1023|SH04 · 5957486710|B5[17] (9, 1, 4)|012 then 102|1127 alone lands|2/9|
+|1127 vs 1023|SH04 · 5888858693|B5[17] (9, 1, 4)|012 then 102|1127 alone lands|2/9|
+
+On SH28 both policies lack the initial row. If thrust 1 comes first, they reach (2, 1, 2). The live policy then has a three-way tie, while the peer has a tie between 0 and 1. Priority 201 selects 2 on the live side and 0 on the peer side. The live side spends its last two units and loses physical reachability at that tick. The peer lands. Two of six first orders followed by one of six second orders give this paired result, explaining 1/18. On SH32 the two policies have a three-way tie at launch. After thrust 0, at (3, 0, 3) the live policy has a unique 0. On the peer side another three-way tie permits 2, losing reachability. The two SH04 separations also first lose reachability in the second arm at tick two.
+
+### All flights share a priority at each tick
+
+These are attainable endpoint gaps under **one common priority per elapsed step**. Distinct scores count exact rational values. Counts are positive partitions out of 36 on each realized schedule. The mean is the same as with independent fresh draws, with a different distribution around it.
+
+| Contrast | Minimum pp | Maximum pp | Mean pp | SD pp | Distinct gaps | Positive partitions | Probability of negative gap |
+|---|---:|---:|---:|---:|---:|---:|---:|
+|1127 − peer|+0.135999|+0.155795|+0.143806|0.006872|33|27–30|0|
+|1127 − fixed|+0.286463|+0.339413|+0.307699|0.022158|15|27–30|0|
+|1127 − 1023|+0.113537|+0.132540|+0.123144|0.006138|13|21–23|0|
+|1104 − 089|−0.034921|+0.083243|+0.027599|0.041962|14|13–23|1/3|
+
+None of the distributions has an exact zero. The primary minimum is attained by 201 on tick one followed by 012, and the maximum by 012, 201, then 012. Even one switch can move the primary gap outside the span of constant rules in either direction. Under the shared lottery the probabilities of 27, 28, 29 and 30 wins are 1/3, 1/6, 7/18 and 1/9. The number of wins depends only on the first two priorities. In the map contrast 102 then 012 attains the smallest gap, and 201 then 012 the largest. In particular the same 201 then 012 schedule minimizes the primary teacher lead and maximizes the 1104 lead.
+
+No simultaneous intervals were defined for these 216 post hoc combinations. Reusing the six registered intervals here would change the inferential question. The conditional ranges are finite facts about these previously trained policies. A new student or an earlier checkpoint need not have the same three-tick property.
+
+### Further descriptive check after discovering the three ticks
+
+For presenting these results, certify the short representation again by resolving the exact fresh probability after the first three steps of each flexible launch. If any reachable suffix still has probability strictly between zero and one, withhold the short representation. Verify each diagonal against its whole-order counterpart, each split mean against the original fresh score and every split on every three-priority word against a separate reader. Count which individual positions depend on each tick by varying that priority while holding the other two fixed. Keep the pattern of relevant ticks for each arm, and identify where changing tick three alone still matters. This is an expository check on the endpoint and has no role in selecting a threshold or a deployment.
+
+```powershell
+python tools/orders_sync.py --pilot
+python tools/orders_sync.py --minutes 75
+python tools/orders_node.py --minutes 120 page --stage sync --paired-digest 87ca316e3b74f5255368ba9bf99889b2f92c480c6d727629754ca18169033de0 --sequences-digest bb61089dee490a5d16a8393f5d24ca8fe86373cb7c3de29948813f107de169e8 --laws-digest f98361f921f2e889137123588ba0567bd5f625753fed6a58007d0edc779aeed6
+```
