@@ -22,7 +22,7 @@ def local_file(name):
 
 
 REPORT_STUDIES = ("original", "matched", "multi", "feedback", "practice", "choices",
-                  "precision", "adapt", "support", "orders")
+                  "precision", "adapt", "support", "orders", "retention")
 
 
 def report_sequence(args):
@@ -50,9 +50,28 @@ def report_sequence(args):
             if all((study / part / "index.json").is_file()
                    for part in ("audit", "replay", "analyze", "uniform", "extension", "history")):
                 stages.append("orders")
+                if (study / "fresh/index.json").is_file() and (ROOT / "runs/1149/index.json").is_file():
+                    stages.append("retention")
     if args.from_study not in stages:
         raise ValueError("study not available for this rebuild: " + args.from_study)
     return stages[stages.index(args.from_study):]
+
+
+def run_retention(arguments):
+    """Keep a paused study distinct from a completed verification or case export."""
+    from autocurriculum.retention.cli import main as retention
+    from autocurriculum.runtime import Pause
+    try:
+        return retention(arguments, STARTED)
+    except (Pause, KeyboardInterrupt) as exc:
+        if arguments[:1] == ["replay"] and "--verify" not in arguments:
+            hint = "Continue with retention replay --resume."
+        elif arguments[:1] == ["report"]:
+            hint = "Restart the retention report stage."
+        else:
+            hint = "Repeat the same command."
+        print("Incomplete retention study.", str(exc) or "Interrupted.", hint, file=sys.stderr)
+        raise SystemExit(130 if isinstance(exc, KeyboardInterrupt) else 75) from None
 
 
 def rebuild_stage(stage, args):
@@ -85,6 +104,8 @@ def rebuild_stage(stage, args):
     if stage == "orders":
         from autocurriculum.orders.cli import main as orders
         return orders(command, STARTED)
+    if stage == "retention":
+        return run_retention(command)
     if stage == "adapt":
         from autocurriculum.adapt.cli import main as adapt
         return adapt(command, STARTED)
@@ -110,7 +131,8 @@ def rebuild_reports(args):
 
 def main():
     os.chdir(ROOT)
-    print(f"Python {sys.version.split()[0]} {sys.executable} | data=synthetic/offline | CPU threads=1", flush=True)
+    if not (sys.argv[1:3] == ["retention", "case"] and "--json" in sys.argv[3:]):
+        print(f"Python {sys.version.split()[0]} {sys.executable} | data=synthetic/offline | CPU threads=1", flush=True)
     if sys.argv[1:2] == ["multi"]:
         from autocurriculum.multi.cli import main as multi
         return multi(sys.argv[2:], STARTED, local_file)
@@ -130,8 +152,7 @@ def main():
         from autocurriculum.orders.cli import main as orders
         return orders(sys.argv[2:], STARTED)
     if sys.argv[1:2] == ["retention"]:
-        from autocurriculum.retention.cli import main as retention
-        return retention(sys.argv[2:], STARTED)
+        return run_retention(sys.argv[2:])
     if sys.argv[1:2] == ["adapt"]:
         from autocurriculum.adapt.cli import main as adapt
         return adapt(sys.argv[2:], STARTED)

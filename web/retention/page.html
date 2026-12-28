@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="color-scheme" content="light">
+  <meta name="findings-sha256" content="@@findings_sha@@">
+  <meta name="catalogue-sha256" content="@@catalogue_sha@@">
+  <meta name="downloads-sha256" content="@@downloads_sha@@">
+  <title>AutoCurriculum · 六序着陆与保持 / Six-order landings</title>
+  <style>@@style.css@@</style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-line">
+      <div class="wordmark">
+        <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+          <rect width="34" height="34" rx="9" fill="#0b3350"/>
+          <path d="M5 24H29" stroke="#72e5c7" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M7 21Q12 6 19 13Q22 16 24 20" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M20 19L24 21 26 17" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="24" cy="9" r="2.5" fill="#f8be60"/>
+        </svg>
+        <b>AutoCurriculum</b><span class="edition">032</span>
+      </div>
+      <nav aria-label="研究导航" id="nav">
+        <button data-jump="lab" data-en="Replay">回放</button>
+        <button data-jump="results" data-en="Findings">结果</button>
+        <button data-jump="download-area" data-en="Downloads">下载</button>
+      </nav>
+      <button id="language" class="quiet" lang="en">English</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>请启用 JavaScript 以核验本地记录。Enable JavaScript to check the embedded records.</noscript>
+    <div id="progress" role="status">正在核验离线记录… · Checking offline records…</div>
+    <div id="unknown" role="alert" hidden>
+      <strong id="error-title">无法核验 · Cannot verify</strong>
+      <p id="error-copy"></p><code id="error"></code>
+      <button type="button" id="reset" hidden>打开已核对示例 · Open a checked example</button>
+    </div>
+    <div id="main" hidden>
+      <section aria-labelledby="heading" id="lab" tabindex="-1">
+        <div class="intro">
+          <div>
+            <div class="overline"><span class="led"></span><span data-en="Frozen policies · study 1149">冻结策略 · 研究 1149</span></div>
+            <h1 id="heading" data-en="Can one student land under all six orders?">同一个学生，六种顺序都能着陆吗？</h1>
+            <p id="summary"></p>
+          </div>
+          <div class="examples" id="examples">
+            <button data-example="help" data-en="Live only">实时独有</button>
+            <button data-example="harm" data-en="Peer only">同伴独有</button>
+            <button data-example="recovered" data-en="Recovery">丢失又恢复</button>
+            <select id="more"></select>
+          </div>
+        </div>
+        <p id="match-caption" hidden></p>
+        <div id="viewer" aria-busy="true">
+          <div id="controls" class="filters">
+            <label><span data-en="Comparison">教师与对照</span><select id="comparison"></select></label>
+            <label><span data-en="Split">拆分</span><select id="split"></select></label>
+            <label><span data-en="Student seed">学生种子</span><select id="seed"></select></label>
+            <label><span data-en="Bucket">难度桶</span><select id="bucket"></select></label>
+            <label><span data-en="Start · height / velocity / fuel">起点 · 高度 / 速度 / 燃料</span><select id="start"></select></label>
+            <label><span data-en="Use new order for">改变顺序的位置</span><select id="scope"></select></label>
+          </div>
+          <div class="comparator">
+            <section class="history" aria-labelledby="grid-title">
+              <div class="section-line">
+                <h2 id="grid-title" data-en="21 checkpoints">21 个训练检查点</h2>
+                <div class="legend">
+                  <span><i class="hit">✓</i><span data-en="Landed">成功</span></span>
+                  <span><i class="miss">×</i><span data-en="Failed">失败</span></span>
+                </div>
+              </div>
+              <p class="guide" id="grid-help" data-en="Choose a cell to replay that order and checkpoint. Use arrow keys to move.">选一格即可重放该顺序和检查点，也可用方向键移动。</p>
+              <div id="grids"></div>
+              <div class="scrub">
+                <button id="prev-frame" class="icon" aria-label="上一个检查点">‹</button>
+                <input id="frame" type="range" min="0" max="20" value="20" step="1" aria-label="训练检查点">
+                <button id="next-frame" class="icon" aria-label="下一个检查点">›</button>
+                <output for="frame" id="step-label"></output>
+              </div>
+              <div class="history-note" id="history-note"></div>
+              <details id="column-view">
+                <summary id="column-title"></summary>
+                <div id="column-options"></div>
+              </details>
+            </section>
+            <section class="replay" aria-labelledby="replay-title">
+              <div class="section-line">
+                <h2 id="replay-title" data-en="Flight replay">飞行回放</h2>
+                <label class="priority"><span data-en="Priority">优先级</span><select id="order"></select></label>
+              </div>
+              <div class="toggle" id="views">
+                <button id="across" data-en="Across arms">比较两臂</button>
+                <button id="within" data-en="Change order">同臂换序</button>
+              </div>
+              <div class="stage">
+                <svg id="flight" role="img" aria-label="两段逐步着陆轨迹" preserveAspectRatio="none"></svg>
+                <div id="scale" class="scale" aria-hidden="true"></div>
+                <div id="captions" class="captions"></div>
+                <div id="gauges" class="gauges"></div>
+              </div>
+              <div class="transport">
+                <button id="play"></button>
+                <button id="prev" class="icon" aria-label="上一步">‹</button>
+                <input id="tick" aria-label="飞行动作" type="range" min="0" max="24" step="1" value="0">
+                <button id="next" class="icon" aria-label="下一步">›</button>
+                <output for="tick" id="tick-label"></output>
+              </div>
+              <div class="focus-line"><button id="first"></button><span id="decision"></span></div>
+              <div id="change" class="guide"></div>
+              <details id="steps">
+                <summary data-en="Actions and eligible choices">逐步动作与可选推力</summary>
+                <div class="scroll" tabindex="0" id="step-list"></div>
+              </details>
+            </section>
+          </div>
+          <div class="tray">
+            <span id="address"></span>
+            <div class="tools">
+              <button id="copy" data-en="Copy address">复制地址</button>
+              <button id="case-csv" data-en="Case CSV">此例 CSV</button>
+              <button id="case-json" data-en="Flight JSON">轨迹 JSON</button>
+            </div>
+          </div>
+          <p id="case-status" class="sr" role="status"></p>
+        </div>
+        <details class="how">
+          <summary data-en="How to read the six rows, the last loss and the flight paths">怎样读懂六行记录、最后一次丢失与飞行轨迹</summary>
+          <div id="instructions"></div>
+        </details>
+      </section>
+      <section id="results" class="block" tabindex="-1" aria-labelledby="results-title">
+        <div class="overline" data-en="SH · live 1127 vs peer · grouping 089">SH · 实时 1127 对同伴 · 分箱 089</div>
+        <h2 id="results-title" data-en="Across all students and starts">合并全部学生与起点</h2>
+        <p id="scope-note"></p>
+        <div class="stats" id="stats"></div>
+        <section class="chart-card" aria-labelledby="trend-title">
+          <div class="section-line">
+            <h3 id="trend-title" data-en="Coverage over training">训练过程中的覆盖率</h3>
+            <div id="trend-views" class="toggle">
+              <button id="trend-gap" data-en="Difference">配对差</button>
+              <button id="trend-rate" data-en="Rates">两臂水平</button>
+            </div>
+          </div>
+          <div id="trend"></div>
+          <div id="trend-data"></div>
+          <input id="chart-frame" type="range" min="0" max="20" value="3" step="1" aria-label="曲线检查点">
+          <p id="area-copy"></p>
+        </section>
+        <div id="interpretation"></div>
+      </section>
+      <section id="download-area" class="block" tabindex="-1" aria-labelledby="download-title">
+        <div class="overline" data-en="Offline files">本地文件</div>
+        <h2 id="download-title" data-en="Download the evidence">下载证据</h2>
+        <p id="download-guide"></p>
+        <div id="files"></div>
+        <div id="digests"></div>
+      </section>
+      <footer><span>AutoCurriculum · 032</span><button data-jump="lab" data-en="Back to replay ↑">返回回放 ↑</button></footer>
+    </div>
+    <div id="message" role="status" hidden></div>
+  </main>
+  <script type="application/json" id="findings">@@findings@@</script>
+  <script type="application/json" id="catalogue">@@catalogue@@</script>
+  <script type="application/json" id="downloads">@@downloads@@</script>
+  <script>@@engine.js@@</script>
+  <script>@@scene.js@@</script>
+  <script>@@model.js@@</script>
+  <script>@@locale.js@@</script>
+  <script>@@view.js@@</script>
+  <script>@@results.js@@</script>
+  <script>@@app.js@@</script>
+</body>
+</html>
