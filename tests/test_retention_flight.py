@@ -14,6 +14,18 @@ def example(rows=None):
 
 
 class WithinStartTests(unittest.TestCase):
+    def test_empty_policy_realizes_a_strict_intersection_bound(self):
+        # Two physically possible launches on one empty policy, outside the study.
+        policy = example()
+        starts = [(1, 0, 2), (1, -1, 2)]
+        actual = [six(Frame(policy).land(start)) for start in starts]
+        self.assertEqual(actual, [0b001111, 0b111100])
+        self.assertEqual([sum(mask >> j & 1 for mask in actual) for j in range(6)],
+                         [1, 1, 2, 2, 1, 1])
+        self.assertFalse(any(mask == 63 for mask in actual))
+        for state, actions in zip(starts, ([2, 0, 0, 0], [2, 0]), strict=True):
+            self.assertEqual(list(fly(policy, state, TABLES["both", "210"]).actions), actions)
+
     def test_six_positive_columns_but_negative_intersection(self):
         a = ("001111", "110011", "111100")
         b = ("111111", "000000", "000000")
