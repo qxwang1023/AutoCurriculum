@@ -1,0 +1,195 @@
+{
+  "schema": 1,
+  "number": "1149",
+  "source_version": "031",
+  "source_commit": "f3a0c6eacb440a4d22873f6c1fddc6b14d408475",
+  "inputs": {
+    "versions/031/manifest.json": "9345af2fe16b8030b2cd2c21b6b93b947557ba063a2756e3bb081dcec82087c5",
+    "versions/031/source.zip": "bb0d0d29d4c8eac18200735e2c2ea0d77722728960e03045e3730bae5c72ad92",
+    "report/orders_index.json": "f8c79f3619b7e03dd2622697456391960fb70a25a8ed87f1932dc4a4c8081d35",
+    "configs/orders.json": "f75f87fbf46c032a54f48b8665e9b399f93fe516674b692e97449384a15bce9e",
+    "runs/1148/analyze/index.json": "e00ab4e0fc0807a50d24ec7d74a7fd4bc01cdd98365f1e94aeb3d1a8cbdb588d",
+    "runs/1148/audit/index.json": "c0e5855b8b3249203a0c422c2ce037cb07bd6d2d66629a9ee4d2380087f17d9f",
+    "runs/1148/extension/index.json": "c7d5b796f40152f205a58c86d4e277935868f67b73dbfac77acdf7b79be0d2ae",
+    "runs/1148/fresh/index.json": "19f9116b9386280013de492e588e30c4c6fb76d46efcbf39748a8c65e395e82c",
+    "runs/1148/history/index.json": "6e9a1351a5c94cd335022652ef21e6da65cfe07577bdf686cb8d798d3ebfae51",
+    "runs/1148/replay/index.json": "bc7817e216e9e7233366d13b801e2d0802a2b717c9aa59a82d1372f4dacf0183",
+    "runs/1148/uniform/index.json": "405338489c5c1dc42b9426236db5408871253c4c20ba05d9b23bec66b8663ece"
+  },
+  "panels": {
+    "SH": {
+      "enrollment": "1142",
+      "n": 36,
+      "size": 20,
+      "arms": [
+        "live",
+        "peer",
+        "clock"
+      ],
+      "fuel": "089",
+      "buckets": [
+        107,
+        89,
+        71,
+        53,
+        35
+      ]
+    },
+    "SC": {
+      "enrollment": "1143",
+      "n": 16,
+      "size": 6,
+      "arms": [
+        "live",
+        "joint"
+      ],
+      "fuel": [
+        "089",
+        "1104"
+      ],
+      "focus": [
+        [
+          14,
+          -4,
+          8
+        ],
+        [
+          15,
+          -4,
+          8
+        ]
+      ],
+      "separate": true
+    }
+  },
+  "new_students": 0,
+  "new_training_steps": 0,
+  "new_probes": 0,
+  "steps": [
+    0,
+    2000,
+    4000,
+    6000,
+    8000,
+    10000,
+    12000,
+    14000,
+    16000,
+    18000,
+    20000,
+    22000,
+    24000,
+    26000,
+    28000,
+    30000,
+    32000,
+    34000,
+    36000,
+    38000,
+    40000
+  ],
+  "orders": [
+    "012",
+    "021",
+    "102",
+    "120",
+    "201",
+    "210"
+  ],
+  "scopes": [
+    "empty",
+    "tie",
+    "both"
+  ],
+  "primary": {
+    "panel": "SH",
+    "arms": [
+      "live",
+      "peer"
+    ],
+    "measure": "same_student_start_all_six",
+    "scope": "both",
+    "step": 40000,
+    "pair_before_averaging": true,
+    "weights": [
+      "equal_within_bucket",
+      "equal_buckets",
+      "equal_students",
+      "equal_splits"
+    ],
+    "practice_gate": "1148_live_peer",
+    "minimum_directional_splits": 27,
+    "sign_tolerance": 0,
+    "strict_interval_excludes_zero": true
+  },
+  "bootstrap": {
+    "unit": "whole_paired_split",
+    "draws": 64000,
+    "size": 36,
+    "seed": 2612281149,
+    "method": "Random.choices",
+    "level": 0.95,
+    "ranks_zero_based": [
+      1599,
+      62400
+    ]
+  },
+  "exploratory": {
+    "coverage": "reverse_suffix_and",
+    "missed": "retain_unattained",
+    "area": "normalized_trapezoid",
+    "interval": "coverage_area_live_peer_descriptive_only",
+    "time_points": "no_inference",
+    "comparators": [
+      "clock"
+    ],
+    "mechanism_steps": [
+      6000,
+      40000
+    ],
+    "leave_one": "all_coordinates_all_occurrences_renormalized",
+    "focus": [
+      15,
+      1,
+      6
+    ],
+    "sparse": {
+      "seed": 2612281150,
+      "draws": 256,
+      "widths": [
+        1,
+        5,
+        15
+      ],
+      "sample": "shared_permutations_by_draw_split_bucket"
+    },
+    "controls": [
+      "unique_path",
+      "zero_fuel",
+      "strict_mask_validation",
+      "independent_stepper",
+      "1148_marginals",
+      "1148_endpoint_masks",
+      "interrupted_resume"
+    ]
+  },
+  "failure": {
+    "unknown": "abort_incomplete_panel",
+    "require_complete": true,
+    "integer_tolerance": 0,
+    "float_proportion_tolerance": 1e-12
+  },
+  "resources": {
+    "four_digit_limit": 65000000,
+    "since_013_limit": 235929600,
+    "current_limit": 109000,
+    "sh_bytes": 2404,
+    "sc_bytes": 356,
+    "all_new_products_limit": 250000000,
+    "max_seconds": 165,
+    "working_seconds": 160,
+    "memory_guard_bytes": 943718400,
+    "cpu_threads": 1,
+    "cu": 0
+  }
+}
