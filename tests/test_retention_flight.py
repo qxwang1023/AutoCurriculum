@@ -29,11 +29,44 @@ class WithinStartTests(unittest.TestCase):
     def test_six_positive_columns_but_negative_intersection(self):
         a = ("001111", "110011", "111100")
         b = ("111111", "000000", "000000")
+        # Realize the three logical rows on the same three physical launches.
+        # Masks 1, 2, 4 force one action. Unlisted rows take the priority order.
+        starts = [(1,-1,2), (1,0,5), (1,0,2)]
+        force = {(1,0,4): 4, (2,1,2): 4,
+                 (2,1,3): 1, (2,0,3): 1, (1,-1,3): 2}
+        alternate = {**force, (1,-1,2): 2, (1,0,5): 2, (1,0,2): 4}
+        for rows, expected in ((force,a), (alternate,b)):
+            policy = example(rows)
+            actual = tuple(f"{six(word):06b}"[::-1] for word in Frame(policy).evaluate(starts))
+            self.assertEqual(actual, expected)
+            for origin, bits in zip(starts,expected,strict=True):
+                direct = "".join(str(int(fly(policy,origin,TABLES[RULES[j]]).landed))
+                                 for j in LANES["both"])
+                self.assertEqual(direct, bits)
         for j in range(6):
             self.assertEqual(2, sum(int(row[j]) for row in a))
             self.assertEqual(1, sum(int(row[j]) for row in b))
         self.assertEqual(sum(all(int(x) for x in row) for row in a), 0)
         self.assertEqual(sum(all(int(x) for x in row) for row in b), 1)
+
+    def test_single_interventions_do_not_determine_joint_success(self):
+        # Both single interventions pass, yet using the order at both choices fails.
+        first = example({(1,0,4): 5, (1,-1,2): 2})
+        word = Frame(first).land((1,0,4))
+        self.assertEqual([six(word,s) for s in ("empty","tie")], [63,63])
+        self.assertFalse(six(word) & 32)
+        # Changing an empty row alone fails, but applying the same order at a
+        # later tie saves both 2-first trajectories.
+        second = example({(1,0,3): 1, (2,1,2): 1, (2,0,2): 1, (1,-1,2): 5})
+        word = Frame(second).land((1,0,4))
+        self.assertEqual([six(word,s) for s in ("empty","tie","both")], [15,63,63])
+        for policy, scope, single, joint in ((first,"tie",[2,0,0,1],[2,2,0,0,0,0,0]),
+                                             (second,"empty",[2,0,0,0],[2,0,0,2,0])):
+            path = fly(policy,(1,0,4),TABLES[scope,"210"])
+            paired = fly(policy,(1,0,4),TABLES["both","210"])
+            self.assertEqual(list(path.actions), single)
+            self.assertEqual(list(paired.actions), joint)
+            self.assertNotEqual(path.landed,paired.landed)
 
     def test_projection_keeps_012_and_only_the_correct_lanes(self):
         for scope, lanes in LANES.items():
