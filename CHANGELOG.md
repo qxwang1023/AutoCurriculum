@@ -1,5 +1,12 @@
 # Change log
 
+## 032 · Require all six orders on the same launch
+
+- [Registered](docs/retention-protocol.md) one final SH comparison on the 031 policies. Live 1127 with fuel grouping 089 passed all six orders on 99.621518% of weighted student–start pairs. The matched peer rate was 99.482105%. The gap of +0.139413 points had a nominal 95% interval of +0.082540 to +0.200779 and met the 27-win threshold exactly. Retain the original recommendation within SH. No research training or teacher selection was repeated.
+- Traced [sustained coverage](docs/retention-results.md) at all 21 checkpoints. The full-denominator area advantage was +0.353324 points, positive on every split. Live had 1,823 positions with a loss after success, compared with 1,816 for peer. The number still failing at the end was 537 versus 713. Keep the map comparison on SC separate.
+- [Replayed](docs/retention-validation.md) 257,773,824 flights with an independent decoder and simulator. Checked every split digest and all 45,432 count fields. Verified a real interruption after SH01 and retained the original file on recovery. The [new study](runs/1149/index.json) occupies 98,420 bytes.
+- Added an [offline bilingual replay](report/retention.html#lang=en), [paired examples](report/retention_cases.csv), [downloadable tables](docs/retention-tables.md) and [reconstruction commands](docs/retention-replay.md). Kept the earlier reports and version archives intact. Fixed the checkout line endings for the Windows launcher to match the archived bytes.
+
 ## 031 · Compare shared action priorities on frozen students
 
 - [Registered](docs/orders-protocol.md) six common action orders on the complete final SH panel. On 089, 1127 led its reciprocal peer schedule by 0.138619 to 0.150794 percentage points. The lowest simultaneous bound was +0.062908 points. Each order won at least 27 of 36 splits. Keep 1127 with 089. No new student or training step was added.

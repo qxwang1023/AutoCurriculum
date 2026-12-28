@@ -1,8 +1,29 @@
 # AutoCurriculum · 会调整课程的飞行教练
 
-[English](README.md) · [动作顺序对照](report/orders.html) · [个人反馈](report/support.html) · [025 实验](report/adapt.html) · [019 独立复验](report/precision.html) · [首次选题分歧](report/choices.html) · [双机回放](report/practice.html) · [原版训练场](report/index.html) · [版本记录](CHANGELOG.md)
+[English](README.md) · [六序与保持](report/retention.html#lang=zh) · [动作顺序对照](report/orders.html) · [个人反馈](report/support.html) · [025 实验](report/adapt.html) · [019 独立复验](report/precision.html) · [首次选题分歧](report/choices.html) · [双机回放](report/practice.html) · [原版训练场](report/index.html) · [版本记录](CHANGELOG.md)
 
-同样多的训练步数，观察学生的实际飞行再出题，能否让它学得更快，最后也飞得更好？用 Chrome 或 Edge 打开 [orders.html](report/orders.html) 查看本轮对照。上一轮的[个人反馈与练习份额](report/support.html)和原演示命令 `python run.py demo` 仍可用。全部数据来自合成的整数软着陆环境。训练和分析只用 Python 标准库。
+同样多的训练步数，观察学生的实际飞行再出题，能否让它学得更快，最后也飞得更好？用 Chrome 或 Edge 离线打开 [retention.html](report/retention.html#lang=zh)，跟随同一名学生查看 21 次检查。原演示命令 `python run.py demo` 仍可用。全部数据来自合成的整数软着陆环境。训练和分析只用 Python 标准库。
+
+## 032 · 同一个学生从同一起点出发，六种顺序都能着陆吗？
+
+**实时教师让六序全部成功的比例略有提高。** 在普通留出组 SH 的 40,000 步末帧，固定燃料分箱 089，实时 1127 的加权全成率为 **99.621518%**，同伴课表为 **99.482105%**。配对差为 **+0.139413 个百分点**，名义 95% 自助抽样区间为 **[+0.082540, +0.200779]**。按完整拆分比较，**27 胜、2 平、7 负**，刚好达到登记的胜数门槛。在原适用范围内保留 **1127 × 089**。
+
+031 分别计算六列平均值。032 要求同一名学生在同一起点上六列都成功，之后才按五桶等权汇总。一个手算例就能看出区别。让一张全空策略表处理 (1, 0, 2) 与 (1, −1, 2)，每种顺序至少成功一次，却没有一个起点能六序全成。本轮复用 720 名配对学生、每人 355 个起点，没有新增训练或独立样本。
+
+从某个检查点到末帧，每次都六序全成，才算从该帧起保持。保持覆盖率的归一化面积差为 **+0.353324 个百分点**，36 个拆分方向一致。这是探索性结果，末帧失败者也在分母里。它不能说明每个人都更早学会，也无法判断相邻两帧之间发生了什么。
+
+```powershell
+.\run.cmd retention summary --minutes 10
+.\run.cmd retention case --example harm
+```
+
+**试着重放同一起点的两名学生。** 在 SH01 的 (4, 1, 3)，[一名学生受益](report/retention.html#split=SH01&seed=5399198701&b=5&i=6&arm=peer&vs=peer&frame=20&scope=both&order=102&lang=zh)，[另一名学生受损](report/retention.html#split=SH01&seed=5795890509&b=5&i=6&arm=live&vs=peer&frame=20&scope=both&order=102&lang=zh)。用 012 两人在两臂都能着陆。切到 102 后，先比较第一步推力。按学生汇总末帧，242 人实时更好、368 人持平、110 人同伴更好。
+
+![离线页同时展示两臂的六序记录和第一次不同推力](docs/retention-zh.png)
+
+网页内含回放策略和 15 份可导出文件。下载到本地再打开 HTML 即可操作，GitHub 的文件预览无法运行交互。
+
+[中文读图与反例](docs/retention-guide.zh-CN.md) · [事前协议](docs/retention-protocol.md) · [数据字典](docs/retention-tables.md) · [复算命令](docs/retention-replay.md) · [验证与局限](docs/retention-validation.md) · [示例索引](report/retention_cases.csv)
 
 ## 031 · 换一种默认动作，教师还领先吗？
 
@@ -32,7 +53,7 @@
 ```shell
 python run.py orders findings --minutes 10
 python run.py orders analyze --verify --minutes 10
-python run.py report --from-study orders --minutes 90
+python run.py orders report --verify --minutes 90
 ```
 
 ## 030 · 同样的着陆，学生都学会了吗？

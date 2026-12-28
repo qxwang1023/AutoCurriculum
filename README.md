@@ -1,8 +1,29 @@
 # AutoCurriculum
 
-[简体中文](README.zh-CN.md) · [Action priority](report/orders.html?lang=en) · [Personal feedback](report/support.html?lang=en) · [025 study](report/adapt.html?lang=en) · [019 replication](report/precision.html?lang=en) · [First different lesson](report/choices.html?lang=en) · [Flight comparison](report/practice.html?lang=en) · [Original flight lab](report/index.html?lang=en) · [Change log](CHANGELOG.md)
+[简体中文](README.zh-CN.md) · [Six-order replay](report/retention.html#lang=en) · [Action priority](report/orders.html?lang=en) · [Personal feedback](report/support.html?lang=en) · [025 study](report/adapt.html?lang=en) · [019 replication](report/precision.html?lang=en) · [First different lesson](report/choices.html?lang=en) · [Flight comparison](report/practice.html?lang=en) · [Original flight lab](report/index.html?lang=en) · [Change log](CHANGELOG.md)
 
-Can a teacher that observes a student's flights improve both learning speed and final landings within the same training budget? Open [orders.html](report/orders.html?lang=en) offline in Chrome or Edge for the current study. The [earlier feedback and practice comparison](report/support.html?lang=en) and the original `python run.py demo` command remain available. All flights use a synthetic integer environment. Training and analysis use the Python standard library.
+Can a teacher that observes a student's flights improve both learning speed and final landings within the same training budget? Open [retention.html](report/retention.html#lang=en) offline in Chrome or Edge to follow one student over time. The original `python run.py demo` command remains available. All flights use a synthetic integer environment. Training and analysis use the Python standard library.
+
+## 032 · Can the same student land from the same start under all six orders?
+
+**Yes, a little more often with the live teacher.** At 40,000 steps on SH, live 1127 passed all six on **99.621518%** of weighted student–start pairs, against **99.482105%** for the peer schedule. Both use fuel grouping 089. The paired difference was **+0.139413 percentage points** with a nominal 95% bootstrap interval of **[+0.082540, +0.200779]**. The 36 splits gave **27 wins, 2 ties and 7 losses**, exactly meeting the registered win requirement. Keep **1127 × 089** in the original setting.
+
+The preceding study asked about the six column averages. Here each start must pass **every** column before averaging. The [hand examples](docs/retention-replay.md#a-strict-upper-bound-using-the-actual-flight-rules) show why the answers can differ. The analysis reuses 720 paired students and 355 starts per student with equal weight on five buckets. It adds no training and no independent cohort.
+
+For sustained coverage, a start must pass at the selected checkpoint and every saved checkpoint after it. The normalized area favored live by **0.353324 points** and was higher on all 36 splits. This exploratory comparison keeps final failures in the denominator. It cannot establish what happened between the 21 checkpoints or show that every student learned earlier.
+
+```console
+python run.py retention summary --minutes 10
+python run.py retention case --example harm
+```
+
+**A useful pair to replay.** In SH01 at (4, 1, 3), [one student benefits](report/retention.html#split=SH01&seed=5399198701&b=5&i=6&arm=peer&vs=peer&frame=20&scope=both&order=102&lang=en) and [another does worse](report/retention.html#split=SH01&seed=5795890509&b=5&i=6&arm=live&vs=peer&frame=20&scope=both&order=102&lang=en). With 012 both land in both arms. Change to 102 and compare the first thrust. Across all students, the endpoint favors live for 242, ties for 368 and favors peer for 110.
+
+![The local replay compares two six-order histories and their first different thrust](docs/retention-en.png)
+
+Open the HTML on your computer to use the controls. The page contains the selected policies and all 15 downloads. GitHub's file preview shows the source.
+
+[Protocol](docs/retention-protocol.md) · [Findings and counterexamples](docs/retention-results.md) · [Tables](docs/retention-tables.md) · [Replay commands](docs/retention-replay.md) · [Checks and limits](docs/retention-validation.md) · [Case index](report/retention_cases.csv)
 
 ## 031 · Does the teacher still lead if action priority changes?
 
@@ -32,7 +53,7 @@ The primary mean gap was +0.143806 percentage points with fresh uniform decision
 ```shell
 python run.py orders findings --minutes 10
 python run.py orders analyze --verify --minutes 10
-python run.py report --from-study orders --minutes 90
+python run.py orders report --verify --minutes 90
 ```
 
 ## 030 · When do two identical landings mean different things?
