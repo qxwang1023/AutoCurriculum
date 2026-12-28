@@ -4,6 +4,8 @@
 *.png binary
 *.jpg binary
 *.cmd text eol=crlf
+# The versioned launcher uses LF in both the Git blob and the source archive.
+/run.cmd text eol=lf
 *.bin.gz binary
 /runs/1148/**/*.bin binary
 /runs/1149/*.bin binary
