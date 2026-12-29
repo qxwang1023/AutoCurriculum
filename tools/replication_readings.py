@@ -1,0 +1,466 @@
+"""Check identical English and Chinese numerical rows against the sealed studies.
+
+The primary comparison and the two losing splits and tie can be read without
+a built 033 report. Follow-up tables require the complete published analysis.
+Use --show to print the rows for review. No file is written.
+"""
+import argparse
+from decimal import Decimal, localcontext
+from fractions import Fraction
+import json
+from pathlib import Path
+import sys
+from time import monotonic
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from autocurriculum.replication.protocol import Budget
+from autocurriculum.runtime import Pause, exclusive, working_set_peak
+from tools import replication_endpoint as ep
+from tools.replication_endpoint import ensure, signs
+
+
+def number(n, d, *, signed=False):
+    """Percentage points. Keep integer ties exact through decimal rounding."""
+    ensure(type(n) is type(d) is int and d > 0, "invalid table quantity")
+    with localcontext() as ctx:
+        ctx.prec = 50
+        value = Decimal(n)*100/d
+        return format(value, "+.6f" if signed and n else ".6f") + ("" if signed else "%")
+
+
+def diff(n, d):
+    return number(n, d, signed=True)
+
+
+def tally(values):
+    return " / ".join(map(str, values))
+
+
+def line(*parts):
+    return "| " + " | ".join(map(str, parts)) + " |"
+
+
+def compared(label, a, b, d, votes, bounds=None):
+    parts = [label, number(a, d), number(b, d), diff(a-b, d)]
+    if bounds is not None:
+        parts.append("[" + ", ".join(diff(t, d) for t in bounds) + "]")
+    return line(*parts, tally(votes))
+
+
+def rate_row(label, value, bounds=None):
+    ensure(value["delta"] == value["a"]-value["b"], "wrong contrast")
+    return compared(label, value["a"], value["b"], value["denominator"], value["signs"], bounds)
+
+
+CHECKS = ("draw_tv", "draw_gap", "step_tv", "step_gap", "overlap", "task_tv")
+
+
+def exposure_table(gates, pooled):
+    """Distinguish a pooled statistic from the most adverse individual split."""
+    ensure(len(gates) == len(ep.NH) and ep.match(pooled) and all(map(ep.match, gates)),
+           "missing or failed practice check")
+    limits = ("≤ 0.030", "≤ 0.015", "≤ 0.030", "≤ 0.015", "≥ 0.970", "≤ 0.030")
+    rows = []
+    for name, column, value, limit in zip(CHECKS, zip(*gates, strict=True), pooled, limits, strict=True):
+        worst = (min if name == "overlap" else max)(column)
+        rows.append(line(name, limit, f"{value:.8f}", f"{worst:.8f}", ep.NH[column.index(worst)]))
+    return rows
+
+
+def raw_tables(old, new, blocks):
+    output = []
+    for title, result in (("032 · SH", old), ("033 · NH", new)):
+        ensure(result["delta"] == result["live"]-result["peer"] and result["denominator"] == ep.FULL
+               and result["signs"] == signs(result["split"]), "wrong paired endpoint")
+        output.append(compared(title, result["live"], result["peer"], ep.FULL,
+                               result["signs"], result["interval"]))
+    exceptions = []
+    totals = [[0, 0] for _ in ep.WIDTHS]
+    for name, data, delta in zip(ep.NH, blocks, new["split"], strict=True):
+        a, b, gap, students = ep.fractions(data)
+        ensure(gap*ep.UNIT == delta, name+" gap")
+        counts = []
+        for j, width in enumerate(ep.WIDTHS):
+            live = sum(data[2*j::10])
+            peer = sum(data[2*j+1::10])
+            totals[j][0] += live
+            totals[j][1] += peer
+            counts.append(live-peer)
+        ensure(gap == sum(Fraction(c, 100*n) for c, n in zip(counts, ep.WIDTHS, strict=True)),
+               name+" lost bucket weight")
+        if gap <= 0:
+            exceptions.append(line(name, tally(counts), number(a.numerator, a.denominator),
+                                   number(b.numerator, b.denominator), diff(delta, ep.UNIT), tally(students)))
+    groups = []
+    for i, (width, (a, b)) in enumerate(zip(ep.WIDTHS, totals, strict=True), 1):
+        size = width*720
+        groups.append(line("B"+str(i), width, f"{a:,}", f"{b:,}", f"{size:,}", diff(a-b, size),
+                           diff(a-b, 5*size)))
+    ensure(sum(Fraction(a-b, 3600*n) for n, (a, b) in zip(ep.WIDTHS, totals, strict=True))
+           == Fraction(new["delta"], ep.FULL), "pooled weighting")
+    return dict(primary=output, exceptions=exceptions, buckets=groups), totals
+
+
+def endpoints(timer):
+    old = ep.historical(ROOT, timer)
+    with timer.batch():
+        program = ep.identify(ROOT, timer)
+        blocks, words, gates, pooled, tags = ep.receipts(ROOT, program, timer.check)
+        new = ep.analysis(blocks, ep.match(pooled), timer.check)
+        rows, totals = raw_tables(old, new, blocks)
+        rows["practice"] = exposure_table(gates, pooled)
+        ensure(old["decision"] == new["decision"] == "gain", "published interpretation no longer valid")
+        return rows, (new, gates, words, pooled, tags), totals
+
+
+def discordance(panel, counts, endpoint):
+    """Raw slot frequencies and their bucket-weighted contributions have different units."""
+    cells = ("both", "a_only", "b_only", "neither")
+    for row, denominator in ((counts, 255600), (endpoint, ep.FULL)):
+        ensure(sum(row[k] for k in cells) == row["denominator"] == denominator
+               and row["a_only"]-row["b_only"] == row["delta"] == row["a"]-row["b"]
+               and row["both"]+row["a_only"] == row["a"]
+               and all(type(row[k]) is int and row[k] >= 0 for k in cells), "invalid paired slots")
+    return line(panel, *(format(counts[k], ",") for k in cells),
+                diff(endpoint["a_only"], ep.FULL), diff(-endpoint["b_only"], ep.FULL))
+
+
+def mass_table(influence, endpoint):
+    """One separate partition per unit of interest. Do not add masses across rows."""
+    sizes = dict(split=36, dyad=360, student=720, bucket=5, coordinate=1780)
+    rows = []
+    for key, n in sizes.items():
+        aggregate = influence["concentration"][key]
+        pos, neg = aggregate["positive"], aggregate["negative"]
+        signs = aggregate["signs"]
+        ensure(sum(signs) == n and signs[0] == pos["units"] and signs[2] == neg["units"]
+               and pos["mass"]-neg["mass"] == aggregate["total"] == endpoint, "concentration mismatch")
+        for side in (pos, neg):
+            ensure(0 <= side["half"] <= side["units"] and
+                   sum(v for _, v in side["leaders"]) == side["top_five"] <= side["mass"],
+                   "concentration leaders")
+        rows.append(line(key, tally(signs), diff(pos["mass"], ep.FULL), diff(-neg["mass"], ep.FULL),
+                         pos["half"], neg["half"]))
+    return rows
+
+
+def geography_tables(geo, old, new):
+    """Track old coordinate signs and the two sources of change on common starts."""
+    def ratio(key):
+        n, d = geo[key]
+        ensure(type(n) is type(d) is int and d > 0, "invalid geographic fraction")
+        return Fraction(n, d)
+
+    denominator = ep.FULL
+    ensure(geo["denominator"] == denominator and geo["common"] == 1780 and
+           not geo["only_NH"] and len({tuple(q) for q in geo["only_SH"]}) == len(geo["only_SH"]) == 2,
+           "unexpected support for the paired panels")
+    axes = ("frequency", "conditional", "unshared")
+    change = ratio("difference")
+    ensure(ratio("NH") == Fraction(new, denominator) and ratio("SH") == Fraction(old, denominator)
+           and change == ratio("NH")-ratio("SH") == sum(map(ratio, axes)), "different gap decomposition")
+    factors = [line("NH − SH", *(diff(*geo[k]) for k in (*axes, "difference")))]
+    report = geo["by_old_sign"]
+    ensure([r["label"] for r in report] == ["positive", "negative", "zero", "unseen"],
+           "missing prior sign class")
+    for panel, n, delta in (("SH", 1782, old), ("NH", 1780, new)):
+        for column, size in (("copies", 12780), ("coordinates", n), ("units", delta), ("weight", denominator)):
+            values = [r[panel+"_"+column] for r in report]
+            ensure(sum(values) == size and all(type(v) is int and (column == "units" or v >= 0)
+                                               for v in values), "different historical sign totals")
+    rows = []
+    for row, expected in zip(report, (1, -1, 0, 0), strict=True):
+        a, b = row["SH_coordinates"], row["NH_coordinates"]
+        votes = [row["NH_"+k] for k in ("positive", "zero", "negative")]
+        x, y = row["SH_units"], row["NH_units"]
+        ensure(all(type(i) is int and i >= 0 for i in votes) and sum(votes) == b <= a and
+               (x > 0)-(x < 0) == expected and abs(x) <= row["SH_weight"] and abs(y) <= row["NH_weight"]
+               and (votes[0] or y <= 0) and (votes[2] or y >= 0), "inconsistent historical sign row")
+        if row["label"] == "unseen":
+            ensure(not a and not any(v for k, v in row.items() if k != "label"), "unexpected NH-only mass")
+            continue
+        rows.append(line(row["label"], f"{a:,}", f"{b:,}", tally(votes),
+                         diff(x, denominator), diff(y, denominator)))
+    return dict(factors=factors, historical_signs=rows)
+
+
+def orders_table(old, study, checkpoints):
+    changes = []
+    for label, series in (("SH", old["mechanisms"]), ("NH", study["margins"])):
+        for step, record in zip((6000, 40000), series, strict=True):
+            values = [record[k] for k in ("original", "empty", "tie", "interaction", "joint")]
+            ensure(sum(values[:4]) == values[-1] and record["steps"] == step
+                   and record["denominator"] == ep.FULL, "bad scope contrast")
+            changes.append(line(f"{label} · {step:,}", *(diff(v, ep.FULL) for v in values)))
+    support = []
+    for step, item in zip((6000, 40000), checkpoints, strict=True):
+        ensure(item["step"] == step, "wrong decision checkpoint")
+        for k, arm in enumerate(("live", "peer")):
+            r = {name: value["raw"][k] for name, value in item["measures"].items()}
+            ensure(0 <= r["sure"] <= r["six"] <= r["210"] <= r["some"] <= r["possible"] <= 255600
+                   and r["six"]-r["sure"] == r["adaptive_loss"]
+                   and r["possible"]-r["some"] == r["adaptive_rescue"]
+                   and r["210"]-r["six"] == r["missed_by_210"], "bad order support")
+            support.append(line(f"{arm} · {step:,}", *(format(r[j], ",") for j in
+                                ("six", "missed_by_210", "adaptive_loss", "adaptive_rescue"))))
+    return dict(scopes=changes, support=support)
+
+
+def follow_up(data, totals):
+    old = data["historical"]
+    study = data["analysis"]
+    for b, (a, c) in zip(study["buckets"], totals, strict=True):
+        ensure((b["final"]["a"], b["final"]["b"]) == (a, c), "different bucket summary")
+    slots = [discordance("SH", old["unweighted_counts"]["J"], old["primary"]),
+             discordance("NH", study["unweighted_counts"], study["curves"][-1]["J"])]
+    mass = mass_table(data["concentration"]["final"], study["curves"][-1]["J"]["delta"])
+    course = []
+    for label, series in (("SH", old), ("NH", study)):
+        for t in (3, 20):
+            frame = series["curves"][t]
+            course.append(rate_row(label+" · "+format(2000*t, ","), frame["J"]))
+        for measure in ("J", "S"):
+            course.append(rate_row(label+" · "+measure, series["areas"][measure]))
+    events = []
+    for label, series in (("SH", old), ("NH", study)):
+        for arm in ("live", "peer"):
+            stats = series["events"][arm]
+            events.append(line(label+" · "+arm,
+                               *(f'{stats[k]["total"]:,}' for k in ("ever", "lost", "recovered",
+                                 "lost_again", "never", "unattained"))))
+    left, right = [v["scopes"]["both"] for v in study["margins"]]
+    orders = []
+    for i, (a, b) in enumerate(zip(left["orders"], right["orders"], strict=True)):
+        ensure(a["order"] == b["order"] == old["orders"][i], "mismatched priorities")
+        sides = []
+        for prior, now, current in zip(old["margins"], (a, b), (left, right), strict=True):
+            past = prior["deltas"][i]
+            ensure(past == prior["ordered"][0][i]-prior["ordered"][1][i], "invalid SH rate")
+            old_rank = 1+sum(v > past for v in prior["deltas"])
+            sides.extend((f"{diff(past, ep.FULL)} · {old_rank}",
+                          f'{diff(now["delta"], now["denominator"])} · {current["rank"][i]}'))
+        orders.append(line(a["order"], *sides))
+    prior = []
+    for q in sorted(data["prior"], key=lambda v: v["start"]):
+        prior.append(line(str(tuple(q["start"])), len(q["splits"]), q["live_only"], q["peer_only"],
+                          diff(*q["final"]["value"]), tally(q["final"]["signs"])))
+    clock = data["clock"]
+    ensure(clock is not None, "missing exploratory comparison")
+    exploratory = [rate_row("NH · clock", clock["analysis"]["curves"][-1]["J"],
+                            clock["bootstrap_J"]["interval"])]
+    geography = geography_tables(data["geography"], old["primary"]["delta"], study["curves"][-1]["J"]["delta"])
+    return dict(course=course, events=events, orders=orders, prior=prior, exploratory=exploratory,
+                slots=slots, mass=mass, **geography, **orders_table(old, study, data["choices"]["checkpoints"]))
+
+
+def recovery_record(row, primary):
+    """A stopped timing run has no measured overall maximum. Keep this fact visible."""
+    audit = row["recovery"]
+    ensure(row["phase"] == "primary-paths" and row["maximum_batch_s"] is None and row["batches"] is None
+           and audit["exit_code"] == 75 and audit["reason"] == "batch time limit reached"
+           and audit["complete_ranges"] == [[1, 27], [28, 36]] and audit["restart"] == "NH28"
+           and audit["abandoned_replay_steps"] == [0, 1_600_000]
+           and audit["complete_digest"] == primary["digest"], "wrong path recovery boundary")
+    left, right = audit["first_process_file_wall_s"], audit["continuation_wall_s"]
+    ensure(0 < audit["first_complete_split_seconds"] < left and
+           0 < audit["continuation_maximum_batch_s"] < min(right, 145)
+           and audit["continuation_batches"] > 0 and abs(row["wall_s"]-left-right) < 0.000002,
+           "wrong path recovery timing")
+    return "—"
+
+
+def expenses(record, primary, fixed):
+    """Check the accounting identity. Local timings cannot be reproduced as constants."""
+    arm, split = 36*20*40000, 2*20*40000
+    one = 36*20*355*21*16
+    phases = (("training", 2*arm, 0), ("uninterrupted-NH01", 0, split),
+              ("verified", 0, 2*arm), ("index", 0, 2*arm), ("primary-paths", 0, 2*arm),
+              ("clock", arm, 0), ("clock-verified", 0, 3*arm), ("clock-index", 0, arm),
+              ("clock-paths", 0, arm))
+    rows = []
+    for (label, paid, replay), value in zip(phases, record["phases"], strict=True):
+        ensure((value["phase"], value["independent"], value["regeneration"]) == (label, paid, replay),
+               "charged interactions "+label)
+        if label.endswith("-paths"):
+            path = fixed if label == "clock-paths" else primary
+            ensure(value["path_index"] == path["path_index"]
+                   and value["ordered_flights"] == path["totals"]["flights"] == one*(replay//arm)
+                   and value["flight_steps"] == path["totals"]["steps"], "unverified coverage")
+        elif label == "uninterrupted-NH01":
+            ensure(value["identical_bytes"] == 113, "NH01 recovery comparison")
+        else:
+            costs = value["arms"]
+            expected = {"clock"} if label.startswith("clock") else set()
+            if paid+replay >= 2*arm:
+                expected.update(("live", "peer"))
+            ensure(set(costs) == expected, "incorrect arm billing")
+            for item in costs.values():
+                t, through = item["training_s"], item["through_transcript_s"]
+                ensure(item["steps"] == arm and 0 < item["teacher_s"] <= t <= through
+                       and abs(through-t-item["transcript_s"]) < 0.000002, "nested time fields")
+        wall, longest, peak = (value[k] for k in ("wall_s", "maximum_batch_s", "peak_working_bytes"))
+        ensure(0 < wall and 0 < peak < 900*1024**2, "recorded working set")
+        if "recovery" in value:
+            duration = recovery_record(value, primary)
+        else:
+            ensure(isinstance(longest, (float, int)) and 0 < longest < 145 and longest <= wall,
+                   "resource guard")
+            duration = f"{longest:.3f}"
+        rows.append(line(label, f"{paid:,}", f"{replay:,}", f"{wall:,.3f}", duration, f"{peak:,}"))
+    ensure(record["enrolled_practice"] == sum(c[1] for c in phases)
+           and record["regenerated_practice"] == sum(c[2] for c in phases)
+           and abs(record["measured_phase_seconds"]-sum(r["wall_s"] for r in record["phases"])) < 0.000002,
+           "incorrect effort total")
+    return rows
+
+
+def require_lines(text, expected, name):
+    """Require full table rows once, without imposing an order on translated prose."""
+    lines = text.splitlines()
+    for row in expected:
+        ensure(lines.count(row) == 1, "missing or repeated row in "+name+" "+row)
+
+
+def crosscheck(root, tables, new):
+    for suffix in (".md", ".zh-CN.md"):
+        entry = "README"+suffix
+        top = (root / entry).read_text(encoding="utf8").split("## 032 ·", 1)[0]
+        require_lines(top, tables["primary"], entry)
+        path = "docs/replication-results"+suffix
+        article = (root / path).read_text(encoding="utf8")
+        for name, rows in tables.items():
+            if name == "effort":
+                appendix = "docs/replication-validation"+suffix
+                require_lines((root / appendix).read_text(encoding="utf8"), rows, appendix)
+            else:
+                require_lines(article, rows, path)
+    changes = (root / "CHANGELOG.md").read_text(encoding="utf8").split("## 032 ·", 1)[0]
+    for value in (number(new["live"], ep.FULL), number(new["peer"], ep.FULL),
+                  *(diff(x, ep.FULL) for x in (new["delta"], *new["interval"]))):
+        ensure(value in changes, "missing changelog reading "+value)
+
+
+def contributions(panel, audit, point):
+    """Each losing priority receives a fraction of one discordant position."""
+    den = ep.FULL*60
+    verify = audit["by_winner"]
+    keys = ("absent", "unique", "tied_with_safe_alternative", "tied_without_safe_alternative")
+    ensure(audit["panel"] == panel and audit["denominator"] == ep.FULL and audit["scale"] == 60
+           and tuple(audit["partitions"]["mask_classes"]) == keys, "different failure audit")
+    values = []
+    for key in keys:
+        a, b = [verify[arm]["weighted_mass"][key] for arm in ("live", "peer")]
+        ensure(min(a, b) >= 0 and a-b == audit["signed"][key], "different failure weight")
+        values.append(a-b)
+    for label, arm in (("a_only", "live"), ("b_only", "peer")):
+        ensure(sum(verify[arm]["weighted_mass"][key] for key in keys) == 60*point[label],
+               "wrong discordance mass")
+    ensure(sum(values) == 60*point["delta"], "failure contributions changed the endpoint")
+    return line(panel, *(diff(v, den) for v in values), diff(point["delta"], ep.FULL))
+
+
+def omission_tables(panel, sizes, rows, stress, point):
+    original = rows["original"]
+    ensure(rows["panel"] == panel and original["denominator"] == ep.FULL and
+           original["net"] == point["delta"] and original["signs"] == point["signs"],
+           "different omission baseline")
+    single = []
+    for key, n in sizes.items():
+        group = rows[key]
+        lo, wins, both = (group[k] for k in ("positive_lower", "at_least_27", "joint"))
+        ensure(n == group["n"] and max(lo, wins) <= n and
+               max(0, lo+wins-n) <= both <= min(lo, wins), "invalid omission coverage")
+        single.append(line(panel+" · "+key, f"{n:,}", f"{lo:,}", f"{wins:,}", f"{both:,}"))
+    data = stress[panel]
+    scale = stress["denominator"]
+    cases, bound = data["scenarios"], data["simultaneous"]
+    depth = cases["below_27"]["cost"]
+    prices = data["minimum_by_omissions"]
+    crossing = next((j for j, v in enumerate(prices) if v <= 0), None)
+    ensure(stress["practice_recalculated"] is False and len(prices) == 325 and
+           prices[0]*ep.FULL == point["delta"]*scale and sorted(prices, reverse=True) == prices
+           and cases["below_27"]["signs"][0] == 26 and bound["cap"] == depth-1
+           and crossing == cases.get("nonpositive", {}).get("cost"), "different stress result")
+    several = line(panel, depth, crossing if crossing is not None else "—", bound["cap"],
+                   diff(bound["lower_bound"], scale), tally(cases["one_per_split"]["signs"]))
+    return single, several
+
+
+def additional(data):
+    def read(name):
+        return json.loads((ROOT / "docs" / ("replication-"+name+".json")).read_bytes())
+    stress = read("stress")
+    masks, single, several = [], [], []
+    for panel, n, point in (("SH", 1782, data["historical"]["primary"]),
+                            ("NH", 1780, data["analysis"]["curves"][-1]["J"])):
+        masks.append(contributions(panel, read("decisions-"+panel.lower()), point))
+        rows, severe = omission_tables(panel, dict(coordinates=n, dyads=360),
+                                      read("deletions-"+panel.lower()), stress, point)
+        single.extend(rows)
+        several.append(severe)
+    return dict(masks=masks, single=single, several=several)
+
+
+def check_report(folder, raw, totals, *, supplemental=True):
+    new, gates, words, pooled, tags = raw
+    index = json.loads((folder / "replication_index.json").read_bytes())
+    ensure(index["study"] == "1150" and index["version"] == "033"
+           and index["evidence"] == tags["index.bin"], "report address")
+    body = ep.verified(folder, "replication.json", index["outputs"]["replication.json"]["sha256"])
+    data = json.loads(body)
+    ep.compare(data["primary"], new, gates, words, tags)
+    checks = [row["gate"] for row in data["primary"]["rows"]] + [data["primary"]["practice"]]
+    for observed, actual in zip(checks, [*gates, pooled], strict=True):
+        ensure(observed == dict(zip(CHECKS, actual, strict=True)) and
+               all(type(x) is float for x in observed.values()), "practice field mismatch")
+    ensure(data["primary"]["reason"] == "replicated" and data["primary"]["matched_splits"] == 36,
+           "reported decision")
+    page = ep.verified(folder, "replication.html", index["outputs"]["replication.html"]["sha256"])
+    ensure(page.count(body.rstrip(b"\n")) == 1, "embedded report differs")
+    static = page.decode("utf8").split("<noscript>", 1)[1].split("</noscript>", 1)[0]
+    for metric in ("达到复现标准", "Replication criteria met", tally(new["signs"]),
+                   number(new["live"], ep.FULL), number(new["peer"], ep.FULL),
+                   *(diff(x, ep.FULL) for x in (new["delta"], *new["interval"]))):
+        ensure(metric in static, "static summary metric "+metric)
+    tables = follow_up(data, totals)
+    if supplemental:
+        tables.update(additional(data))
+    receipt = json.loads((ROOT / "docs/replication-effort.json").read_bytes())
+    ensure(receipt["program"] == data["program"], "different training program")
+    tables["effort"] = expenses(receipt, data["independent"], data["clock"]["independent"])
+    return tables
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--primary", action="store_true", help="print only the readings from the two studies")
+    parser.add_argument("--show", action="store_true", help="show all article tables before checking the text")
+    args = parser.parse_args()
+    time = monotonic()
+    timer = Budget(6, root=ROOT, start=time, allow_acceptance=True)
+    with exclusive(ROOT):
+        timer.begin()
+        tables, raw, totals = endpoints(timer)
+        with timer.batch():
+            if not args.primary:
+                tables.update(check_report(ROOT / "report", raw, totals))
+            if args.show or args.primary:
+                for name, rows in tables.items():
+                    print(name, *rows, sep="\n")
+            if not args.primary:
+                crosscheck(ROOT, tables, raw[0])
+                print("Checked", sum(map(len, tables.values())), "article rows per language,",
+                      "both README tables, the change log, static summary and embedded evidence.")
+            print("Primary index", raw[-1]["index.bin"])
+    print("Wall", round(monotonic()-time, 3), "s. Longest", round(timer.max_elapsed, 3),
+          "s. Peak", working_set_peak(), "bytes")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Pause as reason:
+        print(reason, file=sys.stderr)
+        raise SystemExit(75)
