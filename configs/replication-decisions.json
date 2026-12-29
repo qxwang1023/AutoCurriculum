@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "study": "1150",
+  "version": "033",
+  "status": "exploratory_after_training_during_blinded_scoring",
+  "chronology": "Specified after offline evaluation started. No new scores or interim estimates were inspected. Neither the original confirmation nor its decision rule changes.",
+  "registration": "f72ccf69d8c6721b1bce7bd2baba8ec9e830518c",
+  "training": "6c4eaf4dfcca99d6805f6c0b2353630767a5a7c3",
+  "verification": "e52da3012b9bb496a8829a8e30b3a31b5acc2fb1",
+  "primary_changes": [],
+  "additional_training": 0,
+  "panels_separate": [
+    "SH",
+    "NH"
+  ],
+  "comparison": [
+    "live",
+    "peer"
+  ],
+  "step": 40000,
+  "scope": "both",
+  "priority": [
+    "012",
+    "021",
+    "102",
+    "120",
+    "201",
+    "210"
+  ],
+  "question": "On a position where only one arm passes all six, how does the other arm first rule out every physically possible soft landing?",
+  "eligibility": "Within an arm use all six successes at the same student and launch. Retain each position with exactly one passing arm. Both passing and both failing add zero to the paired difference.",
+  "paths": "Use every failing priority of the other arm, paired to the same priority of the winning arm. Keep the frozen policy and whole-flight priority. Never intervene on a student.",
+  "weighting": {
+    "position": "Original equal split, student and bucket weighting. Also count unweighted positions and failed flights separately.",
+    "failed_priority": "Divide the position's full mass equally among its one to six failing priorities. Use an integer factor of 60 before division.",
+    "direction": "A peer failure paired to all-six live success contributes positively. A live failure paired to all-six peer success contributes negatively.",
+    "check": "Each full partition restores the signed numerator of the corresponding cohort exactly. Keep both directions separately."
+  },
+  "events": {
+    "first_between": "First unequal thrust while comparing the two arms under the same whole-flight priority. Ticks start at one.",
+    "fatal": "Earliest losing-arm thrust for which no continuation using any affordable actions, whether greedy or not, can reach soft contact within 24 ticks.",
+    "restriction": "The first different thrust is no later than the first irreversible failure. Verify both stepwise. A successful arm cannot have an irreversible failure.",
+    "timing": [
+      "at_divergence",
+      "later"
+    ],
+    "flight_phase": [
+      "opening",
+      "subsequent"
+    ],
+    "mask_classes": [
+      "absent",
+      "unique",
+      "tied_with_safe_alternative",
+      "tied_without_safe_alternative"
+    ],
+    "ambiguity": [
+      "strict_throughout",
+      "forced_empty_only",
+      "multiple_choices"
+    ],
+    "consistency": "Count positions with exactly the same fatal tick, state, chosen thrust and maximizing mask across all failing priorities. Also count those agreeing only in mechanism class, regardless of tick."
+  },
+  "witnesses": "For each direction keep the first at-divergence, first delayed and first strictly unique failure when present. Iterate by split, enrollment order, bucket, launch, and fixed priority order. Record only addresses, actions and timing needed for verification.",
+  "check": "Use separate integer simulators with independent terminal and feasibility calculations. Confirm all identities against sealed full trajectories. Preserve only derived totals, selected addresses and a digest.",
+  "interpretation": "Descriptive decomposition of a fixed paired contrast. No confidence test, change to the endpoint, causal inference, intervention, generalization to a new physical population or policy selection."
+}
