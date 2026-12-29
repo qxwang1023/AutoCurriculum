@@ -40,6 +40,8 @@
     <article class="wrap sheet">
       <h1>六序着陆 / Six orders</h1>
       <p>@@fallback@@</p>
+      <p>同一物理题库上，720 名新模拟学生，36 个新拆分。<br>
+        The same task pool, 720 new simulated students and 36 new splits.</p>
       <p>当前为静态摘要，尚未在此设备上复核。启用 JavaScript 可重算并查看轨迹。<br>
         This static summary has not been checked on this device. Enable JavaScript to recompute the results and inspect flights.</p>
     </article>
@@ -52,7 +54,7 @@
     <div id="outcome" class="intro" tabindex="-1">
       <p class="kicker" data-en="STUDY 1150   /   INDEPENDENT REPLICATION   /   40,000 STEPS">研究 1150　 /　 独立复现　 /　 40,000 步</p>
       <h1 id="headline"></h1>
-      <p class="lead" data-en="720 new students across 36 new splits. For each start, the same student must land under all six action orders.">720 名新学生，36 个新拆分。对每个起点，要求同一名学生按六种动作顺序都能软着陆。</p>
+      <p class="lead" data-en="The same task pool, 720 new simulated students and 36 new splits. Each student must land from the same start under all six action orders.">同一题库，720 名新模拟学生，36 个新拆分。同一名学生从同一起点按六种动作顺序都软着陆才算成功。</p>
     </div>
     <div class="sheet opening">
       <section class="overview" aria-labelledby="mainTitle">
@@ -77,6 +79,7 @@
         </div>
         <div id="votes"></div>
         <p id="criteria"></p>
+        <button type="button" class="text" id="bucketLink" data-jump="buckets" aria-controls="bucketReview"></button>
         <details>
           <summary data-en="What counts as success?">怎样才算成功？</summary>
           <p data-en="Teacher 1127 adjusts practice using completed episodes. Each peer gets the opposite live student’s ordered lessons. Both arms use the same student seeds and fuel map 089.">教师 1127 根据已完成的练习调整后续题目。同伴组按顺序接收相邻学生在实时组的课表。两臂使用相同学生种子和燃料分箱 089。</p>
@@ -260,7 +263,7 @@
           </details>
         </div>
       </div>
-      <h3 data-en="Does the gain depend on one bucket?">优势是否集中在一个桶？</h3>
+      <h3 id="buckets" tabindex="-1" data-en="Does the gain depend on one bucket?">优势是否集中在一个桶？</h3>
       <p id="bucketEffect"></p>
       <details id="bucketReview">
         <summary data-en="Omit each bucket in turn">逐个去掉一整桶</summary>

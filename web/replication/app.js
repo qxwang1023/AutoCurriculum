@@ -5,7 +5,7 @@
   const { $, T, lang, set, text, tablesFit } = L;
   const { ensure, orders } = ReplicationMath;
   const state = {};
-  const anchors = ["content", "outcome", "replay", "splits", "pairs", "history", "sensitivity", "practice", "evidence"];
+  const anchors = ["content", "outcome", "replay", "splits", "pairs", "history", "sensitivity", "buckets", "practice", "evidence"];
   let book, csv, people, player, known = false, ready = false, active = "", toastId = 0;
   function message(s) {
     clearTimeout(toastId);
@@ -15,6 +15,10 @@
   }
   function jump(id) {
     ensure(anchors.includes(id), "unknown section");
+    if (id === "buckets") {
+      $("bucketReview").open = true;
+      tablesFit();
+    }
     $(id).focus({preventScroll:true});
     $(id).scrollIntoView({behavior:"instant", block:"start"});
   }
@@ -135,6 +139,7 @@
       active = parsed.to;
       Object.assign(state, parsed.selection);
       $("pairs").open = parsed.expanded;
+      $("bucketReview").open = active === "buckets";
       if (!player) {
         player = ReplicationReplay.create(book, state, reason => {
           if (reason === "case") {
@@ -198,6 +203,12 @@
       if (!ready) return;
       if (!$("pairs").open && active === "pairs") active = "splits";
       record();
+    });
+    $("bucketReview").addEventListener("toggle", () => {
+      if (ready && !$("bucketReview").open && active === "buckets") {
+        active = "sensitivity";
+        record();
+      }
     });
     $("frame").addEventListener("input", e => {
       state.frame = Number(e.target.value);

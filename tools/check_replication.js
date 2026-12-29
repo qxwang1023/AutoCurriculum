@@ -122,6 +122,14 @@ async function basic(page) {
     const expected = primary.reason === "replicated";
     assert.equal(await page.locator("#criteria .positive").count(),Number(expected));
     assert((await page.locator("#criteria").innerText()).includes("27"));
+    assert((await page.locator("#outcome .lead").innerText()).includes(
+      lang === "zh" ? "同一题库" : "same task pool"));
+    const dominant = data.analysis.buckets.reduce((a,b) =>
+      Math.abs(a.final.delta)*b.width >= Math.abs(b.final.delta)*a.width ? a : b);
+    const wins = data.grouped.bucket[dominant.bucket-1].signs[0];
+    const link = await page.locator("#bucketLink").innerText();
+    assert(link.includes("B"+dominant.bucket) && link.includes(lang === "zh" ?
+      wins+" / 36" : wins+" of 36"),link);
     for (const [i, tally] of [primary.signs,data.historical.primary.signs].entries()) {
       const strip = page.locator(".voteline").nth(i);
       for (const [j, word] of ["positive","neutral","negative"].entries()) {
@@ -462,7 +470,7 @@ async function navigation(page) {
     assert.equal(await page.locator("#case").inputValue(),"prior_2");
     assert.equal(await page.locator("#tick").inputValue(),"0");
   }
-  for (const name of ["replay","splits","history","sensitivity","evidence","outcome"]) {
+  for (const name of ["replay","splits","history","sensitivity","evidence","outcome","buckets"]) {
     const target = page.locator('[data-jump="'+name+'"]');
     assert.equal(await target.count(), name === "splits" ? 2 : 1);
     await target.first().click();
@@ -473,6 +481,11 @@ async function navigation(page) {
   await page.reload({waitUntil:"load"});
   await ready(page);
   assert.deepEqual(params(page),before);
+  assert.equal(await page.evaluate(() => document.activeElement.id),"buckets");
+  assert(await page.locator("#bucketOmissions table").isVisible());
+  await page.locator("#bucketReview summary").click();
+  await page.waitForFunction(() => new URLSearchParams(location.hash.slice(1)).get("to") === "sensitivity");
+  assert(!await page.locator("#bucketOmissions table").isVisible());
   await page.evaluate(() => {
     Object.defineProperty(navigator,"clipboard",{configurable:true,
       value:{writeText:async s => { window.copiedCase = s; }}});
@@ -719,6 +732,7 @@ async function noscript(page) {
       assert(plain.includes(pp));
     }
     assert(plain.includes(primary.signs.join(" / ")));
+    assert(plain.includes("同一物理题库") && plain.includes("same task pool"));
     assert.equal(plain.includes("Replication criteria met"), primary.reason === "replicated");
     for (const id of ["loading","language","content","problem"]) {
       assert(!await reader.locator("#"+id).isVisible());

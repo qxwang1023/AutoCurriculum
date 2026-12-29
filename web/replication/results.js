@@ -185,6 +185,9 @@ globalThis.ReplicationResults = (() => {
     const contribution = pp(biggest.count,biggest.size);
     const residual = ratio(biggest.dropped.value);
     const votes = tally(biggest.dropped.signs);
+    const wins = biggest.dropped.signs[0];
+    text("bucketLink", T("去掉 "+label+" 后，实时组赢 "+wins+" / 36 个拆分。逐桶查看 ↓",
+      "Without "+label+", live wins "+wins+" of 36 splits. See each bucket ↓"));
     text("bucketEffect", T(label+" 对总差值的贡献绝对值最大，为 "+contribution+
       " 个百分点。若只看其余四桶，差值为 "+residual+" 个百分点，胜 / 平 / 负为 "+votes+"。",
       label+" made the largest contribution in absolute terms ("+contribution+

@@ -151,6 +151,8 @@ nav button{color:var(--muted)}
   transform:translateX(-50%);white-space:nowrap;bottom:0;
 }
 #criteria{font-size:.875rem;margin-top:12px;background:var(--soft);padding:10px 12px;border-radius:6px}
+#bucketLink{margin-top:6px;text-align:left;padding-left:0;text-wrap:pretty}
+#buckets{scroll-margin-top:24px}
 .overview details{margin-top:8px}
 
 /* Paired trajectories. Use the same vertical ruler for both policies. */
