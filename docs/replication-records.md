@@ -14,7 +14,7 @@ python -S -B tools/replication_endpoint.py
 python -S -B tools/replication_geometry.py
 ```
 
-The preflight checks the bound files, the evidence chain and the storage limits. The summary uses the 7,200 exact pairs of bucket counts, the reconstructed practice gate and the 032 resampling stream. The independent endpoint reader parses the files without importing the study implementation. It reconstructs the historical endpoint from 1148 misses, reads the NH counts as fractions and draws split indices with uniform variates. The geometry check computes the possible fuel expenditures for each start and rebuilds both SH and NH assignments. None of these commands needs to reconstruct a learner.
+The preflight checks the bound files, the evidence chain and the storage limits. The summary uses **7,200 exact counts in 3,600 pairs**, the practice gate and the 032 resampling stream. Each pair covers one of 720 students and one of five buckets. The independent endpoint reader parses the files without importing the study implementation. It reconstructs the historical endpoint from 1148 misses, reads the NH counts as fractions and draws split indices with uniform variates. The geometry check computes the possible fuel expenditures for each start and rebuilds both SH and NH assignments. None of these commands needs to reconstruct a learner.
 
 ## Where the information lives
 
@@ -43,11 +43,23 @@ All files are in `runs/1150`. Sizes include the label and the 32-byte checksum a
 
 The primary prefix is 13,928 bytes. The optional fixed control adds 1,606 bytes. An additional 265-byte write fits in the 16,000-byte allocation. Each small file is flushed, renamed atomically and checked again. A continuous prefix can be resumed at the next record. An exact temporary file can be promoted after its payload is regenerated. Interrupted, conflicting or out-of-order evidence is preserved and blocks completion. The primary reader can still read a complete primary prefix if an optional file is damaged.
 
-The checksum of file `name` is computed as follows. Use the 32 zero bytes as `previous` only for manifest.bin. For every subsequent file use the preceding checksum, including at the primary/control boundary. The body contains the label followed by the payload.
+Each separator in the checksum input is a single zero byte. Use 32 zero bytes as `previous` only for manifest.bin. For every subsequent file use the preceding checksum, including at the primary/control boundary. The body contains the label followed by the payload. This example checks the first two links using only the standard library.
 
 ```python
-sha256(b"AutoCurriculum/1150/1\\0" + identity + name.encode("ascii") +
-       b"\\0" + previous + body).digest()
+from hashlib import sha256
+from pathlib import Path
+
+folder = Path("runs/1150")
+identity = bytes.fromhex("c92b2af61709b79c60e01f905e138cfe8f9a30ea80fed3ca15b1b69f5866d2ae")
+previous = bytes(32)
+for name in ("manifest.bin", "T01.bin"):
+    raw = (folder / name).read_bytes()
+    body, saved = raw[:-32], raw[-32:]
+    prefix = b"AutoCurriculum/1150/1" + bytes(1) + identity
+    previous = sha256(prefix + name.encode("ascii") + bytes(1) + previous + body).digest()
+    if previous != saved:
+        raise ValueError(name)
+    print(name, previous.hex())
 ```
 
 The program identity is the SHA-256 of the canonical JSON object assembled by [Study.open](../autocurriculum/replication/protocol.py). It binds the two registration commits, design and roster, two design documents, a sorted digest map of 032 code and inputs, and the eight study modules that implement the numerical work and storage. The 032 inventory and source ZIP have fixed expected hashes. [A second reader](../tools/replication_endpoint.py) constructs the program identity independently. Use the exact checkout bytes. Canonical JSON here is UTF-8, sorted keys, no whitespace, no NaN, with unescaped non-ASCII text and no newline. The published ordered role files use one extra newline, following 1100.
@@ -58,7 +70,7 @@ The program identity is the SHA-256 of the canonical JSON object assembled by [S
 - For each arm in order collect one [1142 proof](../autocurriculum/support/records.py) per student. These hashes commit the entire audited row, substituting the SHA-256 of the decompressed policy stream for its compressed representation. This avoids binding the scientific values to a particular zlib encoder. The [split training digest](../autocurriculum/replication/practice.py) hashes the array of split name, practice-list hash, ordered job hashes and arm/proof arrays.
 - Matching fields in order are mean draw TV, maximum full-course draw gap, mean paid-step TV, maximum full-course step gap, mean donor overlap and mean task TV. The clock omits the last two. The pooled gate is recomputed from individual shares. Averaging split-level TV distances would change the estimand.
 - For the ordered outcome digest, iterate over students and then arms. For each, feed canonical JSON `[split, seed, arm]` directly into a single split SHA-256 stream. Append all 21 frames, in time order. Each is 355 unsigned 16-bit words in the sealed bucket and launch order. Bit zero is 012. Bits 1–5 vary empty rows only, bits 6–10 vary ties only and bits 11–15 vary both. Within each block use 021, 102, 120, 201 and 210. One means a soft landing.
-- The 40,000-step event is `word & 0xf801 == 0xf801`. Store one unsigned byte per count, ordered by student, bucket, then live and peer. Bounds are 107, 89, 71, 53 and 35. A count of zero is a valid measurement. Missing evidence is an error. The fixed control retains a single ordered stream commitment and the five pooled counts. A complete clock replay is needed to recover split-level results.
+- The 40,000-step event is `(word & 0xf801) == 0xf801`. Store one unsigned byte per count, ordered by student, bucket, then live and peer. Bounds are 107, 89, 71, 53 and 35. A count of zero is a valid measurement. Missing evidence is an error. The fixed control retains a single ordered stream commitment and the five pooled counts. A complete clock replay is needed to recover split-level results.
 - The [direct path audit](../tools/replication_verify.py) additionally hashes the same student headers followed by all trajectories in frame, launch and bit order. Each action contributes a byte `4 * maximizer_mask + thrust`. A missing row has mask 0. Each path ends in 128 for a landing, 129 for a crash, 130 for escape or 131 for timeout. Starting from the recorded launch, all intermediate integer states follow from these decisions. The active orders and successful orders must agree at every reachable node in the fast evaluator, even when the same final outcome could follow a different action.
 
 ## Slower checks
@@ -85,6 +97,68 @@ The hard-exit pilot adds the audited rows to the earlier [timing payload](replic
 The finite check covers 64,000 policy lookups, 4,423,680 combinations of state, allowed action and remaining time, 3,040 order decisions, all 65,536 observation words and all 2,097,152 binary histories on the 21-frame grid. The historical bridge reproduced 2,160 previously recorded student arms. It re-executed 86,400,000 practice steps and agreed on all 257,644,800 ordered flights across the two primary arms and clock. The SHA-256 of the canonical JSON object mapping the 36 SH labels to stream digests was `9f5497e4d250e908b9383e048c6bd9e79dd9ed0d32c0468e442822ab6c3cf087`.
 
 The separate calibration used the archived policies directly. All 720 SH students, the 36 split histories, both areas, six individual contrasts, changes by scope and event counts agreed with 032. Omitting one coordinate at a time reproduced all 3,564 historical entries across the two checkpoints. This pass checked 171,763,200 ordered flights with zero training steps. Its derived analysis digest was `00d277292bc317850b37f048e60998910d62616d669e96040614ad2d85dc6905`.
+
+## Check the shared teacher independently
+
+Both Python trainers call the same classroom. An [independent JavaScript implementation](../tools/replication_learner.js) rebuilds the practice population, random streams, completed-episode history, 1127 ranking, reciprocal tapes, student choices and 21 binary64 tables. It receives the pair identifiers, split seed, list checksums and bucket probabilities. Only the practice pool reaches the students. Python waits for the child to exit before auditing and encoding its transcript. Another child receives detached policies for flight verification. The processes exchange data in memory.
+
+A [separate accounting check](../tools/replication_tapes.py) expands the episode lengths in the JavaScript logs, marks only the first tick of each launch and counts both streams in 2,000-step windows. It verifies every delivered task, including the order of a repeated tail. For donor and recipient draws of lengths `m` and `n` with task counts `x` and `y`, it computes the common mass as the sum of `min(n*x, m*y)` divided by `m*n`. Subtract that mass from one to recover task TV. All multiplications and additions use integers before the final division.
+
+With a local Node runtime, run these from the checkout root in order. The first two checks require no NH score. The last two compare the full primary and fixed-course streams with the released records and report.
+
+```sh
+python -S -B tools/replication_node.py sampler
+python -S -B tools/replication_languages.py --pilot
+python -S -B tools/replication_languages.py --train-js --all --report --minutes 150
+python -S -B tools/replication_languages.py --train-js --clock --report --minutes 120
+```
+
+The sampler check matched 756 identifiers, 111 ordered role lists including the pilot, 15,360 menus, seven tape sizes and 64,000 fuel keys. On PT01, the JavaScript and reference Python histories agreed for live, peer and clock. These two practice passes added 480,000 engineering steps to the pretraining subtotal of 1,600,000. They added no students to the study. The replays still depend on the Python transcript verifier, the recorded probability profile, the archive format and the same design.
+
+## Inspect an individual flight
+
+```sh
+python -S -B run.py replication case --example prior_1
+python -S -B run.py replication case --example prior_1 --order 210 --json
+```
+
+An address can also use `--split`, `--seed`, `--bucket` and `--index` together. Buckets start at 1, indices within a bucket at 0. Frame 0 is the initial policy. Frame 20 is the final one. For an address use `--frame` to set the frame. Both arms are reconstructed for the full split before explaining the selected student.
+
+A mask adds 1, 2 or 4 for maximizing thrusts 0, 1 or 2 respectively. Mask 5 gives a choice between 0 and 2. Mask 0 means the row is absent from a complete, checked table. At zero fuel coasting is mandatory even in an absent row. The first differing thrust between arms is `first_between`. The first action that rules out **all** possible soft landings is `fatal`. The `safe` list uses only physics, remaining time and fuel. Some of these actions may have a lower learned value. The student has no access to this solver.
+
+## Check the limits of the metric
+
+The six orders each stay fixed from launch to contact. To check what they miss, [one program](../autocurriculum/replication/choices.py) computes attainable endings recursively and compares them with the support of exact uniform tie resolution. A [second program](../tools/replication_branching.js) expands every admissible action forward by tick and marks attainable endings backward. The comparison covers every student and launch at 6,000 and 40,000 steps. First examples are resolved in enrollment order.
+
+The [additional deletion plan](../configs/replication-rechecks.json) was fixed **after training and before scoring**. A coordinate omission removes every copy, restoring equal weight to that bucket. A pair omission removes both partners and restores equal weight to that split. Both use the original 64,000 sets of 36 split indices. JavaScript recomputes the two interval ranks for every omission. Python recomputes every mean and changed split using fractions, then directly resamples the first extrema and the three prior coordinates. The two-coordinate check compares all weighted gaps and vote counts without resampling. These are dependent sensitivity calculations on the same data. They cannot replace the complete-panel result.
+
+```sh
+python -S -B tools/replication_historical.py --all --receipt check
+python -S -B tools/replication_deletions.py --historical --receipt check
+python -S -B tools/replication_languages.py --train-js --all --report --sensitivity check --minutes 150
+```
+
+The last command includes the full live and peer check above. It uses verified ordered outcomes in memory for the NH sensitivity calculations. It never saves another set of starting positions or outcome records. Historical SH uses the original misses. Keep the panels separate.
+
+## How accurate are the sampled interval limits?
+
+Run `python -S -B tools/replication_law.py --fine` to cross-check the interval calculation on each panel. Add `--old-only` to use only the 032 archive. The [registered estimate](replication-protocol.md) always uses the same 64,000 resamples, with zero-based ranks 1,599 and 62,400.
+
+For a separate resolution check, count **all 36³⁶ ordered draws** from the observed split values. Subtract the smallest split value and place the offsets on an integer grid. If `A` counts the multiplicity of each grid position, the coefficients of `B = A^36` count the resampled sums. The [032 routine](../autocurriculum/retention/uncertainty.py) multiplies integers with enough room between coefficients to prevent carries. The [independent reader](../tools/replication_law.py) computes one coefficient at a time from `A B′ = 36 A′ B`. It checks every division, both tail ranks and the total mass.
+
+When the exact grid is too wide, round the offsets down. The largest discarded remainder multiplied by 36 bounds the error in each sum, so both population quantiles of this **empirical** distribution have guaranteed bounds. The finer pass reduces the grid spacing and checks that the bounds intersect. A separate recursion counts draws with at least 27 positive splits. It omits the matching and interval gates. Neither calculation predicts success on another set of students.
+
+## Restore a numbered source package
+
+```sh
+python -S -B tools/package.py 033 --check-report --restore
+python -I -S -B tools/replication_restore.py view
+python -I -S -B tools/replication_restore.py replay --split NH01
+```
+
+The first command verifies the archive, records and outputs and extracts to a new `.work/restore-033` directory. Run it only once per checkout. The other commands require every extracted source to match the manifest. They import project modules from that directory and read the indexed records in the checkout. Use `report --minutes 240` in place of `view` to rerun the full derivation and compare every output in memory. The shared repository supplies the input records, previous packages and report bytes. The source ZIP alone lacks these data.
+
+The public checkout is enough to check the scientific calculations. Original Windows timestamps, local process logs and the actual working-set peaks belong to the machine that performed the study.
 
 ## Reproduce in a separate study tree
 
