@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "study": "1150",
+  "registration": "f72ccf69d8c6721b1bce7bd2baba8ec9e830518c",
+  "status": "supplementary_only",
+  "primary_changes": [],
+  "comparators": ["live", "peer"],
+  "historical": ["1148", "1149"],
+  "time": {
+    "order_cuts": [6000, 40000],
+    "rank": "descending_with_equal_rank_for_equal_paired_integer_contrasts",
+    "first_three": "first_of_three_consecutive_J_at_or_above_four_fifths_with_missing_retained",
+    "decline": "mean_within_student_bucket_peak_minus_final_J",
+    "first_and_durable": "include_all_21_frames_and_a_never_bin",
+    "area_denominator_factor": 40
+  },
+  "concentration": {
+    "exact_sign": true,
+    "rank_after_within_unit_cancellation": true,
+    "report": ["positive", "negative", "zero", "largest_five", "units_reaching_half_mass"],
+    "coordinates_in_prior_order": [[15, 1, 6], [15, -4, 8], [4, 1, 3]],
+    "remove_prior_jointly": true,
+    "remove_every_observed_cluster": [["height", "velocity"], ["height"], ["velocity"], ["bucket"]],
+    "remove_all_unordered_coordinate_pairs": "if_resources_allow",
+    "renormalize_within_each_affected_bucket": true,
+    "empty_bucket": "unavailable_except_for_explicit_four_bucket_contrast"
+  },
+  "overlap": {
+    "time": 40000,
+    "class_by_historical_coordinate_net": ["positive", "negative", "zero"],
+    "decompose": "symmetric_frequency_and_conditional_difference_with_unshared_contributions_separate",
+    "practice_visits": "predecision_state_from_completed_or_truncated_episode",
+    "visit_classes": ["exact_coordinate", "row_alias_only", "unallocated"],
+    "paid_tail": ["both_students_consumed_original_draws", "partner_only_padded", "student_padded"]
+  },
+  "choices": {
+    "fixed": "both_six",
+    "additional_rule": "allow_independent_legal_greedy_choices_at_each_visited_node",
+    "time": [6000, 40000],
+    "outcomes": ["all_admissible_paths_land", "all_six_fixed_orders_land", "at_least_one_fixed_order_lands", "at_least_one_admissible_path_lands"],
+    "single_order_control": "210",
+    "shared_path_control": ["all_unique_stored", "includes_forced_unallocated_row_at_zero_fuel"],
+    "fatal_choice": "first_step_removing_all_physically_feasible_continuations"
+  },
+  "examples": {
+    "direction": "use_registered_ranking",
+    "prior": "discordant_then_common_failure_then_common_success_then_enrollment",
+    "unique_failure": "first_by_split_student_launch_arm",
+    "eligibility_witness": "first_by_split_student_launch_arm_with_fixed_and_adaptive_disagreement"
+  },
+  "uncertainty": {
+    "empirical_sum_distribution": "032_integer_coefficients_or_explicit_quantization_bounds",
+    "units": "paired_complete_splits_only",
+    "win_resampling": "mass_of_at_least_27_out_of_36_given_empirical_split_signs",
+    "status": "sensitivity_only"
+  },
+  "cost": "no_additional_students_or_training_arms",
+  "scope": "diagnostics_never_change_confirmation_sample_threshold_rules_or_decision"
+}
