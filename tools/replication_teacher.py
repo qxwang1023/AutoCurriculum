@@ -17,6 +17,7 @@ from autocurriculum.replication.practice import Training, decode_pair
 from autocurriculum.replication.protocol import configuration
 from autocurriculum.runtime import Pause
 from tools.replication_node import command, environment
+from tools.replication_tapes import inspect
 
 
 def normalize(records, cfg):
@@ -81,6 +82,7 @@ def audit(timer, cfg, tasks, pair, histories):
         rows.append(row)
     require(not exchange, "unmatched recipient")
     check_rows(cfg, pair, rows)
+    inspect(pair, histories, rows)
     return rows, digests
 
 
