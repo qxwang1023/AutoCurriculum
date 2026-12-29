@@ -190,6 +190,7 @@
           if (end) ensure(end === trace.terminal, "terminal class");
           const feasible = options(state, 24 - i, memo);
           ensure(equal(feasible, m.safe), "viable actions");
+          ensure((feasible.length > 0) === (fatal === null), "feasibility changed without a decision");
           if (fatal === null && !feasible.includes(m.action)) fatal = i + 1;
           strict = strict && [1, 2, 4].includes(m.mask);
           state = after;
@@ -208,6 +209,14 @@
         prior &= side.J[i];
         ensure(side.S[i] === prior, "suffix event");
       }
+      const first = side.J.indexOf(1), held = side.S.indexOf(1);
+      const losses = [], recoveries = [];
+      for (let j = 1; j < 21; ++j) {
+        if (side.J[j] < side.J[j-1]) losses.push(j);
+        if (side.J[j] > side.J[j-1] && j !== first) recoveries.push(j);
+      }
+      ensure(side.first === (first < 0 ? null : first) && side.durable === (held < 0 ? null : held) &&
+        equal(losses,side.losses) && equal(recoveries,side.recoveries), "case milestones");
     }
     for (const order of orders) {
       ensure(item.first_between[order] === firstDifferent(item.arms.live.paths[order],

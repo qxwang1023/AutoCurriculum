@@ -145,10 +145,16 @@ async function basic(page) {
 async function flights(page) {
   await open(page);
   let checked = 0, soft = 0, miss = 0;
+  await page.locator("#pathDetail summary").click();
   for (const [name, example] of Object.entries(cases)) {
     await page.locator("#case").selectOption(name);
     assert.equal(params(page).case,name);
     assert((await page.locator("#address").innerText()).includes(String(example.selection.seed)));
+    const step = n => n === null ? "未达到" : (2000*n).toLocaleString("en-US");
+    const moment = v => Array.isArray(v) ? v.length ? v.map(step).join(" · ") : "无" : step(v);
+    const expectedHistory = ["first","durable","losses","recoveries"].flatMap(k =>
+      arms.map(arm => moment(example.arms[arm][k])));
+    assert.deepEqual(await page.locator("#launchHistory td").allTextContents(), expectedHistory);
     for (const [j, order] of orders.entries()) {
       guard();
       await page.locator("#priorities label").nth(j).click();
@@ -181,13 +187,49 @@ async function flights(page) {
       }
       assert(await page.locator("#next").isDisabled());
       assert.equal(await page.locator("#decisions .negative").count(), paths.filter(p => p.fatal).length);
+      assert.equal(await page.locator("#decisions .irreversible").count(), paths.filter(p => p.fatal).length);
+      for (const [i, path] of paths.entries()) {
+        const goal = path.fatal || 1;
+        const side = page.locator("#decisions .decision-trace").nth(i);
+        const button = side.locator(".trace-tick").nth(goal-1);
+        await button.click();
+        assert.equal(params(page).tick,String(goal));
+        assert.equal(await button.getAttribute("aria-current"),"step");
+        assert.equal(await side.locator("tr.now").count(),1);
+        if (path.fatal) {
+          const selected = path.moves[goal-1];
+          const reading = await side.locator(".irreversible").innerText();
+          assert(reading.includes("推力 "+selected.action));
+          assert(reading.includes(selected.safe.join("/")));
+        }
+      }
       if (first !== null) {
         await page.locator("#first").click();
         assert.equal(params(page).tick,String(first));
       }
     }
+    const q = example.selection;
+    const paused = params(page);
+    const alternate = q.split === "NH01" ? "NH02" : "NH01";
+    await page.locator('#splitGrid input[value="'+alternate+'"]').evaluate(input => input.click());
+    assert.equal(params(page).split,alternate);
+    await page.locator('#pathDetail [data-jump="pairs"]').click();
+    assert.equal(params(page).to,"pairs");
+    assert.equal(params(page).split,q.split);
+    assert.equal(params(page).pair,String(Math.ceil(q.member/2)));
+    const names = await page.locator("#pairDetail tbody th").allTextContents();
+    const slots = [String(q.seed),String(q.partner)];
+    assert.deepEqual(names,q.member%2 ? slots : slots.reverse());
+    const back = page.locator('#pairDetail [data-example="'+name+'"]');
+    assert((await back.innerText()).includes(String(q.seed)));
+    await back.click();
+    assert.equal(params(page).to,"replay");
+    for (const field of ["case","order","tick"]) assert.equal(params(page)[field],paused[field]);
     batch();
   }
+  await page.locator("#pathDetail summary").click();
+  await page.locator("#pairs summary").click();
+  await settle(page);
   assert(checked > 0 && soft > 0 && miss > 0);
   console.log("Example gauge frames",checked,"landings",soft,"misses",miss);
 }
@@ -239,6 +281,7 @@ async function readings(page) {
     assert(m.content.includes(row.signs.join(" / ")));
   }
   await page.locator("#lessonDetail summary").click();
+  await page.locator("#previousFrame summary").click();
   for (const [i, entry] of data.analysis.curves.entries()) {
     await page.locator("#frame").evaluate((e,t) => {
       e.value = String(t);
@@ -246,6 +289,10 @@ async function readings(page) {
     },i);
     const points = await page.locator("#atFrame tbody tr td:last-child").allTextContents();
     assert.deepEqual(points,["J","S"].map(k => signed(entry[k].delta,entry[k].denominator,4)));
+    const earlier = data.historical.curves[i];
+    const prior = await page.locator("#shAtFrame tbody tr td:last-child").allTextContents();
+    assert.deepEqual(prior,["J","S"].map(k => signed(earlier[k].delta,earlier[k].denominator,4)));
+    assert((await page.locator("#shStep").innerText()).includes(earlier.steps.toLocaleString("en-US")));
     assert.equal(params(page).frame,String(i));
     for (const key of ["step","draw"]) {
       await page.locator("#lessonUnit").selectOption(key);
@@ -260,11 +307,21 @@ async function readings(page) {
     }
   }
   await page.locator("#lessonDetail summary").click();
+  await page.locator("#previousFrame summary").click();
+  await page.locator("#previousRanks summary").click();
   for (const scope of ["tie","empty","both"]) {
     await page.locator("#scope").selectOption(scope);
     const rows = await page.locator("#orderTable tbody tr").evaluateAll(list =>
       list.map(tr => [...tr.cells].map(td => td.innerText.trim())));
     assert.equal(rows.length,7);
+    const oldRows = await page.locator("#shOrders tbody tr").evaluateAll(list =>
+      list.map(tr => [...tr.cells].map(td => td.innerText.trim())));
+    assert.equal(oldRows.length,7);
+    for (const [i,priority] of orders.entries()) {
+      const gaps = data.historical.margins.map(r => r.ordered[0][i]-r.ordered[1][i]);
+      const ranks = data.historical.margins.map((r,j) => 1+r.deltas.filter(d => d > gaps[j]).length);
+      assert.deepEqual(oldRows[i], [priority,...gaps.map(v => signed(v)), ranks.join(" → ")]);
+    }
     for (const [j,t] of data.analysis.margins.entries()) {
       const expected = t.scopes[scope];
       for (const [i,row] of expected.orders.entries()) {
@@ -274,6 +331,7 @@ async function readings(page) {
       assert.equal(rows[6][1+j],signed(expected.joint.delta));
     }
   }
+  await page.locator("#previousRanks summary").click();
   assert.equal(await page.locator("#plot polyline").count(),2);
   await page.locator("#plot").click({position:{x:46,y:57}});
   assert.equal(params(page).frame,"0");
@@ -289,6 +347,77 @@ async function readings(page) {
     assert.equal(params(page).to,"replay");
   }
   batch();
+}
+
+async function pairs(page) {
+  await open(page,"lang=en&split=NH34&pair=10&to=pairs");
+  const load = name => {
+    const [fields, ...rows] = read("replication_"+name+".csv").toString("utf8").trimEnd().split("\n");
+    const keys = fields.split(",");
+    return rows.map(row => Object.fromEntries(row.split(",").map((v, i) => [keys[i],v])));
+  };
+  const people = load("students");
+  const drops = load("omissions").filter(r => r.omitted === "dyad" && r.measure === "final");
+  const chosen = page.locator("#pairGrid input:checked");
+  assert.equal(await chosen.inputValue(),"10");
+  assert((await page.locator("#pairDetail h3").innerText()).includes("NH34"));
+  await chosen.focus();
+  await page.keyboard.press("ArrowLeft");
+  assert.equal(params(page).pair,"9");
+  await page.locator("#language").click();
+  assert.equal(await chosen.inputValue(),"9");
+  assert((await page.locator("#pairDetail h3").innerText()).includes("第 9 对"));
+  await page.reload();
+  await ready(page);
+  assert.equal(await chosen.inputValue(),"9");
+  assert(await page.locator("#pairGrid").isVisible());
+  await page.locator("#language").click();
+  let n = 0;
+  for (const [i,row] of primary.rows.entries()) {
+    const group = await page.evaluate(i => {
+      document.querySelectorAll("#splitGrid input")[i].click();
+      return [...document.querySelectorAll("#pairGrid input")].map(e => {
+        e.click();
+        const info = document.querySelector("#pairDetail");
+        return {
+          title:info.querySelector("h3").textContent, amount:info.querySelector(".number").textContent,
+          mini:e.nextElementSibling.querySelector(".number").textContent,
+          impact:info.querySelector(".pair-impact").textContent,
+          rows:[...info.querySelectorAll("tbody tr")].map(r => [...r.cells].map(c=>c.textContent))
+        };
+      });
+    },i);
+    assert.equal(group.length,10);
+    for (const [j,detail] of group.entries()) {
+      const omitted = drops[n];
+      const students = people.slice(n*2,n*2+2);
+      assert.equal(omitted.split,row.split);
+      assert.equal(+omitted.dyad,j+1);
+      const gap = p => +p.live_final - +p.peer_final;
+      const d = +students[0].denominator;
+      const both = gap(students[0])+gap(students[1]);
+      assert(detail.title.startsWith(row.split+" · Pair "+(j+1)));
+      assert.equal(detail.amount,signed(both,2*d));
+      assert.equal(detail.mini,signed(both,2*d,4));
+      assert.deepEqual(detail.rows,students.map(p=>[p.seed,(100*p.live_final/d).toFixed(4)+"%",
+        (100*p.peer_final/d).toFixed(4)+"%",signed(gap(p),d,4)]));
+      assert(detail.impact.includes(signed(row.delta-both,18*d)+" pp in "+row.split));
+      assert(detail.impact.includes(signed(+omitted.remaining_delta,+omitted.denominator)+" pp overall"));
+      assert(detail.impact.includes([omitted.wins,omitted.ties,omitted.losses].join(" / ")));
+      n++;
+    }
+    batch();
+  }
+  assert.equal(n,360);
+  for (const key of ["students","omissions"]) {
+    const name = "replication_"+key+".csv";
+    assert.deepEqual(await download(page,'#pairs [data-file="'+key+'"]',name),read(name));
+  }
+  await page.locator("#pairs summary").click();
+  await settle(page);
+  assert.equal(params(page).pair,undefined);
+  assert.equal(params(page).to,"splits");
+  console.log(n,"reciprocal pairs matched 720 student records and every final dyad omission");
 }
 
 async function navigation(page) {
@@ -405,19 +534,20 @@ async function downloads(page) {
 async function responsive(page) {
   for (const lang of ["zh","en"]) {
     await open(page,"lang="+lang);
+    await page.locator("#pairs summary").click();
     for (const width of [320,375,540,768,951,1024,1180,1440]) {
       await page.setViewportSize({width,height:860});
       await settle(page);
       const result = await page.evaluate(() => {
         const rect = el => el.getBoundingClientRect();
         const important = ["#gap","#rates","#case","#scene","#captions","#gauges","#priorities","#tick",
-          "#play","#first","#plot","#splitGrid","#frame","#scope","#fileButtons","#language"];
+          "#play","#first","#plot","#splitGrid","#pairGrid","#pairDetail","#frame","#scope","#fileButtons","#language"];
         const problems = [];
         for (const selector of important) {
           const el = document.querySelector(selector), b = rect(el);
           if (b.left < -1 || b.right > innerWidth+1 || b.width <= 0 || b.height <= 0) problems.push(selector);
         }
-        for (const el of document.querySelectorAll("button,.band-label,.mini,.priority,#gauges>div")) {
+        for (const el of document.querySelectorAll("button,.band-label,.mini,.priority,.pair-score,#gauges>div")) {
           if (el.clientWidth && el.scrollWidth > el.clientWidth + 2) problems.push(el.textContent.trim());
         }
         const buttons = [...document.querySelectorAll("#priorities label")];
@@ -438,13 +568,15 @@ async function responsive(page) {
         await settle(page);
         await picture(page,lang+"-"+width);
         if (width === 320) await picture(page,lang+"-replay-320","#replay");
+        if ([320,1440].includes(width)) await picture(page,lang+"-pairs-"+width,"#pairs");
       }
       batch();
     }
     if (flag("screens")) {
-      const height = await page.locator(".opening").evaluate(e => Math.ceil(e.getBoundingClientRect().bottom+18));
+      const height = await page.locator(".opening").evaluate(e => Math.ceil(scrollY+e.getBoundingClientRect().bottom+18));
       assert(height>600 && height<1280, String(height));
       await page.setViewportSize({width:1440,height});
+      await page.evaluate(() => window.scrollTo({top:0,behavior:"instant"}));
       await settle(page);
       await picture(page,lang);
       for (const name of ["splits","history","sensitivity","practice","evidence"]) {
@@ -452,12 +584,24 @@ async function responsive(page) {
         batch();
       }
     }
+    await page.locator("#pairs summary").click();
+    await settle(page);
   }
   await page.setViewportSize({width:1366,height:768});
 }
 
 async function errors(page) {
-  for (const problem of ["case=invalid","split=SH01","order=100","tick=-1","frame=21","frame=00",
+  await open(page,"lang=en");
+  await page.goto(base+"#lang=zh&case=invalid");
+  await wait(page);
+  assert.equal(await page.locator("html").getAttribute("lang"),"zh-CN");
+  assert.match(await page.locator("#problemHelp").innerText(),/不计作着陆失败/);
+  await page.locator("#language").click();
+  assert.match(await page.locator("#problemHelp").innerText(),/failed landing/);
+  await page.locator("#reset").click();
+  await ready(page);
+  await page.locator("#language").click();
+  for (const problem of ["case=invalid","split=SH01","pair=0","pair=11","pair=01","order=100","tick=-1","frame=21","frame=00",
        "tick=99","scope=all","order=012&order=120","extra=unknown","case=__proto__"]) {
     await page.goto(base+"#lang=en&"+problem);
     await wait(page);
@@ -560,7 +704,7 @@ async function noscript(page) {
   }
 }
 
-const handlers = {basic,readings,navigation,keyboard,flights,playback,responsive,downloads,errors,portable,noscript};
+const handlers = {basic,readings,pairs,navigation,keyboard,flights,playback,responsive,downloads,errors,portable,noscript};
 const modes = option("mode","basic").split(",");
 assert(modes.length && modes.every(x => Object.hasOwn(handlers,x)) && new Set(modes).size === modes.length);
 browserTest(async page => {

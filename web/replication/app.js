@@ -5,8 +5,8 @@
   const { $, T, lang, set, text, tablesFit } = L;
   const { ensure, orders } = ReplicationMath;
   const state = {};
-  const anchors = ["content", "outcome", "replay", "splits", "history", "sensitivity", "practice", "evidence"];
-  let book, csv, player, known = false, ready = false, active = "", toastId = 0;
+  const anchors = ["content", "outcome", "replay", "splits", "pairs", "history", "sensitivity", "practice", "evidence"];
+  let book, csv, people, player, known = false, ready = false, active = "", toastId = 0;
   function message(s) {
     clearTimeout(toastId);
     text("notice", s);
@@ -61,6 +61,7 @@
   function fragment(anchor = "") {
     const params = new URLSearchParams({lang:lang(), case:state.case, order:state.order,
       tick:String(state.tick), split:state.split, frame:String(state.frame), scope:state.scope});
+    if ($("pairs").open) params.set("pair", String(state.pair));
     if (anchor) params.set("to", anchor);
     return "#"+params;
   }
@@ -71,7 +72,7 @@
   }
   function locationState(hash) {
     const params = new URLSearchParams(hash.slice(1));
-    const keys = ["lang","case","order","tick","split","frame","scope","to"];
+    const keys = ["lang","case","order","tick","split","pair","frame","scope","to"];
     for (const [key,value] of params) {
       ensure(keys.includes(key) && value && params.getAll(key).length === 1, "invalid or repeated option");
     }
@@ -93,12 +94,15 @@
     const tick = index("tick", ReplicationReplay.focusTick(item, order), ReplicationReplay.length(item, order));
     const split = params.get("split") ?? item.selection.split;
     ensure(book.primary.rows.some(row => row.split === split), "unknown split");
+    const pair = index("pair", split === item.selection.split ? Math.ceil(item.selection.member/2) : 1, 10);
+    ensure(pair >= 1, "invalid pair");
     const frame = index("frame", 3, 20);
     const scope = params.get("scope") ?? "both";
     ensure(["both","empty","tie"].includes(scope), "unknown scope");
     const to = params.get("to") ?? "";
     ensure(!to || anchors.includes(to), "unknown section");
-    return { langCode, to, selection:{ case:name, order, tick, split, frame, scope } };
+    return { langCode, to, expanded:params.has("pair") || to === "pairs",
+      selection:{ case:name, order, tick, split, pair, frame, scope } };
   }
 
   function display() {
@@ -108,7 +112,7 @@
     $("content").hidden = false;
     $("language").disabled = false;
     O.headline(book);
-    O.splits(book, state.split);
+    O.splits(book, state.split, people, state.pair);
     player.configure();
     R.all(book, state);
     tablesFit();
@@ -122,6 +126,7 @@
     try {
       parsed = locationState(hash);
     } catch (error) {
+      set(new URLSearchParams(hash.slice(1)).get("lang") === "en" ? "en" : "zh");
       fail(error, true);
       return;
     }
@@ -129,9 +134,13 @@
       set(parsed.langCode);
       active = parsed.to;
       Object.assign(state, parsed.selection);
+      $("pairs").open = parsed.expanded;
       if (!player) {
         player = ReplicationReplay.create(book, state, reason => {
-          if (reason === "case") O.inspect(book, state.split);
+          if (reason === "case") {
+            state.pair = Math.ceil(book.examples[state.case].selection.member/2);
+            O.inspect(book, state.split, people, state.pair);
+          }
           if (reason !== "tick") tablesFit();
           active = "replay";
           record();
@@ -173,9 +182,21 @@
     $("copy").addEventListener("click", copy);
     $("splitGrid").addEventListener("change", e => {
       state.split = e.target.value;
-      O.inspect(book, state.split);
+      O.inspect(book, state.split, people, state.pair);
       active = "splits";
       tablesFit();
+      record();
+    });
+    $("pairGrid").addEventListener("change", e => {
+      state.pair = Number(e.target.value);
+      O.inspectPair(book, people, state.split, state.pair);
+      active = "pairs";
+      tablesFit();
+      record();
+    });
+    $("pairs").addEventListener("toggle", () => {
+      if (!ready) return;
+      if (!$("pairs").open && active === "pairs") active = "splits";
       record();
     });
     $("frame").addEventListener("input", e => {
@@ -213,10 +234,24 @@
       if (b.dataset.jump) {
         player.pause();
         active = b.dataset.jump;
+        if (active === "pairs") {
+          const source = book.examples[state.case].selection;
+          state.split = source.split;
+          state.pair = Math.ceil(source.member / 2);
+          O.inspect(book, state.split, people, state.pair);
+          $("pairs").open = true;
+          tablesFit();
+        }
         jump(active);
         record();
       } else if (b.dataset.example) {
-        player.select(b.dataset.example);
+        if (b.closest("#pairDetail") && b.dataset.example === state.case) {
+          player.pause();
+          active = "replay";
+          record();
+        } else {
+          player.select(b.dataset.example);
+        }
         jump("replay");
       } else if (b.dataset.file) {
         const key = b.dataset.file;
@@ -252,7 +287,7 @@
     book = await embedded("findings");
     csv = await embedded("downloads");
     ReplicationChecks.validate(book);
-    ReplicationTables.validate(book, csv);
+    people = ReplicationTables.validate(book, csv);
     known = true;
     wire();
     open(location.hash);

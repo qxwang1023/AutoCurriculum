@@ -114,9 +114,14 @@
         <p id="why" class="note"></p>
         <details id="pathDetail">
           <summary data-en="Decisions and viable actions">逐步动作与可挽救的选择</summary>
-          <p data-en="H, V, F and A give height, velocity, fuel and thrust. A flight burns A units, changes velocity by A − 1, then moves by the new velocity. Ground contact at velocity −1 or higher is a soft landing.">高、速、燃、推分别指高度、速度、燃料和推力。每步先扣推力所用的燃料，速度加上推力减一，再按新速度移动。触地时速度不低于 −1 才软着陆。</p>
+          <p data-en="H, V, F and A give height, velocity, fuel and thrust. Each tick burns A units, changes velocity by A − 1, then moves by the new velocity. Ground contact at velocity −1 or higher is a soft landing.">高、速、燃、推分别指高度、速度、燃料和推力。每步先扣推力所用的燃料，速度加上推力减一，再按新速度移动。触地时速度不低于 −1 才软着陆。</p>
           <p data-en="Eligible actions follow the frozen policy. Viable actions leave a physical way to land, possibly outside the learned choices. A cross marks the first irreversible thrust.">可选动作遵循冻结策略。可挽救动作保留了在剩余时间和燃料内着陆的可能，可能超出策略允许的选择。× 标出首次失去全部着陆可能的动作。</p>
+          <p data-en="Select a tick to pause both flights just after that move.">点击步数，让两条轨迹停在这一步执行之后。</p>
           <div id="decisions"></div>
+          <h3 data-en="This student and start across 21 checkpoints">同人同题的 21 次检查</h3>
+          <p data-en="Training steps when all six orders passed, were lost or were recovered. The flight above uses the final policy.">下表列出六序全成、丢失与恢复时的训练步数。上方轨迹使用末帧策略。</p>
+          <div id="launchHistory"></div>
+          <button class="text" data-jump="pairs" aria-controls="pairs" data-en="Find this student and the partner ↓">查看这名学生和同伴的成绩 ↓</button>
           <code id="caseCommand"></code>
         </details>
         <div class="actions">
@@ -140,6 +145,22 @@
         </fieldset>
         <div class="detail" id="splitDetail" aria-live="polite"></div>
       </div>
+      <details id="pairs" tabindex="-1">
+        <summary id="pairsTitle"></summary>
+        <p data-en="Choose a pair. Each number is the two students’ average gap at 40,000 steps, in percentage points. Each student used their partner’s live practice order in the peer arm.">选择一对学生。下方各数为 40,000 步时两人差值的平均数，单位为百分点。每人的同伴组都照用对方实时训练的选题顺序。</p>
+        <div class="pairs-layout">
+          <fieldset>
+            <legend class="sr" data-en="Choose a reciprocal pair">选择互换课表的学生</legend>
+            <div id="pairGrid"></div>
+          </fieldset>
+          <div id="pairDetail" aria-live="polite"></div>
+        </div>
+        <p class="note" data-en="For this sensitivity check the other 18 students share the split’s original weight. The reported estimate still uses all 720 students.">这里把本拆分原有的权重平分给其余 18 人，用于检查敏感性。主结果仍使用全部 720 人。</p>
+        <div class="pair-files">
+          <button data-file="students" data-en="Student CSV">学生 CSV</button>
+          <button data-file="omissions" data-en="Omissions CSV">删减 CSV</button>
+        </div>
+      </details>
     </section>
     <section class="sheet chapter" id="history" tabindex="-1" aria-labelledby="historyTitle">
       <div class="line">
@@ -150,7 +171,7 @@
       <div class="history-layout">
         <div>
           <div class="line">
-            <h3 data-en="Live minus peer">实时减同伴</h3>
+            <h3 data-en="NH · Live minus peer">NH · 实时减同伴</h3>
             <span class="unit" data-en="percentage points">百分点</span>
           </div>
           <div class="legend"><span data-en="Current">当帧全成</span><span data-en="Sustained">持续全成</span></div>
@@ -162,6 +183,12 @@
           </div>
           <div id="atFrame"></div>
           <p id="area" class="note"></p>
+          <details id="previousFrame">
+            <summary data-en="Compare with SH at the same step">对照旧 SH 的同一步数</summary>
+            <p id="shStep"></p>
+            <div id="shAtFrame"></div>
+            <p id="shArea"></p>
+          </details>
           <details id="lessonDetail">
             <summary data-en="Practice and landing rates by bucket">各桶练了多少，学会了多少</summary>
             <div class="line lesson-line">
@@ -183,7 +210,7 @@
         </div>
         <div>
           <div class="line">
-            <h3 data-en="Order ranking">动作顺序排名</h3>
+            <h3 data-en="NH · Order ranking">NH · 动作顺序排名</h3>
             <select id="scope">
               <option value="both" data-en="Empty rows and ties">空行与并列</option>
               <option value="empty" data-en="Only empty rows">只改空行</option>
@@ -193,6 +220,11 @@
           <div id="orderTable"></div>
           <p class="note" data-en="Numbers are paired differences in percentage points. The highest difference ranks first. A unique maximizer always wins. Where the priority is unchanged the student uses 012.">按配对差值从高到低排名，单位为百分点。动作有唯一最高值时必选该动作。未改变顺序的位置沿用 012。</p>
           <p id="orderTip"></p>
+          <details id="previousRanks">
+            <summary data-en="How did the six priorities rank in SH?">旧 SH 中六种顺序怎样排名？</summary>
+            <p data-en="The table below always changes empty rows and ties together, as in 032. Select that setting above for a like-for-like comparison. Equal gaps share a rank.">下表固定使用 032 的规则，同时改变空行和并列。上方选择这一设置即可同口径比较。差值相等时排名相同。</p>
+            <div id="shOrders"></div>
+          </details>
           <details>
             <summary data-en="Can one priority replace all six?">一个顺序能代表六序吗？</summary>
             <p id="oneOrder"></p>

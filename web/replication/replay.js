@@ -15,14 +15,46 @@ globalThis.ReplicationReplay = (() => {
   function explanation(path, k) {
     const title = arm(k) + " · " + terminal(path.terminal);
     const rows = path.moves.map(m => {
+      const jump = el("button", "trace-tick", String(m.tick));
+      jump.dataset.tick = m.tick;
+      jump.setAttribute("aria-label", arm(k) + T(" · 查看第 "+m.tick+" 步", " · Jump to tick "+m.tick));
       const selected = el("b", m.tick === path.fatal ? "negative" : "", String(m.action));
       if (m.tick === path.fatal) selected.append(" ×");
-      return [String(m.tick), triple(m.state), selected, type(m)+" "+candidates(m),
+      return [jump, triple(m.state), selected, type(m)+" "+candidates(m),
               m.safe.length ? m.safe.join("/") : T("无", "None")];
     });
     const headings = [T("步", "Tick"), T("高 速 燃", "H V F"), T("推", "A"),
                       T("可选", "Eligible"), T("可挽救", "Viable")];
-    return el("div", "decision-trace", el("h3", "", title), table(title, headings, rows, "trace"));
+    const view = el("div", "decision-trace", el("h3", "", title));
+    if (path.fatal !== null) {
+      const m = path.moves[path.fatal-1];
+      const options = m.safe.join("/");
+      const choice = m.safe.some(a => !m.mask || (m.mask & (1 << a)));
+      view.append(el("p", "irreversible", T("第 "+m.tick+" 步从 "+triple(m.state)+" 施加推力 "+m.action+
+        "，到达 "+triple(m.after)+"。能保留软着陆机会的推力为 "+options+"。",
+        "At tick "+m.tick+", thrust "+m.action+" took the vehicle from "+triple(m.state)+" to "+
+        triple(m.after)+". Viable thrust at the decision was "+options+". "),
+        choice ? T("换一种优先级可以选到可挽救动作，之后仍可能失败。",
+          "A different priority here could preserve a chance of landing. A later move could still fail.") :
+          T("可挽救动作都不在这一步的策略允许范围内。",
+            "The policy allowed no viable action at this step.")));
+    }
+    view.append(table(title, headings, rows, "trace"));
+    return view;
+  }
+
+  function history(item) {
+    const step = n => n === null ? T("未达到","Never") : ReplicationLocale.integer(2000*n);
+    const dates = entries => entries.length ? entries.map(step).join(" · ") : T("无","None");
+    const measures = [
+      [T("首次全成","First success"), a => step(a.first)],
+      [T("从此保持","Sustained from"), a => step(a.durable)],
+      [T("丢失","Loss"), a => dates(a.losses)],
+      [T("恢复","Recovery"), a => dates(a.recoveries)]
+    ];
+    $("launchHistory").replaceChildren(table(T("同人同题的历史","History of this student and start"),
+      [T("事件","Event"),...arms.map(arm)],measures.map(([label,read]) =>
+        [label,...arms.map(k => read(item.arms[k]))])));
   }
 
   function forOrder(item, order) {
@@ -83,7 +115,11 @@ globalThis.ReplicationReplay = (() => {
       for (const [j, wrapped] of [...$("decisions").children].entries()) {
         const step = Math.min(tick, current[j].moves.length);
         for (const [i, row] of [...wrapped.querySelectorAll("tbody tr")].entries()) {
-          row.classList.toggle("now", step > 0 && i + 1 === step);
+          const active = step > 0 && i + 1 === step;
+          row.classList.toggle("now", active);
+          const jump = row.querySelector(".trace-tick");
+          if (active) jump.setAttribute("aria-current", "step");
+          else jump.removeAttribute("aria-current");
         }
       }
     }
@@ -163,6 +199,7 @@ globalThis.ReplicationReplay = (() => {
         menu.add(option);
       }
       menu.value = state.case;
+      history(item());
       const seed = T("学生 ", "Student ") + address.seed;
       text("address", [address.split, seed, "B"+address.bucket+" #"+address.index,
         triple(address.start), trainingStep(address.step)].join(" · "));
@@ -201,6 +238,10 @@ globalThis.ReplicationReplay = (() => {
     $("prev").addEventListener("click", () => seek(state.tick-1));
     $("next").addEventListener("click", () => seek(state.tick+1));
     $("first").addEventListener("click", () => seek(item().first_between[state.order]));
+    $("decisions").addEventListener("click", e => {
+      const jump = e.target.closest(".trace-tick");
+      if (jump) seek(Number(jump.dataset.tick));
+    });
     $("caseCSV").addEventListener("click", () => {
       download(state.case+"-"+state.order+".csv", exportPath(item(),state.order));
     });

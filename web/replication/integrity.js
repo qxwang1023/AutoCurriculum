@@ -146,6 +146,17 @@ globalThis.ReplicationChecks = (() => {
       "endpoint curve");
     difference(old);
     timeline(data.historical);
+    const earlier = data.historical;
+    ensure(equal(earlier.orders, orders) && earlier.margins.length === 2 &&
+      equal(earlier.bootstrap.area_S, bootstrap(earlier.areas.S.split)), "032 reference tables");
+    for (const [j,entry] of earlier.margins.entries()) {
+      const row = earlier.curves[j ? 20 : 3];
+      const [live, peer] = entry.ordered;
+      ensure(entry.steps === row.steps && entry.deltas.length === 6 && live.length === 6 && peer.length === 6 &&
+        entry.deltas.every((v,i) => integer(live[i]) && integer(peer[i]) &&
+          live[i] >= row.J.a && peer[i] >= row.J.b &&
+          live[i] <= denominator && peer[i] <= denominator && v === live[i]-peer[i]), "032 order table");
+    }
     ensure(old.a === 4498126912425 && old.b === 4491832114195 && equal(old.signs,[27,2,7]) &&
       equal(old.interval, [3726845096,9065591264]) && equal(bootstrap(old.split),old.interval) &&
       equal(data.historical.curves[20].J.split, old.split), "032 reference");

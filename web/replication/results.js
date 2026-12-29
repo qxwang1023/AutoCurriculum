@@ -80,13 +80,17 @@ globalThis.ReplicationResults = (() => {
     $("frame").value = String(index);
     $("frame").setAttribute("aria-valuetext", integer(point.steps) + T(" 步", " steps"));
     text("frameValue", integer(point.steps));
-    const cells = ["J", "S"].map((key, i) => {
-      const r = point[key], title = i ? T("持续", "Held") : T("当帧", "Now");
+    const cells = row => ["J", "S"].map((key, i) => {
+      const r = row[key], title = i ? T("持续", "Held") : T("当帧", "Now");
       return [title, rate(r.a, r.denominator, 4), rate(r.b, r.denominator, 4),
               delta(r.delta, r.denominator, 4)];
     });
-    $("atFrame").replaceChildren(table(T("选中检查点", "Selected checkpoint"),
-      [T("六序", "All six"), ...arms.map(arm), pointUnit()], cells));
+    const labels = [T("六序", "All six"), ...arms.map(arm), pointUnit()];
+    $("atFrame").replaceChildren(table(T("NH 选中检查点", "NH selected checkpoint"), labels, cells(point)));
+    const old = data.historical.curves[index];
+    $("shAtFrame").replaceChildren(table(T("SH 同一检查点", "SH at the same checkpoint"), labels, cells(old)));
+    text("shStep", "SH · "+integer(old.steps)+T(" 步。两批学生和拆分不同，不能按编号配对。",
+      " steps. The two samples use different students and splits. Their indices do not identify pairs."));
     lessons(data,index);
     plot(data, index);
   }
@@ -94,6 +98,9 @@ globalThis.ReplicationResults = (() => {
   function history(data, index) {
     const a = data.analysis;
     const area = a.areas.S;
+    const old = data.historical.areas.S;
+    text("shArea", T("旧 SH 的持续全成面积差为 ", "Prior SH sustained area gap ")+
+      pp(old.delta,old.denominator)+unit()+" · 95% "+interval(data.historical.bootstrap.area_S,old.denominator));
     const value = pp(area.delta, area.denominator) + unit();
     const band = interval(a.bootstrap_S.interval, area.denominator);
     text("area", T("持续全成的归一化梯形面积差为 "+value+"。描述性 95% 区间 "+band+"。未达者保留在分母里。",
@@ -121,8 +128,17 @@ globalThis.ReplicationResults = (() => {
     });
     rows.push([T("全成", "All six"), delta(early.joint.delta, early.joint.denominator),
                delta(end.joint.delta, end.joint.denominator), "–"]);
-    $("orderTable").replaceChildren(table(T("优先级的全成率差与排名", "Priority differences and ranks"),
-      [T("顺序", "Order"), "6k · pp", "40k · pp", T("排名", "Rank")], rows, "order-table"));
+    const labels = [T("顺序", "Order"), "6k · pp", "40k · pp", T("排名", "Rank")];
+    $("orderTable").replaceChildren(table(T("NH 单序差值与排名", "NH priority gaps and ranks"),
+      labels, rows, "order-table"));
+    const old = data.historical;
+    const rank = (v, i) => 1 + v.deltas.filter(d => d > v.deltas[i]).length;
+    const legacy = old.orders.map((name,i) => [name,
+      ...old.margins.map(v => delta(v.deltas[i],old.primary.denominator)),
+      old.margins.map(v => rank(v,i)).join(" → ")]);
+    legacy.push([T("全成", "All six"), ...[3,20].map(i => delta(old.curves[i].J.delta,old.primary.denominator)), "–"]);
+    $("shOrders").replaceChildren(table(T("SH 单序差值与排名", "SH priority gaps and ranks"),
+      labels, legacy, "order-table"));
     const flips = data.analysis.reversals.filter(row => row.scope === scope && row.flipped).map(r => r.order);
     const flipped = flips.length ?
       T("从 6,000 步到末帧，差值变号的顺序为 ", "Orders with a sign reversal between 6,000 steps and the end include ")+

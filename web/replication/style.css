@@ -201,11 +201,15 @@ output{font:700 .9rem var(--mono);text-align:right;min-width:64px}
 #copy{margin-right:auto}
 #copyFallback{width:100%;margin-top:10px;font:normal .875rem var(--mono)}
 .decision-trace{margin:16px 0}
+.trace .trace-tick{min-width:35px;min-height:35px;padding:2px 5px;color:var(--blue)}
+.trace .trace-tick[aria-current]{background:var(--navy);color:var(--paper);border-color:var(--navy)}
+.trace tbody th{padding-block:2px}
+.decision-trace .irreversible{color:var(--ink)}
 tr.now{background:var(--mint)}
 /* Per-split signed microbars and a shared detail reader. */
 .chapter{margin:22px 0;scroll-margin-top:12px}
 .chapter fieldset,section{min-width:0}
-.split-layout,.history-layout,.sensitivity-layout,.practice-layout,.evidence-layout{
+.split-layout,.history-layout,.sensitivity-layout,.practice-layout,.evidence-layout,.pairs-layout{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;margin-top:20px;
 }
 .split-layout{grid-template-columns:minmax(0,1fr) minmax(315px,.43fr)}
@@ -236,6 +240,17 @@ tr.now{background:var(--mint)}
 .detail h3{font-size:1.05rem}
 .detail h3 .number{font-size:1.25rem}
 .detail .note{margin-top:16px}
+#pairs{scroll-margin-top:90px;margin-top:18px}
+#pairGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+#pairGrid .pair-score{
+  display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 2px;
+  border:1px solid var(--line);border-radius:7px;font-size:.86rem;
+}
+#pairGrid input:checked+.pair-score{border-color:var(--navy)}
+#pairGrid .pair-score>b{font-size:.875rem;color:var(--navy)}
+.pair-files{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pair-scores th,.pair-scores td{white-space:nowrap}
+#pairDetail .line{font-size:1rem}
 /* Tables and supporting charts. */
 .table-wrap{margin:10px 0 0;overflow-x:auto}
 table{border-collapse:collapse;width:100%;line-height:1.45;font-size:.875rem}
@@ -308,6 +323,7 @@ footer{padding:0 0 28px;font-size:.875rem;color:var(--muted)}
   #fileButtons{grid-template-columns:1fr}
 }
 @media(max-width:950px){
+  .pairs-layout{grid-template-columns:minmax(0,1fr);gap:20px}
   .opening,.history-layout,.sensitivity-layout,.practice-layout,.evidence-layout{
     grid-template-columns:minmax(0,1fr);
   }
@@ -346,6 +362,9 @@ footer{padding:0 0 28px;font-size:.875rem;color:var(--muted)}
   .stepper{width:40px}
 }
 @media(max-width:540px){
+  #pairGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #pairGrid .pair-score{flex-direction:row;gap:4px;padding:12px 6px;justify-content:space-around}
+  #pairGrid .number{font-size:.8rem}
   .wrap{width:calc(100% - 24px)}
   .brand{gap:7px;font-size:1rem}
   .brand svg{width:29px;height:29px}
@@ -453,6 +472,7 @@ footer{padding:0 0 28px;font-size:.875rem;color:var(--muted)}
   :root{background:white;color:#000;font-size:11pt}
   .wrap{width:100%}
   button,nav,#language,#notice,#loading,.transport,.actions,#copyFallback{display:none!important}
+  .trace .trace-tick{display:inline!important;color:inherit;background:none;border:none}
   .opening{display:block}
   .replay{border-left:0;break-inside:avoid}
   .sheet{border-color:#a3b0b8}

@@ -23,6 +23,37 @@ function guard() {
   assert(process.memoryUsage().rss < 900 * 1024 ** 2, "memory bound");
 }
 
+// Each layer starts before a thrust, including paths that have already lost
+// the ability to land. Send every state and its feasible set to the parent.
+function physicalOptions() {
+  let states = new Map();
+  const key = ([h,v,f]) => (64*h+v+32)*25+f;
+  for (let h=1;h<=16;h++) for (let v=-4;v<=1;v++) for (let f=0;f<=24;f++) {
+    states.set(key([h,v,f]), [h,v,f]);
+  }
+  const rows = [], cache = new Map();
+  for (let left=24;left;left--) {
+    guard();
+    const block = Buffer.alloc(4*states.size), next = new Map();
+    let i = 0;
+    for (const id of Array.from(states.keys()).sort((a,b)=>a-b)) {
+      const state = states.get(id), [h,v,f] = state;
+      const bits = M.options(state,left,cache).reduce((x,a)=>x | (1<<a),0);
+      block.set([h,v+32,f,bits],i);
+      i += 4;
+      for (let a=0;a<=Math.min(f,2);a++) {
+        const {after,end} = M.transition(state,a,left);
+        if (!end) next.set(key(after),after);
+      }
+    }
+    rows.push(block.toString("base64"));
+    states = next;
+  }
+  guard();
+  assert.equal(states.size,0);
+  return rows;
+}
+
 function reference() {
   const source = "report/retention.json";
   const manifest = json("versions/032/manifest.json");
@@ -271,6 +302,9 @@ function validateReport(report) {
     const broken = JSON.parse(JSON.stringify(item));
     broken.arms.live.paths["210"].moves[0].action = 7;
     assert.throws(() => M.validateCase(broken, memo));
+    const changed = JSON.parse(JSON.stringify(item));
+    changed.arms.peer.losses.push(21);
+    assert.throws(() => M.validateCase(changed, memo), /case milestones/);
     console.log(label, "both policies and twelve paths checked");
     guard();
   }
@@ -287,7 +321,9 @@ function validateReport(report) {
   return learners;
 }
 
-if (require.main === module) {
+if (require.main === module && process.argv.length === 3 && process.argv[2] === "--viability") {
+  process.stdout.write(JSON.stringify(physicalOptions()));
+} else if (require.main === module) {
   guard();
   const args = process.argv.slice(2);
   assert(args.length === 0 || (args.length === 1 && ["--old-only","--preview"].includes(args[0])));

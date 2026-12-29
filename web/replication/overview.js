@@ -86,7 +86,56 @@ globalThis.ReplicationOverview = (() => {
     votes(p, old);
   }
 
-  function inspect(data, split) {
+  function inspectPair(data, people, split, number) {
+    const p = data.primary;
+    const index = p.rows.findIndex(row => row.split === split);
+    const j = 20*index + 2*(number-1), d = p.split_denominator/20;
+    const pair = people.slice(j, j+2), row = p.rows[index];
+    const gap = person => person.live.final-person.peer.final;
+    const net = gap(pair[0])+gap(pair[1]);
+    const local = row.delta-net;
+    const total = (p.delta-row.delta)*9 + local*10;
+    const counts = p.signs.slice();
+    counts[1-Math.sign(row.delta)]--;
+    counts[1-Math.sign(local)]++;
+    const title = split + T(" · 第 "+number+" 对", " · Pair "+number);
+    const header = el("h3", "line", title, delta(net, 2*d));
+    const cols = [T("学生种子", "Student seed"), T("实时", "Live"), T("同伴", "Peer"), T("差", "Gap")];
+    const scores = table(title, cols, pair.map(person => [String(person.seed), rate(person.live.final,d,4),
+      rate(person.peer.final,d,4), delta(gap(person),d,4)]), "pair-scores");
+    const reading = T("去掉这一对后，"+split+" 差值为 "+pp(local,18*d)+unit()+"，整体为 "+
+      pp(total,9*p.denominator)+unit()+"。拆分胜 / 平 / 负为 ",
+      "Omitting this pair gives "+pp(local,18*d)+unit()+" in "+split+" and "+pp(total,9*p.denominator)+
+      unit()+" overall. Split W / T / L   ");
+    const note = el("p", "pair-impact", reading, el("strong", "", tally(counts)), T("。", "."));
+    $("pairDetail").replaceChildren(header, scores, note);
+    for (const [key, item] of Object.entries(data.examples)) {
+      const address = item.selection;
+      if (address.split !== split || !pair.some(person => person.seed === address.seed)) continue;
+      const link = el("button", "text", T("回放 ", "Replay ") + address.seed + " · " + L.exampleName(key));
+      link.dataset.example = key;
+      link.setAttribute("aria-controls","replay");
+      $("pairDetail").append(link);
+    }
+    $("pairGrid").querySelectorAll("input").forEach(e => { e.checked = Number(e.value) === number; });
+  }
+
+  function pairs(data, people, split, number) {
+    const p = data.primary, root = $("pairGrid");
+    const start = 20*p.rows.findIndex(r => r.split === split);
+    text("pairsTitle", split + T(" · 查看 20 名学生和 10 对课表交换", " · Inspect 20 students in 10 pairs"));
+    root.replaceChildren();
+    for (let i = 0; i < 10; i++) {
+      const a = people[start+2*i], b = people[start+2*i+1];
+      const diff = a.live.final+b.live.final-a.peer.final-b.peer.final;
+      const content = el("span", "pair-score", el("b", "", String(i+1)), delta(diff,p.split_denominator/10,4));
+      const description = T("第 "+(i+1)+" 对", "Pair "+(i+1)) + " · " + pp(diff,p.split_denominator/10) + unit();
+      root.append(radio("pair", i+1, i+1 === number, content, description));
+    }
+    inspectPair(data, people, split, number);
+  }
+
+  function inspect(data, split, people, pair) {
     const p = data.primary;
     const point = p.rows.find(r => r.split === split);
     if (!point) throw new Error("split not found");
@@ -111,9 +160,10 @@ globalThis.ReplicationOverview = (() => {
       T("主判定使用全体匹配。", "The primary decision uses the full panel."));
     $("splitDetail").replaceChildren(title, detail, balance, changes, status);
     $("splitGrid").querySelectorAll("input").forEach(e => { e.checked = e.value === split; });
+    pairs(data, people, split, pair);
   }
 
-  function splits(data, split) {
+  function splits(data, split, people, pair) {
     const p = data.primary, root = $("splitGrid");
     root.replaceChildren();
     const bound = Math.max(1, ...p.rows.map(r => Math.abs(r.delta)));
@@ -127,7 +177,7 @@ globalThis.ReplicationOverview = (() => {
       const description = row.split + " " + signed + unit() + T("，学生胜平负 ", ", student wins, ties, losses ") + tally(row.signs);
       root.append(radio("split", row.split, row.split === split, overview, description));
     }
-    inspect(data, split);
+    inspect(data, split, people, pair);
   }
-  return Object.freeze({headline, splits, inspect});
+  return Object.freeze({headline, splits, inspect, inspectPair});
 })();
