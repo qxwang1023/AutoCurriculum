@@ -1,0 +1,276 @@
+{
+  "bytes": {
+    "four": 64997993,
+    "four_free": 2007,
+    "largest_write": 265,
+    "since013": 227932966,
+    "since013_free": 7996634,
+    "study": 15534
+  },
+  "enrolled_practice": 86400000,
+  "environment": {
+    "cpu_jobs": 1,
+    "numerical_threads": 1,
+    "python": "3.14.6",
+    "system": "Windows x86-64"
+  },
+  "excluded": {
+    "PT01_engineering": 2080000,
+    "prior_js_observer": 1600000,
+    "prior_observer": 1600000,
+    "prior_practice_bridge": 86400000
+  },
+  "exploratory": {
+    "clock": 28800000,
+    "students_reused": 720
+  },
+  "local_only": "Logs, memory counters, original file times and the forced process exit transcript are machine-local. Replay agreement is verifiable from the released bytes.",
+  "maximum_batch_s": null,
+  "maximum_reported_completed_batch_s": 79.368,
+  "measured_phase_seconds": 25897.395724,
+  "measurements": "Seconds are local elapsed observations. Training includes teacher or tape access. Transcript verification is the additional time up to through_transcript_s. Student and split counts never increase during reconstruction.",
+  "peak_working_bytes": 78032896,
+  "phases": [
+    {
+      "arms": {
+        "live": {
+          "steps": 28800000,
+          "teacher_s": 422.025651,
+          "through_transcript_s": 1635.581209,
+          "training_s": 580.059718,
+          "transcript_s": 1055.521491
+        },
+        "peer": {
+          "steps": 28800000,
+          "teacher_s": 7.885119,
+          "through_transcript_s": 571.5205,
+          "training_s": 141.009113,
+          "transcript_s": 430.511387
+        }
+      },
+      "evidence_bytes": 4204,
+      "files": 38,
+      "independent": 57600000,
+      "maximum_batch_s": 8.973,
+      "peak_working_bytes": 57044992,
+      "phase": "training",
+      "regeneration": 0,
+      "terminal": "0a093bf1f33925967783413560a373ebdfd3a558c63a0be0d7c5c87f3ce3a8a6",
+      "wall_s": 2367.750466
+    },
+    {
+      "identical_bytes": 113,
+      "independent": 0,
+      "maximum_batch_s": 7.482127,
+      "peak_working_bytes": 53620736,
+      "phase": "uninterrupted-NH01",
+      "regeneration": 1600000,
+      "wall_s": 69.054853
+    },
+    {
+      "arms": {
+        "live": {
+          "steps": 28800000,
+          "teacher_s": 453.237166,
+          "through_transcript_s": 1896.09095,
+          "training_s": 800.589054,
+          "transcript_s": 1095.501896
+        },
+        "peer": {
+          "steps": 28800000,
+          "teacher_s": 9.325246,
+          "through_transcript_s": 765.977811,
+          "training_s": 317.320605,
+          "transcript_s": 448.657206
+        }
+      },
+      "evidence_bytes": 4320,
+      "files": 39,
+      "independent": 0,
+      "maximum_batch_s": 10.153,
+      "peak_working_bytes": 73969664,
+      "phase": "verified",
+      "regeneration": 57600000,
+      "terminal": "f9fb2081b1102855d5b50cb0e6de258cab6929f07a5b6b4aa7b11b5f0d17dcb9",
+      "wall_s": 2824.207
+    },
+    {
+      "arms": {
+        "live": {
+          "steps": 28800000,
+          "teacher_s": 430.824863,
+          "through_transcript_s": 1674.250934,
+          "training_s": 595.542554,
+          "transcript_s": 1078.70838
+        },
+        "peer": {
+          "steps": 28800000,
+          "teacher_s": 8.019886,
+          "through_transcript_s": 586.438891,
+          "training_s": 146.727341,
+          "transcript_s": 439.71155
+        }
+      },
+      "evidence_bytes": 13928,
+      "files": 76,
+      "independent": 0,
+      "maximum_batch_s": 8.751,
+      "peak_working_bytes": 78032896,
+      "phase": "index",
+      "regeneration": 57600000,
+      "terminal": "ba4e8df60c764a9b75bd4d125dfc1d8745028da8127650ca8be0c2a63b45fa6a",
+      "wall_s": 2731.359
+    },
+    {
+      "batches": null,
+      "flight_steps": 816151870,
+      "independent": 0,
+      "maximum_batch_s": null,
+      "ordered_flights": 171763200,
+      "path_index": "b637c1d0eaaa21d6d4db0d16b12f7e0820ab85b6a262cb5815499a1a3c875173",
+      "peak_working_bytes": 68079616,
+      "phase": "primary-paths",
+      "recovery": {
+        "abandoned_replay_steps": [
+          0,
+          1600000
+        ],
+        "accounting": "The first process stopped during NH28. It reported no final maximum batch duration. The first log file lifetime and continuation process time include the interruption. Subtotals count only complete split replays. The peak is the largest reported working set, not a bound on an unobserved peak after the last completed split.",
+        "complete_digest": "10bf48af62ab793c1d11a8f90bdc279e6ba3fe39536d25fd966d0568b3ea66cb",
+        "complete_ranges": [
+          [
+            1,
+            27
+          ],
+          [
+            28,
+            36
+          ]
+        ],
+        "completed_prefix": "9a614ebf524064f2d153b4cc2d647126ea8572e1e54659ab0ff018b9d8063ca0",
+        "completed_suffix": "5981f77894a1d7b5badd7c564c20a91ad50de3eb94978ee347b01faa56e72ac0",
+        "continuation_batches": 489,
+        "continuation_maximum_batch_s": 61.163,
+        "continuation_wall_s": 2602.017828,
+        "exit_code": 75,
+        "first_complete_split_seconds": 5842.339,
+        "first_process_file_wall_s": 6058.739577,
+        "reason": "batch time limit reached",
+        "restart": "NH28"
+      },
+      "regeneration": 57600000,
+      "teacher_s": 816.135601,
+      "through_transcript_s": 4539.555253,
+      "training_s": 1946.300467,
+      "wall_s": 8660.757405
+    },
+    {
+      "arms": {
+        "clock": {
+          "steps": 28800000,
+          "teacher_s": 37.474268,
+          "through_transcript_s": 1079.896124,
+          "training_s": 296.323999,
+          "transcript_s": 783.572125
+        }
+      },
+      "evidence_bytes": 15346,
+      "files": 83,
+      "independent": 28800000,
+      "maximum_batch_s": 58.916,
+      "peak_working_bytes": 52076544,
+      "phase": "clock",
+      "regeneration": 0,
+      "terminal": "5e2cb709f2b3ae52190685723ccef8309c6e12fcaefc7ecc732251125860edf1",
+      "wall_s": 1216.537
+    },
+    {
+      "arms": {
+        "clock": {
+          "steps": 28800000,
+          "teacher_s": 35.546397,
+          "through_transcript_s": 1160.310741,
+          "training_s": 484.981702,
+          "transcript_s": 675.329039
+        },
+        "live": {
+          "steps": 28800000,
+          "teacher_s": 603.254659,
+          "through_transcript_s": 2523.356602,
+          "training_s": 1058.799231,
+          "transcript_s": 1464.557371
+        },
+        "peer": {
+          "steps": 28800000,
+          "teacher_s": 11.873511,
+          "through_transcript_s": 1007.85202,
+          "training_s": 416.884784,
+          "transcript_s": 590.967236
+        }
+      },
+      "evidence_bytes": 15446,
+      "files": 84,
+      "independent": 0,
+      "maximum_batch_s": 79.368,
+      "peak_working_bytes": 71180288,
+      "phase": "clock-verified",
+      "regeneration": 86400000,
+      "terminal": "9c491dad37514ef3d426ad56f951b0722082025d3cde4e18987d05581c06a773",
+      "wall_s": 5020.255
+    },
+    {
+      "arms": {
+        "clock": {
+          "steps": 28800000,
+          "teacher_s": 24.752918,
+          "through_transcript_s": 661.811521,
+          "training_s": 175.227801,
+          "transcript_s": 486.58372
+        }
+      },
+      "evidence_bytes": 15534,
+      "files": 85,
+      "independent": 0,
+      "maximum_batch_s": 2.882,
+      "peak_working_bytes": 72863744,
+      "phase": "clock-index",
+      "regeneration": 28800000,
+      "terminal": "112d42ef15569fe62df8fc3630b52cc916cf8e702e88de9060ce22ac5646bf5a",
+      "wall_s": 922.22
+    },
+    {
+      "batches": 1227,
+      "flight_steps": 409654219,
+      "independent": 0,
+      "maximum_batch_s": 6.076,
+      "ordered_flights": 85881600,
+      "path_index": "25b59349398bd85c7bb254742d8718cfc677da55967051d7dd33ecbf76333a73",
+      "peak_working_bytes": 74256384,
+      "phase": "clock-paths",
+      "regeneration": 28800000,
+      "teacher_s": 27.97556,
+      "through_transcript_s": 890.406301,
+      "training_s": 381.1531,
+      "wall_s": 2085.255
+    }
+  ],
+  "primary": {
+    "dyads": 360,
+    "extra_donors": 0,
+    "extra_probe_steps": 0,
+    "extra_schedule_steps": 0,
+    "independent": 57600000,
+    "live": 28800000,
+    "peer": 28800000,
+    "reused_live_donors": 720,
+    "splits": 36,
+    "steps_per_student_arm": 40000,
+    "students": 720
+  },
+  "program": "c92b2af61709b79c60e01f905e138cfe8f9a30ea80fed3ca15b1b69f5866d2ae",
+  "regenerated_practice": 318400000,
+  "schema": 1,
+  "scope": "Primary and exploratory training, complete reconstruction and scoring, the NH01 recovery comparison and both direct path audits. Later analysis, validation, rendering and packaging are outside this subtotal.",
+  "study": "1150",
+  "version": "033"
+}
