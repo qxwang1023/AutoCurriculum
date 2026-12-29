@@ -1,6 +1,7 @@
 """Time-limited observation retries never change a scored split or write evidence."""
 from contextlib import contextmanager, redirect_stdout
 from io import StringIO
+from subprocess import TimeoutExpired
 from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import Mock, patch
@@ -8,6 +9,8 @@ from unittest.mock import Mock, patch
 from autocurriculum.replication import visited
 from autocurriculum.replication.enrollment import Invalid
 from autocurriculum.runtime import Pause
+from tools import replication_teacher as teacher
+from tools.replication_node import packet_batch
 
 
 class Guard:
@@ -31,6 +34,45 @@ class Guard:
 
 
 class VisitRecoveryTests(TestCase):
+    def test_expired_child_does_not_make_bad_output_retryable(self):
+        expired = TimeoutExpired(["node", "read"], 90)
+        job = Mock(side_effect=[expired, b"whole"])
+        with redirect_stdout(StringIO()) as log:
+            self.assertEqual(packet_batch(Guard(), "NH01 Node flights", 0, job), b"whole")
+        self.assertEqual(job.call_count, 2)
+        self.assertIn("additional replay steps at most 0", log.getvalue())
+        for error in (Invalid("bad payload"), ValueError("child exited nonzero"), Pause("time budget reached")):
+            job = Mock(side_effect=error)
+            with self.assertRaises(type(error)):
+                packet_batch(Guard(), "read", 0, job)
+            self.assertEqual(job.call_count, 1)
+
+    def test_javascript_retry_commits_one_footprint_and_charge_per_learner(self):
+        seeds = list(range(20))
+        study = SimpleNamespace(timer=Guard([2]), original={}, panel={"NH01": {
+            "seeds": seeds, "files": {"train": "example"}}})
+        observer = Mock()
+        trainer = teacher.Trainer()
+
+        def practice(timer, cfg, info, group):
+            return [dict(method=m, seed=s) for m in ("live", "peer") for s in group[1:]], 1.0
+
+        def audit(timer, cfg, tasks, group, histories):
+            return histories, [(h["method"], h["seed"]) for h in histories]
+
+        with patch.object(teacher, "configuration", return_value={}), \
+                patch.object(teacher, "materialize", return_value=[]), \
+                patch.object(teacher, "practice", side_effect=practice) as child, \
+                patch.object(teacher, "audit", side_effect=audit), redirect_stdout(StringIO()) as log:
+            record = trainer.reconstruct(study, "NH01", False, observe=observer)
+        self.assertEqual(child.call_count, 11)
+        self.assertIn("additional replay steps at most 160000", log.getvalue())
+        self.assertEqual((trainer.steps, trainer.pairs, trainer.node_seconds), (1600000, 10, 10.0))
+        self.assertEqual(len(set(record.histories)), 40)
+        observed = [(c.args[0]["method"],c.args[0]["seed"]) for c in observer.call_args_list]
+        self.assertEqual(tuple(observed), record.histories)
+        self.assertEqual(len(observed), 40)
+
     def test_discard_timed_out_value_even_after_return(self):
         log = StringIO()
         job = Mock(side_effect=["discard", "ok"])

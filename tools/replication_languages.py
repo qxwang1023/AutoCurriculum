@@ -34,7 +34,7 @@ from autocurriculum.replication.workflow import check_program
 from autocurriculum.runtime import Pause, exclusive, working_set_peak
 from autocurriculum.support.codec import separate
 from autocurriculum.support.workflow import load
-from tools.replication_node import command, environment
+from tools.replication_node import command, environment, packet_batch
 from tools.replication_decisions import publish as publish_decisions
 from tools.replication_observer import Footprints
 from tools.replication_projection import Projection, legacy
@@ -44,7 +44,7 @@ SH = tuple(f"SH{i+1:02}" for i in range(36))
 
 
 def node(timer, name, starts, arms, members, *, project=False):
-    with timer.batch():
+    def read():
         timer.check()
         packet = canonical(dict(starts=starts, name=name, arms=arms, project=project,
                                 members=[[seed, *words] for seed, words in members]))
@@ -62,6 +62,8 @@ def node(timer, name, starts, arms, members, *, project=False):
         require(reply["name"] == name and reply["totalFlights"] == 20*len(arms)*21*355*16,
                 "incomplete independent replay")
         return reply
+
+    return packet_batch(timer, name+" Node flights", 0, read)
 
 
 def historical(timer, name, archive=None):

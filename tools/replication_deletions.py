@@ -28,7 +28,7 @@ from autocurriculum.replication.protocol import Budget, plain
 from autocurriculum.runtime import Pause, exclusive, working_set_peak
 from tools.replication_endpoint import (FULL, NH, OLD, UNIT, WIDTHS, baseline_inventory, canonical,
                                         ensure, integer, signs, verified)
-from tools.replication_node import command, environment
+from tools.replication_node import command, environment, packet_batch
 
 PLAN = "configs/replication-rechecks.json"
 DIGEST = "ad29312a6c2bd17d47cf0eed309e38c7dad383f19f963da1ae6959a766442b47"
@@ -191,7 +191,7 @@ def exported_coords(rows):
 
 
 def node(timer, sections, pairs=False):
-    with timer.batch():
+    def read():
         packet = canonical(dict(sections=sections, pairs=pairs))
         timeout = min(timer.end-monotonic()-3, 138)
         if timeout < 5:
@@ -202,6 +202,8 @@ def node(timer, sections, pairs=False):
         timer.check()
         ensure(status.returncode == 0, status.stderr.decode("utf8", "replace"))
         return json.loads(status.stdout)
+
+    return packet_batch(timer, "Node deletions" if not pairs else "Node paired deletions", 0, read)
 
 
 def inspect(timer, labels, sections, base, original, coords, pairs, paired):

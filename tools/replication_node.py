@@ -12,7 +12,25 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from autocurriculum.replication.protocol import Budget, plain
+from autocurriculum.replication.visited import read_batch
 from autocurriculum.runtime import Pause, exclusive, working_set_peak
+
+
+def packet_batch(timer, label, steps, read):
+    """Retry an expired blocking pipe only after subprocess.run has reaped its child.
+
+    The caller must keep all changes local until this returns. A nonzero
+    status, invalid output, STOP, exhausted wall budget or memory guard
+    remains fatal to the check. No release file or browser action is retried.
+    """
+    def attempt():
+        try:
+            return read()
+        except subprocess.TimeoutExpired as exc:
+            timer.check()
+            raise Pause("batch time limit reached") from exc
+
+    return read_batch(timer, label, steps, attempt)
 
 
 def command(target):

@@ -16,7 +16,7 @@ from autocurriculum.replication.enrollment import ARMS, ROSTER, dyads, materiali
 from autocurriculum.replication.practice import Training, decode_pair
 from autocurriculum.replication.protocol import configuration
 from autocurriculum.runtime import Pause
-from tools.replication_node import command, environment
+from tools.replication_node import command, environment, packet_batch
 from tools.replication_tapes import inspect
 
 
@@ -124,23 +124,30 @@ class Trainer:
             groups = dyads(name, info["seeds"])
             hashes = []
             enrolled = {k: [] for k in arms}
-        for group in groups:
-            with timer.batch():
-                histories, elapsed = practice(timer, cfg, info, group)
-                self.node_seconds += elapsed
-                self.steps += 40000*len(histories)
-                start = monotonic()
-                rows, evidence = audit(timer, cfg, tasks, group, histories)
-                self.audit_seconds += monotonic()-start
-                if observe is not None:
+
+        def pair(group):
+            histories, elapsed = practice(timer, cfg, info, group)
+            start = monotonic()
+            rows, evidence = audit(timer, cfg, tasks, group, histories)
+            return histories, rows, evidence, elapsed, monotonic()-start
+
+        for i, group in enumerate(groups, 1):
+            histories, rows, evidence, elapsed, seconds = packet_batch(
+                timer, f"{name}/{i} Node practice", 80000*len(arms), lambda: pair(group))
+            # No callback or shared accounting before the batch's exit guard.
+            if observe is not None:
+                with timer.batch():
                     for raw in histories:
                         timer.check()
                         observe(raw, tasks)
-                hashes.extend(evidence)
-                for row in rows:
-                    enrolled[row["method"]].append(row)
-                self.pairs += 1
-                del histories
+            hashes.extend(evidence)
+            for row in rows:
+                enrolled[row["method"]].append(row)
+            self.node_seconds += elapsed
+            self.audit_seconds += seconds
+            self.steps += 40000*len(histories)
+            self.pairs += 1
+            del histories
         with timer.batch():
             require(all([r["seed"] for r in rows] == info["seeds"] for rows in enrolled.values()),
                     "incorrect JavaScript practice order")
