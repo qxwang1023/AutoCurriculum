@@ -1,0 +1,150 @@
+{
+  "schema": 1,
+  "study": "1150",
+  "base": {
+    "version": "032",
+    "commit": "c4617af7f80011384b53ffa96671253c5c60a0fe",
+    "manifest": "7cabb758a15a17b7e979e5fc9ccd8c5fccaef89d2f2ed22e180bbe5f8307f49c",
+    "source_zip": "c3f9fd64734d8558734f20bc9884bbeeb9047c40ea8e11f28fea7d96670dcc56",
+    "enrollment": "1100",
+    "practice": "1142",
+    "orders": "1148",
+    "retention": "1149",
+    "old_summary": "2802f44ca007ba0b2b0c4666df405b89fb0bb3ddb7219ec1dae8ff9cd60605d8"
+  },
+  "sample": {
+    "prefix": "NH",
+    "generator": 2612291150,
+    "algorithm": "CPython Random.sample once, split seeds first, student blocks second",
+    "range": [5300000000, 6300000000],
+    "splits": 36,
+    "students": 20,
+    "source": "support.registry.assignment SH",
+    "roles": {
+      "train": [322, 267, 214, 161, 108],
+      "dev": [107, 89, 71, 53, 35],
+      "sealed": [107, 89, 71, 53, 35]
+    },
+    "historical": ["001", "002", "003", "004", "005", "006", "007", "008", "009", "010", "011", "012", "013", "042", "044", "082", "122", "1000", "1050", "1100"],
+    "exclude": ["any_split_or_student_seed", "any_entire_role_as_a_coordinate_set", "any_internal_repeat"],
+    "allow": ["coordinates_in_other_splits", "intermediate_states"],
+    "collision": "halt_before_training",
+    "pilot": {
+      "generator": 2612291151,
+      "range": [6350000000, 6450000000],
+      "split": 6417296373,
+      "seeds": [6429340273, 6433555788],
+      "role_for_timing": "dev",
+      "eligible": false
+    }
+  },
+  "arms": ["live", "peer"],
+  "teacher": "1127",
+  "fuel": "089",
+  "pairing": "adjacent_reciprocal_first_seed_shared",
+  "tail": 256,
+  "training": {
+    "steps": 40000,
+    "stride": 2000,
+    "frames": 21,
+    "students_per_arm": 720,
+    "dyads": 360,
+    "steps_per_arm": 28800000,
+    "steps_total": 57600000,
+    "extra_probes": 0,
+    "extra_donors": 0,
+    "charge_partial": true,
+    "practice_only": true,
+    "transcript_audit": true,
+    "seal_before_verification": true,
+    "verify_all_before_scoring": true
+  },
+  "match": {
+    "max_mean_tv": 0.03,
+    "max_gap": 0.015,
+    "min_overlap": 0.97,
+    "max_task_tv": 0.03
+  },
+  "orders": ["012", "021", "102", "120", "201", "210"],
+  "scope": "both",
+  "evaluation": {
+    "fixed_within_flight": true,
+    "horizon": 24,
+    "ceiling": 40,
+    "terminal_priority": ["ground", "escape", "timeout"],
+    "unique_mandatory": true,
+    "empty_uses_legal": true,
+    "tie_uses_maximizers": true,
+    "store_all_scopes": ["empty", "tie", "both"],
+    "ordinary_launches": 355,
+    "positions_per_arm": 255600,
+    "complete_policy_required": true
+  },
+  "primary": {
+    "contrast": ["live", "peer"],
+    "step": 40000,
+    "metric": "all_six_same_student_start",
+    "weights": ["within_bucket", "equal_buckets", "equal_students", "equal_splits"],
+    "resampling": {
+      "seed": 2612281149,
+      "unit": "whole_paired_split",
+      "method": "Random.choices",
+      "draws": 64000,
+      "size": 36,
+      "level": 0.95,
+      "ranks_zero_based": [1599, 62400],
+      "indices_sha256": "5d850adb4855df873f5d459534ab49a372ab5e2ed33f685f6d9e62e61bd8ad3f"
+    },
+    "sign_tolerance": 0,
+    "minimum_wins": 27,
+    "required_match": "pooled_live_peer_draws_steps_and_exchanges",
+    "rule": "match AND lower_gt_zero AND wins_ge_27",
+    "reverse": "match AND upper_lt_zero AND losses_ge_27",
+    "positive_interval_too_few_wins": "mean_only_no_replication",
+    "interval_includes_zero": "inconclusive",
+    "practice_mismatch": "inadequate_control",
+    "incomplete_or_corrupt": "refuse_estimate"
+  },
+  "secondary": {
+    "scope": "descriptive_only",
+    "frames": [0, 2000, 4000, 6000, 8000, 10000, 12000, 14000, 16000, 18000, 20000, 22000, 24000, 26000, 28000, 30000, 32000, 34000, 36000, 38000, 40000],
+    "area": "normalized_trapezoid_J_and_suffix_AND_S",
+    "interval": "S_area_same_draws_descriptive",
+    "events": ["ever", "lost", "recovered", "lost_again", "never", "unattained"],
+    "concentration": ["split", "dyad", "student", "bucket", "coordinate"],
+    "sensitivity": ["drop_each_coordinate_everywhere_renormalize", "drop_one_split", "drop_one_dyad_within_split"],
+    "prior_coordinates": [[15, 1, 6], [15, -4, 8], [4, 1, 3]],
+    "marginals_and_interventions": [6000, 40000],
+    "examples": "each_direction_prefer_both_pass_012_then_mixed_other_then_enrollment_order",
+    "controls": ["unique_paths", "zero_fuel", "terminal_priority", "missing_and_corrupt", "independent_stepper", "stop_and_resume", "policy_round_trip"],
+    "clock": {
+      "source": "1142_clock_089",
+      "eligibility": "primary_sealed_and_verified_first_with_resources_remaining",
+      "own_training_lock": true,
+      "steps_total": 28800000,
+      "shared_enrollment": true,
+      "separate": true
+    }
+  },
+  "evidence": {
+    "training": "deterministic_reconstruction_exact_transcript_and_policy_commitments",
+    "observation": "sixteen_bit_words_all_frames_and_200_byte_integer_endpoint_per_split",
+    "timings": "separate",
+    "float_proportion_check": 1e-12,
+    "integer_tolerance": 0,
+    "raw_primary_bytes": 13928,
+    "raw_optional_bytes": 1606,
+    "max_atomic_bytes": 265
+  },
+  "resources": {
+    "four_digit_limit": 65000000,
+    "since_013_limit": 235929600,
+    "study_limit": 16000,
+    "products_limit": 250000000,
+    "batch_seconds": 150,
+    "working_seconds": 145,
+    "memory_guard_bytes": 943718400,
+    "cpu_threads": 1,
+    "cloud_units": 0
+  }
+}
