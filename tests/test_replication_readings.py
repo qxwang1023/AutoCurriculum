@@ -208,19 +208,36 @@ class PublicReadings(TestCase):
 
     def test_fixed_priority_and_all_paths_differ(self):
         windows, counts = [], []
+        frames = [None]*21
         for t in (6000, 40000):
             values = dict(sure=2, six=3, some=9, possible=11, adaptive_loss=1, adaptive_rescue=2,
                           missed_by_210=4)
             values["210"] = 7
-            counts.append(dict(step=t, measures={k: {"raw": [v, v]} for k, v in values.items()}))
+            entries = {k: dict(raw=[v,v], a=v*10, b=v*10, delta=0, split=[0]*36) for k, v in values.items()}
+            counts.append(dict(step=t, measures=entries))
+            frames[t//2000] = dict(steps=t, J=deepcopy(entries["six"]))
             windows.append(dict(original=2, empty=-1, tie=3, interaction=4, joint=8, steps=t,
                                 denominator=reading.ep.FULL))
         old, new = {"mechanisms": windows}, {"margins": windows}
-        result = reading.orders_table(old, new, counts)
-        self.assertEqual(result["support"][-1], "| peer · 40,000 | 3 | 4 | 1 | 2 |")
-        counts[0]["measures"]["some"]["raw"][1] += 1
-        with self.assertRaisesRegex(ValueError, "order support"):
-            reading.orders_table(old, new, counts)
+        self.assertEqual(len(reading.scope_table(old, new)), 4)
+        windows[0]["tie"] += 1
+        with self.assertRaisesRegex(ValueError, "scope contrast"):
+            reading.scope_table(old, new)
+        for panel in ("SH", "NH"):
+            result = reading.support_table(panel, counts, frames)
+            self.assertEqual(result[-1], f"| {panel} · peer · 40,000 | 3 | 4 | 1 | 2 |")
+            wrong = deepcopy(counts)
+            wrong[0]["measures"]["some"]["raw"][1] += 1
+            with self.assertRaisesRegex(ValueError, "order support"):
+                reading.support_table(panel, wrong, frames)
+            wrong = deepcopy(counts)
+            wrong[1]["measures"]["adaptive_loss"]["a"] += 1
+            with self.assertRaisesRegex(ValueError, "order support"):
+                reading.support_table(panel, wrong, frames)
+            wrong = deepcopy(counts)
+            wrong[1]["measures"]["six"]["split"][:2] = [1,-1]
+            with self.assertRaisesRegex(ValueError, "six-order comparison"):
+                reading.support_table(panel, wrong, frames)
 
     def test_practice_gate_uses_extreme_in_correct_direction(self):
         pool = (.011, .003, .012, .003, .98, .023)

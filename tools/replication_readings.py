@@ -363,7 +363,32 @@ def geography_tables(geo, old, new):
     return dict(factors=factors, historical_signs=rows)
 
 
-def orders_table(old, study, checkpoints):
+def support_table(panel, checkpoints, curves):
+    """Compare fixed priorities with the full set of greedy paths in one panel."""
+    support = []
+    for step, item in zip((6000, 40000), checkpoints, strict=True):
+        frame = curves[step//2000]
+        ensure(item["step"] == frame["steps"] == step, "wrong decision checkpoint")
+        six = item["measures"]["six"]
+        ensure(all(six[k] == frame["J"][k] for k in ("a", "b", "delta", "split"))
+               and len(six["split"]) == 36 and sum(six["split"]) == six["delta"] == six["a"]-six["b"],
+               "different six-order comparison "+panel)
+        for k, arm in enumerate(("live", "peer")):
+            r = {name: value["raw"][k] for name, value in item["measures"].items()}
+            w = {name: value[("a","b")[k]] for name, value in item["measures"].items()}
+            for figures, limit in ((r, 255600), (w, ep.FULL)):
+                ensure(all(type(n) is int for n in figures.values())
+                       and 0 <= figures["sure"] <= figures["six"] <= figures["210"] <= figures["some"]
+                       <= figures["possible"] <= limit
+                       and figures["six"]-figures["sure"] == figures["adaptive_loss"]
+                       and figures["possible"]-figures["some"] == figures["adaptive_rescue"]
+                       and figures["210"]-figures["six"] == figures["missed_by_210"], "bad order support")
+            support.append(line(f"{panel} · {arm} · {step:,}", *(format(r[j], ",") for j in
+                                ("six", "missed_by_210", "adaptive_loss", "adaptive_rescue"))))
+    return support
+
+
+def scope_table(old, study):
     changes = []
     for label, series in (("SH", old["mechanisms"]), ("NH", study["margins"])):
         for step, record in zip((6000, 40000), series, strict=True):
@@ -371,18 +396,16 @@ def orders_table(old, study, checkpoints):
             ensure(sum(values[:4]) == values[-1] and record["steps"] == step
                    and record["denominator"] == ep.FULL, "bad scope contrast")
             changes.append(line(f"{label} · {step:,}", *(diff(v, ep.FULL) for v in values)))
-    support = []
-    for step, item in zip((6000, 40000), checkpoints, strict=True):
-        ensure(item["step"] == step, "wrong decision checkpoint")
-        for k, arm in enumerate(("live", "peer")):
-            r = {name: value["raw"][k] for name, value in item["measures"].items()}
-            ensure(0 <= r["sure"] <= r["six"] <= r["210"] <= r["some"] <= r["possible"] <= 255600
-                   and r["six"]-r["sure"] == r["adaptive_loss"]
-                   and r["possible"]-r["some"] == r["adaptive_rescue"]
-                   and r["210"]-r["six"] == r["missed_by_210"], "bad order support")
-            support.append(line(f"{arm} · {step:,}", *(format(r[j], ",") for j in
-                                ("six", "missed_by_210", "adaptive_loss", "adaptive_rescue"))))
-    return dict(scopes=changes, support=support)
+    return changes
+
+
+def orders_table(old, study, checkpoints):
+    archive = json.loads((ROOT / "docs/replication-branches-sh.json").read_bytes())
+    ensure(archive["panel"] == "SH" and archive["calibration"] and archive["enrollment"] == 0
+           and archive["flights"] == 257644800, "incomplete SH branch audit")
+    support = support_table("SH", archive["choices"]["checkpoints"], old["curves"])
+    support.extend(support_table("NH", checkpoints, study["curves"]))
+    return dict(scopes=scope_table(old, study), support=support)
 
 
 def percentile_row(label, law, draws, scale):
