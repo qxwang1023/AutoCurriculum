@@ -5,6 +5,7 @@ const fs = require("node:fs");
 const crypto = require("node:crypto");
 const zlib = require("node:zlib");
 const path = require("node:path");
+const choices = require("./replication_branching");
 require("../web/replication/math.js");
 const { orders, unit, widths, choose, ensure } = globalThis.ReplicationMath;
 
@@ -67,7 +68,10 @@ function frames(text) {
 function result() {
   return {
     J: Array(21).fill(0), S: Array(21).fill(0), events: Array(6).fill(0),
-    kinds: {all: {}, final: {}}, counts: [0, 0, 0, 0, 0]
+    kinds: {all: {}, final: {}}, counts: [0, 0, 0, 0, 0], byStart: Array(355).fill(0),
+    branching: {6000:choices.summary(),40000:choices.summary()},
+    buckets: {J:Array.from({length:21},()=>Array(5).fill(0)),
+              S:Array.from({length:21},()=>Array(5).fill(0))}
   };
 }
 
@@ -130,7 +134,10 @@ function verify(packet) {
           const six = word & 0xf801;
           const passed = six === 0xf801;
           slots[s][t] = Number(passed);
-          if (passed && t === 20) counts[bucket[s]]++;
+          if (passed && t === 20) {
+            counts[bucket[s]]++;
+            summary.byStart[s]++;
+          }
           const kind = six && !passed ? "mixed" :
             (ambiguous ? "divergent_" : absent ? "forced_" : "unique_") + (passed ? "land" : "miss");
           add(summary.kinds.all, kind);
@@ -140,6 +147,9 @@ function verify(packet) {
         totalSteps += p - 355 * 16;
         outcome.update(raw);
         paths.update(wire.subarray(0, p));
+        if ((t===3 || t===20) && name!=="clock") {
+          choices.add(summary.branching[t*2000],launches,masks.subarray(t*size,(t+1)*size),raw,seed);
+        }
       }
       for (let s = 0; s < slots.length; ++s) {
         const sequence = slots[s], weight = unit / widths[bucket[s]];
@@ -147,8 +157,14 @@ function verify(packet) {
         const lastMiss = sequence.lastIndexOf(0);
         let loss = 0, recovery = 0;
         for (let t = 0; t < 21; ++t) {
-          if (sequence[t]) summary.J[t] += weight;
-          if (t > lastMiss) summary.S[t] += weight;
+          if (sequence[t]) {
+            summary.J[t] += weight;
+            summary.buckets.J[t][bucket[s]]++;
+          }
+          if (t > lastMiss) {
+            summary.S[t] += weight;
+            summary.buckets.S[t][bucket[s]]++;
+          }
           if (t && sequence[t-1] > sequence[t]) loss++;
           if (t && sequence[t-1] < sequence[t] && t !== first) recovery++;
         }

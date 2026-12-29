@@ -3,7 +3,8 @@
 By default Python generates each split. With --train-js, Node independently
 rebuilds practice and Python checks the resulting transcript. The parent
 blocks for each child. A separate Node process receives only the frozen
-policies, roster and launch list for scoring. No files are written.
+policies, roster and launch list for scoring. An optional deletion audit can
+publish a small aggregate receipt after full verification.
 """
 from collections import Counter
 from hashlib import sha256
@@ -59,9 +60,10 @@ def node(timer, name, starts, arms, members):
         return reply
 
 
-def historical(timer, name):
+def historical(timer, name, archive=None):
     with timer.batch():
-        archive = Panel(timer, "SH")
+        if archive is None:
+            archive = Panel(timer, "SH")
         groups = archive.starts(name)
         starts = tuple(x for group in groups for x in group)
         members = {}
@@ -86,16 +88,22 @@ def historical(timer, name):
             require(row[k] == reply["stats"][arm]["J"][j]
                     and row[k+3] == reply["stats"][arm]["S"][j], "different 032 history")
     print(name, "old 032 words and all J/S data match", reply["totalFlights"], "flights",
-          reply["totalSteps"], "steps, peak bytes", reply["peak"], "path digest", reply["paths"])
+          reply["totalSteps"], "steps, peak bytes", reply["peak"], "path digest", reply["paths"],
+          flush=True)
+    return reply
 
 
-def compare_report(analysis, rows, arms):
+def compare_report(analysis, rows, arms, course=None):
     for arm in arms:
         slot = "a" if arm == "live" else "b"
         for j, row in enumerate(analysis["curves"]):
             for key in ("J", "S"):
                 require(sum(r["stats"][arm][key][j] for r in rows) == row[key][slot],
                         "different trajectory mass in report")
+                if course is not None:
+                    actual = [sum(r["stats"][arm]["buckets"][key][j][b] for r in rows)
+                              for b in range(5)]
+                    require(actual == course[arm][key][j], "different bucket time course")
         for j, key in enumerate(EVENTS[:6]):
             require(sum(r["stats"][arm]["events"][j] for r in rows)
                     == analysis["events"][arm][key]["total"], "different event count")
@@ -128,7 +136,44 @@ def compare_census(store, rows, clock):
     print("All path tokens, launch classes and step totals agree.", digest)
 
 
-def verify(timer, names, clock, report, train_js):
+def compare_branching(baseline, rows, labels=NAMES):
+    """Check a forward, time-layered graph against both Python recursions."""
+    require(labels in (SH, NAMES) and tuple(row["name"] for row in rows) == labels
+            and baseline["positions"] == 255600,
+            "incomplete choice comparison")
+    levels = baseline["checkpoints"]
+    require([row["step"] for row in levels] == [6000, 40000], "choice checkpoints")
+    witnesses = {}
+    total = largest = 0
+    for point in levels:
+        step = point["step"]
+        groups = [[r["stats"][arm]["branching"][str(step)] for r in rows] for arm in ARMS]
+        first = {}
+        for k, arm in enumerate(ARMS):
+            for j, data in enumerate(groups[k]):
+                total += data["nodes"]
+                largest = max(largest, data["max"])
+                require(data["students"] == 20 and data["counts"].keys() == point["measures"].keys(),
+                        "choice coverage")
+                for label, evidence in data["examples"].items():
+                    item = dict(evidence)
+                    rank = j, item.pop("member"), item.pop("position"), k
+                    if label not in first or rank < first[label]:
+                        first[label] = rank
+                        witnesses[label+"_"+str(step)] = dict(item, split=labels[j], arm=arm, step=step)
+        for name, row in point["measures"].items():
+            raw = [sum(d["counts"][name][0] for d in group) for group in groups]
+            a, b = [[d["counts"][name][1] for d in group] for group in groups]
+            require(raw == row["raw"] and sum(a) == row["a"] and sum(b) == row["b"]
+                    and [x-y for x, y in zip(a, b, strict=True)] == row["split"],
+                    "different choice count " + name)
+    require(witnesses == baseline["witnesses"] and largest == baseline["largest_graph"]
+            and total == baseline["reached_nodes"], "different reachable states or witness")
+    print("All choice bounds and first discrepancies agree.", total, "nodes, largest", largest,
+          "witness paths", len(witnesses))
+
+
+def verify(timer, names, clock, report, train_js, sensitivity=None):
     arms = ("clock",) if clock else ARMS
     with timer.batch():
         study = Study.open(timer)
@@ -169,7 +214,10 @@ def verify(timer, names, clock, report, train_js):
             compare_census(store, results, clock)
         if report:
             released = read_json(ROOT / "report/replication.json")
-            compare_report(released["clock"]["analysis"] if clock else released["analysis"], results, arms)
+            compare_report(released["clock"]["analysis"] if clock else released["analysis"], results, arms,
+                           None if clock else released["practice"]["course"])
+            if not clock:
+                compare_branching(released["choices"], results)
             print("Time courses and event counts agree with the release.")
         check_program(store)
         if trainer is None:
@@ -178,6 +226,9 @@ def verify(timer, names, clock, report, train_js):
             require(trainer.pairs == len(names)*10 and trainer.steps == len(names)*len(arms)*800000,
                     "incomplete practice replay")
             trainer.finish()
+    if sensitivity:
+        from tools.replication_deletions import new_panel
+        new_panel(timer, store, results, released, sensitivity)
     print("Node peak bytes", max(r["peak"] for r in results), "flights",
           sum(r["totalFlights"] for r in results), "steps", sum(r["totalSteps"] for r in results))
 
@@ -192,12 +243,16 @@ def main():
     how.add_argument("--clock", action="store_true", help="complete fixed control audit")
     parser.add_argument("--report", action="store_true")
     parser.add_argument("--train-js", action="store_true", help="also use the independent JavaScript trainer")
+    parser.add_argument("--sensitivity", choices=("write", "check"),
+                        help="recompute deletion intervals after the complete new comparison")
     parser.add_argument("--minutes", type=float, default=150)
     args = parser.parse_args()
     if args.report and not (args.all or args.clock):
         parser.error("report verification requires all 36 splits")
     if args.train_js and (args.old or args.pilot):
         parser.error("--train-js is for 1150 replay")
+    if args.sensitivity and not (args.all and args.report):
+        parser.error("deletion checks require --all and --report")
     start = monotonic()
     timer = Budget(args.minutes, start=start, allow_acceptance=True)
     with exclusive(timer.root):
@@ -209,7 +264,8 @@ def main():
                 study = Study.open(timer)
             pilot(study)
         else:
-            verify(timer, (args.split,) if args.split else NAMES, args.clock, args.report, args.train_js)
+            verify(timer, (args.split,) if args.split else NAMES, args.clock, args.report,
+                   args.train_js, args.sensitivity)
     print("Elapsed", round(monotonic()-start, 3), "s. Longest", round(timer.max_elapsed, 3),
           "s. Batches", timer.batches, "parent peak", working_set_peak())
 

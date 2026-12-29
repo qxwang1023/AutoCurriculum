@@ -64,7 +64,78 @@ function hand() {
   assert.equal(M.choose(0, 2, "210", "empty"), 2);
   assert.equal(M.choose(1, 0, "210"), 0);
   assert.equal(M.choose(0, 0, "210"), 0);
+  const {layerGraph,path:trace} = require("./replication_branching");
+  const ties = new Map([["2/0/3",3],["2/0/2",3],["2/0/1",1],
+    ["1/-1/3",2],["1/-1/1",2],["1/-1/2",1]]);
+  const check = (initial, lookup, expected, wanted, actions) => {
+    const land = M.orders.map(order=>{
+      let state = initial;
+      for (let left=24;left>0;--left) {
+        const next = M.transition(state,M.choose(lookup(...state),state[2],order),left);
+        if (next.end) return Number(next.end==="soft");
+        state = next.after;
+      }
+      assert.fail("missing terminal");
+    });
+    assert.deepEqual(land,expected);
+    const node = layerGraph([initial],lookup,guard).keys[0];
+    const moves = trace(node,wanted);
+    assert.deepEqual(moves.map(m=>m.action),actions);
+    return node;
+  };
+  check([2,0,2],()=>0,[0,0,0,0,0,0],"land",[0,1]);
+  check([2,0,3],(...p)=>ties.get(p.join("/")) || 0,[1,1,1,1,1,1],"miss",[1,0,0]);
+  check([1,-1,1],()=>3,[0,0,1,1,0,1],"land",[1]);
+  const final = check([1,0,23],(h,v,f)=>f?2:0,[1,1,1,1,1,1],"land",[...Array(23).fill(1),0]);
+  assert.throws(()=>trace(final,"miss"));
+  const hover = check([1,0,24],()=>2,[0,0,0,0,0,0],"miss",Array(24).fill(1));
+  assert.equal(trace(hover,"miss").at(-1).end,"timeout");
+  assert.throws(()=>layerGraph([[1,0,0]],()=>2));
+  assert.throws(()=>layerGraph([[0,0,0]],()=>0));
   console.log("Hand paths, scopes, empty rows, final-tick priority and invalid masks checked.");
+}
+
+function deletions() {
+  const {prepare,pairs} = require("./replication_deletions");
+  const sections = Array.from({length:36},(_,j)=>{
+    const groups = M.widths.map((n,b)=>Array.from({length:n},(_,i)=>
+      [b+1,Math.floor(i/10)-5,i%10,0]));
+    // One contribution in the first split. Two starts in the same bucket
+    // never appear together. All remaining starts occur in every split.
+    groups[0][0] = [10+j%2,0,10,Number(j===0)];
+    const people = Array(20).fill(0);
+    if (!j) people[0] = M.unit/107;
+    return {groups,people};
+  });
+  const sample = prepare({sections});
+  const census = pairs(sample);
+  assert.equal(sample.rows.length,356);
+  assert.equal(census.n,356*355/2);
+  assert.equal(census.nonpositive,355);
+  assert.equal(census.below_27,census.n);
+  assert.deepEqual(census.histogram,[[0,36,0,355],[1,35,0,census.n-355]]);
+  const digest = crypto.createHash("sha256"), record = Buffer.alloc(14);
+  for (const [j,left] of sample.rows.entries()) {
+    for (const right of sample.rows.slice(j+1)) {
+      const drop = [left,right];
+      const a = M.widths[left.b]-1, b = M.widths[right.b]-1;
+      const shared = left.b===right.b && !(left.key[0]===10 && right.key[0]===11);
+      const scale = a*(shared?a-1:b);
+      const hit = !drop.some(q=>q.key[0]===10);
+      const n = 107-drop.filter(q=>q.b===0 && q.key[0]!==11).length;
+      const x = BigInt(M.unit)*BigInt(scale)*BigInt(hit);
+      assert.equal(x%BigInt(n),0n);
+      record.writeBigInt64BE(x/BigInt(n));
+      record.writeUInt32BE(scale,8);
+      record[12] = Number(hit);
+      record[13] = 36-record[12];
+      digest.update(record);
+    }
+  }
+  assert.equal(census.digest,digest.digest("hex"));
+  sections[0].groups[0][1] = sections[0].groups[0][2];
+  assert.throws(()=>prepare({sections}),/repeated start/);
+  console.log("All 63,190 synthetic two-start deletions agree, including non-overlapping assignments.");
 }
 
 function rawPanel(report) {
@@ -204,6 +275,7 @@ if (require.main === module) {
   assert(args.length === 0 || (args.length === 1 && ["--old-only","--preview"].includes(args[0])));
   reference();
   hand();
+  deletions();
   if (args[0] !== "--old-only") {
     const folder = args.length ? ".work/replication-browser/preview/" : "report/";
     const data = json(folder+"replication.json");
