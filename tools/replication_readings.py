@@ -8,6 +8,7 @@ import argparse
 from decimal import Decimal, localcontext
 from fractions import Fraction
 import json
+from math import comb
 from pathlib import Path
 import sys
 from time import monotonic
@@ -235,6 +236,59 @@ def orders_table(old, study, checkpoints):
     return dict(scopes=changes, support=support)
 
 
+def percentile_row(label, law, draws, scale):
+    """The bounds on a population quantile must round outward, even for negative gaps."""
+    total = 36**36
+    slack = law["error"]
+    ensure(law["denominator"] == scale and law["total"] == str(total)
+           and type(slack) is int and slack >= 0 and law["exact"] is (slack == 0)
+           and len(draws) == len(law["quantiles"]) == 2 and draws[0] <= draws[1],
+           "invalid resampling scale")
+    lows, cells = [], []
+    for p, sampled, q in zip((1, 39), draws, law["quantiles"], strict=True):
+        a, b = q["low"], q["high"]
+        before, through = int(q["before"]), int(q["through"])
+        ensure((q["numerator"], q["denominator"]) == (p, 40) and
+               0 <= before*40 < p*total <= through*40 <= 40*total and
+               type(a) is type(b) is int and b-a == slack and -scale <= a <= scale and
+               q["sampled"] == sampled and q["difference"] == [sampled-b, sampled-a],
+               "quantile mismatch")
+        lows.append(a)
+        if slack:
+            unit = 100_000_000
+            lower, upper = a*unit//scale, -(-b*unit//scale)
+            cells.append(f"[{diff(lower, unit)}, {diff(upper, unit)}]")
+        else:
+            cells.append(diff(a, scale))
+    ensure(lows[0] <= lows[1], "reversed quantiles")
+    return line(label, "["+", ".join(diff(v, scale) for v in draws)+"]", *cells)
+
+
+def resampling_tables(data):
+    """Use the original signed SH report for its full distribution and compare both panels."""
+    key = "report/retention.json"
+    old = json.loads(ep.verified(ROOT, key, ep.baseline_inventory(ROOT)["outputs"][key]))
+    hist, study = data["historical"], data["analysis"]
+    ensure(all(hist[k] == old["summary"][k] for k in ("primary", "areas", "bootstrap")),
+           "historical resampling inputs")
+    earlier, current = old["diagnostics"]["empirical"], data["empirical"]
+    rows, votes = [], []
+    for name, point, law, j, s, mass in (
+        ("SH", hist["primary"], earlier["laws"]["J"], hist["primary"]["interval"],
+         (earlier["laws"]["area_S"], hist["bootstrap"]["area_S"]), earlier["win_mass"]),
+        ("NH", data["primary"], current["J"], data["primary"]["bootstrap"]["interval"],
+         (current["S"], study["bootstrap_S"]["interval"]), current["win_mass"]),
+    ):
+        rows.append(percentile_row(name+" · J", law, j, ep.FULL))
+        rows.append(percentile_row(name+" · S", *s, 40*ep.FULL))
+        wins = point["signs"][0]
+        ensure(0 <= wins <= 36 and sum(point["signs"]) == 36, "wrong sign panel")
+        count = sum(comb(36, n)*wins**n*(36-wins)**(36-n) for n in range(27, 37))
+        ensure(mass == [str(count), str(36**36)], "wrong win threshold mass")
+        votes.append(line(name, f"{wins} / 36", number(count, 36**36)))
+    return dict(percentiles=rows, vote_mass=votes)
+
+
 def follow_up(data, totals):
     old = data["historical"]
     study = data["analysis"]
@@ -333,11 +387,14 @@ def expenses(record, primary, fixed):
             expected = {"clock"} if label.startswith("clock") else set()
             if paid+replay >= 2*arm:
                 expected.update(("live", "peer"))
-            ensure(set(costs) == expected, "incorrect arm billing")
+            ensure(set(costs) == expected and sum(
+                t["through_transcript_s"] for t in costs.values()) <= value["wall_s"],
+                "incorrect arm billing")
             for item in costs.values():
                 t, through = item["training_s"], item["through_transcript_s"]
                 ensure(item["steps"] == arm and 0 < item["teacher_s"] <= t <= through
-                       and abs(through-t-item["transcript_s"]) < 0.000002, "nested time fields")
+                       and 0 <= item["transcript_s"] and abs(through-t-item["transcript_s"]) < 0.000002,
+                       "nested time fields")
         wall, longest, peak = (value[k] for k in ("wall_s", "maximum_batch_s", "peak_working_bytes"))
         ensure(0 < wall and 0 < peak < 900*1024**2, "recorded working set")
         if "recovery" in value:
@@ -351,6 +408,26 @@ def expenses(record, primary, fixed):
            and record["regenerated_practice"] == sum(c[2] for c in phases)
            and abs(record["measured_phase_seconds"]-sum(r["wall_s"] for r in record["phases"])) < 0.000002,
            "incorrect effort total")
+    return rows
+
+
+def teacher_cost(receipt):
+    """Render only initial practice. Donated courses come from the same live runs."""
+    n = 36*20
+    steps = n*40000
+    ensure(receipt["primary"] == dict(splits=36, students=n, dyads=n//2, steps_per_student_arm=40000,
+           live=steps, peer=steps, independent=2*steps, reused_live_donors=n, extra_donors=0,
+           extra_schedule_steps=0, extra_probe_steps=0) and
+           receipt["exploratory"] == dict(students_reused=n, clock=steps), "unexpected donor expense")
+    paid = [r for r in receipt["phases"] if r["independent"]]
+    ensure([r["phase"] for r in paid] == ["training", "clock"] and
+           [r["independent"] for r in paid] == [2*steps, steps] and
+           all(not r["regeneration"] for r in paid), "expected two original practice stages")
+    rows = []
+    for course in ("live", "peer", "clock"):
+        term = paid[1 if course == "clock" else 0]["arms"][course]
+        ensure(term["steps"] == steps, "different billed steps")
+        rows.append(line(course, *(f"{term[k]:,.3f}" for k in ("training_s", "teacher_s", "transcript_s"))))
     return rows
 
 
@@ -369,7 +446,7 @@ def crosscheck(root, tables, new):
         path = "docs/replication-results"+suffix
         article = (root / path).read_text(encoding="utf8")
         for name, rows in tables.items():
-            if name == "effort":
+            if name in ("effort", "teacher_cost"):
                 appendix = "docs/replication-validation"+suffix
                 require_lines((root / appendix).read_text(encoding="utf8"), rows, appendix)
             else:
@@ -463,11 +540,13 @@ def check_report(folder, raw, totals, *, supplemental=True):
                    *(diff(x, ep.FULL) for x in (new["delta"], *new["interval"]))):
         ensure(metric in static, "static summary metric "+metric)
     tables = follow_up(data, totals)
+    tables.update(resampling_tables(data))
     if supplemental:
         tables.update(additional(data))
     receipt = json.loads((ROOT / "docs/replication-effort.json").read_bytes())
     ensure(receipt["program"] == data["program"], "different training program")
     tables["effort"] = expenses(receipt, data["independent"], data["clock"]["independent"])
+    tables["teacher_cost"] = teacher_cost(receipt)
     return tables
 
 

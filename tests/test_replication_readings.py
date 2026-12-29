@@ -6,6 +6,35 @@ from tools import replication_readings as reading
 
 
 class PublicReadings(TestCase):
+    def test_quantile_enclosures_round_outward_on_either_side_of_zero(self):
+        total = 36**36
+
+        def row(p, a, x, lo, hi):
+            return dict(numerator=p, denominator=40, low=a, high=a+3, sampled=x,
+                        before=str(lo), through=str(hi), difference=[x-a-3, x-a])
+
+        law = dict(total=str(total), denominator=10**9, exact=False, error=3,
+                   quantiles=[row(1, -101, -99, 0, total//2), row(39, 518, 520, total//2, total)])
+
+        def render(item):
+            return reading.percentile_row("NH · S", item, [-99, 520], 10**9)
+
+        self.assertEqual(render(law), "| NH · S | [-0.000010, +0.000052] | "
+                         "[-0.000011, -0.000009] | [+0.000051, +0.000053] |")
+        for field, value in (("before", str(total)), ("through", "1"), ("numerator", 39),
+                             ("sampled", -98), ("difference", [2, -1]), ("high", -99)):
+            damaged = deepcopy(law)
+            damaged["quantiles"][0][field] = value
+            with self.assertRaises(ValueError):
+                render(damaged)
+        exact = deepcopy(law)
+        exact.update(exact=True, error=0)
+        for q in exact["quantiles"]:
+            q.update(high=q["low"], difference=[2, 2])
+        self.assertEqual(render(exact), "| NH · S | [-0.000010, +0.000052] | -0.000010 | +0.000052 |")
+        with self.assertRaises(ValueError):
+            render(dict(law, exact=True))
+
     def test_order_sensitive_and_unanimous_misses_reconcile_with_all_launches(self):
         classes = dict(live=dict(final=dict(mixed=2, unique_miss=3, unique_land=255595)),
                        peer=dict(final=dict(divergent_miss=1, forced_miss=1, forced_land=255598)))
@@ -159,6 +188,10 @@ class PublicReadings(TestCase):
         costs = dict(phases=phases, enrolled_practice=86400000, regenerated_practice=318400000,
                      measured_phase_seconds=4050)
         self.assertEqual(len(reading.expenses(costs, census, fixed)), 9)
+        inflated = deepcopy(costs)
+        inflated["phases"][5]["arms"]["clock"].update(through_transcript_s=471, transcript_s=401)
+        with self.assertRaisesRegex(ValueError, "arm billing"):
+            reading.expenses(inflated, census, fixed)
         for j, field, error in [(0,"independent",86400000), (2,"independent",57600000),
                                 (4,"path_index","q"), (5,"maximum_batch_s",150),
                                 (6,"regeneration",28800000), (8,"ordered_flights",1)]:
@@ -166,6 +199,27 @@ class PublicReadings(TestCase):
             wrong["phases"][j][field] = error
             with self.assertRaises(ValueError):
                 reading.expenses(wrong, census, fixed)
+
+    def test_donors_and_lookups_are_not_additional_training(self):
+        primary = dict(splits=36, students=720, dyads=360, steps_per_student_arm=40000,
+                       live=28800000, peer=28800000, independent=57600000, reused_live_donors=720,
+                       extra_donors=0, extra_schedule_steps=0, extra_probe_steps=0)
+        live = dict(training_s=200, teacher_s=100, transcript_s=1300, steps=28800000)
+        rows = [dict(phase="training", independent=57600000, regeneration=0,
+                     arms=dict(live=live, peer=dict(live, teacher_s=10))),
+                dict(phase="verified", independent=0, regeneration=57600000),
+                dict(phase="clock", independent=28800000, regeneration=0,
+                     arms=dict(clock=dict(live, teacher_s=12)))]
+        receipt = dict(primary=primary, exploratory=dict(students_reused=720, clock=28800000), phases=rows)
+        self.assertEqual(reading.teacher_cost(receipt), [
+            "| live | 200.000 | 100.000 | 1,300.000 |", "| peer | 200.000 | 10.000 | 1,300.000 |",
+            "| clock | 200.000 | 12.000 | 1,300.000 |"])
+        for k in ("extra_donors", "extra_probe_steps", "extra_schedule_steps", "reused_live_donors"):
+            with self.assertRaisesRegex(ValueError, "donor"):
+                reading.teacher_cost(dict(receipt, primary=dict(primary, **{k: 1})))
+        rows[1]["independent"] = 57600000
+        with self.assertRaisesRegex(ValueError, "original"):
+            reading.teacher_cost(receipt)
 
     def test_time_limit_does_not_turn_the_last_successful_batch_into_an_overall_maximum(self):
         recovery = dict(exit_code=75, reason="batch time limit reached", complete_ranges=[[1, 27], [28, 36]],
