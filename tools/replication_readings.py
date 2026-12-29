@@ -1,7 +1,8 @@
 """Check identical English and Chinese numerical rows against the sealed studies.
 
-The primary comparison and the two losing splits and tie can be read without
-a built 033 report. Follow-up tables require the complete published analysis.
+The primary comparison, the two losing splits and tie, and fixed-course
+bucket totals can be read without a built 033 report. The split-level
+fixed comparison and other tables require the complete published analysis.
 Use --show to print the rows for review. No file is written.
 """
 import argparse
@@ -16,7 +17,8 @@ from time import monotonic
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from autocurriculum.replication.protocol import Budget
+from autocurriculum.replication.evidence import INDEX, RESULT, TOTAL, Store
+from autocurriculum.replication.protocol import Budget, Study
 from autocurriculum.runtime import Pause, exclusive, working_set_peak
 from tools import replication_endpoint as ep
 from tools.replication_endpoint import ensure, signs
@@ -68,6 +70,71 @@ def exposure_table(gates, pooled):
         worst = (min if name == "overlap" else max)(column)
         rows.append(line(name, limit, f"{value:.8f}", f"{worst:.8f}", ep.NH[column.index(worst)]))
     return rows
+
+
+def fixed_coverage(practice):
+    """Only the four bucket distribution limits apply to the fixed course."""
+    def checked(row, flag):
+        ensure(len(row) == 4 and all(type(v) is float and 0 <= v <= 1 for v in row),
+               "invalid fixed-course gate")
+        passed = all(x <= bound for x, bound in zip(row, limits, strict=True))
+        ensure(passed is flag, "fixed-course matching decision")
+        return passed
+
+    limits = (0.03, 0.015)*2
+    pool = practice["pooled"]
+    pooled = [pool[k][m] for k in ("draw", "step") for m in ("mean_tv", "max_gap")]
+    checked(pooled, pool["adequate"])
+    splits = practice["by_split"]
+    ensure([s["split"] for s in splits] == list(ep.NH), "fixed-course split order")
+    count = sum(checked(s["values"], s["matched"]) for s in splits)
+    ensure(count == practice["matched_splits"], "number of fixed-course matches")
+    rows = []
+    for j, (key, limit) in enumerate(zip(CHECKS[:4], limits, strict=True)):
+        values = [s["values"][j] for s in splits]
+        high = max(values)
+        rows.append(line(key, f"≤ {limit:.3f}", f"{pooled[j]:.8f}", f"{high:.8f}",
+                         ep.NH[values.index(high)], sum(v > limit for v in values)))
+    return rows
+
+
+def fixed_counts(live, totals, counts):
+    """Five fixed-course totals identify the mean but cannot identify split wins."""
+    rows, a, b = [], 0, 0
+    for j, (n, (left, _), right) in enumerate(zip(ep.WIDTHS, totals, counts, strict=True), 1):
+        size = n*720
+        ensure(type(left) is type(right) is int and 0 <= min(left, right) <= max(left, right) <= size
+               and ep.FULL % (5*size) == 0, "invalid fixed-course bucket")
+        weight = ep.FULL//(5*size)
+        a += weight*left
+        b += weight*right
+        rows.append(line(f"B{j}", f"{left:,}", f"{right:,}", f"{size:,}",
+                         diff(left-right, size), diff(left-right, 5*size)))
+    ensure(a == live, "live counts changed between controls")
+    return rows, b
+
+
+def fixed_reading(timer, raw, totals, data=None):
+    """Read the fixed-course seal after the primary reader has checked its own chain."""
+    store = Store(Study.open(timer))
+    ensure(RESULT in store.data and store.tags[INDEX].hex() == raw[-1]["index.bin"],
+           "missing fixed-course observations or changed primary index")
+    live = raw[0]["live"]
+    counts = TOTAL.unpack(store.data[RESULT][32:])
+    rows, fixed = fixed_counts(live, totals, counts)
+    gate = store.gate(clock=True).values()
+    if data is not None:
+        control = data["clock"]
+        pool = control["practice"]["pooled"]
+        expected = tuple(pool[k][m] for k in ("draw", "step") for m in ("mean_tv", "max_gap"))
+        analysis = control["analysis"]
+        end = analysis["curves"][-1]["J"]
+        ensure(store.study.identity.hex() == data["program"] and store.tags[RESULT].hex() == control["index"]
+               and gate == expected and counts == tuple(b["final"]["b"] for b in analysis["buckets"])
+               and (end["a"], end["b"], end["denominator"]) == (live, fixed, ep.FULL),
+               "fixed comparison differs from the sealed counts")
+    store.unchanged()
+    return rows, fixed, gate
 
 
 def raw_tables(old, new, blocks):
@@ -343,6 +410,7 @@ def follow_up(data, totals):
     failure_kinds = failure_table(data["independent"]["classifications"], list(map(sum, zip(*totals, strict=True))),
                                  data["choices"]["checkpoints"][-1])
     return dict(course=course, events=events, orders=orders, prior=prior, exploratory=exploratory,
+                clock_coverage=fixed_coverage(clock["practice"]),
                 slots=slots, mass=mass, failure_kinds=failure_kinds, **geography,
                 **orders_table(old, study, data["choices"]["checkpoints"]))
 
@@ -518,7 +586,7 @@ def additional(data):
     return dict(masks=masks, single=single, several=several)
 
 
-def check_report(folder, raw, totals, *, supplemental=True):
+def check_report(folder, raw, totals, timer, *, supplemental=True):
     new, gates, words, pooled, tags = raw
     index = json.loads((folder / "replication_index.json").read_bytes())
     ensure(index["study"] == "1150" and index["version"] == "033"
@@ -540,6 +608,7 @@ def check_report(folder, raw, totals, *, supplemental=True):
                    *(diff(x, ep.FULL) for x in (new["delta"], *new["interval"]))):
         ensure(metric in static, "static summary metric "+metric)
     tables = follow_up(data, totals)
+    tables["clock_buckets"] = fixed_reading(timer, raw, totals, data)[0]
     tables.update(resampling_tables(data))
     if supplemental:
         tables.update(additional(data))
@@ -552,7 +621,9 @@ def check_report(folder, raw, totals, *, supplemental=True):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--primary", action="store_true", help="print only the readings from the two studies")
+    quick = parser.add_mutually_exclusive_group()
+    quick.add_argument("--primary", action="store_true", help="read only the two primary studies")
+    quick.add_argument("--fixed", action="store_true", help="check fixed-course pooled counts without a report")
     parser.add_argument("--show", action="store_true", help="show all article tables before checking the text")
     args = parser.parse_args()
     time = monotonic()
@@ -561,12 +632,19 @@ def main():
         timer.begin()
         tables, raw, totals = endpoints(timer)
         with timer.batch():
-            if not args.primary:
-                tables.update(check_report(ROOT / "report", raw, totals))
+            if args.fixed:
+                rows, control, gates = fixed_reading(timer, raw, totals)
+                live = raw[0]["live"]
+                print("Fixed control · bucket, live, fixed, slots, gap pp, contribution pp", *rows, sep="\n")
+                print("Live", number(live, ep.FULL), "fixed", number(control, ep.FULL),
+                      "gap", diff(live-control, ep.FULL), "pp. Pooled gates", dict(zip(CHECKS[:4], gates, strict=True)))
+                print("Use the reconstructed split results for the interval and votes.")
+            elif not args.primary:
+                tables.update(check_report(ROOT / "report", raw, totals, timer))
             if args.show or args.primary:
                 for name, rows in tables.items():
                     print(name, *rows, sep="\n")
-            if not args.primary:
+            if not (args.primary or args.fixed):
                 crosscheck(ROOT, tables, raw[0])
                 print("Checked", sum(map(len, tables.values())), "article rows per language,",
                       "both README tables, the change log, static summary and embedded evidence.")

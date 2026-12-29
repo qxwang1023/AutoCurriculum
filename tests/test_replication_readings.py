@@ -6,6 +6,41 @@ from tools import replication_readings as reading
 
 
 class PublicReadings(TestCase):
+    def test_fixed_totals_reuse_live_and_keep_equal_bucket_weights(self):
+        ep = reading.ep
+        totals = [(720*n, 0) for n in ep.WIDTHS]
+        fixed = [a for a, _ in totals]
+        fixed[-1] -= 1
+        rows, right = reading.fixed_counts(ep.FULL, totals, fixed)
+        self.assertEqual(right, ep.FULL - ep.FULL//126000)
+        self.assertEqual(rows[-1], "| B5 | 25,200 | 25,199 | 25,200 | +0.003968 | +0.000794 |")
+        for invalid in (fixed[:4], fixed+[0], fixed[:4]+[25201], fixed[:4]+[False]):
+            with self.assertRaises(ValueError):
+                reading.fixed_counts(ep.FULL, totals, invalid)
+        totals[0] = (totals[0][0]-1, 0)
+        with self.assertRaisesRegex(ValueError, "live counts"):
+            reading.fixed_counts(ep.FULL, totals, fixed)
+
+    def test_fixed_course_checks_pooled_and_individual_limits_separately(self):
+        borderline = dict(mean_tv=.03, max_gap=.015)
+        groups = [dict(split=name, values=[.02, .014, .03, .015], matched=True) for name in reading.ep.NH]
+        groups[7].update(matched=False, values=[.025, .013, .030001, .015000001])
+        record = dict(pooled=dict(draw=dict(mean_tv=.019, max_gap=.012), step=borderline, adequate=True),
+                      by_split=groups, matched_splits=35)
+        rows = reading.fixed_coverage(record)
+        self.assertEqual(rows[0], "| draw_tv | ≤ 0.030 | 0.01900000 | 0.02500000 | NH08 | 0 |")
+        self.assertEqual(rows[-1], "| step_gap | ≤ 0.015 | 0.01500000 | 0.01500000 | NH08 | 1 |")
+        for patch in (dict(by_split=groups[:35]), dict(matched_splits=36),
+                      dict(pooled=dict(record["pooled"], adequate=False))):
+            with self.assertRaises(ValueError):
+                reading.fixed_coverage(dict(record, **patch))
+        groups[7]["matched"] = True
+        with self.assertRaisesRegex(ValueError, "decision"):
+            reading.fixed_coverage(record)
+        del groups[7]["values"][3]
+        with self.assertRaisesRegex(ValueError, "gate"):
+            reading.fixed_coverage(record)
+
     def test_quantile_enclosures_round_outward_on_either_side_of_zero(self):
         total = 36**36
 
