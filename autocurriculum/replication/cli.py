@@ -19,10 +19,11 @@ READS = ("preflight", "summary", "replay", "clock-replay", "report", "view")
 class Progress:
     """Separate operational timings from the scientific results. Never print interim grades."""
 
-    def __init__(self, timer, stage, quiet=False):
+    def __init__(self, timer, stage, quiet=False, *, minutes=120):
         self.timer = timer
         self.stage = stage
         self.quiet = quiet
+        self.minutes = minutes
         self.totals = defaultdict(lambda: [0, 0., 0., 0.])
         self.begin = monotonic()
 
@@ -41,7 +42,10 @@ class Progress:
     def record(self, key, number, total):
         launcher = r".\run.cmd" if os.name == "nt" else "python -S -B run.py"
         flag = " --resume" if self.stage in ("train", "score", "clock-train") else ""
-        checkpoint(self.timer.root, f"{launcher} replication {self.stage}{flag} --minutes 120",
+        # Memory-only verification starts from the first split after an interruption.
+        # Preserve the invocation budget. The independently stored round deadline still applies.
+        minutes = int(self.minutes) if self.minutes == int(self.minutes) else self.minutes
+        checkpoint(self.timer.root, f"{launcher} replication {self.stage}{flag} --minutes {minutes}",
                    "1150", key, number, total)
 
     def saved(self, key):
@@ -150,7 +154,7 @@ def main(argv, start):
             if not args.json:
                 print("1150 | four digits", timer.used_bytes, "| since 013", timer.since,
                       "| study", timer.new_bytes, "bytes", flush=True)
-            log = Progress(timer, args.stage, quiet=args.json)
+            log = Progress(timer, args.stage, quiet=args.json, minutes=args.minutes)
         text = execute(args, store, log)
         timer.check()
         log.finish()

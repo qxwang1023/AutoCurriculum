@@ -89,6 +89,18 @@ class ReportDispatchTests(unittest.TestCase):
                                                   verify="--verify" in command,
                                                   reference="--reference" in command)
 
+    def test_checkpoint_retains_custom_budget_and_write_mode(self):
+        for stage, amount, expected in (("train", 120., "train --resume --minutes 120"),
+                                         ("clock-score", 180., "clock-score --minutes 180"),
+                                         ("clock-verify", 300., "clock-verify --minutes 300"),
+                                         ("score", 17.125, "score --resume --minutes 17.125")):
+            with self.subTest(stage=stage), patch.object(cli, "checkpoint") as checkpoint:
+                log = cli.Progress(SimpleNamespace(root=self.root), stage, minutes=amount)
+                log.record("split", 1, 36)
+                (root, command, study, name, count, total), options = checkpoint.call_args
+                self.assertEqual((root, study, name, count, total, options), (self.root,"1150","split",1,36,{}))
+                self.assertTrue(command.endswith(" replication "+expected), command)
+
     def test_bad_option_combinations_declined_before_open(self):
         for command in (["score", "--verify"], ["summary", "--reference"], ["report", "--resume"],
                         ["report", "--json"], ["view", "--verify"], ["report", "--split", "NH01"]):
