@@ -1,0 +1,203 @@
+"""Cross-check an entire ordered path stream with the offline JavaScript decisions.
+
+The Python process generates and verifies a split, then blocks while one Node
+process receives only the frozen policies, roster and launch list. No files
+are written. Neither policy generation nor grading runs in parallel.
+"""
+from collections import Counter
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+from time import monotonic
+import argparse
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+for var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+    os.environ[var] = "1"
+
+from autocurriculum.codec import canonical, hash_file, read_json
+from autocurriculum.orders.inputs import Panel
+from autocurriculum.precision.run import label
+from autocurriculum.replication.cli import Progress
+from autocurriculum.replication.enrollment import ARMS, NAMES, materialize, require
+from autocurriculum.replication.evidence import INDEX, RESULT, TOTAL, Store, Y
+from autocurriculum.replication.patterns import EVENTS
+from autocurriculum.replication.practice import reconstruct
+from autocurriculum.replication.protocol import Budget, Study, checked
+from autocurriculum.replication.workflow import check_program
+from autocurriculum.runtime import Pause, exclusive, working_set_peak
+from autocurriculum.support.codec import separate
+from autocurriculum.support.workflow import load
+from tools.replication_node import command, environment
+
+SH = tuple(f"SH{i+1:02}" for i in range(36))
+
+
+def node(timer, name, starts, arms, members):
+    with timer.batch():
+        timer.check()
+        packet = canonical(dict(starts=starts, name=name, arms=arms,
+                                members=[[seed, *words] for seed, words in members]))
+        left = min(138, timer.end-monotonic()-3)
+        if left < 5:
+            raise Pause("insufficient time for one split")
+        status = subprocess.run(command("replication_flights.js"), env=environment(left-2), cwd=ROOT,
+                                timeout=left, capture_output=True, input=packet,
+                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        timer.check()
+        if status.returncode:
+            raise ValueError("JavaScript stopped. " + status.stderr.decode("utf8", "replace"))
+        reply = json.loads(status.stdout)
+        require(reply["name"] == name and reply["totalFlights"] == 20*len(arms)*21*355*16,
+                "incomplete independent replay")
+        return reply
+
+
+def historical(timer, name):
+    with timer.batch():
+        archive = Panel(timer, "SH")
+        groups = archive.starts(name)
+        starts = tuple(x for group in groups for x in group)
+        members = {}
+        arms = (*ARMS, "clock")
+        manifest = read_json(ROOT / "versions/032/manifest.json")
+        key = "report/retention.json"
+        expected = read_json(checked(ROOT / key, manifest["outputs"][key]))["summary"]
+        key = "runs/1149/"+name+".bin"
+        body = checked(ROOT / key, manifest["records"][key]).read_bytes()
+    for group in archive.jobs[name]:
+        with timer.batch():
+            rows, _, bundle = load(archive.ctx, group, archive.lock["files"][label(group)])
+            policies = separate(bundle["stream"], len(rows))
+            for row, text in zip(rows, policies, strict=True):
+                if row["method"] in arms:
+                    members[row["seed"], row["method"]] = text
+    values = [(seed, tuple(members[seed, method] for method in arms)) for seed in archive.splits[name]]
+    reply = node(timer, name, starts, arms, values)
+    require(bytes.fromhex(reply["digest"]) == body[40:72], "different 032 ordered words")
+    for k, arm in enumerate(arms):
+        for j, row in enumerate(expected["splits"][name]):
+            require(row[k] == reply["stats"][arm]["J"][j]
+                    and row[k+3] == reply["stats"][arm]["S"][j], "different 032 history")
+    print(name, "old 032 words and all J/S data match", reply["totalFlights"], "flights",
+          reply["totalSteps"], "steps, peak bytes", reply["peak"], "path digest", reply["paths"])
+
+
+def compare_report(analysis, rows, arms):
+    for arm in arms:
+        slot = "a" if arm == "live" else "b"
+        for j, row in enumerate(analysis["curves"]):
+            for key in ("J", "S"):
+                require(sum(r["stats"][arm][key][j] for r in rows) == row[key][slot],
+                        "different trajectory mass in report")
+        for j, key in enumerate(EVENTS[:6]):
+            require(sum(r["stats"][arm]["events"][j] for r in rows)
+                    == analysis["events"][arm][key]["total"], "different event count")
+    if arms == ARMS:
+        for j, row in enumerate(analysis["curves"]):
+            for key in ("J", "S"):
+                require([r["stats"]["live"][key][j] - r["stats"]["peer"][key][j] for r in rows]
+                        == row[key]["split"], "different paired time course")
+
+
+def compare_census(store, rows, clock):
+    tag = "clock" if clock else "primary"
+    receipt = read_json(ROOT / "docs" / ("replication-paths-"+tag+".json"))
+    require(receipt["program"] == store.study.identity.hex()
+            and receipt["index"] == store.tags[RESULT if clock else INDEX].hex()
+            and set(receipt["reader"]) == {"replication_geometry.py", "replication_paths.py",
+                                          "replication_verify.py"}
+            and all(hash_file(ROOT / "tools" / k) == h for k, h in receipt["reader"].items()),
+            "changed independent decoder or evidence")
+    for k, data in receipt["classifications"].items():
+        for when, old in data.items():
+            actual = Counter()
+            for row in rows:
+                actual.update(row["stats"][k]["kinds"][when])
+            require(dict(actual) == old, "independent census of order classes changed")
+    digest = sha256(b"".join(bytes.fromhex(row["paths"]) for row in rows)).hexdigest()
+    require(digest == receipt["path_index"], "different actions or masks")
+    require(sum(r["totalFlights"] for r in rows) == receipt["totals"]["flights"] and
+            sum(r["totalSteps"] for r in rows) == receipt["totals"]["steps"], "coverage differs")
+    print("All path tokens, launch classes and step totals agree.", digest)
+
+
+def verify(timer, names, clock, report):
+    arms = ("clock",) if clock else ARMS
+    with timer.batch():
+        study = Study.open(timer)
+        store = Store(study, primary_only=not clock)
+        require(INDEX in store.data and (not clock or RESULT in store.data), "missing release")
+        store.gate(clock=clock)
+    progress = Progress(timer, "javascript")
+    results = []
+    for name in names:
+        training = reconstruct(study, name, clock=clock, progress=progress.cost)
+        with timer.batch():
+            if clock:
+                require(training.digest == store.clock_training(name), "clock practice disagreement")
+            else:
+                require(training.receipt(study.plan["match"]) == store.training(name),
+                        "primary practice disagreement")
+            members = training.policies(arms)
+            groups = materialize(study.panel[name], "sealed")
+            starts = tuple(x for group in groups for x in group)
+        data = node(timer, name, starts, arms, members)
+        with timer.batch():
+            if not clock:
+                actual = bytes.fromhex(data["digest"] + data["counts"])
+                require(actual == store.data[Y[name]], "different ordered observation " + name)
+            print("Checked", name, data["totalFlights"], "flights", data["totalSteps"], "steps,",
+                  data["milliseconds"], "Node ms, peak", data["peak"], flush=True)
+            results.append(data)
+    with timer.batch():
+        if clock:
+            digest = sha256(b"".join(bytes.fromhex(r["digest"]) for r in results)).digest()
+            counts = [sum(r["stats"]["clock"]["counts"][j] for r in results) for j in range(5)]
+            require(digest+TOTAL.pack(*counts) == store.data[RESULT], "fixed control stream changed")
+        if names == NAMES:
+            compare_census(store, results, clock)
+        if report:
+            released = read_json(ROOT / "report/replication.json")
+            compare_report(released["clock"]["analysis"] if clock else released["analysis"], results, arms)
+            print("Time courses and event counts agree with the release.")
+        check_program(store)
+        progress.finish()
+    print("Node peak bytes", max(r["peak"] for r in results), "flights",
+          sum(r["totalFlights"] for r in results), "steps", sum(r["totalSteps"] for r in results))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    how = parser.add_mutually_exclusive_group(required=True)
+    how.add_argument("--old", choices=SH, help="one 032 pilot split")
+    how.add_argument("--split", choices=NAMES, help="one primary split")
+    how.add_argument("--all", action="store_true", help="complete primary audit")
+    how.add_argument("--clock", action="store_true", help="complete fixed control audit")
+    parser.add_argument("--report", action="store_true")
+    parser.add_argument("--minutes", type=float, default=150)
+    args = parser.parse_args()
+    if args.report and not (args.all or args.clock):
+        parser.error("report verification requires all 36 splits")
+    start = monotonic()
+    timer = Budget(args.minutes, start=start, allow_acceptance=True)
+    with exclusive(timer.root):
+        timer.begin()
+        if args.old:
+            historical(timer, args.old)
+        else:
+            verify(timer, (args.split,) if args.split else NAMES, args.clock, args.report)
+    print("Elapsed", round(monotonic()-start, 3), "s. Longest", round(timer.max_elapsed, 3),
+          "s. Batches", timer.batches, "parent peak", working_set_peak())
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Pause as exc:
+        print(exc, file=sys.stderr)
+        raise SystemExit(75)
