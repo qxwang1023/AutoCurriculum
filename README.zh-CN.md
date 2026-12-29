@@ -1,8 +1,37 @@
 # AutoCurriculum · 会调整课程的飞行教练
 
-[English](README.md) · [六序与保持](report/retention.html#lang=zh) · [动作顺序对照](report/orders.html) · [个人反馈](report/support.html) · [025 实验](report/adapt.html) · [019 独立复验](report/precision.html) · [首次选题分歧](report/choices.html) · [双机回放](report/practice.html) · [原版训练场](report/index.html) · [版本记录](CHANGELOG.md)
+[English](README.md) · [新学生六序复现](report/replication.html#lang=zh) · [六序与保持](report/retention.html#lang=zh) · [动作顺序对照](report/orders.html) · [个人反馈](report/support.html) · [025 实验](report/adapt.html) · [019 独立复验](report/precision.html) · [首次选题分歧](report/choices.html) · [双机回放](report/practice.html) · [原版训练场](report/index.html) · [版本记录](CHANGELOG.md)
 
-同样多的训练步数，观察学生的实际飞行再出题，能否让它学得更快，最后也飞得更好？用 Chrome 或 Edge 离线打开 [retention.html](report/retention.html#lang=zh)，跟随同一名学生查看 21 次检查。原演示命令 `python run.py demo` 仍可用。全部数据来自合成的整数软着陆环境。训练和分析只用 Python 标准库。
+在 AutoCurriculum 中，模拟学生用表格型 Q 学习掌握飞行器的软着陆技巧。教师根据这名学生已经完成的飞行选下一题。如果改用同伴的练习顺序，学生还能飞得一样好吗？模拟器使用整数运算，各组的训练预算相同。
+
+## 033 · 换一批学生，六序优势还能复现吗？
+
+**在同一个题库上复现了。** 换用 720 个新学生种子后，实时教师领先 **0.243052 个百分点**，在 **36 个新拆分中赢了 33 个**。事先要求练习覆盖匹配、区间下限大于零、至少 27 胜。全体及每个拆分均通过练习匹配检查。
+
+| 研究 | 实时 | 同伴 | 差值，百分点 | 95% 区间 | 拆分胜 / 平 / 负 |
+|---|---:|---:|---:|---:|---:|
+| 032 · SH | 99.621518% | 99.482105% | +0.139413 | [+0.082540, +0.200779] | 27 / 2 / 7 |
+| 033 · NH | 99.604343% | 99.361291% | +0.243052 | [+0.185100, +0.300494] | 33 / 1 / 2 |
+
+训练 40,000 步后，让**同一名学生从同一个起点**分别按六种动作优先顺序飞行。六次都软着陆才记一次成功，再按起点、五个等权桶、学生、拆分汇总。[实时教师](configs/support/1127.json)只看这名学生已结束的练习。同伴组按搭档实际练过的题目顺序学习。两组共用学生种子和[燃料分箱 089](configs/practice/089.json)。
+
+下载后用 Chrome 或 Edge 打开[双语回放](report/replication.html#lang=zh)。单个 HTML 文件即可离线操作，GitHub 的文件预览会显示源码。先看[仅实时组六序全成](report/replication.html#lang=zh&case=live_only&to=replay)，再看[仅同伴组六序全成](report/replication.html#lang=zh&case=peer_only&to=replay)。两例都在 NH01 的起点 (2, 1, 2)，学生不同。用 012，两例中的两组都能着陆。切到 102，第一例只有实时组着陆，第二例只有同伴组着陆。
+
+[![新旧两批的六序成功率、区间、胜数和同一学生的两条飞行轨迹](docs/replication-zh.png)](report/replication.html#lang=zh)
+
+**差值的约 97% 来自最后一桶。** [去掉 B5](report/replication.html#lang=zh&to=buckets) 后，实时组只领先 0.009172 个百分点，10 胜、25 平、1 负。按原五桶逐人比较，329 人实时组更好，283 人持平，108 人同伴组更好。[NH34](report/replication.html#lang=zh&split=NH34&to=splits) 中同伴组领先 0.114286 个百分点。
+
+新组 1,780 个不同的留出起点都曾在旧 SH 中出现。此次检验的是同一题库上换学生、换分配。新组差值较大，实时组成功率反而略低，同伴组降得更多。两批学生不同，不能据此判断教师变强了。
+
+在仓库根目录运行。前两条命令直接读取封存记录，第三条先重演整个拆分再展示个例。核心程序只用 Python 标准库。原版小演示可运行 `.\run.cmd demo`。
+
+```powershell
+.\run.cmd replication summary
+.\run.cmd replication view
+.\run.cmd replication case --example prior_1 --order 210
+```
+
+[结果与反例](docs/replication-results.zh-CN.md) · [预注册协议](docs/replication-protocol.md) · [学生名单](configs/replication-roster.json) · [表格说明](docs/replication-tables.zh-CN.md) · [按种子重建](docs/replication-records.zh-CN.md) · [验证与局限](docs/replication-validation.zh-CN.md) · [逐拆分表](report/replication_splits.csv)
 
 ## 032 · 同一个学生从同一起点出发，六种顺序都能着陆吗？
 

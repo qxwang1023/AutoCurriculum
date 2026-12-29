@@ -1,5 +1,12 @@
 # Change log
 
+## 033 · Reproduce the six-order gain on new students
+
+- [Registered](docs/replication-protocol.md) a confirmation of teacher 1127 on fuel grouping 089. At 40,000 steps on NH the live and reciprocal peer rates were 99.604343% and 99.361291%. The gap was +0.243052 percentage points with a nominal 95% interval of [+0.185100, +0.300494]. Practice matched. Live won 33 of 36 splits, with one tie and two losses. The original decision rule was met on the same physical task population.
+- Drew [36 new assignments and 720 new student seeds](docs/replication-enrollment.md) and charged 57,600,000 primary training steps. The 720 live enrollments supplied every peer course. Completed the [fixed course](docs/replication-results.md) separately with another 28,800,000 steps. Reconstructing commitments and trajectories adds no students.
+- [Checked](docs/replication-validation.md) the training seals, all 21 policy frames, physical feasibility and individual steps. The [1150 evidence](runs/1150) occupies 15,534 bytes, including all 7,200 primary integer success counts. The [reconstruction guide](docs/replication-records.md) explains the time cost of recovering policies from the exact program and recorded seeds.
+- Added a [bilingual offline replay](report/replication.html#lang=en) with both directions of disagreement, paired trajectories, learning histories, every split, student pairs and [ten CSV tables](docs/replication-tables.md). Reported [omission sensitivities](docs/replication-stress.md) separately from the registered result. Preserved earlier run records, reports and release archives.
+
 ## 032 · Require all six orders on the same launch
 
 - [Registered](docs/retention-protocol.md) one final SH comparison on the 031 policies. Live 1127 with fuel grouping 089 passed all six orders on 99.621518% of weighted student–start pairs. The matched peer rate was 99.482105%. The gap of +0.139413 points had a nominal 95% interval of +0.082540 to +0.200779 and met the 27-win threshold exactly. Retain the original recommendation within SH. No research training or teacher selection was repeated.

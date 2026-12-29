@@ -1,8 +1,37 @@
 # AutoCurriculum
 
-[简体中文](README.zh-CN.md) · [Six-order replay](report/retention.html#lang=en) · [Action priority](report/orders.html?lang=en) · [Personal feedback](report/support.html?lang=en) · [025 study](report/adapt.html?lang=en) · [019 replication](report/precision.html?lang=en) · [First different lesson](report/choices.html?lang=en) · [Flight comparison](report/practice.html?lang=en) · [Original flight lab](report/index.html?lang=en) · [Change log](CHANGELOG.md)
+[简体中文](README.zh-CN.md) · [New students](report/replication.html#lang=en) · [Six-order replay](report/retention.html#lang=en) · [Action priority](report/orders.html?lang=en) · [Personal feedback](report/support.html?lang=en) · [025 study](report/adapt.html?lang=en) · [019 replication](report/precision.html?lang=en) · [First different lesson](report/choices.html?lang=en) · [Flight comparison](report/practice.html?lang=en) · [Original flight lab](report/index.html?lang=en) · [Change log](CHANGELOG.md)
 
-Can a teacher that observes a student's flights improve both learning speed and final landings within the same training budget? Open [retention.html](report/retention.html#lang=en) offline in Chrome or Edge to follow one student over time. The original `python run.py demo` command remains available. All flights use a synthetic integer environment. Training and analysis use the Python standard library.
+In AutoCurriculum, a simulated student uses tabular Q-learning to land a vehicle. A teacher chooses the next exercise based on the student's completed flights. Would that student do as well following a peer's practice schedule? The simulator uses integer arithmetic, synthetic launches and an equal budget for every course.
+
+## 033 · Do new students reproduce the six-order gain?
+
+**Yes, on the same task population.** With 720 new student seeds, the live teacher led by **0.243052 percentage points**. It won **33 of 36** fresh splits. The registered rule required matched practice, a positive lower limit and at least 27 wins. Every split passed the practice checks.
+
+| Study | Live | Peer | Gap in points | 95% interval | Split wins / ties / losses |
+|---|---:|---:|---:|---:|---:|
+| 032 · SH | 99.621518% | 99.482105% | +0.139413 | [+0.082540, +0.200779] | 27 / 2 / 7 |
+| 033 · NH | 99.604343% | 99.361291% | +0.243052 | [+0.185100, +0.300494] | 33 / 1 / 2 |
+
+After 40,000 steps the **same student on the same launch** had to land with all six action priorities. Only then did we average over launches, five equally weighted buckets, students and splits. The [live teacher](configs/support/1127.json) saw only this student's completed practice. The peer course followed the partner's recorded lessons. The two arms used the same student seed and [fuel grouping](configs/practice/089.json).
+
+[Open the bilingual replay](report/replication.html#lang=en) locally in Chrome or Edge. The single HTML file works offline. GitHub displays its source. Compare a [live-only success](report/replication.html#lang=en&case=live_only&to=replay) with a [peer-only success](report/replication.html#lang=en&case=peer_only&to=replay). Both examples start at (2, 1, 2) in NH01 with different students. At priority 012 both arms land in each example. Switch to 102 and only live lands in the first example, only peer in the second.
+
+[![New and old six-order rates, intervals, wins and a paired replay](docs/replication-en.png)](report/replication.html#lang=en)
+
+**The last bucket contributed about 97% of the gap.** [Omitting B5](report/replication.html#lang=en&to=buckets) leaves a lead of just 0.009172 points, with 10 wins, 25 ties and one loss. Across all five buckets, 329 students did better with live practice, 283 tied and 108 did better with the peer course. In [NH34](report/replication.html#lang=en&split=NH34&to=splits) the peer course led by 0.114286 points.
+
+All 1,780 distinct held-out starts had appeared somewhere in SH. We tested new assignments and students on a fixed task space. The larger gap in NH came with slightly lower live success and a larger drop in peer success. The studies use different students and do not establish a change in teacher quality.
+
+From the repository root, the first two commands read sealed evidence without training. The last regenerates an entire split before showing one case. The core uses the Python standard library. `python run.py demo` runs a small original lesson.
+
+```console
+python -S -B run.py replication summary
+python -S -B tools/replication_endpoint.py
+python -S -B run.py replication case --example prior_1 --order 210
+```
+
+[Results and failures](docs/replication-results.md) · [Study design](docs/replication-protocol.md) · [Student roster](configs/replication-roster.json) · [Tables](docs/replication-tables.md) · [Reconstruction](docs/replication-records.md) · [Validation](docs/replication-validation.md) · [Per-split results](report/replication_splits.csv)
 
 ## 032 · Can the same student land from the same start under all six orders?
 
