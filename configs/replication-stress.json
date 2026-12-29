@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "study": "1150",
+  "version": "033",
+  "status": "post_hoc_after_review_of_both_endpoints",
+  "primary": "b5994b5a2a958cb1097e56c292f19ebd1d57f041",
+  "known": {
+    "SH": [
+      27,
+      2,
+      7
+    ],
+    "NH": [
+      33,
+      1,
+      2
+    ]
+  },
+  "purpose": "How concentrated is the numerical decision in reciprocal pairs of students?",
+  "primary_changes": [],
+  "additional_training": 0,
+  "cohorts": [
+    "SH",
+    "NH"
+  ],
+  "separate": true,
+  "selection": "An adversary may omit any whole adjacent dyads from the sealed final six-order comparison on 089. Keep all 36 splits, 1 to 10 intact dyads each. Count dyads, including both donor and recipient.",
+  "metric": "Preserve original bucket weights. Recompute student weights inside each affected split. Preserve equal split weights. No rounding or tolerance.",
+  "questions": [
+    "Fewest omissions to retain fewer than 27 strictly positive splits",
+    "Fewest omissions to give a nonpositive pooled mean",
+    "Minimum attainable mean under each cap on total omissions",
+    "Worst numerical conditions when allowed at most one omission per split",
+    "Conservative lower bound on the lower bootstrap endpoint under every common omission of fewer dyads than the breadth witness"
+  ],
+  "algorithm": "For each possible retained count choose the lowest signed net dyads per split. Break equal deletion scores by earliest original pair. Cross-check by all 1023 nonempty subsets. Optimize globally by dynamic programming. For breadth take cheapest changes to nonpositive, resolving ties by split order.",
+  "resampling": {
+    "seed": 2612281149,
+    "draws": 64000,
+    "splits": 36,
+    "indices": [
+      1599,
+      62400
+    ],
+    "conservative": "Each ordered draw may choose its own most damaging omission with the same total cap, using multiplicities as weights. Rank these draw-specific minima. Every fixed omission has at least this large a lower rank. A nonpositive bound cannot prove failure."
+  },
+  "scope": "Descriptive stress of frozen numbers after observing the outcome. Matching is not recalculated. No new test, change in sample, new exposure claim or new independent training. Do not equate values for selectively retained students with the registered estimate."
+}
