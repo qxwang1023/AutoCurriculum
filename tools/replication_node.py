@@ -66,11 +66,16 @@ def verify_draws(actual, timer):
 
 def main():
     entries = {"math": "replication_math_check.js", "browser": "check_replication.js",
-               "sampler": "replication_sampler_check.js"}
+               "legacy": "replication_legacy.js",
+               "sampler": "replication_sampler_check.js", "viability": "replication_math_check.js"}
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--minutes", type=float, default=10)
     parser.add_argument("target", choices=entries)
     args, options = parser.parse_known_args()
+    if args.target == "viability":
+        if options:
+            parser.error("no additional options for viability")
+        options = ["--viability"]
     timer = Budget(args.minutes, start=START, allow_acceptance=True)
     with exclusive(timer.root):
         timer.begin()
@@ -80,7 +85,7 @@ def main():
             if left <= 1:
                 raise Pause("insufficient time for Node check")
             env = environment(left-1)
-            if args.target == "browser":
+            if args.target in ("browser", "legacy"):
                 scratch = ROOT / ".work" / "replication-browser"
                 if (not plain(scratch.parent) or not plain(scratch)
                         or not scratch.resolve().is_relative_to(ROOT)):
@@ -94,7 +99,7 @@ def main():
             status = subprocess.run([*program, *options], env=env, cwd=ROOT, timeout=left,
                                     capture_output=True, encoding="utf8", errors="replace",
                                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-            if args.target != "sampler":
+            if args.target not in ("sampler", "viability"):
                 print(status.stdout, end="", flush=True)
             if status.stderr:
                 print(status.stderr, end="", file=sys.stderr, flush=True)
@@ -102,6 +107,9 @@ def main():
             status.check_returncode()
             if args.target == "sampler":
                 verify_draws(status.stdout, timer)
+            if args.target == "viability":
+                from tools.replication_finite import frontier
+                frontier(status.stdout, timer.check)
     print("Wall seconds", round(monotonic()-START, 3), "parent peak", working_set_peak())
 
 
