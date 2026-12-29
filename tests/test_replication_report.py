@@ -17,7 +17,10 @@ def guard():
 
 def files():
     example = {"program": "01"*32, "enrollment": "ab"*32, "registration": "1"*40,
-               "primary": {"evidence": {INDEX: "cd"*32}}, "clock": None,
+               "primary": {"evidence": {INDEX: "cd"*32}, "denominator": 10000,
+                           "live": 9900, "peer": 9899, "delta": 1, "signs": [26, 3, 7],
+                           "matched": True, "bootstrap": {"interval": [0, 5]},
+                           "reason": "inconclusive"}, "clock": None,
                "fraction": [-(2**63)-1, 2**127+3], "note": "Δ 软着陆"}
     result = {key: b"split,number\nfixture,-7\n" for key in report.READERS}
     result[report.FINDINGS] = canonical(example)+b"\n"
@@ -28,7 +31,7 @@ def template(root):
     folder = root / "web/replication"
     folder.mkdir(parents=True)
     (root / "web/orders").mkdir()
-    content = []
+    content = ["<noscript>@@fallback@@</noscript>"]
     for name in (*report.ASSETS, *report.SHARED):
         content.append("@@"+name+"@@")
         loc = (root/"web/orders") if name in report.SHARED else folder
@@ -56,6 +59,29 @@ class PublicationTests(unittest.TestCase):
         self.assertIn(b"fixture,-7", self.output[report.PAGE])
         self.assertNotIn(b"@@", self.output[report.PAGE])
         self.assertEqual(len(self.output), 13)
+
+    def test_real_template_and_static_reading(self):
+        root = Path(__file__).resolve().parents[1]
+        outputs = report.delivery(root, files(), guard)
+        report.validate(outputs, guard)
+        page = outputs[report.PAGE].decode("utf8")
+        no_script = page.split("<noscript>")[1].split("</noscript>")[0]
+        for item in ("Interval includes zero", "实时 / Live 99.000000%", "Peer 98.990000%",
+                     "Gap +0.010000 pp", "95% [+0.000000, +0.050000]", "26 / 3 / 7"):
+            self.assertIn(item, no_script)
+        self.assertNotIn("@@", page)
+        self.assertNotIn("<script src=", page)
+        self.assertIn("connect-src 'none'", page)
+
+    def test_script_free_result_must_match_record(self):
+        outputs = dict(self.output)
+        original = outputs[report.PAGE]
+        outputs[report.PAGE] = original.replace(b"26 / 3 / 7", b"27 / 2 / 7", 1)
+        self.assertNotEqual(original, outputs[report.PAGE])
+        outputs[report.MANIFEST] = outputs[report.MANIFEST].replace(
+            hash_bytes(original).encode(), hash_bytes(outputs[report.PAGE]).encode())
+        with self.assertRaisesRegex(Invalid, "script-free summary"):
+            report.validate(outputs, guard)
 
     def test_detect_inconsistent_data_even_if_page_hash_updated(self):
         outputs = self.output.copy()

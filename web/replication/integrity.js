@@ -1,0 +1,133 @@
+/* Cross-check the unrounded data before rendering any decision or replay. */
+"use strict";
+globalThis.ReplicationChecks = (() => {
+  const M = ReplicationMath;
+  const {ensure, equal, signs, denominator, orders, bootstrap} = M;
+  const digest = x => typeof x === "string" && /^[0-9a-f]{64}$/.test(x);
+  const sum = xs => xs.reduce((a, b) => a + b, 0);
+  const integer = Number.isSafeInteger;
+
+  function difference(r, d = denominator) {
+    ensure(r.denominator === d && [r.a,r.b].every(n => integer(n) && n >= 0 && n <= d) &&
+      r.delta === r.a-r.b && r.split.length === 36 &&
+      r.split.every(x => integer(x) && Math.abs(x) <= d/36) &&
+      sum(r.split) === r.delta && equal(r.signs, signs(r.split)), "unpaired rates");
+    if (Object.hasOwn(r, "both")) {
+      ensure([r.a_only, r.b_only, r.both, r.neither].every(x => integer(x) && x >= 0) &&
+        r.both+r.a_only === r.a && r.both+r.b_only === r.b &&
+        r.a+r.b_only+r.neither === d, "mismatched overlap");
+    }
+  }
+
+  function timeline(analysis) {
+    const grid = analysis.curves;
+    ensure(grid.length === 21, "checkpoint count");
+    for (const [i, row] of grid.entries()) {
+      ensure(row.steps === 2000*i, "checkpoint steps");
+      difference(row.J);
+      difference(row.S);
+      for (const k of ["a","b"]) {
+        ensure(row.S[k] <= row.J[k] && (!i || row.S[k] >= grid[i-1].S[k]) &&
+          (i < 20 || row.S[k] === row.J[k]), "sustained rates");
+      }
+    }
+    for (const key of ["J","S"]) {
+      const area = analysis.areas[key];
+      difference(area, denominator*40);
+      const integral = f => sum(grid.map((v,i) => (i && i < 20 ? 2 : 1) * f(v[key])));
+      for (const k of ["a","b","delta"]) ensure(area[k] === integral(row => row[k]), "integrated rate");
+      ensure(area.split.every((x,j) => x === integral(row => row.split[j])), "integrated split");
+    }
+  }
+
+  function measures(analysis) {
+    timeline(analysis);
+    ensure(equal(bootstrap(analysis.areas.S.split), analysis.bootstrap_S.interval),
+      "area resampling");
+    for (const key of analysis.arms) {
+      const evt = analysis.events[key];
+      ensure(evt.ever.total + evt.never.total === 255600 &&
+        evt.ever.total >= evt.lost.total && evt.lost.total >= evt.recovered.total &&
+        evt.recovered.total >= evt.lost_again.total &&
+        evt.unattained.total === 255600 - analysis.unweighted_counts[key==="live" ? "a" : "b"],
+        "event totals");
+    }
+    ensure(analysis.margins.length === 2, "order checkpoints");
+    for (const [j, frame] of analysis.margins.entries()) {
+      ensure(frame.steps === [6000,40000][j], "order checkpoint");
+      for (const key of ["empty","tie","both"]) {
+        const set = frame.scopes[key];
+        difference(set.joint);
+        ensure(equal(set.orders.map(r => r.order),orders), "order labels");
+        for (const [i,r] of set.orders.entries()) {
+          difference(r);
+          ensure(set.rank[i] === 1+set.orders.filter(x => x.delta > r.delta).length &&
+            r.a >= set.joint.a && r.b >= set.joint.b, "order ranks");
+        }
+      }
+      const actual = frame.scopes.both.joint;
+      const expected = analysis.curves[j ? 20 : 3].J;
+      ensure(actual.a === expected.a && actual.b === expected.b &&
+        equal(actual.split,expected.split), "intersection differs from curve");
+    }
+  }
+
+  function example(label, record, main, memo) {
+    M.validateCase(record, memo);
+    const s = record.selection;
+    const row = main.rows.find(x => x.split === s.split);
+    ensure(row && row.history === record.outcomes && digest(record.outcomes) &&
+      integer(s.member) && s.member > 0 && s.member <= 20 &&
+      integer(s.seed) && integer(s.partner) && s.seed !== s.partner && s.frame === 20 &&
+      s.scope === "both", "case link");
+    const a = record.arms.live, b = record.arms.peer;
+    if (label === "live_only") ensure(a.J[20] && !b.J[20], "live example");
+    else if (label === "peer_only") ensure(!a.J[20] && b.J[20], "peer example");
+    else if (label === "unique_failure") {
+      const item = record.arms[record.strict_arm];
+      ensure(item && orders.every(o => item.paths[o].strict && item.paths[o].terminal !== "soft" &&
+        !item.relative_to_012[o]), "unique example");
+    } else {
+      const coordinates = {prior_1:[15,1,6], prior_2:[15,-4,8], prior_3:[4,1,3]};
+      ensure(Object.hasOwn(coordinates, label) && equal(s.start, coordinates[label]), "prior case");
+    }
+  }
+
+  function validate(data) {
+    ensure(data.study === "1150" && data.schema === 1 && data.version === "033" &&
+      digest(data.program) && digest(data.enrollment), "study identity");
+    const p = data.primary, old = data.historical.primary;
+    M.validatePrimary(p);
+    ensure(Object.values(p.evidence).every(digest) && digest(p.evidence["index.bin"]), "index");
+    measures(data.analysis);
+    const end = data.analysis.curves[20].J;
+    ensure(end.a === p.live && end.b === p.peer && equal(end.split,p.rows.map(row => row.delta)),
+      "endpoint curve");
+    difference(old);
+    timeline(data.historical);
+    ensure(old.a === 4498126912425 && old.b === 4491832114195 && equal(old.signs,[27,2,7]) &&
+      equal(old.interval, [3726845096,9065591264]) && equal(bootstrap(old.split),old.interval) &&
+      equal(data.historical.curves[20].J.split, old.split), "032 reference");
+    ensure(data.overlap.distinct === 1780 && data.overlap.launches === 12780 &&
+      data.overlap.distinct_in_old_sh.sealed === data.overlap.distinct, "overlap");
+    const practice = data.practice;
+    ensure(practice.pooled.adequate === p.matched && p.matched_splits === practice.matched_splits &&
+      practice.cost.live.steps === 28800000 && practice.cost.peer.steps === 28800000 &&
+      !practice.extra_schedule_steps && !practice.extra_donors && !practice.probes, "practice cost");
+    ensure(data.coordinate_pairs.n === 1780*1779/2 && data.concentration.final.coordinate.n === 1780 &&
+      data.prior.length === 3 && data.prior.every(q => q.splits.length === 7 && sum(q.final.signs) === 36),
+      "omission coverage");
+    if (data.clock !== null) {
+      measures(data.clock.analysis);
+      ensure(data.clock.analysis.curves[20].J.a === p.live &&
+        data.clock.practice.cost.clock.steps === 28800000, "different clock panel");
+    }
+    const memo = new Map();
+    const examples = Object.entries(data.examples);
+    ensure(examples.length > 0 && examples.length <= 6, "missing examples");
+    for (const [key, item] of examples) example(key, item, p, memo);
+    return true;
+  }
+
+  return Object.freeze({ validate, timeline, difference });
+})();

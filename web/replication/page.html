@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="findings-sha256" content="@@findings_sha@@">
+  <meta name="downloads-sha256" content="@@downloads_sha@@">
+  <title>AutoCurriculum · 033 · 新学生与六序着陆 / Six orders, new students</title>
+  <style>@@style.css@@</style>
+</head>
+<body>
+  <a class="skip" href="#content" data-en="Skip to findings">跳至结论</a>
+  <header>
+    <div class="wrap top">
+      <div class="brand">
+        <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+          <rect width="34" height="34" rx="9" fill="#0b3350"/>
+          <path d="M5 24H29" stroke="#72e5c7" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M7 21Q12 6 19 13Q22 16 24 20" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M20 19L24 21 26 17" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="24" cy="9" r="2.5" fill="#f8be60"/>
+        </svg>
+        <span>AutoCurriculum</span><b>033</b>
+      </div>
+      <nav id="nav" hidden aria-label="研究导航">
+        <button data-jump="replay" data-en="Replay">回放</button>
+        <button data-jump="splits" data-en="36 splits">36 个拆分</button>
+        <button data-jump="history" data-en="Time course">训练过程</button>
+        <button data-jump="sensitivity" data-en="Sensitivity">敏感性</button>
+        <button data-jump="evidence" data-en="Data">证据</button>
+      </nav>
+      <button id="language" lang="en">English</button>
+    </div>
+  </header>
+  <div class="wrap" role="status" id="loading">正在核对研究记录和 64,000 次重抽… / Checking records and 64,000 resamples…</div>
+  <noscript>
+    <style>#loading,#language{display:none}</style>
+    <article class="wrap sheet">
+      <h1>六序着陆 / Six orders</h1>
+      <p>@@fallback@@</p>
+      <p>当前为静态摘要，尚未在此设备上复核。启用 JavaScript 可重算并查看轨迹。<br>
+        This static summary has not been checked on this device. Enable JavaScript to recompute the results and inspect flights.</p>
+    </article>
+  </noscript>
+  <div id="problem" class="wrap sheet" hidden role="alert" tabindex="-1">
+    <h1 id="problemTitle"></h1><p id="problemHelp"></p><code id="problemCode"></code>
+    <button id="reset" class="solid" data-en="Open the first verified case">打开首个已核验示例</button>
+  </div>
+  <main id="content" class="wrap" hidden tabindex="-1">
+    <div id="outcome" class="intro" tabindex="-1">
+      <p class="kicker" data-en="STUDY 1150   /   INDEPENDENT REPLICATION   /   40,000 STEPS">研究 1150　 /　 独立复现　 /　 40,000 步</p>
+      <h1 id="headline"></h1>
+      <p class="lead" data-en="720 new students across 36 new splits. For each start, the same student must land under all six action orders.">720 名新学生，36 个新拆分。对每个起点，要求同一名学生按六种动作顺序都能软着陆。</p>
+    </div>
+    <div class="sheet opening">
+      <section class="overview" aria-labelledby="mainTitle">
+        <div class="line">
+          <h2 id="mainTitle" data-en="Live teacher minus peer">实时教师减同伴课表</h2>
+          <span class="tag" data-en="Primary test">主检验</span>
+        </div>
+        <div class="measure">
+          <b id="gap"></b> <span data-en="percentage points">个百分点</span>
+        </div>
+        <p id="rates"></p>
+        <div class="rule"></div>
+        <div class="line">
+          <h3 data-en="95% intervals">95% 区间</h3>
+          <span class="unit" data-en="percentage points">百分点</span>
+        </div>
+        <div id="intervals" class="intervals"></div>
+        <p class="note" data-en="Resample whole paired splits 64,000 times. The two panels have different students.">按完整配对拆分重抽 64,000 次。新旧两批学生不同，结果分开计算。</p>
+        <div class="line vote-title">
+          <h3 data-en="Splits favoring live">实时组获胜的拆分</h3>
+          <button data-jump="splits" class="text" data-en="See each split ↓">逐个查看 ↓</button>
+        </div>
+        <div id="votes"></div>
+        <p id="criteria"></p>
+        <details>
+          <summary data-en="What counts as success?">怎样才算成功？</summary>
+          <p data-en="Teacher 1127 adjusts practice using completed episodes. Each peer gets the opposite live student’s ordered lessons. Both arms use the same student seeds and fuel map 089.">教师 1127 根据已完成的练习调整后续题目。同伴组按顺序接收相邻学生在实时组的课表。两臂使用相同学生种子和燃料分箱 089。</p>
+          <p data-en="Each order resolves unseen or tied choices for one entire flight. Intersect the six results at each student and start, then average within buckets. Give equal weight to the five buckets, students and splits.">每次飞行用固定的顺序处理空行和并列最高值。在同一学生、同一起点上先求六次成功的交集。再按桶内起点、五个桶、学生和拆分逐层等权计算。</p>
+          <p data-en="A replication needs matched practice, a lower interval bound strictly above zero and at least 27 wins out of 36. An exact tie earns no win.">复现需要总体练习匹配、区间下界严格大于零，且 36 个拆分至少 27 胜。整数恰好相等记为平局。</p>
+        </details>
+      </section>
+      <section id="replay" class="replay" tabindex="-1" aria-labelledby="replayTitle">
+        <div class="line">
+          <h2 id="replayTitle" data-en="One student, two courses">同一学生，两种课表</h2>
+          <select id="case"></select>
+        </div>
+        <p id="address" class="address"></p>
+        <div id="scene" class="stage">
+          <svg id="flight" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div id="scale" aria-hidden="true"></div>
+          <div id="captions"></div>
+          <div id="gauges"></div>
+        </div>
+        <div class="transport">
+          <button id="play" class="solid"></button>
+          <button id="prev" class="stepper">−</button>
+          <input id="tick" type="range" step="1" value="0" min="0" max="24">
+          <button id="next" class="stepper">+</button>
+          <output id="tickValue" for="tick"></output>
+        </div>
+        <fieldset class="orders">
+          <legend data-en="Thrust priority · Live / Peer">推力优先级 · 实时 / 同伴</legend>
+          <div id="priorities"></div>
+        </fieldset>
+        <div class="line mark">
+          <button class="outline" id="first"></button>
+          <span id="verdict"></span>
+        </div>
+        <p id="why" class="note"></p>
+        <details id="pathDetail">
+          <summary data-en="Decisions and viable actions">逐步动作与可挽救的选择</summary>
+          <p data-en="H, V, F and A give height, velocity, fuel and thrust. A flight burns A units, changes velocity by A − 1, then moves by the new velocity. Ground contact at velocity −1 or higher is a soft landing.">高、速、燃、推分别指高度、速度、燃料和推力。每步先扣推力所用的燃料，速度加上推力减一，再按新速度移动。触地时速度不低于 −1 才软着陆。</p>
+          <p data-en="Eligible actions follow the frozen policy. Viable actions leave a physical way to land, possibly outside the learned choices. A cross marks the first irreversible thrust.">可选动作遵循冻结策略。可挽救动作保留了在剩余时间和燃料内着陆的可能，可能超出策略允许的选择。× 标出首次失去全部着陆可能的动作。</p>
+          <div id="decisions"></div>
+          <code id="caseCommand"></code>
+        </details>
+        <div class="actions">
+          <button id="copy" class="text" data-en="Copy case link">复制示例地址</button>
+          <button id="caseCSV" data-en="Flight CSV">飞行 CSV</button>
+          <button id="caseJSON" data-en="Case JSON">示例 JSON</button>
+        </div>
+        <input id="copyFallback" readonly hidden>
+      </section>
+    </div>
+    <section class="sheet chapter" id="splits" tabindex="-1" aria-labelledby="splitTitle">
+      <div class="line">
+        <h2 id="splitTitle" data-en="All 36 new splits">36 个新拆分</h2>
+        <button data-file="splits" data-en="Split CSV">拆分 CSV</button>
+      </div>
+      <p class="note" data-en="Choose a split. Right of zero favors live. Left favors peer. Each split has 20 students in 10 reciprocal pairs. Values are percentage points.">选择一个拆分。零线右侧实时组占优，左侧同伴组占优。每个拆分有 20 名学生，两两交换课表，共 10 对。差值单位为百分点。</p>
+      <div class="split-layout">
+        <fieldset>
+          <legend class="sr" data-en="Choose a split">选择拆分</legend>
+          <div id="splitGrid"></div>
+        </fieldset>
+        <div class="detail" id="splitDetail" aria-live="polite"></div>
+      </div>
+    </section>
+    <section class="sheet chapter" id="history" tabindex="-1" aria-labelledby="historyTitle">
+      <div class="line">
+        <h2 id="historyTitle" data-en="Across 21 checkpoints">21 个训练检查点</h2>
+        <span class="tag secondary" data-en="Descriptive">描述性分析</span>
+      </div>
+      <p data-en="Current success means six landings now. Sustained success requires six landings now and at every remaining checkpoint. Events between checks are unknown.">当帧全成要求本次检查六序均成功。持续全成要求从这里一直到末帧，每次检查都六序成功。两次检查之间的表现未知。</p>
+      <div class="history-layout">
+        <div>
+          <div class="line">
+            <h3 data-en="Live minus peer">实时减同伴</h3>
+            <span class="unit" data-en="percentage points">百分点</span>
+          </div>
+          <div class="legend"><span data-en="Current">当帧全成</span><span data-en="Sustained">持续全成</span></div>
+          <div id="plot"></div>
+          <div class="frameLine">
+            <label for="frame" data-en="Training steps">训练步数</label>
+            <input id="frame" type="range" value="3" min="0" max="20" step="1">
+            <output id="frameValue" for="frame"></output>
+          </div>
+          <div id="atFrame"></div>
+          <p id="area" class="note"></p>
+          <details>
+            <summary data-en="Losses and recoveries">丢失与恢复</summary>
+            <div id="events"></div>
+            <p class="note" data-en="Each column counts student–start pairs out of 255,600. A pair can appear in several rows. Primary rates weight the five buckets equally.">每列以 255,600 个学生与起点组合为分母。不同事件可以重复覆盖同一组合。主结果按五桶等权计算。</p>
+          </details>
+        </div>
+        <div>
+          <div class="line">
+            <h3 data-en="Order ranking">动作顺序排名</h3>
+            <select id="scope">
+              <option value="both" data-en="Empty rows and ties">空行与并列</option>
+              <option value="empty" data-en="Only empty rows">只改空行</option>
+              <option value="tie" data-en="Only ties">只改并列</option>
+            </select>
+          </div>
+          <div id="orderTable"></div>
+          <p class="note" data-en="Numbers are paired differences in percentage points. The highest difference ranks first. A unique maximizer always wins. Where the priority is unchanged the student uses 012.">按配对差值从高到低排名，单位为百分点。动作有唯一最高值时必选该动作。未改变顺序的位置沿用 012。</p>
+          <p id="orderTip"></p>
+          <details>
+            <summary data-en="Can one priority replace all six?">一个顺序能代表六序吗？</summary>
+            <p id="oneOrder"></p>
+            <p id="choices"></p>
+          </details>
+        </div>
+      </div>
+    </section>
+    <section class="sheet chapter" id="sensitivity" tabindex="-1" aria-labelledby="sensitivityTitle">
+      <div class="line">
+        <h2 id="sensitivityTitle" data-en="How much depends on particular starts?">结论有多依赖个别起点？</h2>
+        <button data-file="coordinates" data-en="Coordinate CSV">坐标 CSV</button>
+      </div>
+      <p id="overlap"></p>
+      <div class="sensitivity-layout">
+        <div>
+          <h3 data-en="Three starts named in advance">事先指定的三个起点</h3>
+          <p class="note" data-en="Omit one coordinate everywhere, then restore equal bucket weights in each affected split. Select a start to inspect its example.">逐个删除一个坐标在所有拆分中的出现，再在受影响的拆分中恢复各桶等权。点击起点查看该例。</p>
+          <div id="prior"></div>
+          <p id="together" class="note"></p>
+        </div>
+        <div>
+          <h3 data-en="Sensitivity across the new sample">新样本的敏感性</h3>
+          <p id="dropOne"></p>
+          <p id="dropTwo"></p>
+          <p id="breadth" class="note"></p>
+          <details>
+            <summary data-en="Students, pairs and split omissions">学生、邻接对与拆分遗漏</summary>
+            <div id="mass"></div>
+            <p id="otherDrops"></p>
+          </details>
+        </div>
+      </div>
+    </section>
+    <section class="sheet chapter" id="practice" tabindex="-1" aria-labelledby="practiceTitle">
+      <h2 id="practiceTitle" data-en="Did the two courses cover comparable practice?">两组练习覆盖是否匹配？</h2>
+      <div class="practice-layout">
+        <div>
+          <div id="gate"></div>
+          <p class="note" data-en="Total variation measures the distance between two distributions. First normalize each student. Apply the limits to the whole panel and keep all splits.">总变差衡量两种分布的距离。先对每名学生归一化，再检查总体门槛。保留全部拆分。</p>
+        </div>
+        <div>
+          <h3 data-en="What the teacher could see">教师能看到什么</h3>
+          <p data-en="Only finished practice episodes informed the teacher. Peers received task indices from adjacent live students. Donor actions, rewards and estimates stayed private.">教师只参考已结束的练习。相邻学生交换实时组的题目编号，供体的动作、奖励和估值均不传给接收方。</p>
+          <p id="practiceCost"></p>
+          <details>
+            <summary data-en="Repeated lessons and visited states">重复的题目与曾访问的状态</summary>
+            <p id="padding"></p>
+            <p id="visits"></p>
+          </details>
+          <div id="fixed"></div>
+        </div>
+      </div>
+    </section>
+    <section class="sheet chapter" id="evidence" tabindex="-1" aria-labelledby="evidenceTitle">
+      <div class="line">
+        <h2 id="evidenceTitle" data-en="Evidence and downloads">核验证据与下载</h2>
+        <span class="tag" id="verified" data-en="Offline checks passed">离线核对通过</span>
+      </div>
+      <p data-en="This page checks the embedded data, recomputes the interval and traces every displayed flight. To check the underlying training records, use the complete repository.">页面核对内嵌数据、复算区间并检验每条展示轨迹。检查底层训练记录需要完整仓库。</p>
+      <div class="evidence-layout">
+        <div>
+          <h3 data-en="Reproduce from the repository root">在仓库根目录复查</h3>
+          <code>python -S -B run.py replication summary</code>
+          <code>python -S -B tools/replication_endpoint.py --report</code>
+          <p class="note" data-en="The first command uses the 36 paired count records. The second recomputes using fractions. Reconstructing every flight takes longer.">第一条命令使用 36 份配对计数。第二条用分数独立复算。重建全部飞行耗时较长。</p>
+          <details>
+            <summary data-en="Complete replay and fingerprints">完整重放与指纹</summary>
+            <code>python -S -B tools/replication_verify.py --all --receipt check --minutes 240</code>
+            <p id="pathCensus"></p>
+            <dl id="digests"></dl>
+          </details>
+        </div>
+        <div>
+          <h3 data-en="Exact data in this file">此文件内的原数值</h3>
+          <div id="fileButtons"></div>
+          <p data-en="CSV tables use integer units with explicit denominators. Read three-digit priorities as text to preserve leading zeros." class="note">CSV 表中列有整数单位及对应分母。动作顺序请按三位文本读取，保留开头的零。</p>
+        </div>
+      </div>
+    </section>
+    <footer class="line">
+      <span data-en="AutoCurriculum 033  ·  Synthetic discrete lander  ·  Offline">AutoCurriculum 033　·　合成离散着陆器　·　离线</span>
+      <button data-jump="outcome" class="text" data-en="Back to findings ↑">回到结论 ↑</button>
+    </footer>
+  </main>
+  <div role="status" id="notice" hidden></div>
+  <script type="application/json" id="findings">@@findings@@</script>
+  <script type="application/json" id="downloads">@@downloads@@</script>
+  <script>@@math.js@@</script>
+  <script>@@integrity.js@@</script>
+  <script>@@crosscheck.js@@</script>
+  <script>@@scene.js@@</script>
+  <script>@@locale.js@@</script>
+  <script>@@overview.js@@</script>
+  <script>@@replay.js@@</script>
+  <script>@@results.js@@</script>
+  <script>@@app.js@@</script>
+</body>
+</html>

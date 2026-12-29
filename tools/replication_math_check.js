@@ -6,7 +6,10 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 require("../web/replication/math.js");
+require("../web/replication/integrity.js");
+require("../web/replication/crosscheck.js");
 const M = globalThis.ReplicationMath;
+const checks = globalThis.ReplicationChecks;
 const root = path.resolve(__dirname, "..");
 const start = Date.now();
 const seconds = Number(process.env.AC_CHECK_SECONDS || "90");
@@ -25,6 +28,8 @@ function reference() {
   const manifest = json("versions/032/manifest.json");
   assert.equal(digest(read(source)).toString("hex"), manifest.outputs[source]);
   const old = json(source).summary;
+  checks.timeline(old);
+  checks.difference(old.primary);
   const sequence = Buffer.alloc(64000 * 36);
   const actual = M.bootstrap(old.primary.split, sequence);
   assert.deepEqual(actual, old.primary.interval);
@@ -62,8 +67,12 @@ function hand() {
   console.log("Hand paths, scopes, empty rows, final-tick priority and invalid masks checked.");
 }
 
-function rawPanel(main, program) {
+function rawPanel(report) {
+  const {primary:main, program, clock} = report;
   const base = "runs/1150/";
+  const roster = json("configs/replication-roster.json");
+  assert.equal(roster.identity, report.enrollment);
+  const students = [];
   let previous = Buffer.alloc(32);
   const identity = Buffer.from(program, "hex");
   assert.equal(identity.length, 32);
@@ -109,17 +118,25 @@ function rawPanel(main, program) {
     assert.equal(raw.subarray(0, 32).toString("hex"), observed.history);
     const counts = raw.subarray(32);
     let live = 0, peer = 0;
+    const totals = M.widths.map(() => [0,0]);
     const differences = [];
     for (let j = 0; j < 20; j++) {
-      let d = 0;
+      const person = {seed:roster.splits[observed.split].seeds[j], live:0, peer:0};
       for (let b = 0; b < 5; b++) {
         const index = j * 10 + 2 * b, n = M.widths[b], factor = M.unit / n;
         assert(counts[index] <= n && counts[index+1] <= n);
-        live += factor * counts[index];
-        peer += factor * counts[index+1];
-        d += factor * (counts[index] - counts[index+1]);
+        totals[b][0] += counts[index];
+        totals[b][1] += counts[index+1];
+        person.live += factor * counts[index];
+        person.peer += factor * counts[index+1];
       }
-      differences.push(d);
+      differences.push(person.live-person.peer);
+      students.push(person);
+      live += person.live;
+      peer += person.peer;
+    }
+    for (const [b,[a,c]] of totals.entries()) {
+      assert.equal(a-c, report.analysis.buckets[b].final.split[i-1]);
     }
     assert.equal(live, observed.live);
     assert.equal(peer, observed.peer);
@@ -127,13 +144,37 @@ function rawPanel(main, program) {
   }
   assert.deepEqual(take("index.bin", "Y150", 68), digest(Buffer.concat(outputs)));
   link("index.bin");
-  console.log("All 76 primary records, 7,200 count pairs and individual signs agree.");
+  console.log("All 76 primary records, 3,600 count pairs and individual signs agree.");
+  if (clock) {
+    const trainedClock = [], clockTags = [];
+    for (let i=1; i<=6; i++) {
+      const group = take("F0"+i+".bin", i, 225);
+      trainedClock.push(group);
+      clockTags.push(previous);
+    }
+    assert.deepEqual(take("clock.bin", "C150", 68), digest(Buffer.concat(clockTags)));
+    const verified = take("clock-verified.bin", "D150", 100);
+    assert.deepEqual(verified.subarray(0,32), digest(Buffer.concat(trainedClock)));
+    const pool = clock.practice.pooled;
+    for (const [k,u] of ["draw","step"].entries()) {
+      assert.equal(verified.readDoubleBE(32+16*k),pool[u].mean_tv);
+      assert.equal(verified.readDoubleBE(40+16*k),pool[u].max_gap);
+    }
+    const scored = take("clock-index.bin", "F150", 88);
+    for (const [b,row] of clock.analysis.buckets.entries()) {
+      assert.equal(scored.readUInt32BE(32+4*b),row.final.b);
+    }
+    assert.equal(previous.toString("hex"), clock.index);
+    assert.deepEqual(M.bootstrap(clock.analysis.curves[20].J.split),clock.bootstrap_J.interval);
+    console.log("Nine fixed-course records, verified training, coverage, five counts and interval agree.");
+  }
+  return students;
 }
 
 function validateReport(report) {
   guard();
-  M.validatePrimary(report.primary);
-  rawPanel(report.primary, report.program);
+  checks.validate(report);
+  const learners = rawPanel(report);
   guard();
   const memo = new Map();
   for (const [label, item] of Object.entries(report.examples)) {
@@ -154,15 +195,53 @@ function validateReport(report) {
     assert.throws(() => M.validatePrimary(item));
   }
   console.log("NH arithmetic, bootstrap and nine report corruption controls passed.");
+  return learners;
 }
 
 if (require.main === module) {
   guard();
   const args = process.argv.slice(2);
-  assert(args.length === 0 || (args.length === 1 && args[0] === "--old-only"));
+  assert(args.length === 0 || (args.length === 1 && ["--old-only","--preview"].includes(args[0])));
   reference();
   hand();
-  if (!args.length) validateReport(json("report/replication.json"));
+  if (args[0] !== "--old-only") {
+    const folder = args.length ? ".work/replication-browser/preview/" : "report/";
+    const data = json(folder+"replication.json");
+    const learners = validateReport(data);
+    const index = json(folder+"replication_index.json");
+    assert.equal(index.program,data.program);
+    assert.equal(index.enrollment,data.enrollment);
+    assert.equal(index.evidence,data.primary.evidence["index.bin"]);
+    assert.equal(index.clock,data.clock?.index ?? null);
+    for (const [name,entry] of Object.entries(index.outputs)) {
+      assert(/^replication(_[a-z]+)?\.(json|csv|html)$/.test(name));
+      assert.equal(digest(read(folder+name)).toString("hex"),entry.sha256);
+    }
+    const names = Object.keys(index.outputs).filter(k => /^replication_[a-z]+\.csv$/.test(k));
+    const tables = Object.fromEntries(names.map(k => [k,read(folder+k).toString("utf8")]));
+    const audit = globalThis.ReplicationTables.validate;
+    const students = audit(data,tables);
+    assert.equal(students.length,720);
+    assert.deepEqual(students.map(r=>({seed:r.seed, live:r.live.final, peer:r.peer.final})),learners);
+    assert.throws(() => audit(data,{...tables,"replication_curves.csv":"stale\n"}));
+    // A changed integer must still fail when row and column counts look right.
+    const fields = {students:"peer_final", splits:"early_delta", events:"slots", exposure:"live_only",
+      cases:"ticks", curves:"delta_18", buckets:"control", omissions:"remaining_delta",
+      coordinates:"area_S_denominator", orders:"wins"};
+    for (const [table,field] of Object.entries(fields)) {
+      guard();
+      const file = "replication_"+table+".csv";
+      const rows = tables[file].split("\n");
+      const column = rows[0].split(",").indexOf(field);
+      assert(column>=0);
+      const row = rows[1].split(",");
+      row[column] = String(BigInt(row[column])+1n);
+      rows[1] = row.join(",");
+      assert.throws(() => audit(data,{...tables,[file]:rows.join("\n")}));
+    }
+    console.log("Rejected a short file and ten single-cell corruptions.");
+    console.log("Cross-checked all ten tables, the student panel and the omission fractions.");
+  }
   guard();
   console.log("Elapsed ms", Date.now() - start, "Node peak KiB", process.resourceUsage().maxRSS);
 }

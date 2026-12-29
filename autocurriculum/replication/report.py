@@ -21,7 +21,8 @@ MANIFEST = "replication_index.json"
 FILES = frozenset(READERS) | {FINDINGS}
 MEMBERS = FILES | {PAGE, MANIFEST}
 LIMIT = 12_000_000
-ASSETS = ("style.css", "math.js", "locale.js", "overview.js", "replay.js", "results.js", "app.js")
+ASSETS = ("style.css", "math.js", "integrity.js", "crosscheck.js", "locale.js", "overview.js",
+          "replay.js", "results.js", "app.js")
 SHARED = ("scene.js",)
 
 
@@ -63,6 +64,27 @@ def check_data(store, files, estimate):
     return body
 
 
+def fallback(subject):
+    """Report the same rates even in a viewer that blocks inline scripts."""
+    d = subject["denominator"]
+    live, peer = [100*subject[arm]/d for arm in ("live", "peer")]
+    net, low, high = [100*x/d for x in (subject["delta"], *subject["bootstrap"]["interval"])]
+    wins, ties, losses = subject["signs"]
+    zh, en = ("匹配通过", "practice matched") if subject["matched"] else (
+        "匹配未通过", "practice mismatch")
+    result = {"replicated": "达到复现标准 / Replication criteria met",
+              "mean_only_no_replication": "均值为正但胜数不足 / Positive mean, too few wins",
+              "negative_mean_only": "实时组均值更低 / Lower live mean",
+              "opposite_direction": "同伴课表占优 / Peer course favored",
+              "inconclusive": "区间包含零 / Interval includes zero",
+              "inadequate_control": "匹配证据不足 / Inadequate practice match"}[subject["reason"]]
+    return (f"{result} · NH · 40,000 步 / steps · 实时 / Live {live:.6f}% · 同伴 / Peer {peer:.6f}% · "
+            f"差 / Gap {net:+.6f} pp · 95% [{low:+.6f}, {high:+.6f}] · "
+            f"胜平负 / W T L {wins:d} / {ties:d} / {losses:d} · {zh} / {en}. "
+            "复现需要匹配通过、区间下界大于零且至少 27 胜。"
+            "Replication requires matched practice, a positive lower bound and at least 27 wins.")
+
+
 def render(root, files, guard):
     """Embed exact text for download. A browser need not round-trip large JSON numbers."""
     assets = Path(root) / "web" / "replication"
@@ -73,6 +95,7 @@ def render(root, files, guard):
     # The compact JSON block doubles as the source for the exact JSON download.
     sources = {"findings": json.loads(files[FINDINGS]),
                "downloads": {k: files[k].decode("utf8") for k in sorted(READERS)}}
+    parts["fallback"] = fallback(sources["findings"]["primary"])
     for name, obj in sources.items():
         guard()
         parts[name] = literal(obj)
@@ -120,6 +143,8 @@ def validate(outputs, guard):
         require(page.count(mark) == 1, "missing or inconsistent integrity check for " + name)
         if name == "findings":
             require(raw+b"\n" == outputs[FINDINGS], "changed embedded report")
+            plain_summary = fallback(json.loads(raw)["primary"]).encode("utf8")
+            require(page.count(plain_summary) == 1, "changed script-free summary")
         else:
             actual = json.loads(raw)
             require(set(actual) == set(READERS) and

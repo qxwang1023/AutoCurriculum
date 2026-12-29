@@ -13,7 +13,7 @@ from .statistics import primary
 from .workflow import initialize, replay, score, train, verify
 
 WRITES = ("register", "train", "verify", "score", "clock-train", "clock-verify", "clock-score")
-READS = ("preflight", "summary", "replay", "clock-replay")
+READS = ("preflight", "summary", "replay", "clock-replay", "report", "view")
 
 
 class Progress:
@@ -105,6 +105,12 @@ def execute(args, store, log):
         n = replay(store, log, clock=clock, names=(args.split,) if args.split else NAMES,
                    reference=args.reference)
         print("Read-only replay verified", n, "complete splits")
+    elif operation == "report":
+        from .report import build
+        build(store, log, verify=args.verify, reference=args.reference)
+    elif operation == "view":
+        from .report import view
+        view(store)
     else:
         require(operation == "summary", "unknown replication stage")
         result = primary(store)
@@ -118,15 +124,20 @@ def main(argv, start):
         return case_main(argv[1:], start)
     parser = argparse.ArgumentParser(prog="run.py replication", description=__doc__)
     parser.add_argument("stage", choices=READS + WRITES + ("case",))
-    parser.add_argument("--minutes", type=float, default=120, help="total wall budget for this invocation")
+    parser.add_argument("--minutes", type=float,
+                        help="total wall budget in minutes, default 240 for report and 120 otherwise")
     parser.add_argument("--resume", action="store_true", help="continue a write-once training or scoring pass")
     parser.add_argument("--split", choices=NAMES, help="read-only replay of one primary split")
-    parser.add_argument("--reference", action="store_true", help="use the independent student on replay")
+    parser.add_argument("--reference", action="store_true", help="use the reference student on replay or report")
+    parser.add_argument("--verify", action="store_true", help="compare a full report rebuild without writing")
     parser.add_argument("--json", action="store_true", help="only the complete primary summary")
     args = parser.parse_args(argv)
+    if args.minutes is None:
+        args.minutes = 240 if args.stage == "report" else 120
     if ((args.resume and args.stage not in ("train", "clock-train", "score"))
             or (args.split and args.stage != "replay")
-            or (args.reference and args.stage not in ("replay", "clock-replay"))
+            or (args.reference and args.stage not in ("replay", "clock-replay", "report"))
+            or (args.verify and args.stage != "report")
             or (args.json and args.stage != "summary")):
         parser.error("option unavailable for this stage")
     timer = Budget(args.minutes, start=start, allow_acceptance=args.stage in READS)

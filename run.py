@@ -22,7 +22,14 @@ def local_file(name):
 
 
 REPORT_STUDIES = ("original", "matched", "multi", "feedback", "practice", "choices",
-                  "precision", "adapt", "support", "orders", "retention")
+                  "precision", "adapt", "support", "orders", "retention", "replication")
+
+
+def report_minutes(args):
+    """Only an all-study tree with sealed NH evidence needs the extra wall allowance."""
+    includes_nh = (not args.original_only and (args.run, args.sensitivity) == ("009", "010")
+                   and (ROOT / "runs/1150/index.bin").is_file())
+    return 360 if includes_nh else 40
 
 
 def report_sequence(args):
@@ -52,6 +59,10 @@ def report_sequence(args):
                 stages.append("orders")
                 if (study / "fresh/index.json").is_file() and (ROOT / "runs/1149/index.json").is_file():
                     stages.append("retention")
+        if (ROOT / "runs/1150/index.bin").is_file():
+            stages.append("replication")
+        elif (ROOT / "report/replication_index.json").is_file():
+            raise ValueError("published replication has no complete 1150 index")
     if args.from_study not in stages:
         raise ValueError("study not available for this rebuild: " + args.from_study)
     return stages[stages.index(args.from_study):]
@@ -118,6 +129,8 @@ def rebuild_stage(stage, args):
         return orders(command, STARTED)
     if stage == "retention":
         return run_retention(command)
+    if stage == "replication":
+        return run_replication(command)
     if stage == "adapt":
         from autocurriculum.adapt.cli import main as adapt
         return adapt(command, STARTED)
@@ -213,8 +226,9 @@ def main():
         tab = subs.add_parser(name, help=help_text)
         tab.add_argument("--run", default="009")
         tab.add_argument("--sensitivity", default="010")
-        tab.add_argument("--minutes", type=float, default=40 if name == "report" else 10,
-                         help="total time in minutes across all selected studies (default %(default)s)")
+        tab.add_argument("--minutes", type=float, default=None if name == "report" else 10,
+                         help=("total time in minutes. Default 360 with study 1150, 40 otherwise"
+                               if name == "report" else "time in minutes, default 10"))
         if name == "report":
             tab.add_argument("--from-study", choices=REPORT_STUDIES, default="original",
                              help="start at this study and include all subsequent available studies")
@@ -249,6 +263,8 @@ def main():
     from autocurriculum.runtime import Budget
     folder = batches.run_path(args.run)
     if args.cmd == "report":
+        if args.minutes is None:
+            args.minutes = report_minutes(args)
         return rebuild_reports(args)
     if args.cmd == "summarize":
         from autocurriculum.tables import make_tables
