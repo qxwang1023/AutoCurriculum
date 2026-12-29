@@ -78,6 +78,7 @@ def raw_tables(old, new, blocks):
                                result["signs"], result["interval"]))
     exceptions = []
     totals = [[0, 0] for _ in ep.WIDTHS]
+    retained = [[] for _ in ep.WIDTHS]
     for name, data, delta in zip(ep.NH, blocks, new["split"], strict=True):
         a, b, gap, students = ep.fractions(data)
         ensure(gap*ep.UNIT == delta, name+" gap")
@@ -88,6 +89,7 @@ def raw_tables(old, new, blocks):
             totals[j][0] += live
             totals[j][1] += peer
             counts.append(live-peer)
+            retained[j].append((gap-Fraction(live-peer, 100*width))*5/4)
         ensure(gap == sum(Fraction(c, 100*n) for c, n in zip(counts, ep.WIDTHS, strict=True)),
                name+" lost bucket weight")
         if gap <= 0:
@@ -100,7 +102,11 @@ def raw_tables(old, new, blocks):
                            diff(a-b, 5*size)))
     ensure(sum(Fraction(a-b, 3600*n) for n, (a, b) in zip(ep.WIDTHS, totals, strict=True))
            == Fraction(new["delta"], ep.FULL), "pooled weighting")
-    return dict(primary=output, exceptions=exceptions, buckets=groups), totals
+    residuals = []
+    for i, differences in enumerate(retained, 1):
+        mean = sum(differences)/len(differences)
+        residuals.append(line(f"B{i}", diff(mean.numerator, mean.denominator), tally(signs(differences))))
+    return dict(primary=output, exceptions=exceptions, buckets=groups, residuals=residuals), totals
 
 
 def endpoints(timer):
@@ -125,6 +131,27 @@ def discordance(panel, counts, endpoint):
                and all(type(row[k]) is int and row[k] >= 0 for k in cells), "invalid paired slots")
     return line(panel, *(format(counts[k], ",") for k in cells),
                 diff(endpoint["a_only"], ep.FULL), diff(-endpoint["b_only"], ep.FULL))
+
+
+def failure_table(classes, successes, checkpoint):
+    """Partition misses on each side, including slots that both arms missed."""
+    failures = ("mixed", "divergent_miss", "unique_miss", "forced_miss")
+    passing = ("divergent_land", "unique_land", "forced_land")
+    ensure(checkpoint["step"] == 40000 and set(classes) == {"live", "peer"}, "unexpected flight panel")
+    rows = []
+    for j, arm in enumerate(("live", "peer")):
+        values = classes[arm]["final"]
+        # A sparse Counter serializes only observed classes. Recover a zero only
+        # if the full denominator, success count and mixed count all agree.
+        ensure(set(values) <= set(failures+passing) and all(type(v) is int and v > 0 for v in values.values())
+               and sum(values.values()) == 255600, "incomplete trajectory classes")
+        passed = sum(values.get(k, 0) for k in passing)
+        parts = [values.get(k, 0) for k in failures]
+        summary = checkpoint["measures"]
+        ensure(passed == successes[j] == summary["six"]["raw"][j] and
+               parts[0]+passed == summary["some"]["raw"][j], "different fixed-order outcomes")
+        rows.append(line(arm, *(f"{v:,}" for v in parts), f"{sum(parts):,}"))
+    return rows
 
 
 def mass_table(influence, endpoint):
@@ -211,8 +238,16 @@ def orders_table(old, study, checkpoints):
 def follow_up(data, totals):
     old = data["historical"]
     study = data["analysis"]
-    for b, (a, c) in zip(study["buckets"], totals, strict=True):
+    main = study["curves"][-1]["J"]
+    for b, (a, c), removed in zip(study["buckets"], totals, data["grouped"]["bucket"], strict=True):
         ensure((b["final"]["a"], b["final"]["b"]) == (a, c), "different bucket summary")
+        multiplier = ep.UNIT//(100*b["width"])
+        kept = [all_five-multiplier*one for all_five, one in
+                zip(main["split"], b["final"]["split"], strict=True)]
+        ensure(removed["key"] == [b["bucket"]] and removed["width"] == b["width"]
+               and removed["signs"] == signs(kept)
+               and Fraction(*removed["value"]) == Fraction(sum(kept)*5, 4*ep.FULL),
+               "wrong four-bucket residual")
     slots = [discordance("SH", old["unweighted_counts"]["J"], old["primary"]),
              discordance("NH", study["unweighted_counts"], study["curves"][-1]["J"])]
     mass = mass_table(data["concentration"]["final"], study["curves"][-1]["J"]["delta"])
@@ -251,8 +286,11 @@ def follow_up(data, totals):
     exploratory = [rate_row("NH · clock", clock["analysis"]["curves"][-1]["J"],
                             clock["bootstrap_J"]["interval"])]
     geography = geography_tables(data["geography"], old["primary"]["delta"], study["curves"][-1]["J"]["delta"])
+    failure_kinds = failure_table(data["independent"]["classifications"], list(map(sum, zip(*totals, strict=True))),
+                                 data["choices"]["checkpoints"][-1])
     return dict(course=course, events=events, orders=orders, prior=prior, exploratory=exploratory,
-                slots=slots, mass=mass, **geography, **orders_table(old, study, data["choices"]["checkpoints"]))
+                slots=slots, mass=mass, failure_kinds=failure_kinds, **geography,
+                **orders_table(old, study, data["choices"]["checkpoints"]))
 
 
 def recovery_record(row, primary):

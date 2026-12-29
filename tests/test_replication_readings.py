@@ -6,6 +6,23 @@ from tools import replication_readings as reading
 
 
 class PublicReadings(TestCase):
+    def test_order_sensitive_and_unanimous_misses_reconcile_with_all_launches(self):
+        classes = dict(live=dict(final=dict(mixed=2, unique_miss=3, unique_land=255595)),
+                       peer=dict(final=dict(divergent_miss=1, forced_miss=1, forced_land=255598)))
+        totals = [255595, 255598]
+        panel = dict(step=40000, measures=dict(six=dict(raw=totals), some=dict(raw=[255597,255598])))
+        self.assertEqual(reading.failure_table(classes, totals, panel),
+                         ["| live | 2 | 0 | 3 | 0 | 5 |", "| peer | 0 | 1 | 0 | 1 | 2 |"])
+        with self.assertRaises(ValueError):
+            reading.failure_table(classes, [255594, 255598], panel)
+        swapped = deepcopy(classes)
+        swapped["live"]["final"].update(mixed=3, unique_miss=2)
+        with self.assertRaises(ValueError):
+            reading.failure_table(swapped, totals, panel)
+        del classes["peer"]["final"]["forced_miss"]
+        with self.assertRaises(ValueError):
+            reading.failure_table(classes, totals, panel)
+
     def test_old_sign_groups_keep_their_membership_when_new_signs_change(self):
         unit = reading.ep.FULL//100
 
@@ -205,6 +222,8 @@ class PublicReadings(TestCase):
         self.assertTrue(row.startswith("| NH02 | 0 / 0 / 0 / 0 / -1 |"))
         self.assertIn("-0.028571 | 0 / 19 / 1", row)
         self.assertEqual(len(output["buckets"]), 5)
+        self.assertEqual(output["residuals"][0], "| B1 | +0.033730 | 35 / 0 / 1 |")
+        self.assertEqual(output["residuals"][-1], "| B5 | 0.000000 | 0 / 36 / 0 |")
         blocks[-1][0] -= 1
         with self.assertRaisesRegex(ValueError, "NH36 gap"):
             reading.raw_tables(data, data, blocks)
