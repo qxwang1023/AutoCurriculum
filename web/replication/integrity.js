@@ -72,6 +72,47 @@ globalThis.ReplicationChecks = (() => {
     }
   }
 
+  function course(practice, analysis, gate) {
+    const material = practice.course, names = ["live","peer"];
+    for (const [i,arm] of names.entries()) {
+      const track = material[arm], side = i ? "b" : "a";
+      for (const key of ["draw","step","J","S"]) {
+        const rows = track[key];
+        ensure(rows.length===21 && rows.every(row=>row.length===5),"incomplete practice display");
+        for (const [t,row] of rows.entries()) {
+          if (key==="draw" || key==="step") {
+            ensure(row.every(x=>Number.isFinite(x) && x>=0 && x<=1) &&
+              Math.abs(sum(row)-1)<1e-12,"course shares");
+            continue;
+          }
+          ensure(row.every((x,b)=>integer(x) && x>=0 && x<=720*M.widths[b]) &&
+            sum(row.map((x,b)=>x*(M.unit/M.widths[b])))===analysis.curves[t][key][side],
+            "course counts");
+          if (key==="S") ensure(row.every((x,b)=>x<=track.J[t][b] && (!t || x>=rows[t-1][b]) &&
+            (t!==20 || x===track.J[t][b])),"sustained bucket counts");
+        }
+      }
+      for (const [b,row] of analysis.buckets.entries()) {
+        ensure(row.early[side]===track.J[3][b] && row.final[side]===track.J[20][b] &&
+          row.width===M.widths[b],"displayed bucket rates");
+        for (const key of ["J","S"]) {
+          const area = sum(track[key].map((r,i)=>r[b]*(i && i<20 ? 2 : 1)));
+          ensure(area===row["area_"+key][side],"displayed bucket area");
+        }
+      }
+    }
+    for (const key of ["draw","step"]) {
+      const gaps = material.live[key].map((row,t)=>row.map((x,b)=>x-material.peer[key][t][b]));
+      const full = gaps.pop();
+      const tvs = gaps.map(r=>sum(r.map(Math.abs))/2);
+      const measure = practice.pooled[key];
+      ensure(full.every((x,b)=>Math.abs(x-measure.gaps[b])<1e-12) &&
+        tvs.every((x,t)=>Math.abs(x-measure.windows[t])<1e-12) &&
+        Math.abs(sum(tvs)/20-gate[key+"_tv"])<1e-12 &&
+        Math.abs(Math.max(...full.map(Math.abs))-gate[key+"_gap"])<1e-12,"practice window gates");
+    }
+  }
+
   function example(label, record, main, memo) {
     M.validateCase(record, memo);
     const s = record.selection;
@@ -111,6 +152,7 @@ globalThis.ReplicationChecks = (() => {
     ensure(data.overlap.distinct === 1780 && data.overlap.launches === 12780 &&
       data.overlap.distinct_in_old_sh.sealed === data.overlap.distinct, "overlap");
     const practice = data.practice;
+    course(practice,data.analysis,p.practice);
     ensure(practice.pooled.adequate === p.matched && p.matched_splits === practice.matched_splits &&
       practice.cost.live.steps === 28800000 && practice.cost.peer.steps === 28800000 &&
       !practice.extra_schedule_steps && !practice.extra_donors && !practice.probes, "practice cost");

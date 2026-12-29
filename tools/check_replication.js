@@ -9,8 +9,32 @@ const {root, guard, batch, finish, flag, option} = require("./orders_limits");
 const {browserTest, settle} = require("./study_browser");
 const scratch = path.join(root, ".work", "replication-browser");
 fs.mkdirSync(scratch, {recursive:true});
-assert(fs.realpathSync(scratch).startsWith(root+path.sep));
+assert.equal(fs.realpathSync(scratch),scratch);
 for (const key of ["TEMP","TMP","TMPDIR"]) process.env[key] = scratch;
+let observedPeak = 0, mostFiles = 0;
+function measure() {
+  const pending = [scratch];
+  let bytes = 0, files = 0;
+  while (pending.length) {
+    const parent = pending.pop();
+    let names;
+    try { names = fs.readdirSync(parent); }
+    catch (error) {
+      if (error.code==="ENOENT") continue;
+      throw error;
+    }
+    for (const name of names) {
+      const item = path.join(parent,name);
+      const info = fs.lstatSync(item,{throwIfNoEntry:false});
+      if (!info) continue;
+      if (info.isDirectory()) pending.push(item);
+      else { files++; bytes += info.size; }
+    }
+  }
+  observedPeak = Math.max(bytes,observedPeak);
+  mostFiles = Math.max(files,mostFiles);
+  guard();
+}
 const directory = flag("preview") ? path.join(scratch,"preview") : path.join(root, "report");
 const read = name => fs.readFileSync(path.join(directory,name));
 const sha = bytes => crypto.createHash("sha256").update(bytes).digest("hex");
@@ -59,6 +83,7 @@ async function download(page, selector, name) {
   const pending = page.waitForEvent("download");
   await page.locator(selector).click();
   const file = await pending;
+  measure();
   assert.equal(file.suggestedFilename(),name);
   const stream = await file.createReadStream();
   const parts = [];
@@ -78,6 +103,7 @@ async function picture(page, name, selector=null) {
   const target = path.join(dest,"replication-"+machine+"-"+name+".png");
   const view = selector ? page.locator(selector) : page;
   await view.screenshot({path:target, animations:"disabled"});
+  measure();
   guard();
 }
 
@@ -212,6 +238,7 @@ async function readings(page) {
     for (const v of [row.live,row.peer]) assert(m.content.includes(percent(v,primary.split_denominator)));
     assert(m.content.includes(row.signs.join(" / ")));
   }
+  await page.locator("#lessonDetail summary").click();
   for (const [i, entry] of data.analysis.curves.entries()) {
     await page.locator("#frame").evaluate((e,t) => {
       e.value = String(t);
@@ -220,7 +247,19 @@ async function readings(page) {
     const points = await page.locator("#atFrame tbody tr td:last-child").allTextContents();
     assert.deepEqual(points,["J","S"].map(k => signed(entry[k].delta,entry[k].denominator,4)));
     assert.equal(params(page).frame,String(i));
+    for (const key of ["step","draw"]) {
+      await page.locator("#lessonUnit").selectOption(key);
+      const rates = await page.locator("#lessons tbody td").allTextContents();
+      const expected = [];
+      for (const [b,n] of [107,89,71,53,35].entries()) for (const arm of ["live","peer"]) {
+        const profile = data.practice.course[arm];
+        expected.push(i ? (100*profile[key][i-1][b]).toFixed(2)+"%" : "–");
+        expected.push((100*(profile.J[i][b]/(n*720))).toFixed(2)+"%");
+      }
+      assert.deepEqual(rates,expected);
+    }
   }
+  await page.locator("#lessonDetail summary").click();
   for (const scope of ["tie","empty","both"]) {
     await page.locator("#scope").selectOption(scope);
     const rows = await page.locator("#orderTable tbody tr").evaluateAll(list =>
@@ -525,12 +564,15 @@ const handlers = {basic,readings,navigation,keyboard,flights,playback,responsive
 const modes = option("mode","basic").split(",");
 assert(modes.length && modes.every(x => Object.hasOwn(handlers,x)) && new Set(modes).size === modes.length);
 browserTest(async page => {
+  measure();
   for (const name of modes) {
     guard();
     await handlers[name](page);
+    measure();
     batch();
     console.log("Passed",name);
   }
+  console.log("Browser scratch sampled high water",observedPeak,"bytes, most files",mostFiles);
   finish();
 }).catch(error => {
   console.error(error);

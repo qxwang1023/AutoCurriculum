@@ -15,7 +15,7 @@ from .omissions import coordinate_rows, influences
 from .pairs import census
 from .protocol import REGISTERED, STUDY, checked
 from .statistics import DEN, primary, resample
-from .teaching import Practice
+from .teaching import Practice, course
 from .workflow import check_program, replay
 
 SECONDARY = "a162bb20dfc66af082ab6ebb8460b699c88ea845"
@@ -142,6 +142,8 @@ class Collector:
         analysis = describe(blocks, self.study.plan, timer)
         compare_primary(estimate, analysis)
         practice = self.practice.finish(store, "peer")
+        with timer.batch():
+            practice["course"] = course(self.practice.by_arm, blocks, analysis, practice, timer.check)
         laws = robust(estimate, analysis, timer)
         with timer.batch():
             focus = set(map(tuple, self.study.plan["secondary"]["prior_coordinates"]))

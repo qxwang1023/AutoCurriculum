@@ -246,6 +246,14 @@ thead th{color:var(--muted);font-size:.83rem;font-weight:600}
 tbody th{font-weight:550}
 td{font-variant-numeric:tabular-nums}
 td .number{font-size:.9rem}
+.lesson-line{margin-top:14px}
+.lessons tr:nth-child(odd) td,.lessons tbody tr:nth-child(odd) th{border-bottom:0}
+.lessons tbody th{font-weight:600;white-space:nowrap}
+.lesson-bar{display:block;position:relative;padding-bottom:4px;min-width:4rem}
+.lesson-bar::before,.lesson-bar::after{position:absolute;bottom:0;left:0;content:"";height:3px;border-radius:3px}
+.lesson-bar::before{right:0;background:var(--pale)}
+.lesson-bar::after{width:var(--share);background:var(--sea)}
+.lesson-bar.peer::after{background:var(--blue)}
 .order-table tr:last-child{background:var(--soft);font-weight:650}
 .prior-table th:first-child{min-width:108px}
 .prior-table button{font-size:inherit;white-space:nowrap;padding:3px 0}

@@ -3,17 +3,18 @@ from collections import Counter
 from fractions import Fraction
 from itertools import product
 from random import Random
+from types import SimpleNamespace
 import unittest
 
 from autocurriculum.replication.aggregates import contrast, ranking
 from autocurriculum.replication.blocks import Location, reduce_split
-from autocurriculum.replication.enrollment import ARMS, Invalid, WIDTHS
+from autocurriculum.replication.enrollment import ARMS, Invalid, NAMES, WIDTHS
 from autocurriculum.replication.omissions import concentration, drop_dyad, drop_one, drop_split
 from autocurriculum.replication.patterns import (
     EVENTS, FULL_HISTORY, N, curve, history, integrate, positions, sequence,
 )
 from autocurriculum.replication.statistics import DEN, PERSON, SPLIT, WEIGHTS
-from autocurriculum.replication.teaching import distance, exchanges, profile
+from autocurriculum.replication.teaching import course, distance, exchanges, profile
 from autocurriculum.retention.timeline import timeline, trapezoid
 
 
@@ -35,6 +36,30 @@ def matrix(overrides):
 
 
 class DescriptiveTests(unittest.TestCase):
+    def test_display_separates_lesson_and_step_shares_from_frozen_success(self):
+        profiles = {k: {} for k in ARMS}
+        blocks = []
+        for j, name in enumerate(NAMES):
+            for k in ARMS:
+                profiles[k][name] = [dict(seed=j*20+r, method=k,
+                                          draws=[[1+r%2, 2, 0, 0, 0]]*20,
+                                          paid=[[500, 1500, 0, 0, 0]]*20) for r in range(20)]
+            # One student per split passes every bucket from frame 1 onward.
+            hist = {k: [{key: [0]+[n]*20 for key in ("J", "S")} for n in WIDTHS] for k in ARMS}
+            blocks.append(SimpleNamespace(name=name, buckets=hist))
+        levels = [0]+[36*PERSON]*20
+        analysis = {"curves": [{key: dict(a=q, b=q) for key in ("J", "S")} for q in levels]}
+        evidence = {"pooled": {k: dict(windows=[0]*20, gaps=[0]*5) for k in ("draw", "step")}}
+        data = course(profiles, blocks, analysis, evidence, guard)
+        for record in data.values():
+            self.assertEqual(record["J"][0], [0]*5)
+            self.assertEqual(record["S"][20], [36*x for x in WIDTHS])
+            self.assertEqual(record["draw"][0][0], float(Fraction(5, 12)))
+            self.assertEqual(record["step"][-1], [.25, .75, 0., 0., 0.])
+        blocks[0].buckets["live"][1]["J"][1] -= 1
+        with self.assertRaisesRegex(Invalid, "bucket and all-start histories"):
+            course(profiles, blocks, analysis, evidence, guard)
+
     def test_history_matches_reference(self):
         rng = Random(95)
         examples = [list(prefix)+[prefix[-1]]*13 for prefix in product((0, 1), repeat=8)]

@@ -162,6 +162,19 @@
           </div>
           <div id="atFrame"></div>
           <p id="area" class="note"></p>
+          <details id="lessonDetail">
+            <summary data-en="Practice and landing rates by bucket">各桶练了多少，学会了多少</summary>
+            <div class="line lesson-line">
+              <label for="lessonUnit" data-en="Measure practice by">练习用量</label>
+              <select id="lessonUnit">
+                <option value="draw" data-en="Lessons started">抽题数</option>
+                <option value="step" data-en="Steps charged">计费步数</option>
+              </select>
+            </div>
+            <p id="lessonRange"></p>
+            <div id="lessons"></div>
+            <p class="note" data-en="B1 has the most spare fuel and B5 the least. Practice shares average each student’s proportions. Test rates use all held-out starts in that bucket. Together these describe a time course and cannot isolate the effect of one lesson.">B1 燃料余量最多，B5 最少。练习占比先按学生归一化再平均。着陆率按该桶的全部留出起点计算。两者并列描述学习过程，不能据此判断某道题的因果作用。</p>
+          </details>
           <details>
             <summary data-en="Losses and recoveries">丢失与恢复</summary>
             <div id="events"></div>

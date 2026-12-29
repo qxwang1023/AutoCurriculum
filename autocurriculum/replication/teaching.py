@@ -2,8 +2,9 @@
 from collections import Counter
 from fractions import Fraction
 
-from .enrollment import NAMES, require
+from .enrollment import ARMS, NAMES, WIDTHS, require
 from .practice import matching
+from .statistics import WEIGHTS
 
 FIELDS = ("method", "seed", "draws", "paid", "episodes", "cut", "wins", "explored",
           "distinct", "reasons", "tape")
@@ -43,6 +44,46 @@ def distance(first, second):
     rows = [[abs(a-b) for a, b in zip(x, y, strict=True)]
             for x, y in zip(first, second, strict=True)]
     return sum(map(sum, rows[:-1])) / (2*WINDOWS), max(rows[-1])
+
+
+def course(material, sections, analysis, practice, guard):
+    """Aggregate the preceding window and the next frozen check on separate denominators.
+
+    Practice has 20 windows and an extra full-course row. Held-out counts have
+    21 frames including step zero. No individual tape is included.
+    """
+    require(tuple(row.name for row in sections) == NAMES, "missing practice split")
+    series = {}
+    for arm, side in zip(ARMS, ("a", "b"), strict=True):
+        guard()
+        roster = material[arm]
+        require(tuple(roster) == NAMES, "practice order")
+        students = [row for name in NAMES for row in roster[name]]
+        require(len(students) == len({r["seed"] for r in students}) == 720
+                and all(r["method"] == arm for r in students), "unpaired course")
+        data = series[arm] = {}
+        for field, stem in (("draws", "draw"), ("paid", "step")):
+            data[stem] = [[float(x) for x in row] for row in profile(students, field, guard)]
+        for key in ("J", "S"):
+            values = data[key] = []
+            for i, frame in enumerate(analysis["curves"]):
+                counts = [sum(s.buckets[arm][j][key][i] for s in sections) for j in range(BINS)]
+                require(all(type(v) is int and 0 <= v <= n*720 for v, n in zip(counts, WIDTHS, strict=True))
+                        and sum(x*w for x, w in zip(counts, WEIGHTS, strict=True)) == frame[key][side],
+                        "bucket and all-start histories disagree")
+                values.append(counts)
+            require(len(values) == WINDOWS+1, "missing time point")
+    for field in ("draw", "step"):
+        target = practice["pooled"][field]
+        for i, (a, b) in enumerate(zip(series["live"][field], series["peer"][field], strict=True)):
+            gaps = [x-y for x, y in zip(a, b, strict=True)]
+            if i == WINDOWS:
+                require(all(abs(x-y) < 1e-12 for x, y in zip(gaps, target["gaps"], strict=True)),
+                        "whole-course share difference")
+            else:
+                require(abs(sum(map(abs, gaps))/2-target["windows"][i]) < 1e-12,
+                        "window practice variation")
+    return series
 
 
 def exchanges(live, peer, guard):

@@ -52,6 +52,29 @@ globalThis.ReplicationResults = (() => {
     box.replaceChildren(chart);
   }
 
+  function lessons(data, index) {
+    const kind = $("lessonUnit").value;
+    const rows = [], start = integer(2000*(index-1)), end = integer(2000*index);
+    text("lessonRange", index ? T("练习窗口从 "+start+" 步到 "+end+" 步。右列为 "+end+" 步时的六序全成率。",
+      "Practice from "+start+" to "+end+" steps. The last column shows the all-six rate at "+end+" steps.") :
+      T("尚未开始练习。右列按初始策略计算。", "Before practice. The last column uses the initial policy."));
+    function bar(x, key) {
+      const cell = el("span", "lesson-bar "+key, rate(x,1,2));
+      cell.style.setProperty("--share", 100*x+"%");
+      return cell;
+    }
+    for (const [b,n] of ReplicationMath.widths.entries()) {
+      for (const key of arms) {
+        const series = data.practice.course[key];
+        rows.push(["B"+(b+1)+" · "+arm(key),index ? bar(series[kind][index-1][b],key) : "–",
+          bar(series.J[index][b]/(720*n),key)]);
+      }
+    }
+    const share = kind==="draw" ? T("题目占比","Draw share") : T("步数占比","Step share");
+    $("lessons").replaceChildren(table(T("分桶练习与留出成功率","Practice and test results by bucket"),
+      [T("桶与组别","Bucket"),share,T("六序全成","All six")],rows,"lessons"));
+  }
+
   function frame(data, index) {
     const point = data.analysis.curves[index];
     $("frame").value = String(index);
@@ -64,6 +87,7 @@ globalThis.ReplicationResults = (() => {
     });
     $("atFrame").replaceChildren(table(T("选中检查点", "Selected checkpoint"),
       [T("六序", "All six"), ...arms.map(arm), pointUnit()], cells));
+    lessons(data,index);
     plot(data, index);
   }
 
@@ -268,5 +292,5 @@ globalThis.ReplicationResults = (() => {
     practice(data);
     evidence(data);
   }
-  return Object.freeze({ plot, frame, orders, all });
+  return Object.freeze({ plot, frame, orders, lessons, all });
 })();

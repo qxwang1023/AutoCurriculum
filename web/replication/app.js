@@ -192,6 +192,11 @@
       tablesFit();
       record();
     });
+    $("lessonUnit").addEventListener("change", () => {
+      R.lessons(book,state.frame);
+      tablesFit();
+    });
+    $("lessonDetail").addEventListener("toggle",tablesFit);
     $("plot").addEventListener("click", e => {
       const plot = $("plot");
       const t = 20*(e.clientX-plot.getBoundingClientRect().left-46)/(plot.clientWidth-64);
