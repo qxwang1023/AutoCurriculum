@@ -90,7 +90,10 @@ def historical(timer, name, archive=None):
     with timer.batch():
         key = "report/retention_students.csv"
         path = checked(ROOT / key, manifest["outputs"][key])
-    legacy(timer, reply, archive.splits[name], path, starts, values)
+    cells = legacy(timer, reply, archive.splits[name], path, starts, values)
+    for j, row in enumerate(expected["splits"][name]):
+        require(row[6] == cells["J", j, "both"] and row[7] == cells["S", j, "both"],
+                "different 032 paired history")
     for k, arm in enumerate(arms):
         for j, row in enumerate(expected["splits"][name]):
             require(row[k] == reply["stats"][arm]["J"][j]

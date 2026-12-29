@@ -11,6 +11,7 @@ import json
 from math import lcm
 from struct import Struct
 
+from tools import replication_casecheck
 from tools.replication_decisions import check_split
 from tools.replication_observer import Exposure, Selections, check
 
@@ -48,6 +49,78 @@ def unpack(packet, name, arms, seeds):
 
 def integrate(counts):
     return sum(x+y for x, y in zip(counts, counts[1:]))
+
+
+CELLS = ("neither", "a_only", "b_only", "both")
+
+
+def paired_cells(live, peer):
+    """Cross the arms before pooling. Equal marginal rates alone do not identify these cells."""
+    check(len(live) == len(peer) == 21*ROW.size, "missing paired checkpoint")
+    prior = bytearray([3])*355
+    result = Counter()
+    for t in range(20, -1, -1):
+        present, retained, raw = [0]*4, [0]*4, [0]*4
+        a, b = (ROW.unpack_from(stream, t*ROW.size) for stream in (live, peer))
+        for p, (x, y, weight) in enumerate(zip(a, b, MASS, strict=True)):
+            status = int(x & 0xf801 == 0xf801) + 2*int(y & 0xf801 == 0xf801)
+            prior[p] &= status
+            present[status] += weight
+            retained[prior[p]] += weight
+            raw[status] += 1
+        for j, key in enumerate(CELLS):
+            result["J", t, key] = present[j]
+            result["S", t, key] = retained[j]
+            if t == 20:
+                result["raw", key] = raw[j]
+    return result
+
+
+def compare_cells(values, study):
+    check(len(study["curves"]) == 21, "incomplete panel curves")
+    for key in CELLS:
+        check(study["unweighted_counts"][key] == values["raw", key], "different raw joint count")
+        for metric in ("J", "S"):
+            observed = [values[metric, t, key] for t in range(21)]
+            check(observed == [row[metric][key] for row in study["curves"]]
+                  and integrate(observed) == study["areas"][metric][key], "different paired history")
+
+
+def implied_live(row, control, direct=None):
+    """Add each recorded contrast to the independently replayed control."""
+    check(len(control) == len(row["split"]) == 36 and row["denominator"] % 36 == 0,
+          "incomplete comparator")
+    counts = [x+d for x, d in zip(control, row["split"], strict=True)]
+    limit = row["denominator"]//36
+    check(all(type(x) is int and 0 <= x <= limit for x in control+counts)
+          and sum(control) == row["b"] and sum(counts) == row["a"]
+          and row["delta"] == sum(counts)-sum(control), "invalid implied live counts")
+    check(direct is None or counts == direct, "different live split counts")
+    return counts
+
+
+def implied_curves(study, parts, arms):
+    """Reconstruct the same live numerators separately from peer and fixed-course results."""
+    controls = [row[arms[-1]] for row in parts]
+    def add(row, quantity):
+        actual = [quantity(part["live"]) for part in parts] if "live" in arms else None
+        return implied_live(row, list(map(quantity, controls)), actual)
+    values = []
+    for j, frame in enumerate(study["curves"]):
+        for metric in ("J", "S"):
+            values.extend(add(frame[metric], lambda row: row[metric][j]))
+    for metric in ("J", "S"):
+        values.extend(add(study["areas"][metric], lambda row: integrate(row[metric])))
+    for b, bucket in enumerate(study["buckets"]):
+        for metric in ("early", "final", "area_J", "area_S"):
+            def read(part):
+                key = "S" if metric == "area_S" else "J"
+                array = [frame[b] for frame in part["buckets"][key]]
+                return (integrate(array) if metric.startswith("area_")
+                        else array[3 if metric == "early" else 20])
+            values.extend(add(bucket[metric], read))
+    check(len(values) == 36*64, "missing live time or bucket values")
+    return values
 
 
 def transitions(series):
@@ -105,6 +178,7 @@ def legacy(timer, reply, seeds, path, starts, members):
     """Reconcile the student margins against the independently frozen 032 CSV."""
     name = reply["name"]
     arms = ("live", "peer", "clock")
+    cells = Counter()
     with timer.batch():
         data = unpack(reply, name, arms, seeds)
         with path.open("r", newline="", encoding="utf8") as f:
@@ -113,6 +187,7 @@ def legacy(timer, reply, seeds, path, starts, members):
         for r, seed in zip(expected, seeds, strict=True):
             timer.check()
             rows = [calculate(data[seed, a][0], a, Counter(), Counter()) for a in arms]
+            cells.update(paired_cells(data[seed, "live"][0], data[seed, "peer"][0]))
             check([m["final"] for m, _, _ in rows] == [int(r[a]) for a in arms], "old student endpoint")
             (left, early_a, mask_a), (right, early_b, mask_b) = rows[:2]
             check(left["area_S"]-right["area_S"] == int(r["S_area_delta"]), "old student S area")
@@ -124,6 +199,7 @@ def legacy(timer, reply, seeds, path, starts, members):
             check(hits.count((True, False)) == int(r["live_only_n"])
                   and hits.count((False, True)) == int(r["peer_only_n"]), "old discordant slots")
     check_split(timer, name, starts, members, data, reply)
+    return cells
 
 
 class Projection:
@@ -134,15 +210,19 @@ class Projection:
         check(arms in (("live", "peer"), ("clock",)), "projection arm order")
         self.exposure = Exposure() if include_visits else None
         self.selections = Selections(prior) if arms[0] == "live" else None
+        self.examples = {}
+        self.cells = Counter()
         self.events, self.times, self.orders = Counter(), Counter(), Counter()
         self.students = {}
         self.names = []
+        self.parts = []
 
     def accept(self, timer, name, seeds, starts, reply, footprints, tails, members):
         with timer.batch():
             check(name not in self.names and len(starts) == len(set(map(tuple, starts))) == 355,
                   "duplicated split or coordinate")
             self.names.append(name)
+            self.parts.append(reply["stats"])
             stream = unpack(reply, name, self.arms, seeds)
             launches = tuple(map(tuple, starts))
         check_split(timer, name, launches, members, stream, reply)
@@ -150,9 +230,10 @@ class Projection:
             with timer.batch():
                 check((name, seed) not in self.students, "duplicate student")
                 row = self.students[name, seed] = {}
-                masks, results, misses = [], [], []
+                masks, results, misses, histories = [], [], [], []
                 for arm in self.arms:
                     series, missing = stream.pop((seed, arm))
+                    histories.append(series)
                     metrics, cuts, final = calculate(series, arm, self.events, self.times)
                     for point, rates in cuts.items():
                         for lane, mass in enumerate(rates):
@@ -162,7 +243,14 @@ class Projection:
                     masks.append(final)
                     results.append([x == SELECT[-1] for x in final])
                 if self.selections is not None:
+                    self.cells.update(paired_cells(*histories))
                     self.selections.member(name, i+1, seed, launches, PLACES, results, masks, misses)
+                    for key, (_, address) in self.selections.best.items():
+                        if address["split"] == name and address["seed"] == seed:
+                            check(seed == members[i][0], "different case policy owner")
+                            strict = self.selections.unique_arm if key == "unique_failure" else None
+                            self.examples[key] = replication_casecheck.detail(
+                                address, seeds[i ^ 1], launches, members[i][1], histories, reply["digest"], strict)
                 if self.exposure is not None:
                     self.exposure.add(i, seed, tails, footprints, launches, results, MASS)
         check(not stream and (footprints is None or not footprints.entries), "unaccounted student")
@@ -180,6 +268,7 @@ class Projection:
                     check(row[arm+"_"+k] == str(value), "different learner statistic "+arm+" "+k)
         timer.check()
         study = report["analysis"] if self.selections else report["clock"]["analysis"]
+        live = implied_curves(study, self.parts, self.arms)
         for arm in self.arms:
             for event in EVENTS:
                 record = study["events"][arm][event]
@@ -200,11 +289,15 @@ class Projection:
                         values = [self.orders[name, arm, entry["steps"], lane] for name in self.names]
                         check(sum(values) == row["a" if arm == "live" else "b"], "different order rate")
                         by_arm[arm] = values
-                    if self.selections is not None:
-                        gaps = [x-y for x, y in zip(*by_arm.values(), strict=True)]
-                        check(gaps == row["split"], "different order contrasts by split")
+                    live.extend(implied_live(row, by_arm[self.arms[-1]], by_arm.get("live")))
+        check(len(live) == 36*106, "incomplete shared live arm")
+        print("Shared live numerators", len(live), sha256(Struct(">3816Q").pack(*live)).hexdigest())
         if self.selections:
+            compare_cells(self.cells, study)
             self.selections.compare(report)
+            replication_casecheck.compare(self.examples, report["examples"])
+            print("Independent case payloads", len(self.examples), "all 21 checkpoints and terminal flights")
+            print("Verified both, live alone, peer alone and neither on each J/S frame and both areas.")
         if self.exposure:
             self.exposure.compare(report["exposure"])
         print("Projected", 720*len(self.arms), "learners, including all student statistics, orders and events.",

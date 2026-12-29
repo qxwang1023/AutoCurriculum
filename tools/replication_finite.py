@@ -1,6 +1,8 @@
 """Finite controls for integer physics, order masks and all 2^21 binary histories."""
 import argparse
+from base64 import b64decode
 from hashlib import sha256
+import json
 import os
 from pathlib import Path
 import sys
@@ -23,6 +25,55 @@ from autocurriculum.retention.timeline import timeline
 from autocurriculum.runtime import Pause, exclusive, working_set_peak
 from autocurriculum.world import step
 from tools.replication_paths import LABELS, LANES, action, advance, lookup
+
+
+def predecessors(reached, continuation):
+    """For each state at this tick, which thrusts can still lead to a soft landing?"""
+    good = {}
+    # With positive integral height, soft contact can only end at h=0, v=-1.
+    targets = [(0, -1, fuel) for fuel in range(25)]
+    targets.extend(continuation)
+    for h, v, f in targets:
+        for burn in (0, 1, 2):
+            before = h-v, v+1-burn, f+burn
+            if before in reached:
+                good[before] = good.get(before, 0) | 1 << burn
+    return good
+
+
+def frontier(text, guard):
+    """Check the viewer on all reachable states, including infeasible launches and suffixes."""
+    from autocurriculum.replication.cases import viable
+    from tools.replication_casecheck import viable as by_expenditure
+
+    rows = json.loads(text)
+    require(len(rows) == 24, "wrong number of reachability layers")
+    layers = [{(h, v, f) for h in range(1, 17) for v in range(-4, 2) for f in range(25)}]
+    for _ in range(23):
+        guard()
+        layers.append({(h+u, u, f-a) for h, v, f in layers[-1]
+                       for a in range(min(2, f)+1) for u in [v+a-1] if 1 <= h+u <= 40})
+    digest = sha256()
+    counts = [0]*4
+    good = {}
+    for k in reversed(range(24)):
+        guard()
+        good = predecessors(layers[k], good)
+        payload = bytearray()
+        for h, v, f in sorted(layers[k]):
+            s = h, v, f
+            mask = good.get(s, 0)
+            actions = [a for a in (0, 1, 2) if mask & (1 << a)]
+            require(actions == viable(s, 24-k) == by_expenditure(s, 24-k),
+                    f"different physical options at {s} on tick {k+1}")
+            counts[len(actions)] += 1
+            payload.extend((h, v+32, f, mask))
+        require(b64decode(rows[k], validate=True) == payload, f"viewer viability on tick {k+1}")
+        digest.update(bytes([k+1]))
+        digest.update(payload)
+    require(len(layers[0]) == 2400 and len(good) == 1782, "launch feasibility coverage")
+    print("Compared", sum(counts), "state/time combinations, 0/1/2/3 viable actions", counts,
+          "reverse layer digest", digest.hexdigest())
 
 
 def dynamics(study):
