@@ -349,6 +349,27 @@ if (require.main === module && process.argv.length === 3 && process.argv[2] === 
     const students = audit(data,tables);
     assert.equal(students.length,720);
     assert.deepEqual(students.map(r=>({seed:r.seed, live:r.live.final, peer:r.peer.final})),learners);
+    for (const mutate of [
+      row => { row.occurrences--; },
+      row => { row.signs[0]--; row.signs[1]++; },
+      row => { row.value[0]++; }
+    ]) {
+      const bucket = structuredClone(data.grouped.bucket);
+      mutate(bucket[4]);
+      assert.throws(() => audit({...data, grouped:{...data.grouped,bucket}},tables), /omission/);
+    }
+    console.log("Rejected incorrect bucket coverage, split votes and a changed omission gap.");
+    for (const mutate of [
+      counts => { delete counts.unique_miss; },
+      counts => { counts.unique_miss--; counts.mixed++; },
+      counts => { counts.unique_land--; counts.unique_miss++; },
+      counts => { counts.invalid = counts.unique_miss; delete counts.unique_miss; }
+    ]) {
+      const independent = structuredClone(data.independent);
+      mutate(independent.classifications.peer.final);
+      assert.throws(() => audit({...data,independent},tables), /flight/);
+    }
+    console.log("Rejected missing, substituted and miscounted flight classes.");
     assert.throws(() => audit(data,{...tables,"replication_curves.csv":"stale\n"}));
     // A changed integer must still fail when row and column counts look right.
     const fields = {students:"peer_final", splits:"early_delta", events:"slots", exposure:"live_only",

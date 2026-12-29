@@ -225,9 +225,11 @@
             <p data-en="The table below always changes empty rows and ties together, as in 032. Select that setting above for a like-for-like comparison. Equal gaps share a rank.">下表固定使用 032 的规则，同时改变空行和并列。上方选择这一设置即可同口径比较。差值相等时排名相同。</p>
             <div id="shOrders"></div>
           </details>
-          <details>
+          <details id="priorityLimits">
             <summary data-en="Can one priority replace all six?">一个顺序能代表六序吗？</summary>
             <p id="oneOrder"></p>
+            <div id="missKinds"></div>
+            <p class="note" data-en="Counts out of 255,600 final NH positions per arm, varying empty rows and ties together. Only the first row has a successful order. A shared path either has one best action at every step or also visits an empty row when zero fuel forces zero thrust.">按末帧每组 255,600 个位置计数，空行与并列同时变化。只有第一类有成功顺序。六序同路时，要么每步都有唯一最高值，要么还遇到过燃料耗尽、只能零推力的空行。</p>
             <p id="choices"></p>
           </details>
         </div>
@@ -258,6 +260,13 @@
           </details>
         </div>
       </div>
+      <h3 data-en="Does the gain depend on one bucket?">优势是否集中在一个桶？</h3>
+      <p id="bucketEffect"></p>
+      <details id="bucketReview">
+        <summary data-en="Omit each bucket in turn">逐个去掉一整桶</summary>
+        <p class="note" data-en="Each bucket contributes one fifth of its own gap. The last two columns omit the named bucket and give each remaining bucket one quarter of the weight. Both gaps are in percentage points. These are sensitivity checks on the final NH scores.">每桶贡献是桶内差值的五分之一。最后两列排除所列的桶，剩余四桶各占四分之一。贡献和差值的单位都是百分点。本表只检查 NH 末次成绩的敏感性。</p>
+        <div id="bucketOmissions"></div>
+      </details>
     </section>
     <section class="sheet chapter" id="practice" tabindex="-1" aria-labelledby="practiceTitle">
       <h2 id="practiceTitle" data-en="Did the two courses cover comparable practice?">两组练习覆盖是否匹配？</h2>

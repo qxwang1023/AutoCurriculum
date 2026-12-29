@@ -273,6 +273,7 @@ td .number{font-size:.9rem}
 .prior-table th:first-child{min-width:108px}
 .prior-table button{font-size:inherit;white-space:nowrap;padding:3px 0}
 .prior-table td:last-child,.order-table td:last-child{white-space:nowrap}
+.bucket-table td{white-space:nowrap}
 .trace th,.trace td{padding:7px 4px;font-size:.85rem}
 .legend{display:flex;gap:24px;margin:10px 0 2px;color:var(--muted);font-size:.85rem}
 .legend>span{display:inline-flex;gap:8px;align-items:center}

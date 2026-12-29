@@ -332,9 +332,35 @@ async function readings(page) {
     }
   }
   await page.locator("#previousRanks summary").click();
+  await page.locator("#priorityLimits summary").click();
+  const failed = await page.locator("#missKinds tbody tr").evaluateAll(
+    list => list.map(tr => [...tr.cells].slice(1).map(c => c.innerText)));
+  assert.equal(failed.length,5);
+  for (const [j,key] of ["live","peer"].entries()) {
+    const classes = data.independent.classifications[key].final;
+    const actual = ["mixed","divergent_miss","unique_miss","forced_miss"].map(kind => classes[kind] ?? 0);
+    actual.push(data.analysis.events[key].unattained.total);
+    assert.deepEqual(failed.map(row => row[j]),actual.map(v => v.toLocaleString("en-US")));
+  }
+  await page.locator("#priorityLimits summary").click();
   assert.equal(await page.locator("#plot polyline").count(),2);
   await page.locator("#plot").click({position:{x:46,y:57}});
   assert.equal(params(page).frame,"0");
+  await page.locator("#bucketReview summary").click();
+  const sensitivityRows = await page.locator("#bucketOmissions tbody tr").evaluateAll(
+    list => list.map(tr => [...tr.cells].map(c => c.innerText)));
+  assert.equal(sensitivityRows.length,5);
+  for (const [i, {width, final}] of data.analysis.buckets.entries()) {
+    const omit = data.grouped.bucket[i];
+    assert.deepEqual(sensitivityRows[i], ["B"+(i+1),String(width),String(final.delta),
+      signed(final.delta,5*final.denominator),signed(...omit.value),omit.signs.join(" / ")]);
+  }
+  const biggest = data.analysis.buckets.reduce((a,b) =>
+    Math.abs(a.final.delta)*b.width >= Math.abs(b.final.delta)*a.width ? a : b);
+  const headline = await page.locator("#bucketEffect").innerText();
+  const chosen = sensitivityRows[biggest.bucket-1];
+  assert([chosen[0],...chosen.slice(3)].every(x=>headline.includes(x)),headline);
+  await page.locator("#bucketReview summary").click();
   for (const [j, coordinate] of [[15,1,6],[15,-4,8],[4,1,3]].entries()) {
     const known = data.prior.find(p => p.start.toString() === coordinate.toString());
     assert(known);

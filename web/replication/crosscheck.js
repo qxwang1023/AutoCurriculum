@@ -305,11 +305,46 @@ globalThis.ReplicationTables = (() => {
       keys.every((k,j)=>point(data.analysis,k).delta===sums[j]),"coordinate sums");
   }
 
+  function fourBuckets(data) {
+    const rows = data.grouped.bucket;
+    ensure(rows.length === widths.length, "bucket omissions");
+    for (const [index, width] of widths.entries()) {
+      const row = rows[index];
+      ensure(row.available===true && equal(row.key,[index+1]) && row.width===width &&
+        row.occurrences===36*width, "bucket omission identity");
+      const retained = names.map((_,i) => sum(widths.map((_,j) =>
+        j===index ? 0 : weight(j)*data.analysis.buckets[j].final.split[i])));
+      ensure(equal(signs(retained),row.signs), "bucket omission votes");
+      ensure(row.value.length===2 && row.value.every(Number.isSafeInteger), "bucket omission ratio");
+      fraction(row.value[0],row.value[1],5n*BigInt(sum(retained)),4n*BigInt(denominator));
+    }
+  }
+
+  function finalPaths(data) {
+    const last = data.choices.checkpoints.at(-1);
+    const counts = data.independent.classifications;
+    const passes = ["divergent_land","unique_land","forced_land"];
+    const kinds = [...passes,"mixed","divergent_miss","unique_miss","forced_miss"];
+    ensure(last.step===40000 && equal(Object.keys(counts).sort(),["live","peer"]), "flight panel");
+    for (const [j,key] of ["live","peer"].entries()) {
+      // The path counter omits unobserved classes. Check the denominator first.
+      const values = counts[key].final;
+      ensure(Object.entries(values).every(([k,v])=>kinds.includes(k) && Number.isSafeInteger(v) && v>0) &&
+        sum(Object.values(values))===255600, "flight coverage");
+      const passed = sum(passes.map(k=>values[k] ?? 0));
+      ensure(sum(data.analysis.buckets.map(b=>b.final[j ? "b" : "a"]))===passed &&
+        last.measures.six.raw[j]===passed && last.measures.some.raw[j]===passed+(values.mixed ?? 0) &&
+        data.analysis.events[key].unattained.total===255600-passed, "flight outcomes");
+    }
+  }
+
   function validate(data, files) {
     ensure(files && Object.keys(files).length===10,"table count");
     const panels = [["peer",data.analysis]];
     if (data.clock) panels.push(["clock",data.clock.analysis]);
     aggregates(data,files,panels);
+    fourBuckets(data);
+    finalPaths(data);
     const people = students(data,files,panels);
     outcomes(data,files,people);
     omissions(data,files,people);

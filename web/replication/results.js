@@ -152,6 +152,17 @@ globalThis.ReplicationResults = (() => {
       "With both row types varied, the numbers passing 210 while missing another order were ")+
       sizes.join(" / ")+T(" 个，末帧为 ", " at 6,000 steps and ")+final.join(" / ")+
       T(" 个。相等也不保证其他样本相等。", " at the end, live then peer. Equality here would be sample-specific."));
+    const missTypes = [
+      ["mixed", T("有成有败", "Some orders land")],
+      ["divergent_miss", T("全败，路径不同", "All fail, paths differ")],
+      ["unique_miss", T("全败，同路且每步唯一", "All fail, same path, unique best")],
+      ["forced_miss", T("全败，同路且遇到空行", "All fail, same path, empty row")]
+    ];
+    const counts = missTypes.map(([kind, label]) => [label,
+      ...arms.map(key => integer(data.independent.classifications[key].final[kind] ?? 0))]);
+    counts.push([T("未全成合计", "Total with at least one miss"), ...y.six.raw.map(v=>integer(255600-v))]);
+    $("missKinds").replaceChildren(table(T("NH 末帧未全成位置", "Final NH positions with a miss"),
+      [T("六序表现", "Six-order outcome"), ...arms.map(arm)], counts));
     text("choices", T("允许每步重新选择优先级后，末帧六序都成功却仍存在失败路径的组合数为 ",
       "With a new priority allowed at every tick, final slots passing all six yet vulnerable to a failure numbered ")+
       y.adaptive_loss.raw.join(" / ")+T("。六序都失败但仍有成功路径的组合数为 ",
@@ -164,7 +175,31 @@ globalThis.ReplicationResults = (() => {
     return T("删去任一"+label+"，差值为 "+span+" 个百分点。", "Omit one "+label+" and the gap ranges from "+span+" pp.");
   }
 
+  function bucketEffects(data) {
+    const rows = data.analysis.buckets.map(({bucket, width, final}) => {
+      const dropped = data.grouped.bucket[bucket-1];
+      return {bucket, width, dropped, count:final.delta, size:5*final.denominator};
+    });
+    const biggest = rows.reduce((a,b) => Math.abs(a.count)*b.size >= Math.abs(b.count)*a.size ? a : b);
+    const label = "B"+biggest.bucket;
+    const contribution = pp(biggest.count,biggest.size);
+    const residual = ratio(biggest.dropped.value);
+    const votes = tally(biggest.dropped.signs);
+    text("bucketEffect", T(label+" 对总差值的贡献绝对值最大，为 "+contribution+
+      " 个百分点。若只看其余四桶，差值为 "+residual+" 个百分点，胜 / 平 / 负为 "+votes+"。",
+      label+" made the largest contribution in absolute terms ("+contribution+
+      " pp). With the other four buckets alone the gap is "+residual+" pp, with "+votes+" wins / ties / losses."));
+    $("bucketOmissions").replaceChildren(table(T("四桶等权检查","Four-bucket comparisons"),
+      [T("去掉","Omit"), T("每人题数","Starts per student"), T("净次数","Net passes"),
+       T("原贡献","Contribution"), T("去掉后差值","Gap after omission"), WTL()],
+      rows.map(({bucket,width,count,size,dropped}) => [
+        "B"+bucket, String(width), String(count), delta(count,size),
+        delta(...dropped.value), tally(dropped.signs)
+      ]), "bucket-table"));
+  }
+
   function sensitivity(data) {
+    bucketEffects(data);
     const overlap = data.overlap;
     const n = integer(overlap.distinct);
     text("overlap", T("每个拆分里，355 个留出起点均未作为本组的练习起点。合计 12,780 个分配位置只涉及 "+n+
