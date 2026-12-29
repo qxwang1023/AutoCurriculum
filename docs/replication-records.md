@@ -16,6 +16,12 @@ python -S -B tools/replication_geometry.py
 
 The preflight checks the bound files, the evidence chain and the storage limits. The summary uses **7,200 exact counts in 3,600 pairs**, the practice gate and the 032 resampling stream. Each pair covers one of 720 students and one of five buckets. The independent endpoint reader parses the files without importing the study implementation. It reconstructs the historical endpoint from 1148 misses, reads the NH counts as fractions and draws split indices with uniform variates. The geometry check computes the possible fuel expenditures for each start and rebuilds both SH and NH assignments. None of these commands needs to reconstruct a learner.
 
+## Check the published sequence
+
+In a full Git clone at the 033 release, run `python -S -B tools/replication_lineage.py`. This [offline reader](../tools/replication_lineage.py) starts at 032, follows the first parent of each revision and compares committed objects with the checkout. It requires the original roster and protocol, the one documented change to the hand example, the supplemental plans in their actual order, and separate commits for binding, training, verification and scoring. It rejects substitutions even if a later commit restores the original bytes. If the clock is present, the primary path check must precede the fixed course.
+
+A source-only ZIP or shallow copy may lack the required commits. History establishes the sequence of recorded revisions. It cannot show when someone first saw a result or rule out private exploratory work. The independent enrollment checks and raw-count arithmetic do not require Git history.
+
 ## Where the information lives
 
 A training record is a deterministic recipe. Its inputs include the exact simulator, learner, teacher, student and split seeds, ordering and generation algorithms. Executing it recovers the ordered practice transcript, donated course, 21 numerical tables and all greedy maximizer masks. The evidence binds these values by SHA-256. Decoding costs another execution of practice. Unique students and billed interactions are counted only at first enrollment.
@@ -115,6 +121,8 @@ python -S -B tools/replication_languages.py --train-js --clock --report --minute
 
 The sampler check matched 756 identifiers, 111 ordered role lists including the pilot, 15,360 menus, seven tape sizes and 64,000 fuel keys. On PT01, the JavaScript and reference Python histories agreed for live, peer and clock. These two practice passes added 480,000 engineering steps to the pretraining subtotal of 1,600,000. They added no students to the study. The replays still depend on the Python transcript verifier, the recorded probability profile, the archive format and the same design.
 
+The [projection check](../tools/replication_projection.py) also sends the observation words back through an in-memory pipe for one split at a time. The parent verifies the digest again. From the individual 21-byte success sequences it recomputes every exported student field, all eight event counts, first and sustained success times, repeated losses and recoveries, and the two sets of order contrasts. The [practice observer](../tools/replication_observer.py) integrates each action before joining those states to evaluation launches. This checks whether the student had acted at the exact launch, had used its fuel row indirectly, or still had no row. The selection check takes the first eligible case in data order within each stated priority. See the [table guide](replication-tables.md) for the denominators and a short interval calculation.
+
 ## Inspect an individual flight
 
 ```sh
@@ -139,6 +147,22 @@ python -S -B tools/replication_languages.py --train-js --all --report --sensitiv
 ```
 
 The last command includes the full live and peer check above. It uses verified ordered outcomes in memory for the NH sensitivity calculations. It never saves another set of starting positions or outcome records. Historical SH uses the original misses. Keep the panels separate.
+
+The [reweighting check](../tools/replication_reweight.py) reads the historical 1148 misses and the new launch totals. On common support it evaluates the rates observed in each cohort with the weights observed in each cohort. Those four totals reproduce the frequency and conditional-rate terms in the [cross-panel identity](replication-diagnostics.md). The same check recalculates the final concentration, all the height, velocity, joint height–velocity and bucket omissions, and the three prior cases removed together.
+
+## When does a failed landing become inevitable?
+
+The [additional plan](../configs/replication-decisions.json) was recorded **during blinded offline scoring**. It is descriptive. Restrict attention to final positions where exactly one arm lands under all six priorities. For each losing priority, compare the two flights at that same priority. The first different thrust must occur no later than the first irreversible loss of a physically possible soft landing. To find that moment, allow any affordable future thrust after the action under examination. No action in the actual flight is changed.
+
+At (2, 0, 3) the thrusts `0, 1` give (1, −1, 3) and a soft landing at (0, −1, 2). The sequence `1, 0, 0` reaches (2, 0, 2) and then (1, −1, 2). Both thrusts 1 and 2 still allow a landing there. The chosen 0 gives (0, −2, 2), a crash. The trajectories differ on tick 1 but the last possibility of success disappears on tick 3. Both policies can have unique maximizing actions at every decision.
+
+The [JavaScript reader](../tools/replication_decisions.js) enumerates physical continuations. The [Python reader](../tools/replication_decisions.py) calculates fuel requirements at each successor. They compare the state, time, thrust, mask and viable alternatives for every failed priority. In the summaries, `by_winner.live` counts peer failures at positions where live passes all six. `by_winner.peer` reverses the roles.
+
+* `positions` counts each discordant position once. `frequencies` counts positions with one through six losing priorities. `flights` counts each losing priority once.
+* With `k` failed priorities each receives `60/k` units of `position_mass`. For `weighted_mass` multiply by the original bucket weight. The sum of `signed` within any single partition divided by `60 × denominator` must give the original live minus peer difference. Different partitions describe the same positions and must be read separately.
+* `mask_classes` refers only to the losing policy at the first irreversible action. `ambiguity` covers its entire flight, including choices made after success became impossible. `same_state_and_action` requires agreement on tick, state, thrust and mask across that position's failing priorities. `same_class` requires only the same mask category. A position with one failed priority satisfies both.
+
+The historical and new checks run with the full commands above. Neither simulation changes the trainee or establishes what retraining would have done.
 
 ## How accurate are the sampled interval limits?
 
