@@ -6,6 +6,46 @@ from tools import replication_readings as reading
 
 
 class PublicReadings(TestCase):
+    def test_three_frame_start_and_confirmation_are_distinct(self):
+        first = dict(first_three=[5]+[0]*17+[711,4], nonattainers=4)
+        second = dict(first_three=[3,2]+[0]*17+[715], nonattainers=715)
+        point = dict(denominator=reading.ep.FULL, a=50, b=48, delta=2, signs=[2,718,0])
+        people = dict(live=first, peer=second, B5=point, worst=point, decline=point)
+        self.assertEqual(reading.learning_table(people)["onsets"], [
+            "| 0 | 4,000 | 5 | 3 |", "| 2,000 | 6,000 | 0 | 2 |",
+            "| 36,000 | 40,000 | 711 | 0 |", "| — | — | 4 | 715 |"])
+        with self.assertRaisesRegex(ValueError, "worst bucket"):
+            reading.learning_table(dict(people, worst=dict(point, a=51, delta=3)))
+        second["nonattainers"] = 0
+        with self.assertRaisesRegex(ValueError, "onset"):
+            reading.learning_table(people)
+
+    def test_cluster_minimum_mean_and_fewest_wins_can_have_different_witnesses(self):
+        smallest = dict(value=[1,100], signs=[32, 1, 3])
+        few = dict(value=[1,80], signs=[26, 4, 6])
+        examples = dict(least=smallest, fewest_wins=few)
+        prior = dict(smallest, occurrences=21)
+        a = dict(smallest, key=[1], available=True, coordinates=500, occurrences=3000)
+        b = dict(few, key=[2], available=True, coordinates=1280, occurrences=9780)
+        empty = dict(available=False, key=[2], empty=[["NH01", 5]], coordinates=1280)
+        parts = dict(height=[a, b], speed=[a, empty], height_speed=[a, b])
+        n = 1780*1779//2
+        pairs = dict(n=n, coordinates=1780, below_27=2, nonpositive=0,
+                     histogram=[[26,4,6,2],[32,1,3,n-2]], examples=examples)
+        rows = reading.cluster_table(parts, pairs, prior)
+        self.assertEqual(rows[0], "| height | 2 | 0 | +1.000000 | 26 | 1 |")
+        self.assertEqual(rows[1], "| speed | 2 | 1 | +1.000000 | 32 | 0 |")
+        self.assertEqual(rows[3], f"| two | {n:,} | 0 | +1.000000 | 26 | 2 |")
+        for change in (dict(nonpositive=1), dict(below_27=0), dict(n=n-1),
+                       dict(examples=dict(examples, fewest_wins=smallest))):
+            with self.assertRaises(ValueError):
+                reading.cluster_table(parts, dict(pairs, **change), prior)
+        with self.assertRaisesRegex(ValueError, "prior"):
+            reading.cluster_table(parts, pairs, dict(prior, occurrences=20))
+        del empty["empty"]
+        with self.assertRaisesRegex(ValueError, "omission groups"):
+            reading.cluster_table(parts, pairs, prior)
+
     def test_fixed_totals_reuse_live_and_keep_equal_bucket_weights(self):
         ep = reading.ep
         totals = [(720*n, 0) for n in ep.WIDTHS]

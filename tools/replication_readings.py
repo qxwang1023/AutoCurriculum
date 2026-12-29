@@ -20,6 +20,7 @@ sys.path.insert(0, str(ROOT))
 from autocurriculum.replication.evidence import INDEX, RESULT, TOTAL, Store
 from autocurriculum.replication.protocol import Budget, Study
 from autocurriculum.runtime import Pause, exclusive, working_set_peak
+from tools import replication_concentration as concentration
 from tools import replication_endpoint as ep
 from tools.replication_endpoint import ensure, signs
 
@@ -241,6 +242,87 @@ def mass_table(influence, endpoint):
     return rows
 
 
+def leaders_table(influence):
+    rows = []
+    for key in ("split", "dyad", "student", "bucket", "coordinate"):
+        for label, sign in (("positive", 1), ("negative", -1)):
+            side = influence["concentration"][key][label]
+            fields = []
+            for address, amount in side["leaders"]:
+                if key == "dyad":
+                    address = f"{address[0]}/{address[1]}"
+                elif key == "bucket":
+                    address = f"B{address}"
+                elif key == "coordinate":
+                    address = str(tuple(address))
+                fields.append(f"{address} ({diff(sign*amount, ep.FULL)})")
+            ensure(len(fields) == min(5, side["units"]), "incomplete top five")
+            rows.append(line(key+" "+("+" if sign > 0 else "−"),
+                             diff(sign*side["top_five"], ep.FULL), " · ".join(fields) or "—"))
+    return rows
+
+
+def learning_table(students):
+    """An onset is known only after observing its third checkpoint."""
+    series = []
+    for arm in ("live", "peer"):
+        observed = students[arm]
+        data = observed["first_three"]
+        ensure(len(data) == 20 and all(type(n) is int and n >= 0 for n in data)
+               and sum(data) == 720 and data[-1] == observed["nonattainers"], "onset histogram")
+        series.append(data)
+    onset = [line(f"{2000*t:,}", f"{2000*(t+2):,}", left, right)
+             for t, (left, right) in enumerate(zip(*series, strict=True)) if t < 19 and left+right]
+    onset.append(line("—", "—", series[0][-1], series[1][-1]))
+    peaks = []
+    for key in ("B5", "worst", "decline"):
+        pair = students[key]
+        ensure(pair["denominator"] == ep.FULL and sum(pair["signs"]) == 720
+               and all(0 <= pair[k] <= ep.FULL for k in ("a", "b")), "invalid student summary")
+        peaks.append(rate_row(key, pair))
+    ensure(all(students["worst"][side] <= students["B5"][side] for side in ("a","b")),
+           "worst bucket exceeds B5")
+    return dict(onsets=onset, peaks=peaks)
+
+
+def cluster_table(grouped, pairs, prior):
+    """Fewest wins and smallest mean need not come from the same deletion."""
+    rows = []
+    for name in ("height", "speed", "height_speed"):
+        group = grouped[name]
+        keys = [tuple(r["key"]) for r in group]
+        valid = [r for r in group if r["available"]]
+        ensure(keys == sorted(set(keys)) and sum(r["coordinates"] for r in group) == 1780
+               and all(r.get("empty") and "value" not in r for r in group if not r["available"]),
+               "incomplete omission groups")
+        if not valid:
+            rows.append(line(name, len(group), len(group), "—", "—", "—"))
+            continue
+        ensure(all(sum(r["signs"]) == 36 and min(r["signs"]) >= 0 for r in valid)
+               and (len(group) != len(valid) or sum(r["occurrences"] for r in valid) == 12780),
+               "invalid group coverage")
+        worst = min(valid, key=lambda r: Fraction(*r["value"]))
+        wins = [r["signs"][0] for r in valid]
+        rows.append(line(name, len(group), len(group)-len(valid), diff(*worst["value"]),
+                         min(wins), sum(w < 27 for w in wins)))
+    histogram = pairs["histogram"]
+    smallest, narrowest = (pairs["examples"][k] for k in ("least", "fewest_wins"))
+    votes = [tuple(row[:3]) for row in histogram]
+    width = min(w for w, *_ in histogram)
+    ensure(all(w+t+l == 36 and min(w,t,l) >= 0 and n > 0 for w,t,l,n in histogram)
+           and votes == sorted(set(votes)) and all(tuple(r["signs"]) in votes for r in (smallest, narrowest))
+           and pairs["coordinates"] == 1780 and sum(r[3] for r in histogram) == pairs["n"] == comb(1780,2)
+           and pairs["below_27"] == sum(n for w,_,_,n in histogram if w < 27)
+           and width == narrowest["signs"][0] and 0 <= pairs["nonpositive"] <= pairs["n"]
+           and Fraction(*smallest["value"]) <= Fraction(*narrowest["value"])
+           and (smallest["value"][0] <= 0) == bool(pairs["nonpositive"]), "inconsistent pair omissions")
+    rows.append(line("two", f'{pairs["n"]:,}', 0, diff(*smallest["value"]), width, f'{pairs["below_27"]:,}'))
+    ensure(prior["occurrences"] == 21 and sum(prior["signs"]) == 36, "incomplete prior omissions")
+    wins = prior["signs"][0]
+    rows.append(line("prior", 1, 0, diff(*prior["value"]), wins, int(wins < 27)))
+    return rows
+
+
 def geography_tables(geo, old, new):
     """Track old coordinate signs and the two sources of change on common starts."""
     def ratio(key):
@@ -410,7 +492,11 @@ def follow_up(data, totals):
     failure_kinds = failure_table(data["independent"]["classifications"], list(map(sum, zip(*totals, strict=True))),
                                  data["choices"]["checkpoints"][-1])
     return dict(course=course, events=events, orders=orders, prior=prior, exploratory=exploratory,
+                leaders=leaders_table(data["concentration"]["final"]),
                 clock_coverage=fixed_coverage(clock["practice"]),
+                clusters=cluster_table(data["grouped"], data["coordinate_pairs"],
+                                       data["concentration"]["final"]["prior_together"]),
+                **learning_table(study["students"]),
                 slots=slots, mass=mass, failure_kinds=failure_kinds, **geography,
                 **orders_table(old, study, data["choices"]["checkpoints"]))
 
@@ -600,6 +686,11 @@ def check_report(folder, raw, totals, timer, *, supplemental=True):
                all(type(x) is float for x in observed.values()), "practice field mismatch")
     ensure(data["primary"]["reason"] == "replicated" and data["primary"]["matched_splits"] == 36,
            "reported decision")
+    roster = json.loads((ROOT / "configs/replication-roster.json").read_bytes())
+    ensure(roster["identity"] == data["enrollment"], "different enrollment")
+    scores, *_, checked = ep.receipts(ROOT, bytes.fromhex(data["program"]), timer.check)
+    ensure(checked == tags, "primary evidence changed before student check")
+    concentration.check(folder, index, data, roster["splits"], scores)
     page = ep.verified(folder, "replication.html", index["outputs"]["replication.html"]["sha256"])
     ensure(page.count(body.rstrip(b"\n")) == 1, "embedded report differs")
     static = page.decode("utf8").split("<noscript>", 1)[1].split("</noscript>", 1)[0]
