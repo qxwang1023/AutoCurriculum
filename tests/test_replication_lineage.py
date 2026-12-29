@@ -23,8 +23,10 @@ def fake_history():
         timeline.OMISSIONS: added(["configs/replication-rechecks.json"]),
         timeline.CHECKED: phase(2),
         timeline.DECISIONS: added(["configs/replication-decisions.json"]),
-        "observed": phase(3),
+        timeline.OBSERVED: phase(3),
+        timeline.STRESS: added([timeline.POST_HOC]),
         "primary_paths": added([timeline.PRIMARY_CENSUS]),
+        "stress_result": added([timeline.STRESS_RESULT]),
         "optional": phase(4),
         "optional_check": phase(5),
         "optional_score": phase(6),
@@ -45,7 +47,7 @@ class CommitTests(TestCase):
             timeline.check_history(cut, recorded, True)
 
     def test_partial_commit_replacement_and_source_round_trip(self):
-        for path, commit in (("runs/1150/T28.bin", timeline.TRAINED), ("runs/1150/Y36.bin", "observed"),
+        for path, commit in (("runs/1150/T28.bin", timeline.TRAINED), ("runs/1150/Y36.bin", timeline.OBSERVED),
                              ("runs/1150/F01.bin", "optional")):
             marked = fake_history()
             del marked[commit][path]
@@ -67,6 +69,15 @@ class CommitTests(TestCase):
         order[i], order[j] = order[j], order[i]
         with self.assertRaisesRegex(ValueError, "precede"):
             timeline.check_history(order, marked, True)
+
+    def test_stress_is_post_hoc_even_when_the_proposal_is_frozen(self):
+        marked = fake_history()
+        for earlier, later in ((timeline.OBSERVED, timeline.STRESS), (timeline.STRESS, "stress_result")):
+            order = list(marked)
+            i, j = order.index(earlier), order.index(later)
+            order[i], order[j] = order[j], order[i]
+            with self.assertRaisesRegex(ValueError, "stress"):
+                timeline.check_history(order, marked, True)
 
     def test_nul_records_and_duplicate_or_missing_paths(self):
         raw = b":000000 100644 " + b"0"*40 + b" " + b"f"*40 + b" A\0file name\0"

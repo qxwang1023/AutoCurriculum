@@ -31,6 +31,10 @@ TRAINED = "6c4eaf4dfcca99d6805f6c0b2353630767a5a7c3"
 CHECKED = "e52da3012b9bb496a8829a8e30b3a31b5acc2fb1"
 OMISSIONS = "e9ca7ec4a31b11852f963349d72cf7f87e00b1a4"
 DECISIONS = "a5b1b9db61e5375cc9d00b8c91118a242e1b77de"
+OBSERVED = "b5994b5a2a958cb1097e56c292f19ebd1d57f041"
+STRESS = "2d97ff928954a54eb3a15852fbb19aca49c154dc"
+POST_HOC = "configs/replication-stress.json"
+STRESS_RESULT = "docs/replication-stress.json"
 SOURCE = {"autocurriculum/replication/"+k+".py" for k in SOURCES}
 READERS = {"tools/"+k for k in REVIEWERS}
 VERSION = "versions/033/manifest.json"
@@ -39,7 +43,7 @@ CLOCK_CENSUS = "docs/replication-paths-clock.json"
 SUPPLEMENTS = {"configs/replication-rechecks.json": OMISSIONS, "configs/replication-decisions.json": DECISIONS}
 ORIGINAL = set(BASE_INPUTS) | {"versions/032/source.zip", "versions/032/manifest.json"}
 WATCH = SOURCE | READERS | set(DOCUMENTS) | set(SETTINGS) | set(SUPPLEMENTS) | {
-    PRIMARY_CENSUS, CLOCK_CENSUS, VERSION,
+    PRIMARY_CENSUS, CLOCK_CENSUS, VERSION, POST_HOC, STRESS_RESULT,
 }
 PHASES = ((PLAN,), (*T.values(), TRAIN), (VERIFY,), (*Y.values(), INDEX),
           (*F, FIXED), (CHECK,), (RESULT,))
@@ -124,7 +128,7 @@ def check_history(chain, commits, complete):
             waves.append(rev)
             evidence.append((PHASES[phase][-1], rev))
     ensure(len(waves) in (4, 5, 6, 7) and (not complete or len(waves) in (4, 7)), "unfinished phase")
-    ensure(waves[:3] == [BIND, TRAINED, CHECKED], "training sequence changed")
+    ensure(waves[:4] == [BIND, TRAINED, CHECKED, OBSERVED], "training or scoring sequence changed")
     for path in DOCUMENTS:
         expected = [REGISTERED, HAND_EXAMPLE] if path.endswith("protocol.md") else [REGISTERED]
         ensure(changes[path] == expected, "registration history "+path)
@@ -136,6 +140,12 @@ def check_history(chain, commits, complete):
     ensure(all(rev in order for rev in milestones)
            and all(order[x] < order[y] for x, y in zip(milestones, milestones[1:])),
            "incorrect registration, training or observation order")
+    if complete or STRESS in order or changes[POST_HOC] or changes[STRESS_RESULT]:
+        ensure(changes[POST_HOC] == [STRESS] and order[STRESS] > order[OBSERVED],
+               "the dyad stress analysis is post hoc")
+        if complete or changes[STRESS_RESULT]:
+            ensure(len(changes[STRESS_RESULT]) == 1 and order[changes[STRESS_RESULT][0]] > order[STRESS],
+                   "changed or missing dyad stress result")
     for path in SOURCE:
         ensure(changes[path] and order[changes[path][-1]] < order[BIND], "changed bound source "+path)
     if complete or len(waves) > 4 or changes[PRIMARY_CENSUS]:
