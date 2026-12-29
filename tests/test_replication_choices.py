@@ -9,6 +9,7 @@ from autocurriculum.replication.choices import LAND, MISS, Reachable, admissible
 from autocurriculum.replication.enrollment import Invalid
 from autocurriculum.replication.visited import Visits, category, paid_states
 from autocurriculum.retention.flight import Frame, six
+from tools.replication_historical import short_paths
 
 
 def fuel(h, v, f):
@@ -50,6 +51,24 @@ class ChoicesTests(unittest.TestCase):
         path = reach.witness(start, MISS)
         self.assertEqual([row["action"] for row in path], [1, 0, 0])
         self.assertEqual(path[-1]["end"], "crash")
+        self.assertIn((path, ()), list(short_paths(policy, start)))
+
+    def test_short_path_enumeration_keeps_only_consistent_priority_orders(self):
+        policy = Policy(fuel, {(1,0,3): 7, (1,0,2): 7})
+        paths = list(short_paths(policy, (1,0,3)))
+        self.assertEqual(sorted(o for _, orders in paths for o in orders),
+                         ["012", "021", "102", "120", "201", "210"])
+        self.assertEqual(len(paths), len({tuple(m["action"] for m in path) for path, _ in paths}))
+        fixed = {o: path for path, orders in paths for o in orders}
+        for order in ("102", "120"):
+            self.assertEqual([m["action"] for m in fixed[order][:2]], [1, 1])
+        failure, = [(path, orders) for path, orders in paths if
+                    [m["action"] for m in path] == [1, 2, 0, 0, 0]]
+        self.assertEqual(failure[1], ())
+        self.assertEqual(failure[0][-1]["after"], [0, -2, 0])
+        self.assertEqual(failure[0][-1]["end"], "crash")
+        with self.assertRaisesRegex(Invalid, "three fuel"):
+            list(short_paths(policy, (1,0,4)))
 
     def test_viability_is_separate_from_greedy_actions(self):
         start = 1, 0, 2

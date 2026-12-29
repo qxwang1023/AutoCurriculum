@@ -2,7 +2,8 @@
 
 For each historical split, Node checks the original 1149 ordered digest and all
 21 frames. At two checkpoints a separate, layered choice graph must agree
-with the Python landing probability and reachability recursions.
+with the Python landing probability and reachability recursions. The short
+--witness check uses only Python and needs no training or JavaScript runtime.
 """
 import argparse
 from hashlib import sha256
@@ -22,11 +23,63 @@ from autocurriculum.replication.choices import Bounds, FIELDS, tables
 from autocurriculum.replication.enrollment import ARMS, require
 from autocurriculum.replication.patterns import CUTS
 from autocurriculum.replication.protocol import Budget, FRAMES, plain
-from autocurriculum.retention.flight import Frame
+from autocurriculum.retention.flight import Frame, six
 from autocurriculum.runtime import Pause, exclusive, working_set_peak
 from tools.replication_endpoint import baseline_inventory, verified
 from tools.replication_languages import SH, compare_branching, historical
 from tools.replication_decisions import publish as publish_decisions
+from tools.replication_paths import LABELS, ORDERS, advance
+
+
+def short_paths(policy, start):
+    """Track exactly which fixed orders can produce each greedy action sequence."""
+    require(0 <= start[2] <= 3, "short example requires at most three fuel units")
+
+    def visit(state, orders, prefix):
+        mask = policy.mask(state)
+        choices = [a for a in range(min(2, state[2])+1) if not mask or mask & (1 << a)]
+        selected = {order: next(int(c) for c in order if int(c) in choices) for order in orders}
+        for thrust in choices:
+            keep = tuple(order for order, move in selected.items() if move == thrust)
+            after, status = advance(state, thrust, 24-len(prefix))
+            path = prefix + [dict(state=list(state), mask=mask, action=thrust, after=list(after),
+                                  end="" if status is None else LABELS[status])]
+            if status is None:
+                yield from visit(after, keep, path)
+            else:
+                yield path, keep
+
+    yield from visit(start, ORDERS, [])
+
+
+def witness(archive, original):
+    """Follow the single archived six-pass loss, including orders that coincide."""
+    proof = json.loads((ROOT/"docs/replication-branches-sh.json").read_bytes())
+    example = proof["choices"]["witnesses"]["loss_6000"]
+    name, seed, start = "SH32", 6093455561, (1, 0, 3)
+    require(proof["panel"] == "SH" and example == dict(
+        split=name, seed=seed, start=list(start), step=6000, bucket=4, index=1, arm="live",
+        fixed_passes=6, path=example["path"]), "different witness")
+    require(archive.starts(name)[3][1] == start, "wrong held-out launch")
+    group = archive.jobs[name][archive.splits[name].index(seed)//2]
+    pupil, = [m for m in archive.members(group) if m.arm == "live" and m.seed == seed]
+    policy = pupil.policy(3)
+    require(original["curves"][3]["steps"] == 6000 and six(Frame(policy).land(start)) == 63,
+            "expected six soft landings")
+    paths = list(short_paths(policy, start))
+    require(sorted(o for _, orders in paths for o in orders) == list(ORDERS), "fixed order lost")
+    require(all(path[-1]["end"] == "soft" for path, orders in paths if orders),
+            "different fixed outcome")
+    require((example["path"], ()) in paths and example["path"][-1]["end"] == "crash",
+            "adaptive failure disappeared")
+    print(name, seed, "live at step 6000, launch", start)
+    for path, orders in paths:
+        print(" ".join(orders) or "no fixed order", "->", "".join(str(m["action"]) for m in path),
+              path[-1]["end"])
+    print("Reported failure, changing priority during flight")
+    for m in example["path"]:
+        print(m["state"], "mask", m["mask"], "action", m["action"], "->", m["after"], m["end"])
+    print("Each row counts a distinct action string. No probability is assigned to a row.")
 
 
 def compare_split(archive, bounds, name, reply):
@@ -86,6 +139,7 @@ def main():
     names = parser.add_mutually_exclusive_group(required=True)
     names.add_argument("--all", action="store_true")
     names.add_argument("--split", choices=SH)
+    names.add_argument("--witness", action="store_true", help="print all greedy action sequences for the SH32 example")
     parser.add_argument("--receipt", choices=("write", "check"))
     parser.add_argument("--minutes", type=float, default=50)
     args = parser.parse_args()
@@ -101,8 +155,12 @@ def main():
             key = "report/retention.json"
             original = json.loads(verified(ROOT, key, baseline["outputs"][key]))["summary"]
             bounds = Bounds(SimpleNamespace(timer=timer, panel=archive.splits))
+        if args.witness:
+            with timer.batch():
+                witness(archive, original)
         results = []
-        for name in SH if args.all else [args.split]:
+        targets = SH if args.all else ([args.split] if args.split else [])
+        for name in targets:
             reply = historical(timer, name, archive)
             compare_split(archive, bounds, name, reply)
             results.append(reply)
