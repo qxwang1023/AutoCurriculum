@@ -35,15 +35,18 @@ from autocurriculum.runtime import Pause, exclusive, working_set_peak
 from autocurriculum.support.codec import separate
 from autocurriculum.support.workflow import load
 from tools.replication_node import command, environment
+from tools.replication_decisions import publish as publish_decisions
+from tools.replication_observer import Footprints
+from tools.replication_projection import Projection, legacy
 from tools.replication_teacher import Trainer, pilot
 
 SH = tuple(f"SH{i+1:02}" for i in range(36))
 
 
-def node(timer, name, starts, arms, members):
+def node(timer, name, starts, arms, members, *, project=False):
     with timer.batch():
         timer.check()
-        packet = canonical(dict(starts=starts, name=name, arms=arms,
+        packet = canonical(dict(starts=starts, name=name, arms=arms, project=project,
                                 members=[[seed, *words] for seed, words in members]))
         left = min(138, timer.end-monotonic()-3)
         if left < 5:
@@ -54,6 +57,7 @@ def node(timer, name, starts, arms, members):
         timer.check()
         if status.returncode:
             raise ValueError("JavaScript stopped. " + status.stderr.decode("utf8", "replace"))
+        require(0 < len(status.stdout) <= 2_000_000, "unexpected response size")
         reply = json.loads(status.stdout)
         require(reply["name"] == name and reply["totalFlights"] == 20*len(arms)*21*355*16,
                 "incomplete independent replay")
@@ -81,8 +85,12 @@ def historical(timer, name, archive=None):
                 if row["method"] in arms:
                     members[row["seed"], row["method"]] = text
     values = [(seed, tuple(members[seed, method] for method in arms)) for seed in archive.splits[name]]
-    reply = node(timer, name, starts, arms, values)
+    reply = node(timer, name, starts, arms, values, project=True)
     require(bytes.fromhex(reply["digest"]) == body[40:72], "different 032 ordered words")
+    with timer.batch():
+        key = "report/retention_students.csv"
+        path = checked(ROOT / key, manifest["outputs"][key])
+    legacy(timer, reply, archive.splits[name], path, starts, values)
     for k, arm in enumerate(arms):
         for j, row in enumerate(expected["splits"][name]):
             require(row[k] == reply["stats"][arm]["J"][j]
@@ -182,12 +190,16 @@ def verify(timer, names, clock, report, train_js, sensitivity=None):
         store.gate(clock=clock)
     progress = Progress(timer, "javascript")
     trainer = Trainer() if train_js else None
+    visits = report and train_js and not clock
+    projection = Projection(arms, study.plan["secondary"]["prior_coordinates"], visits) if report else None
     results = []
     for name in names:
+        footprints = Footprints() if visits else None
         if trainer is None:
             training = reconstruct(study, name, clock=clock, progress=progress.cost)
         else:
-            training = trainer.reconstruct(study, name, clock)
+            observe = footprints.add if footprints else None
+            training = trainer.reconstruct(study, name, clock, observe=observe)
         with timer.batch():
             if clock:
                 require(training.digest == store.clock_training(name), "clock practice disagreement")
@@ -197,11 +209,15 @@ def verify(timer, names, clock, report, train_js, sensitivity=None):
             members = training.policies(arms)
             groups = materialize(study.panel[name], "sealed")
             starts = tuple(x for group in groups for x in group)
-        data = node(timer, name, starts, arms, members)
+        data = node(timer, name, starts, arms, members, project=report)
         with timer.batch():
             if not clock:
                 actual = bytes.fromhex(data["digest"] + data["counts"])
                 require(actual == store.data[Y[name]], "different ordered observation " + name)
+        if projection is not None:
+            tails = [r["peer"]["tail_steps"] for r in training.rows["peer"]] if visits else None
+            projection.accept(timer, name, study.panel[name]["seeds"], starts, data, footprints, tails, members)
+        with timer.batch():
             print("Checked", name, data["totalFlights"], "flights", data["totalSteps"], "steps,",
                   data["milliseconds"], "Node ms, peak", data["peak"], flush=True)
             results.append(data)
@@ -214,6 +230,7 @@ def verify(timer, names, clock, report, train_js, sensitivity=None):
             compare_census(store, results, clock)
         if report:
             released = read_json(ROOT / "report/replication.json")
+            projection.compare(timer, released, ROOT / "report/replication_students.csv")
             compare_report(released["clock"]["analysis"] if clock else released["analysis"], results, arms,
                            None if clock else released["practice"]["course"])
             if not clock:
@@ -226,6 +243,10 @@ def verify(timer, names, clock, report, train_js, sensitivity=None):
             require(trainer.pairs == len(names)*10 and trainer.steps == len(names)*len(arms)*800000,
                     "incomplete practice replay")
             trainer.finish()
+    if report and not clock:
+        analysis = released["analysis"]
+        publish_decisions(timer, results, "NH", analysis["curves"][-1]["J"],
+                          analysis["unweighted_counts"], sensitivity)
     if sensitivity:
         from tools.replication_deletions import new_panel
         new_panel(timer, store, results, released, sensitivity)

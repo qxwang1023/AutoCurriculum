@@ -26,6 +26,7 @@ from autocurriculum.retention.flight import Frame
 from autocurriculum.runtime import Pause, exclusive, working_set_peak
 from tools.replication_endpoint import baseline_inventory, verified
 from tools.replication_languages import SH, compare_branching, historical
+from tools.replication_decisions import publish as publish_decisions
 
 
 def compare_split(archive, bounds, name, reply):
@@ -113,6 +114,8 @@ def main():
                 compare_branching(graph, results, SH)
                 if args.receipt:
                     receipt(timer, results, graph, args.receipt == "write")
+            publish_decisions(timer, results, "SH", original["primary"], original["unweighted_counts"]["J"],
+                              args.receipt)
     print("Archived data. No new training. Elapsed", round(monotonic()-start, 3),
           "s. Longest", round(timer.max_elapsed, 3), "s. Batches", timer.batches,
           "parent peak", working_set_peak())

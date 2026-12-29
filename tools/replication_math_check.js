@@ -92,6 +92,24 @@ function hand() {
   assert.equal(trace(hover,"miss").at(-1).end,"timeout");
   assert.throws(()=>layerGraph([[1,0,0]],()=>2));
   assert.throws(()=>layerGraph([[0,0,0]],()=>0));
+  const {compare} = require("./replication_decisions");
+  function fixture(points) {
+    const table = new Uint8Array(41*64*8);
+    for (const [h,v,f,mask] of points) table[h*512+(v+32)*8+f] = mask;
+    return table;
+  }
+  const good = fixture([[2,0,3,1],[1,-1,3,2]]);
+  const poor = fixture([[2,0,3,2],[2,0,2,1],[1,-1,2,1]]);
+  for (const order of M.orders) {
+    assert.deepEqual(compare(good,poor,[2,0,3],order,new Map()), [1,3,1,-1,2,0,1,6,0,"crash"]);
+  }
+  for (const mask of [0,1,3,5]) {
+    assert.deepEqual(compare(fixture([[1,-2,2,4]]),fixture([[1,-2,2,mask]]),[1,-2,2],"012",new Map()),
+      [1,1,1,-2,2,0,mask,4,mask===1?0:2,"crash"]);
+  }
+  assert.deepEqual(compare(fixture([[1,0,2,1]]),fixture([[1,0,2,4]]),start,"210",new Map()),
+    [1,1,1,0,2,2,4,3,1,"crash"]);
+  assert.throws(()=>compare(good,good,[2,0,3],"012",new Map()));
   console.log("Hand paths, scopes, empty rows, final-tick priority and invalid masks checked.");
 }
 

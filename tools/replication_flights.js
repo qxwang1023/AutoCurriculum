@@ -1,4 +1,4 @@
-/* One split per blocking invocation. Input is entirely in memory, output contains aggregate checks. */
+/* One split per blocking invocation. Optional observations use only the parent's in-memory pipe. */
 "use strict";
 
 const fs = require("node:fs");
@@ -6,6 +6,7 @@ const crypto = require("node:crypto");
 const zlib = require("node:zlib");
 const path = require("node:path");
 const choices = require("./replication_branching");
+const decisions = require("./replication_decisions");
 require("../web/replication/math.js");
 const { orders, unit, widths, choose, ensure } = globalThis.ReplicationMath;
 
@@ -86,13 +87,16 @@ function verify(packet) {
   const members = packet.members;
   const stats = Object.fromEntries(packet.arms.map(k => [k, result()]));
   const launches = packet.starts;
+  const observations = packet.project === true ? [] : null;
+  const failures = observations && packet.arms.includes("peer") ? [] : null;
+  const physical = new Map();
   ensure(launches.length === 355 && new Set(launches.map(x => x.join("/"))).size === 355, "geometry");
   ensure(members.length === 20 && new Set(members.map(x => x[0])).size === 20, "roster");
   const endpoint = [];
   let totalFlights = 0, totalSteps = 0;
-  for (const [seed, ...policies] of members) {
+  for (const [member, [seed, ...policies]] of members.entries()) {
     ensure(policies.length === packet.arms.length, "missing classroom");
-    const cells = [];
+    const cells = [], pair = [];
     for (const [k, name] of packet.arms.entries()) {
       guard();
       const summary = stats[name], counts = [0, 0, 0, 0, 0];
@@ -101,6 +105,8 @@ function verify(packet) {
       outcome.update(header);
       paths.update(header);
       const slots = Array.from({length: 355}, () => new Uint8Array(21));
+      const series = observations && Buffer.alloc(21*raw.length);
+      let uniqueMiss = null;
       for (let t = 0; t < 21; ++t) {
         if (t % 5 === 0) guard();
         let p = 0;
@@ -141,11 +147,15 @@ function verify(packet) {
           const kind = six && !passed ? "mixed" :
             (ambiguous ? "divergent_" : absent ? "forced_" : "unique_") + (passed ? "land" : "miss");
           add(summary.kinds.all, kind);
-          if (t === 20) add(summary.kinds.final, kind);
+          if (t === 20) {
+            add(summary.kinds.final, kind);
+            if (kind === "unique_miss" && uniqueMiss === null) uniqueMiss = s;
+          }
         }
         totalFlights += 355 * 16;
         totalSteps += p - 355 * 16;
         outcome.update(raw);
+        if (series) raw.copy(series, t*raw.length);
         paths.update(wire.subarray(0, p));
         if ((t===3 || t===20) && name!=="clock") {
           choices.add(summary.branching[t*2000],launches,masks.subarray(t*size,(t+1)*size),raw,seed);
@@ -172,13 +182,19 @@ function verify(packet) {
         events.forEach((flag, i) => { if (flag) summary.events[i]++; });
       }
       counts.forEach((x, i) => { summary.counts[i] += x; });
+      if (series) observations.push([seed, name, series.toString("base64"), uniqueMiss]);
+      if (failures && name !== "clock") {
+        ensure(name === ["live","peer"][pair.length], "decision arm order");
+        pair.push({policy: masks.slice(20*size), words: Buffer.from(raw)});
+      }
       cells.push(counts);
     }
     for (let b = 0; b < 5; ++b) for (const count of cells) endpoint.push(count[b]);
+    if (failures) decisions.collect(failures, member, launches, pair, physical, guard);
   }
   guard();
   return {name: packet.name, digest: outcome.digest("hex"), paths: paths.digest("hex"),
-    counts: Buffer.from(endpoint).toString("hex"), stats, totalFlights, totalSteps,
+    counts: Buffer.from(endpoint).toString("hex"), stats, totalFlights, totalSteps, observations, failures,
     milliseconds: Date.now() - started, peak: process.resourceUsage().maxRSS * 1024};
 }
 

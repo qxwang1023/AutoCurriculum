@@ -114,7 +114,7 @@ class Trainer:
     audit_seconds: float = 0
     pairs: int = 0
 
-    def reconstruct(self, study, name, clock):
+    def reconstruct(self, study, name, clock, observe=None):
         timer = study.timer
         arms = ("clock",) if clock else ARMS
         with timer.batch():
@@ -132,6 +132,10 @@ class Trainer:
                 start = monotonic()
                 rows, evidence = audit(timer, cfg, tasks, group, histories)
                 self.audit_seconds += monotonic()-start
+                if observe is not None:
+                    for raw in histories:
+                        timer.check()
+                        observe(raw, tasks)
                 hashes.extend(evidence)
                 for row in rows:
                     enrolled[row["method"]].append(row)
