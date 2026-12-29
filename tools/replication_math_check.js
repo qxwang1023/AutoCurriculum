@@ -370,6 +370,22 @@ if (require.main === module && process.argv.length === 3 && process.argv[2] === 
       assert.throws(() => audit({...data,independent},tables), /flight/);
     }
     console.log("Rejected missing, substituted and miscounted flight classes.");
+    if (data.clock) {
+      for (const mutate of [
+        p => { p.by_split.reverse(); },
+        p => { p.by_split[7].values.pop(); },
+        p => { p.by_split[8].matched = !p.by_split[8].matched; },
+        p => { p.pooled.adequate = !p.pooled.adequate; },
+        p => { p.pooled.step.windows[5] += .001; },
+        p => { p.pooled.draw.max_gap += .001; },
+        p => { p.matched_splits--; }
+      ]) {
+        const practice = structuredClone(data.clock.practice);
+        mutate(practice);
+        assert.throws(()=>checks.fixedPractice(practice,data.primary.rows.map(r=>r.split)),/fixed course/);
+      }
+      console.log("Rejected seven inconsistencies in fixed-course matching.");
+    }
     assert.throws(() => audit(data,{...tables,"replication_curves.csv":"stale\n"}));
     // A changed integer must still fail when row and column counts look right.
     const fields = {students:"peer_final", splits:"early_delta", events:"slots", exposure:"live_only",

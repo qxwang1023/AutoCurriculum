@@ -152,7 +152,7 @@ nav button{color:var(--muted)}
 }
 #criteria{font-size:.875rem;margin-top:12px;background:var(--soft);padding:10px 12px;border-radius:6px}
 #bucketLink{margin-top:6px;text-align:left;padding-left:0;text-wrap:pretty}
-#buckets{scroll-margin-top:24px}
+#buckets,#fixed{scroll-margin-top:24px}
 .overview details{margin-top:8px}
 
 /* Paired trajectories. Use the same vertical ruler for both policies. */
@@ -293,6 +293,7 @@ td .number{font-size:.9rem}
 .frameLine{grid-template-columns:auto minmax(0,1fr) auto;font-size:.875rem;margin:2px 0 8px}
 #fixed{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
 #fixed h3{margin:0}
+.clock-table td{white-space:nowrap}
 #fileButtons{display:grid;gap:8px;grid-template-columns:1fr 1fr;margin-top:12px}
 #fileButtons button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left}
 #fileButtons span{font:600 .76rem var(--mono);color:var(--accent)}

@@ -134,6 +134,30 @@ globalThis.ReplicationChecks = (() => {
     }
   }
 
+  function fixedPractice(practice, names) {
+    const limits = [.03,.015,.03,.015];
+    function within(values) {
+      ensure(values.length===4 && values.every(x => Number.isFinite(x) && x>=0 && x<=1),
+        "fixed course measurements");
+      return values.every((x,i)=>x<=limits[i]);
+    }
+    const checks = practice.by_split;
+    ensure(names.length===36 && equal(checks.map(r=>r.split),names) &&
+      checks.every(r=>r.matched===within(r.values)) &&
+      practice.matched_splits===checks.filter(r=>r.matched).length,"fixed course splits");
+    const pool = practice.pooled;
+    const values = [];
+    for (const key of ["draw","step"]) {
+      const {windows,gaps,mean_tv,max_gap} = pool[key];
+      ensure(windows.length===20 && windows.every(x=>Number.isFinite(x) && x>=0 && x<=1) &&
+        gaps.length===5 && gaps.every(x=>Number.isFinite(x) && Math.abs(x)<=1) &&
+        Math.abs(sum(gaps))<1e-12 && Math.abs(sum(windows)/20-mean_tv)<1e-12 &&
+        Math.max(...gaps.map(Math.abs))===max_gap, "fixed course distribution");
+      values.push(mean_tv,max_gap);
+    }
+    ensure(pool.adequate===within(values), "fixed course pooled match");
+  }
+
   function validate(data) {
     ensure(data.study === "1150" && data.schema === 1 && data.version === "033" &&
       digest(data.program) && digest(data.enrollment), "study identity");
@@ -172,8 +196,16 @@ globalThis.ReplicationChecks = (() => {
       "omission coverage");
     if (data.clock !== null) {
       measures(data.clock.analysis);
-      ensure(data.clock.analysis.curves[20].J.a === p.live &&
-        data.clock.practice.cost.clock.steps === 28800000, "different clock panel");
+      const {analysis, practice:course, bootstrap_J:draws} = data.clock;
+      const final = analysis.curves[20].J;
+      ensure(final.a===p.live && digest(data.clock.index) &&
+        analysis.curves.every((r,i)=>["J","S"].every(k=>r[k].a===data.analysis.curves[i][k].a)) &&
+        course.cost.clock.steps===28800000 && course.cost.clock.students===720 &&
+        !course.extra_schedule_steps && !course.extra_donors && !course.probes, "different clock panel");
+      ensure(draws.draws===64000 && draws.indices===p.bootstrap.indices &&
+        equal(draws.ranks,[1599,62400]) && equal(bootstrap(final.split),draws.interval),
+        "fixed course resampling");
+      fixedPractice(course,p.rows.map(r=>r.split));
     }
     const memo = new Map();
     const examples = Object.entries(data.examples);
@@ -182,5 +214,5 @@ globalThis.ReplicationChecks = (() => {
     return true;
   }
 
-  return Object.freeze({ validate, timeline, difference });
+  return Object.freeze({ validate, timeline, difference, fixedPractice });
 })();

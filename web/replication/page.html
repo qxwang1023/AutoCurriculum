@@ -287,9 +287,14 @@
             <p id="padding"></p>
             <p id="visits"></p>
           </details>
-          <div id="fixed"></div>
         </div>
       </div>
+      <div id="fixed" tabindex="-1"></div>
+      <details id="clockDetails" hidden>
+        <summary data-en="Fixed course · Check practice and results across all 36 splits">固定课表 · 查看 36 个拆分的练习匹配与结果</summary>
+        <p data-en="The gap is live minus fixed in percentage points. Practice limits apply to shares. The mean total variation over 20 windows must be at most 0.030 and the largest bucket gap at most 0.015, for both draws and paid steps. The pooled check uses all students. All splits stay in the analysis, including any over a limit.">差值是实时减固定，单位为百分点。练习匹配看份额，发题和计费步都要求 20 窗口平均总变差不超过 0.030，全程最大桶差不超过 0.015。总体匹配用全体学生计算。即使单个拆分超过限制，也保留在分析中。</p>
+        <div id="clockRows"></div>
+      </details>
     </section>
     <section class="sheet chapter" id="evidence" tabindex="-1" aria-labelledby="evidenceTitle">
       <div class="line">

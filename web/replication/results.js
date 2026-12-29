@@ -295,18 +295,35 @@ globalThis.ReplicationResults = (() => {
       " peer slots were visited as decision states in practice. An unseen launch can occur during a training flight."));
     const h = el("h3", "", T("附加对照 · 固定课表", "Exploratory fixed course"));
     const c = data.clock;
+    $("clockDetails").hidden = !c;
     if (!c) {
       $("fixed").replaceChildren(h, el("p", "", T("未完成。", "Incomplete.")));
       return;
     }
     const v = c.analysis.curves[20].J;
     const value = pp(v.delta, v.denominator)+unit();
-    const check = c.practice.pooled.adequate ? T("练习覆盖匹配。", "Practice matched.") :
-      T("练习覆盖未通过匹配检查。", "Practice did not meet the matching limits.");
-    $("fixed").replaceChildren(h, el("p", "", T("在同一批学生上另计 2,880 万步。末帧实时减固定为 "+value+
-      "，"+WTL()+" 为 "+tally(v.signs)+"。"+check+"这项探索不参与主判定。",
-      "A separate 28.8 million steps on the same students gave a final live minus clock gap of "+
-      value+" with W / T / L "+tally(v.signs)+". "+check+" This comparison is outside the primary test.")));
+    const ci = interval(c.bootstrap_J.interval, v.denominator);
+    const pool = c.practice.pooled;
+    const check = pool.adequate ? T("总体匹配通过。", "Pooled practice matched.") :
+      T("总体匹配未通过。", "Pooled practice did not meet the limits.");
+    const n = c.practice.matched_splits, control = rate(v.b,v.denominator);
+    $("fixed").replaceChildren(h, el("p", "", T(
+      "同一批学生另练 2,880 万步。固定课表末帧成功率为 "+control+"，实时减固定为 "+value+
+      "，描述性 95% 区间 "+ci+"，"+WTL()+" 为 "+tally(v.signs)+"。"+check+
+      "单独检查时有 "+n+" / 36 个拆分通过。这项探索不参与主判定。",
+      "A separate 28.8 million steps on the same students gave a final fixed-course rate of "+control+
+      ". The live minus fixed gap was "+value+" with a descriptive 95% interval of "+ci+
+      " and W / T / L of "+tally(v.signs)+". "+check+" Checked individually, "+n+
+      " of 36 splits met the limits. This comparison is outside the primary test.")));
+    const one = (name, gap, values, ok) => [name, gap, ...values.map(x=>fixed(x,8)),
+      el("span", ok ? "positive" : "negative", ok ? T("通过","Pass") : T("未过","Fail"))];
+    const aggregate = [pool.draw.mean_tv,pool.draw.max_gap,pool.step.mean_tv,pool.step.max_gap];
+    const bySplit = c.practice.by_split.map((r,i)=>one(r.split,
+      delta(v.split[i],ReplicationMath.splitDenominator),r.values,r.matched));
+    $("clockRows").replaceChildren(table(T("固定课表比较与四项匹配","Fixed course and four practice checks"),
+      [T("拆分","Split"),pointUnit(),T("发题总变差","Draw TV"),T("发题桶差","Draw gap"),
+        T("步数总变差","Step TV"),T("步数桶差","Step gap"),T("匹配","Match")],
+      [one(T("总体","All"),delta(v.delta,v.denominator),aggregate,pool.adequate), ...bySplit], "clock-table"));
   }
 
   function evidence(data) {

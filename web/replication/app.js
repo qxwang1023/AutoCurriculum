@@ -5,7 +5,9 @@
   const { $, T, lang, set, text, tablesFit } = L;
   const { ensure, orders } = ReplicationMath;
   const state = {};
-  const anchors = ["content", "outcome", "replay", "splits", "pairs", "history", "sensitivity", "buckets", "practice", "evidence"];
+  const panels = [["buckets","bucketReview","sensitivity"], ["fixed","clockDetails","practice"]];
+  const anchors = ["content", "outcome", "replay", "splits", "pairs", "history", "sensitivity",
+    "practice", "evidence", ...panels.map(([id])=>id)];
   let book, csv, people, player, known = false, ready = false, active = "", toastId = 0;
   function message(s) {
     clearTimeout(toastId);
@@ -15,8 +17,9 @@
   }
   function jump(id) {
     ensure(anchors.includes(id), "unknown section");
-    if (id === "buckets") {
-      $("bucketReview").open = true;
+    const panel = panels.find(([target])=>target===id);
+    if (panel) {
+      $(panel[1]).open = true;
       tablesFit();
     }
     $(id).focus({preventScroll:true});
@@ -139,7 +142,7 @@
       active = parsed.to;
       Object.assign(state, parsed.selection);
       $("pairs").open = parsed.expanded;
-      $("bucketReview").open = active === "buckets";
+      for (const [id,box] of panels) $(box).open = active === id;
       if (!player) {
         player = ReplicationReplay.create(book, state, reason => {
           if (reason === "case") {
@@ -204,12 +207,14 @@
       if (!$("pairs").open && active === "pairs") active = "splits";
       record();
     });
-    $("bucketReview").addEventListener("toggle", () => {
-      if (ready && !$("bucketReview").open && active === "buckets") {
-        active = "sensitivity";
-        record();
-      }
-    });
+    for (const [id,box,parent] of panels) {
+      $(box).addEventListener("toggle", () => {
+        if (ready && !$(box).open && active === id) {
+          active = parent;
+          record();
+        }
+      });
+    }
     $("frame").addEventListener("input", e => {
       state.frame = Number(e.target.value);
       R.frame(book, state.frame);

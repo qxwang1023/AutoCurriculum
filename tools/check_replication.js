@@ -369,6 +369,28 @@ async function readings(page) {
   const chosen = sensitivityRows[biggest.bucket-1];
   assert([chosen[0],...chosen.slice(3)].every(x=>headline.includes(x)),headline);
   await page.locator("#bucketReview summary").click();
+  if (data.clock) {
+    const {analysis,practice,bootstrap_J} = data.clock;
+    const point = analysis.curves[20].J, gate = practice.pooled;
+    const fixedText = await page.locator("#fixed").innerText();
+    for (const word of [percent(point.b), signed(point.delta), point.signs.join(" / "),
+      ...bootstrap_J.interval.map(x=>signed(x)), practice.matched_splits+" of 36"]) {
+      assert(fixedText.includes(word), word);
+    }
+    await page.locator("#clockDetails summary").click();
+    const observed = await page.locator("#clockRows tbody tr").evaluateAll(
+      list=>list.map(tr=>[...tr.cells].map(c=>c.innerText)));
+    const people = primary.rows.map(r=>r.split);
+    const overall = [gate.draw.mean_tv,gate.draw.max_gap,gate.step.mean_tv,gate.step.max_gap];
+    assert.equal(observed.length,37);
+    for (const [i,row] of observed.entries()) {
+      const values = i ? practice.by_split[i-1].values : overall;
+      const gap = i ? signed(point.split[i-1],primary.split_denominator) : signed(point.delta);
+      const ok = Math.max(values[0],values[2])<=.030 && Math.max(values[1],values[3])<=.015;
+      assert.deepEqual(row,[i ? people[i-1] : "All",gap,...values.map(x=>x.toFixed(8)),ok?"Pass":"Fail"]);
+    }
+    await page.locator("#clockDetails summary").click();
+  }
   for (const [j, coordinate] of [[15,1,6],[15,-4,8],[4,1,3]].entries()) {
     const known = data.prior.find(p => p.start.toString() === coordinate.toString());
     assert(known);
@@ -503,6 +525,16 @@ async function navigation(page) {
   await page.locator("#copy").click();
   assert.equal(await page.locator("#copyFallback").inputValue(),copied);
   assert(await page.locator("#copyFallback").isVisible());
+  if (data.clock) {
+    await open(page,"lang=zh&to=fixed");
+    assert.equal(await page.evaluate(()=>document.activeElement.id),"fixed");
+    assert(await page.locator("#clockRows table").isVisible());
+    await page.locator("#language").click();
+    assert.equal(params(page).to,"fixed");
+    assert(await page.locator("#clockRows table").isVisible());
+    await page.locator("#clockDetails summary").click();
+    await page.waitForFunction(()=>new URLSearchParams(location.hash.slice(1)).get("to")==="practice");
+  }
 }
 
 async function keyboard(page) {
