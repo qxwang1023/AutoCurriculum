@@ -1,6 +1,7 @@
 """Check simultaneous deletions against rebuilding each affected bucket from scratch."""
 from fractions import Fraction
 from itertools import combinations
+import json
 from random import Random
 from types import SimpleNamespace
 import unittest
@@ -8,9 +9,10 @@ import unittest
 from autocurriculum.replication.blocks import Location
 from autocurriculum.replication.enrollment import Invalid, WIDTHS
 from autocurriculum.replication.geography import decompose
-from autocurriculum.replication.omissions import drop_set
+from autocurriculum.replication.omissions import concentration, drop_set
 from autocurriculum.replication.pairs import paired, quantities
 from autocurriculum.replication.statistics import DEN, WEIGHTS, signs
+from tools import replication_reweight as reader
 
 
 def blocks():
@@ -32,6 +34,36 @@ def blocks():
 
 
 class GeographyTests(unittest.TestCase):
+    def test_aggregate_omissions_and_zero_cells(self):
+        sections = blocks()
+        labels = [s.name for s in sections]
+        source = [{"groups": [[[*p.start, p.final] for p in s.points if p.bucket == b]
+                              for b in range(5)], "people": [s.delta("final")]+[0]*19}
+                  for s in sections]
+        observed = reader.unpack(source)
+        self.assertEqual(len(observed), 360)
+        self.assertEqual(sum(v[1] for v in observed.values()), 12780)
+        self.assertEqual(reader.DEN, DEN)
+        for i in (0, 1, 34, 53, 70, 106):
+            excluded = {k for k in observed if k[1] == i}
+            self.assertEqual(reader.remove(source, excluded, labels),
+                             drop_set(sections, excluded, "final"))
+        empty = reader.remove(source, {k for k in observed if k[0] == 0}, labels)
+        self.assertEqual(empty, dict(empty=[[k, 1] for k in labels]))
+        for b in range(5):
+            record = reader.remove(source, set(), labels, b)
+            expected = sum(Fraction(p.final, len(labels)*20*4*WIDTHS[p.bucket])
+                           for s in sections for p in s.points if p.bucket != b)
+            self.assertEqual(Fraction(*record["value"]), expected)
+        source[0]["groups"][0][1][:3] = source[0]["groups"][0][0][:3]
+        with self.assertRaisesRegex(ValueError, "invalid launch"):
+            reader.unpack(source)
+
+    def test_stable_concentration_for_both_sides_and_exact_ties(self):
+        for values in ([0]*16, [-3]*8, [3, 4, 4, 4, 4, 4, 4, -1, -2, -5, -8, 0]):
+            entries = [(i, v) for i, v in enumerate(values)]
+            self.assertEqual(reader.rollup(entries), json.loads(json.dumps(concentration(entries))))
+
     def test_simultaneous_deletion_and_individual_renormalization(self):
         sections = blocks()
         base, rows = quantities(sections)
@@ -63,6 +95,7 @@ class GeographyTests(unittest.TestCase):
         new[(4, 0)] = 4, 12, 12
         new[(4, 35)] = 4, 24, 24
         observed = decompose(old, new, lambda: None)
+        self.assertEqual(reader.cross(old, new), json.loads(json.dumps(observed)))
         # The first rate is 1/20 throughout. The second changes from -2/20 to 1/20.
         self.assertEqual(Fraction(*observed["frequency"]), Fraction(-9, 3600*35))
         self.assertEqual(Fraction(*observed["conditional"]), Fraction(63, 3600*35))
@@ -77,6 +110,7 @@ class GeographyTests(unittest.TestCase):
         del new[3, 8]
         new[3, 99] = 3, 36, -36
         observed = decompose(old, new, lambda: None)
+        self.assertEqual(reader.cross(old, new), json.loads(json.dumps(observed)))
         self.assertEqual(observed["common"], 354)
         self.assertEqual(observed["conditional"], [0, 1])
         self.assertEqual(observed["frequency"], [0, 1])

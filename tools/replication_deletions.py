@@ -265,7 +265,7 @@ def publish(timer, data, mode):
               "bytes", sha256(body).hexdigest())
 
 
-def historical(timer, mode):
+def archived_sections(timer):
     with timer.batch():
         manifest = baseline_inventory(ROOT)
 
@@ -287,6 +287,11 @@ def historical(timer, mode):
             ensure(sha256(decoded).hexdigest() == json.loads(header)["sha"], "SH miss digest")
             counts, hits = from_misses(json.loads(decoded))
             sections.append(section(name, panel[name], groups, counts, hits, students[20*j:20*j+20]))
+    return sections, expected, coords
+
+
+def historical(timer, mode):
+    sections, expected, coords = archived_sections(timer)
     data = inspect(timer, OLD, sections, expected["split"], expected["interval"], coords, {}, None)
     first = next(r for r in data["coordinates"]["witnesses"] if r["key"] == [15, 1, 6])
     ensure(first["signs"] == [25, 4, 7] and first["changed"] == ["SH11", "SH26"], "SH witness")
@@ -294,6 +299,8 @@ def historical(timer, mode):
 
 
 def new_panel(timer, store, rows, released, mode):
+    from tools.replication_reweight import compare
+
     with timer.batch():
         def csv(name):
             return table((ROOT / "report" / ("replication_"+name+".csv")).read_bytes())
@@ -315,6 +322,9 @@ def new_panel(timer, store, rows, released, mode):
                                     students[20*j:20*j+20]))
         primary = released["primary"]
         base = [r["delta"] for r in primary["rows"]]
+        roster = [(label, store.study.panel[label]["seeds"]) for label in NH]
+    old, _, _ = archived_sections(timer)
+    compare(timer, old, sections, roster, store.study.plan["secondary"]["prior_coordinates"], released)
     data = inspect(timer, NH, sections, base, primary["bootstrap"]["interval"], coords, pairs,
                    released["coordinate_pairs"])
     with timer.batch():
