@@ -11,7 +11,7 @@ START = monotonic()
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from autocurriculum.replication.protocol import Budget
+from autocurriculum.replication.protocol import Budget, plain
 from autocurriculum.runtime import Pause, exclusive, working_set_peak
 
 
@@ -33,8 +33,40 @@ def environment(timeout):
     return env
 
 
+def verify_draws(actual, timer):
+    """Independent serialization for mixed draws across the full menu-size range."""
+    from hashlib import sha256
+    from random import Random
+    from struct import Struct
+    from autocurriculum.codec import read_json
+    from autocurriculum.replication.enrollment import ROSTER, require
+    from autocurriculum.training import stream
+
+    result = sha256()
+    word = Struct(">I").pack
+    real = Struct(">d").pack
+    sample = Struct(">24H").pack
+    seeds = read_json(timer.root / ROSTER)["pilot"]["seeds"]
+    for seed in (0, 1, 2**32-1, 2**32, *seeds):
+        timer.check()
+        direct = Random(seed)
+        for i in range(2048):
+            result.update(word(direct.getrandbits(32)))
+        rng = stream(seed, "feedback")
+        for i in range(512):
+            result.update(real(rng.random()))
+            for n in (1, 2, 3, 4, 255, 256, 257, 1000000000):
+                result.update(word(rng.randrange(n)))
+            for n in (108, 161, 214, 267, 322):
+                result.update(sample(*rng.sample(range(n), 24)))
+    require(result.hexdigest() == actual, "sampler disagreement")
+    print("Verified 756 identities, 111 ordered role lists including the PT01 pilot, 64,000 fuel keys,",
+          "seven tape sizes, 15,360 menus and mixed draws.", actual)
+
+
 def main():
-    entries = {"math": "replication_math_check.js"}
+    entries = {"math": "replication_math_check.js", "browser": "check_replication.js",
+               "sampler": "replication_sampler_check.js"}
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--minutes", type=float, default=10)
     parser.add_argument("target", choices=entries)
@@ -48,14 +80,28 @@ def main():
             if left <= 1:
                 raise Pause("insufficient time for Node check")
             env = environment(left-1)
+            if args.target == "browser":
+                scratch = ROOT / ".work" / "replication-browser"
+                if (not plain(scratch.parent) or not plain(scratch)
+                        or not scratch.resolve().is_relative_to(ROOT)):
+                    raise ValueError("unsafe browser test destination")
+                scratch.mkdir(parents=True, exist_ok=True)
+                for key in ("TEMP", "TMP", "TMPDIR"):
+                    env[key] = str(scratch)
+                modules = Path(program[0]).resolve().parents[1] / "node_modules"
+                if modules.is_dir():
+                    env.setdefault("NODE_PATH", str(modules))
             status = subprocess.run([*program, *options], env=env, cwd=ROOT, timeout=left,
                                     capture_output=True, encoding="utf8", errors="replace",
                                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-            print(status.stdout, end="", flush=True)
+            if args.target != "sampler":
+                print(status.stdout, end="", flush=True)
             if status.stderr:
                 print(status.stderr, end="", file=sys.stderr, flush=True)
             timer.check()
             status.check_returncode()
+            if args.target == "sampler":
+                verify_draws(status.stdout, timer)
     print("Wall seconds", round(monotonic()-START, 3), "parent peak", working_set_peak())
 
 

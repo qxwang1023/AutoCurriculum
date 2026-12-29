@@ -1,8 +1,9 @@
 """Cross-check an entire ordered path stream with the offline JavaScript decisions.
 
-The Python process generates and verifies a split, then blocks while one Node
-process receives only the frozen policies, roster and launch list. No files
-are written. Neither policy generation nor grading runs in parallel.
+By default Python generates each split. With --train-js, Node independently
+rebuilds practice and Python checks the resulting transcript. The parent
+blocks for each child. A separate Node process receives only the frozen
+policies, roster and launch list for scoring. No files are written.
 """
 from collections import Counter
 from hashlib import sha256
@@ -33,6 +34,7 @@ from autocurriculum.runtime import Pause, exclusive, working_set_peak
 from autocurriculum.support.codec import separate
 from autocurriculum.support.workflow import load
 from tools.replication_node import command, environment
+from tools.replication_teacher import Trainer, pilot
 
 SH = tuple(f"SH{i+1:02}" for i in range(36))
 
@@ -126,7 +128,7 @@ def compare_census(store, rows, clock):
     print("All path tokens, launch classes and step totals agree.", digest)
 
 
-def verify(timer, names, clock, report):
+def verify(timer, names, clock, report, train_js):
     arms = ("clock",) if clock else ARMS
     with timer.batch():
         study = Study.open(timer)
@@ -134,9 +136,13 @@ def verify(timer, names, clock, report):
         require(INDEX in store.data and (not clock or RESULT in store.data), "missing release")
         store.gate(clock=clock)
     progress = Progress(timer, "javascript")
+    trainer = Trainer() if train_js else None
     results = []
     for name in names:
-        training = reconstruct(study, name, clock=clock, progress=progress.cost)
+        if trainer is None:
+            training = reconstruct(study, name, clock=clock, progress=progress.cost)
+        else:
+            training = trainer.reconstruct(study, name, clock)
         with timer.batch():
             if clock:
                 require(training.digest == store.clock_training(name), "clock practice disagreement")
@@ -166,7 +172,12 @@ def verify(timer, names, clock, report):
             compare_report(released["clock"]["analysis"] if clock else released["analysis"], results, arms)
             print("Time courses and event counts agree with the release.")
         check_program(store)
-        progress.finish()
+        if trainer is None:
+            progress.finish()
+        else:
+            require(trainer.pairs == len(names)*10 and trainer.steps == len(names)*len(arms)*800000,
+                    "incomplete practice replay")
+            trainer.finish()
     print("Node peak bytes", max(r["peak"] for r in results), "flights",
           sum(r["totalFlights"] for r in results), "steps", sum(r["totalSteps"] for r in results))
 
@@ -175,22 +186,30 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     how = parser.add_mutually_exclusive_group(required=True)
     how.add_argument("--old", choices=SH, help="one 032 pilot split")
+    how.add_argument("--pilot", action="store_true", help="compare excluded PT01 practice in both languages")
     how.add_argument("--split", choices=NAMES, help="one primary split")
     how.add_argument("--all", action="store_true", help="complete primary audit")
     how.add_argument("--clock", action="store_true", help="complete fixed control audit")
     parser.add_argument("--report", action="store_true")
+    parser.add_argument("--train-js", action="store_true", help="also use the independent JavaScript trainer")
     parser.add_argument("--minutes", type=float, default=150)
     args = parser.parse_args()
     if args.report and not (args.all or args.clock):
         parser.error("report verification requires all 36 splits")
+    if args.train_js and (args.old or args.pilot):
+        parser.error("--train-js is for 1150 replay")
     start = monotonic()
     timer = Budget(args.minutes, start=start, allow_acceptance=True)
     with exclusive(timer.root):
         timer.begin()
         if args.old:
             historical(timer, args.old)
+        elif args.pilot:
+            with timer.batch():
+                study = Study.open(timer)
+            pilot(study)
         else:
-            verify(timer, (args.split,) if args.split else NAMES, args.clock, args.report)
+            verify(timer, (args.split,) if args.split else NAMES, args.clock, args.report, args.train_js)
     print("Elapsed", round(monotonic()-start, 3), "s. Longest", round(timer.max_elapsed, 3),
           "s. Batches", timer.batches, "parent peak", working_set_peak())
 
