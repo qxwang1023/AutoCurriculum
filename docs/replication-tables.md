@@ -70,7 +70,9 @@ In the curves, buckets and orders tables, `control` is the numerator for the arm
 
 ## Details that change the interpretation
 
-**Student histories.** `B5` and `worst` use the final B5 rate and the student's lowest final bucket rate. `decline` first finds each bucket's own peak and subtracts its final rate, then averages the five drops. `first_three_steps` gives the beginning of the first run of three observed weighted `J` rates at or above 80%. `unattained` keeps students who never met this rule.
+**Student histories.** `B5` and `worst` use the final B5 rate and the student's lowest final bucket rate. `decline` first finds each bucket's own peak and subtracts its final rate, then averages the five drops. `first_three_steps` gives the beginning of the first run of three observed weighted `J` rates at or above 80%. Add 4,000 steps to find the first time this run could be confirmed. A run starting at 36,000 is confirmed at 40,000. `unattained` keeps students who never met this rule.
+
+**Concentration.** Suppose a student gains one B5 success and their partner loses one B5 success, with everything else unchanged. The student contributions are +1/126,000 and −1/126,000 of the panel rate. The pair contributes zero. Always cancel within the unit being ranked, then order each side separately. Ties keep enrollment order for splits, pairs and students, numeric order for buckets, and lexicographic order for launches. For an odd total of five integer units, reaching half requires at least three. The [CSV check](../tools/replication_concentration.py) reconstructs the ranks for all five groupings at both checkpoints and for both areas. Run `python -S -B tools/replication_readings.py` to include it in a comparison with the bilingual tables.
 
 **Scope.** `both` uses the chosen priority at every empty or tied row. `empty` varies only empty rows and `tie` only tied rows. The unchanged type uses 012. The priority stays fixed within a flight. At each new physical state the frozen policy is queried again.
 
