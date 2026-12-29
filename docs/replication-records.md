@@ -89,12 +89,14 @@ python -S -B tools/replication_bridge.py --all --minutes 180
 python -S -B tools/replication_calibrate.py
 python -S -B run.py replication replay --split NH01 --reference
 python -S -B tools/replication_verify.py --first NH01 --last NH02
-python -S -B tools/replication_verify.py --all --minutes 240
+python -S -B tools/replication_verify.py --all --minutes 240 --receipt check
 ```
 
 The excluded PT01 pilot ends a worker with exit 73 after it transmits the original practice bytes over a pipe. A fresh process recovers the same bytes and compares the reference trainer, then runs flight checks only on development starts. The historical bridge checks every selected 1142 row against the original transcript proof, independently decompresses both policy streams and checks the 1149 ordered outcome commitment. The direct NH replay requires the complete primary index and uses the reference learner. An incomplete range supplies no estimate. Use `--clock` in place of `--all` for the separate, full fixed-course verification if clock-index.bin is present.
 
-Append `--receipt check` to either full audit to recompute its published flight census. The census reports aggregate counts, the SHA-256 of the concatenated per-split path digests and a digest of the full set of split diagnostics. No raw trajectories, individual policies or second set of outcome records are required. Only `--receipt write` can add an absent census, and it refuses to overwrite a different one.
+The final command checks the published census. It recomputes aggregate counts, the SHA-256 of the concatenated per-split path digests and a digest of the full set of split diagnostics. The check uses no saved trajectories, individual policies or second set of outcome records. Only `--receipt write` can add an absent census, and it refuses to overwrite a different one.
+
+`--minutes` limits a whole invocation. A separate guard also limits each practice pair and each student-arm flight audit. On a heavily loaded computer, use `--first` and `--last` to check shorter ranges. A range check cannot issue a full census. If a command times out, count only splits whose entire verification finished, then start at the **first unfinished split**. For an independent end-to-end comparison with the published receipt, use the full command above.
 
 ## Calibration before enrollment practice
 
@@ -122,6 +124,24 @@ python -S -B tools/replication_languages.py --train-js --clock --report --minute
 The sampler check matched 756 identifiers, 111 ordered role lists including the pilot, 15,360 menus, seven tape sizes and 64,000 fuel keys. On PT01, the JavaScript and reference Python histories agreed for live, peer and clock. These two practice passes added 480,000 engineering steps to the pretraining subtotal of 1,600,000. They added no students to the study. The replays still depend on the Python transcript verifier, the recorded probability profile, the archive format and the same design.
 
 The [projection check](../tools/replication_projection.py) also sends the observation words back through an in-memory pipe for one split at a time. The parent verifies the digest again. From the individual 21-byte success sequences it recomputes every exported student field, all eight event counts, first and sustained success times, repeated losses and recoveries, and the two sets of order contrasts. The [practice observer](../tools/replication_observer.py) integrates each action before joining those states to evaluation launches. This checks whether the student had acted at the exact launch, had used its fuel row indirectly, or still had no row. The selection check takes the first eligible case in data order within each stated priority. See the [table guide](replication-tables.md) for the denominators and a short interval calculation.
+
+The projection also counts the four joint outcomes on each student and start before aggregating. It checks all 21 J and S tables, both areas and the final unweighted counts. This can detect a change in which students passed even when both course averages stay fixed.
+
+Compare the two lines labeled `Shared live numerators` in the last two commands. Each control plus its reported split difference has to recover the same live counts. The primary pass checks those counts directly against live practice. The fixed-course pass reconstructs them from another comparison. Matching hashes cover 3,816 integers in split order, comprising 42 checkpoint readings, two areas, 20 bucket readings and 42 priority or intersection readings per split. All are exact numerators in their respective table units.
+
+## Check a complete 032 split in a browser
+
+With Playwright and Chrome installed, run `python -S -B tools/replication_node.py legacy --split SH31`. Add `--edge` to use Edge. Substitute SH32, SH33, SH34 and SH36 in turn to cover the five remaining splits from the earlier page audit. The command downloads no dependencies.
+
+The [browser test](../tools/replication_legacy.js) checks the 032 manifest, old HTML and corresponding 1149 binary. An offline browser opens the original file and uses the catalogue, identities, decoder, fuel grouping and flight simulator embedded in the page. One student pair at a time, the browser computes the outcomes for three arms, 21 frames, 355 starts and 16 rules. The external reader hashes the ordered bytes and compares them with the 1149 commitment. Each SH split covers 7,156,800 flights. No stored landing outcome enters the simulation.
+
+## Which actions leave a soft landing possible?
+
+Run `python -S -B tools/replication_node.py viability` to check the viewer's physical alternatives with no training or student scores. Start from all 2,400 launch candidates, including those short on fuel. Follow every legal thrust for up to 24 ticks. Keep states reached after a mistake until the flight ends.
+
+The [viewer](../web/replication/math.js) tries legal continuations forward. The [inverse check](../tools/replication_finite.py) works backward. With positive integer starting height, a soft impact must end at height 0 and velocity −1. From a successful next state `(h, v, f)` and a thrust `a`, its only possible predecessor is `(h−v, v+1−a, f+a)`. Mark that action if this predecessor is in the preceding layer. At the last tick only immediate soft impacts qualify. Each earlier layer also accepts transitions to already marked states. Compare every mask, including empty sets, with the viewer, the minimum-fuel solver and an independent enumeration of possible fuel expenditures.
+
+The [case check](../tools/replication_casecheck.py) also reconstructs all six priorities in 21 frames for each displayed example, using independently generated policies. It checks the selected step, the exact trajectories, the first different thrust, the first irreversible mistake and the complete loss and recovery history. Physical alternatives may include actions the student would never choose. They are an offline diagnostic.
 
 ## Inspect an individual flight
 
