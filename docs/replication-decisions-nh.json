@@ -1,0 +1,267 @@
+{
+  "by_winner": {
+    "live": {
+      "examples": {
+        "at_divergence": {
+          "bucket": 5,
+          "fatal": 1,
+          "first_between": 1,
+          "index": 4,
+          "mask": 0,
+          "priority": "102",
+          "safe_mask": 1,
+          "seed": 5791338638,
+          "split": "NH01",
+          "start": [
+            2,
+            1,
+            2
+          ],
+          "terminal": "crash",
+          "thrust": 1
+        },
+        "later": {
+          "bucket": 4,
+          "fatal": 2,
+          "first_between": 1,
+          "index": 3,
+          "mask": 7,
+          "priority": "201",
+          "safe_mask": 3,
+          "seed": 5697451191,
+          "split": "NH02",
+          "start": [
+            1,
+            1,
+            4
+          ],
+          "terminal": "crash",
+          "thrust": 2
+        },
+        "strict_throughout": {
+          "bucket": 5,
+          "fatal": 1,
+          "first_between": 1,
+          "index": 17,
+          "mask": 4,
+          "priority": "012",
+          "safe_mask": 3,
+          "seed": 6079145969,
+          "split": "NH02",
+          "start": [
+            10,
+            -2,
+            6
+          ],
+          "terminal": "crash",
+          "thrust": 2
+        }
+      },
+      "failed_priorities": 2493,
+      "flights": {
+        "absent": 180,
+        "at_divergence": 2430,
+        "forced_empty_only": 0,
+        "later": 63,
+        "multiple_choices": 1971,
+        "opening": 2382,
+        "strict_throughout": 522,
+        "subsequent": 111,
+        "tied_with_safe_alternative": 555,
+        "tied_without_safe_alternative": 0,
+        "unique": 1758
+      },
+      "frequencies": [
+        0,
+        55,
+        11,
+        148,
+        0,
+        293
+      ],
+      "position_mass": {
+        "absent": 3210,
+        "at_divergence": 29380,
+        "forced_empty_only": 0,
+        "later": 1040,
+        "multiple_choices": 25200,
+        "opening": 28870,
+        "strict_throughout": 5220,
+        "subsequent": 1550,
+        "tied_with_safe_alternative": 9630,
+        "tied_without_safe_alternative": 0,
+        "unique": 17580
+      },
+      "positions": 507,
+      "same_class": 500,
+      "same_state_and_action": 358,
+      "units": 17778917235,
+      "weighted_mass": {
+        "absent": 105172488150,
+        "at_divergence": 1036768819540,
+        "forced_empty_only": 0,
+        "later": 29966214560,
+        "multiple_choices": 879676078320,
+        "opening": 1018858056370,
+        "strict_throughout": 187058955780,
+        "subsequent": 47876977730,
+        "tied_with_safe_alternative": 331582384530,
+        "tied_without_safe_alternative": 0,
+        "unique": 629980161420
+      }
+    },
+    "peer": {
+      "examples": {
+        "at_divergence": {
+          "bucket": 5,
+          "fatal": 1,
+          "first_between": 1,
+          "index": 13,
+          "mask": 2,
+          "priority": "012",
+          "safe_mask": 1,
+          "seed": 6256198549,
+          "split": "NH01",
+          "start": [
+            7,
+            1,
+            4
+          ],
+          "terminal": "crash",
+          "thrust": 1
+        },
+        "later": {
+          "bucket": 4,
+          "fatal": 2,
+          "first_between": 1,
+          "index": 5,
+          "mask": 3,
+          "priority": "102",
+          "safe_mask": 1,
+          "seed": 5373791141,
+          "split": "NH02",
+          "start": [
+            2,
+            1,
+            3
+          ],
+          "terminal": "crash",
+          "thrust": 1
+        },
+        "strict_throughout": {
+          "bucket": 5,
+          "fatal": 1,
+          "first_between": 1,
+          "index": 17,
+          "mask": 4,
+          "priority": "012",
+          "safe_mask": 3,
+          "seed": 5697451191,
+          "split": "NH02",
+          "start": [
+            10,
+            -2,
+            6
+          ],
+          "terminal": "crash",
+          "thrust": 2
+        }
+      },
+      "failed_priorities": 778,
+      "flights": {
+        "absent": 94,
+        "at_divergence": 767,
+        "forced_empty_only": 0,
+        "later": 11,
+        "multiple_choices": 646,
+        "opening": 767,
+        "strict_throughout": 132,
+        "subsequent": 11,
+        "tied_with_safe_alternative": 420,
+        "tied_without_safe_alternative": 0,
+        "unique": 264
+      },
+      "frequencies": [
+        0,
+        41,
+        12,
+        99,
+        0,
+        44
+      ],
+      "position_mass": {
+        "absent": 1870,
+        "at_divergence": 11590,
+        "forced_empty_only": 0,
+        "later": 170,
+        "multiple_choices": 10440,
+        "opening": 11590,
+        "strict_throughout": 1320,
+        "subsequent": 170,
+        "tied_with_safe_alternative": 7250,
+        "tied_without_safe_alternative": 0,
+        "unique": 2640
+      },
+      "positions": 196,
+      "same_class": 194,
+      "same_state_and_action": 96,
+      "units": 6804602512,
+      "weighted_mass": {
+        "absent": 61899976150,
+        "at_divergence": 402914416030,
+        "forced_empty_only": 0,
+        "later": 5361734690,
+        "multiple_choices": 360973886040,
+        "opening": 402914416030,
+        "strict_throughout": 47302264680,
+        "subsequent": 5361734690,
+        "tied_with_safe_alternative": 251771645210,
+        "tied_without_safe_alternative": 0,
+        "unique": 94604529360
+      }
+    }
+  },
+  "denominator": 4515216174000,
+  "design": "4b835af8c9b66bfddb7b7e2a5b9c4c5ec8f85ad0536d2da77a7858c1987cd55a",
+  "exploratory": true,
+  "ordered_digest": "1de11134b4eabd79b67197d230501f5d4f3ad6e07bf47b72a05e5df1f3f01e47",
+  "panel": "NH",
+  "partitions": {
+    "ambiguity": [
+      "strict_throughout",
+      "forced_empty_only",
+      "multiple_choices"
+    ],
+    "flight_phase": [
+      "opening",
+      "subsequent"
+    ],
+    "mask_classes": [
+      "absent",
+      "unique",
+      "tied_with_safe_alternative",
+      "tied_without_safe_alternative"
+    ],
+    "timing": [
+      "at_divergence",
+      "later"
+    ]
+  },
+  "scale": 60,
+  "schema": 1,
+  "scope": "both",
+  "signed": {
+    "absent": 43272512000,
+    "at_divergence": 633854403510,
+    "forced_empty_only": 0,
+    "later": 24604479870,
+    "multiple_choices": 518702192280,
+    "opening": 615943640340,
+    "strict_throughout": 139756691100,
+    "subsequent": 42515243040,
+    "tied_with_safe_alternative": 79810739320,
+    "tied_without_safe_alternative": 0,
+    "unique": 535375632060
+  },
+  "steps": 40000
+}
