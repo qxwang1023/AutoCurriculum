@@ -1,8 +1,62 @@
 """Protect exact percentages, paired bucket counts and duplicated or dropped table rows."""
 from unittest import TestCase
+from unittest.mock import patch
 from copy import deepcopy
 
 from tools import replication_readings as reading
+
+
+class ChangeOfPriorityTests(TestCase):
+    def setUp(self):
+        def trace(states, choices, end):
+            return [dict(state=x, after=y, mask=m, action=a, end=end if y == states[-1] else "")
+                    for x, y, (m, a) in zip(states[:-1], states[1:], choices, strict=True)]
+
+        self.path = trace([[1, 0, 3], [1, 0, 2], [2, 1, 0], [2, 0, 0], [1, -1, 0], [0, -2, 0]],
+                          [(0, 1), (7, 2), (1, 0), (1, 0), (1, 0)], "crash")
+        self.alternate = trace([[15, -4, 8], [10, -5, 8], [6, -4, 6], [3, -3, 4],
+                                [1, -2, 2], [0, -1, 0]],
+                               [(7, 0), (5, 2), (4, 2), (4, 2), (4, 2)], "soft")
+
+    def test_priority_follows_one_permutation_across_all_ticks(self):
+        self.assertEqual(reading.changing_priority([1, 0, 3], self.path), (2, "crash"))
+        self.assertEqual(reading.changing_priority([15, -4, 8], self.alternate), (2, "soft"))
+        # A unique second action removes the conflict with the first step.
+        self.path[1]["mask"] = 4
+        with self.assertRaisesRegex(ValueError, "fixed priority"):
+            reading.changing_priority([1, 0, 3], self.path)
+
+    def test_no_false_conflict_from_illegal_steps_or_truncation(self):
+        for i, field, value in ((0, "action", True), (0, "mask", 1), (2, "mask", 2), (1, "mask", -1),
+                                (4, "after", [-1, -2, 0]), (3, "state", [2, 1, 0]),
+                                (2, "end", "crash"), (4, "end", "soft")):
+            with self.subTest(i=i, field=field, value=value), self.assertRaises(ValueError):
+                changed = deepcopy(self.path)
+                changed[i][field] = value
+                reading.changing_priority([1, 0, 3], changed)
+        for short in ([], self.path[:-1], self.path + self.path[-1:]):
+            with self.assertRaises(ValueError):
+                reading.changing_priority([1, 0, 3], short)
+
+    def test_paths_bind_to_learner_bucket_and_outcome(self):
+        panel = {"NH01": {"seeds": [12]}}
+        examples = {}
+        for j, (name, path) in enumerate((("loss_6000", self.path), ("rescue_6000", self.alternate))):
+            examples[name] = dict(path=path, split="NH01", arm="peer", step=6000, seed=12,
+                                  start=path[0]["state"], bucket=1, index=j, fixed_passes=6-6*j)
+        with patch.object(reading, "materialize", return_value=[[(1, 0, 3), (15, -4, 8)]]):
+            self.assertEqual(reading.witness_table(examples, panel), [
+                "| NH01 · peer | 12 | (1, 0, 3) | 6/6 | `07111` | `12000` | 2 | crash |",
+                "| NH01 · peer | 12 | (15, -4, 8) | 0/6 | `75444` | `02222` | 2 | soft |"])
+            for key, value in (("index", -1), ("index", 1), ("seed", 13), ("step", 40000),
+                               ("bucket", 0), ("fixed_passes", 0)):
+                with self.subTest(key=key), self.assertRaises(ValueError):
+                    bad = deepcopy(examples)
+                    bad["loss_6000"][key] = value
+                    reading.witness_table(bad, panel)
+            del examples["loss_6000"]
+            with self.assertRaises(ValueError):
+                reading.witness_table(examples, panel)
 
 
 class PublicReadings(TestCase):

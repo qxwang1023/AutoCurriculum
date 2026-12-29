@@ -8,6 +8,7 @@ Use --show to print the rows for review. No file is written.
 import argparse
 from decimal import Decimal, localcontext
 from fractions import Fraction
+from itertools import permutations
 import json
 from math import comb
 from pathlib import Path
@@ -18,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from autocurriculum.replication.evidence import INDEX, RESULT, TOTAL, Store
+from autocurriculum.replication.enrollment import materialize
 from autocurriculum.replication.protocol import Budget, Study
 from autocurriculum.runtime import Pause, exclusive, working_set_peak
 from tools import replication_concentration as concentration
@@ -388,6 +390,73 @@ def support_table(panel, checkpoints, curves):
     return support
 
 
+def changing_priority(start, path):
+    """Check a published path and find its first prefix impossible for any fixed priority.
+
+    The path supplies the masks. Full policy and off-path checks live in the
+    flight and branching replays. This smaller check requires no retraining.
+    """
+    def triple(x):
+        return type(x) is list and len(x) == 3 and all(type(v) is int for v in x)
+
+    ensure(triple(start) and 1 <= start[0] <= 40 and start[2] >= 0, "invalid launch")
+    ensure(type(path) is list and 1 <= len(path) <= 24, "invalid path length")
+    possible = list(permutations((0, 1, 2)))
+    first = None
+    state = start
+    for tick, row in enumerate(path, 1):
+        h, v, fuel = state
+        moves = range(min(fuel, 2)+1)
+        mask, thrust = row["mask"], row["action"]
+        ensure(triple(row["state"]) and row["state"] == state, "discontinuous path")
+        ensure(type(mask) is int and 0 <= mask < 1 << len(moves), "impossible mask")
+        eligible = {a for a in moves if mask == 0 or (1 << a) & mask}
+        ensure(type(thrust) is int and thrust in eligible, "ineligible thrust")
+        possible = [order for order in possible if next(a for a in order if a in eligible) == thrust]
+        if not possible and first is None:
+            first = tick
+        velocity = v + thrust - 1
+        level = h + velocity
+        state = [max(0, level), velocity, fuel-thrust]
+        end = ""
+        if level <= 0:
+            end = "soft" if velocity >= -1 else "crash"
+        elif level > 40:
+            end = "escape"
+        elif tick == 24:
+            end = "timeout"
+        ensure(triple(row["after"]) and row["after"] == state, "different path state")
+        ensure(row["end"] == end and bool(end) == (tick == len(path)), "wrong termination")
+    ensure(first is not None, "a fixed priority can take the entire path")
+    return first, end
+
+
+def witness_table(witnesses, panel):
+    """Bind both selected 6,000-step examples to their registered launch and student."""
+    kinds = {"loss_6000": 6, "rescue_6000": 0}
+    ensure(witnesses.keys() == kinds.keys(), "missing or unexpected priority example")
+    rows = []
+    for name, passes in kinds.items():
+        item = witnesses[name]
+        split, student, arm = item["split"], item["seed"], item["arm"]
+        ensure(split in panel and type(student) is int and student in panel[split]["seeds"]
+               and arm in ("live", "peer") and type(item["step"]) is int and item["step"] == 6000,
+               "wrong priority example identity")
+        groups = materialize(panel[split], "sealed")
+        bucket, index = item["bucket"], item["index"]
+        ensure(type(bucket) is type(index) is int and 1 <= bucket <= len(groups)
+               and 0 <= index < len(groups[bucket-1])
+               and item["start"] == list(groups[bucket-1][index]), "wrong priority example launch")
+        path = item["path"]
+        tick, end = changing_priority(item["start"], path)
+        ensure(type(item["fixed_passes"]) is int and item["fixed_passes"] == passes
+               and (end == "soft") == (passes == 0), "wrong side of the six-order comparison")
+        masks, actions = ("".join(str(row[key]) for row in path) for key in ("mask", "action"))
+        rows.append(line(f"{split} · {arm}", student, tuple(item["start"]), f"{passes}/6",
+                         f"`{masks}`", f"`{actions}`", tick, end))
+    return rows
+
+
 def scope_table(old, study):
     changes = []
     for label, series in (("SH", old["mechanisms"]), ("NH", study["margins"])):
@@ -722,6 +791,7 @@ def check_report(folder, raw, totals, timer, *, supplemental=True):
                    *(diff(x, ep.FULL) for x in (new["delta"], *new["interval"]))):
         ensure(metric in static, "static summary metric "+metric)
     tables = follow_up(data, totals)
+    tables["witnesses"] = witness_table(data["choices"]["witnesses"], roster["splits"])
     tables["clock_buckets"] = fixed_reading(timer, raw, totals, data)[0]
     tables.update(resampling_tables(data))
     if supplemental:
