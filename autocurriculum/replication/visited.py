@@ -5,12 +5,14 @@ score stream do we intersect those states with the held-out launch inventory.
 """
 from collections import Counter
 from dataclasses import dataclass
+from time import monotonic
 from types import SimpleNamespace
 
 from ..adapt.batches import check_rows
 from ..codec import fingerprint
 from ..orders.inputs import checked_frames
 from ..practice.decode import fuel_key
+from ..runtime import Pause
 from ..support.workflow import practice
 from ..world import step
 from .enrollment import ARMS, dyads, materialize, require
@@ -63,6 +65,59 @@ def paid_states(raw, tasks, mapping, guard):
     return states, keys
 
 
+def read_batch(timer, label, step_limit, read):
+    """Repeat only a timed-out in-memory read. No progress or aggregate is mutated here."""
+    timeouts = ("1150 batch time limit reached", "replay batch time limit reached", "batch time limit reached")
+    for attempt in range(1, 4):
+        started = monotonic()
+        try:
+            with timer.batch():
+                timer.check()
+                value = read()
+            return value
+        except Pause as exc:
+            if str(exc) not in timeouts:
+                raise
+            print("Discarded read-only batch", label, "attempt", attempt, "after",
+                  round(monotonic()-started, 3), "s, additional replay steps at most", step_limit, flush=True)
+            if attempt == 3:
+                raise
+            # Entering a fresh batch rechecks STOP, the unchanged deadline, memory and disk.
+            # Do not reuse any object that failed a guard on exit.
+            value = None
+
+
+def observe_pair(cfg, pair, tasks, guard, reference):
+    """Produce a local pair. Only the four action lists are needed for the next pass."""
+    logs, pending = [], {}
+
+    def watch(job, raw, row, donor):
+        address = row["seed"], row["method"]
+        require(address not in pending, "duplicate learner in exposure log")
+        logs.append(fingerprint([job, raw, donor]))
+        pending[address] = dict(records=raw["records"], steps=raw["steps"])
+
+    rows, costs, stress = practice(SimpleNamespace(cfg=cfg), pair, tasks, guard,
+                                  reference=reference, watch=watch)
+    require(not stress and len(rows) == len(logs) == len(pending) == len(costs) == 4,
+            "incorrect practice design")
+    check_rows(cfg, pair, rows)
+    return rows, costs, logs, pending
+
+
+def observe_visits(rows, pending, tasks, mapping, guard):
+    seen = {}
+    for row in rows:
+        address = row["seed"], row["method"]
+        require(address in pending and address not in seen, "visit trace mismatch")
+        states, keys = paid_states(pending[address], tasks, mapping, guard)
+        allocated = frozenset(checked_frames(row["policy"], guard)[-1])
+        require(keys == allocated, "paid action rows do not reproduce allocated masks")
+        seen[address] = Visits(states, allocated, mapping)
+    require(len(seen) == len(pending) == 4, "incomplete visit traces")
+    return seen
+
+
 def restore(study, name, progress, *, reference=False):
     """Rebuild the same training commitment, additionally observing pre-decision visits."""
     timer = study.timer
@@ -75,25 +130,21 @@ def restore(study, name, progress, *, reference=False):
     seen, logs, wall = {}, [], []
     by_arm = {k: [] for k in ARMS}
 
-    def watch(job, raw, row, donor):
-        address = row["seed"], row["method"]
-        require(address not in seen, "duplicate learner in exposure log")
-        logs.append(fingerprint([job, raw, donor]))
-        states, keys = paid_states(raw, tasks, mapping, timer.check)
-        allocated = frozenset(checked_frames(row["policy"], timer.check)[-1])
-        require(keys == allocated, "paid action rows do not reproduce allocated masks")
-        seen[address] = Visits(states, allocated, mapping)
-
-    for i, pair in enumerate(groups):
-        with timer.batch():
-            rows, costs, stress = practice(SimpleNamespace(cfg=cfg), pair, tasks, timer.check,
-                                          reference=reference, watch=watch)
-            require(not stress, "incorrect practice design")
-            check_rows(cfg, pair, rows)
-            wall.extend(costs)
-            for row in rows:
-                by_arm[row["method"]].append(row)
-        progress.cost(name, i+1, costs)
+    for i, pair in enumerate(groups, 1):
+        label = f"{name}/{i}"
+        rows, costs, hashes, pending = read_batch(
+            timer, label+" practice", 160000,
+            lambda: observe_pair(cfg, pair, tasks, timer.check, reference))
+        visits = read_batch(timer, label+" visits", 0,
+                            lambda: observe_visits(rows, pending, tasks, mapping, timer.check))
+        del pending
+        require(seen.keys().isdisjoint(visits), "learner in more than one pair")
+        seen.update(visits)
+        logs.extend(hashes)
+        wall.extend(costs)
+        for row in rows:
+            by_arm[row["method"]].append(row)
+        progress.cost(name, i, costs)
     require(len(seen) == len(logs) == 40, "incomplete exposures")
     record = Training(name, item["files"]["train"], tuple(logs), by_arm, tuple(wall))
     return record, seen
