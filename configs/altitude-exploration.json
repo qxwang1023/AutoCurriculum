@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "study": "1151",
+  "status": "exploratory_only_outside_registration",
+  "requires_committed_NH_index": true,
+  "no_teacher_or_hyperparameter_selection": true,
+  "no_new_confirmatory_decision": true,
+  "populations_separate": ["NH", "SH"],
+  "band": "high",
+  "source": "same_frozen_students_and_feasible_launches",
+  "units": "equal_bucket_student_split",
+  "checkpoints": {
+    "start": 0,
+    "stride": 2000,
+    "stop": 40000,
+    "count": 21,
+    "scope": "both",
+    "rates": ["all_six", "any_six", "012", "021", "102", "120", "201", "210"],
+    "capture": ["ever_all", "all_last_five", "ever_then_missed_final", "new_at_final"],
+    "terminal_check": "exact_full_order_mask_for_every_slot"
+  },
+  "fixed_priorities": {
+    "empty": ["012", "021", "102", "120", "201", "210"],
+    "tied": ["012", "021", "102", "120", "201", "210"],
+    "n": 36,
+    "units": "one_fixed_pair_of_priorities_per_flight",
+    "diagonal": "registered_six_on_each_launch",
+    "row": "all_tie_orders_with_one_fixed_empty_order",
+    "column": "all_empty_orders_with_one_fixed_tie_order"
+  },
+  "adaptive_bounds": {
+    "legal_choices": "only_maximizers_except_on_absent_rows",
+    "time_and_fuel": "remaining_after_observed_prefix",
+    "lower": "all_eligible_sequences_succeed",
+    "upper": "some_eligible_sequence_succeeds",
+    "policy": false
+  },
+  "first_loss_replacements": {
+    "intervene": "only_on_failed_orders_at_their_original_first_loss",
+    "alternatives": "every_affordable_different_thrust_individually",
+    "suffix": "unchanged_priority_and_frozen_table_requeried_from_actual_new_successor",
+    "fixed_thrust_controls": [0, 1, 2],
+    "same_thrust": "one_thrust_exists_for_all_failed_orders_at_a_position",
+    "per_order": "for_each_failed_order_some_thrust_works",
+    "per_order_eligible": "same_but_restrict_to_the_offered_maximizers_or_all_legal_if_absent",
+    "already_soft": "leave_unchanged",
+    "failure_share": "60_divided_by_number_of_failed_orders",
+    "solver_in_decisions": false,
+    "policy": false
+  },
+  "practice_support": {
+    "possible_preaction_states": "all_training_starts_any_legal_action_sequence_at_most_23_transitions_no_terminal",
+    "categories": ["exact", "alias", "absent"],
+    "forced_empty": "at_least_one_priority_loses_before_touching_any_allocated_row",
+    "forced_by_support": "same_but_before_any_row_can_be_reached_by_any_legal_practice_sequence",
+    "observational_only": true
+  }
+}
