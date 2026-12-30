@@ -34,6 +34,7 @@ def run_js(timer, request):
     with timer.batch():
         sources = ['"use strict";', trainer_source(),
                    (ROOT / "web/altitude/flight.js").read_text(encoding="utf8"),
+                   (ROOT / "web/altitude/experiments.js").read_text(encoding="utf8"),
                    (ROOT / "tools/altitude_engine_check.js").read_text(encoding="utf8")]
         invocation = b"engine(" + canonical(request) + b").catch(e => { console.error(e); process.exitCode=1; });\n"
         program = "\n".join(sources).encode("utf8") + b"\n" + invocation

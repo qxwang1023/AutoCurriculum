@@ -18,6 +18,7 @@ from autocurriculum.codec import canonical, fingerprint
 from autocurriculum.replication.enrollment import require
 from autocurriculum.runtime import exclusive, working_set_peak
 from tools.altitude_boundaries import MAPPING, arms
+from tools.altitude_engine import run_js
 
 
 def constructed(timer):
@@ -43,7 +44,7 @@ def constructed(timer):
             sample.student(i, seed, policies, views, guard, hook=more.observe)
             readings += monotonic()-now
     with timer.batch():
-        more.end()
+        exploratory = more.end()
         endpoint = sample.end()
         tally = sample.ledger.finish(len(seeds), endpoint.counts)
         orders = {k: {arm: sum(q[1] for j, q in enumerate(x["masks"]) if j & 1 << bit)
@@ -62,6 +63,14 @@ def constructed(timer):
                   "| fixed and adaptive checks", v["sha256"])
         print("Curves s", round(curves, 3), "| other flight checks s", round(readings, 3),
               "| reduced bytes in memory", len(canonical(result)), "| proof", fingerprint(result))
+        packet = dict(mode="constructed", name=name, groups=dict(high=groups), explore="high",
+                      cases=[[seed, a[3], b[3]] for seed, (a, b) in zip(seeds, pairs, strict=True)])
+    started = monotonic()
+    js = run_js(timer, packet)
+    require(js["result"]["bands"]["high"] == dict(**sample.last_proofs, exploration=exploratory),
+            "offline replay mismatch in paths, coverage, curve, variants or first-loss intervention")
+    print("Offline engine verification s", round(monotonic()-started, 3), "| peak B", js["rss"],
+          "| matching digest", fingerprint(exploratory))
 
 
 def main():

@@ -50,14 +50,47 @@ async function pilotEngine(packet) {
   return {steps: 160000, flights, ticks, sha256: record.digest("hex")};
 }
 
+class ExperimentsAudit {
+  constructor() {
+    this.history = createHash("sha256");
+    this.controls = createHash("sha256");
+  }
+  start(member, uid, groups) {
+    this.history.update(uid);
+    for (let frame=0; frame<=20; ++frame) {
+      guard();
+      const engine = altitudeExperiments(member,frame,guard);
+      for (const bucket of groups) this.history.update(Buffer.from(bucket.map(engine.word)));
+      if (frame === 20) this.endpoint = engine;
+    }
+  }
+  launch(state, trips) {
+    const {bits, diagonal} = this.endpoint.fixed(state);
+    const {must, can} = this.endpoint.adaptive(state);
+    const data = Buffer.alloc(13);
+    data.writeUIntBE(bits,0,5);
+    data[5] = Number(must);
+    data[6] = Number(can);
+    for (const [j, trip] of trips.entries()) {
+      test.equal(trip.landed, Boolean(diagonal & (1 << j)));
+      data[7+j] = this.endpoint.repair(trip);
+    }
+    this.controls.update(data);
+  }
+  finish() {
+    return {curve: this.history.digest("hex"), variations: this.controls.digest("hex")};
+  }
+}
+
 class AuditStream {
-  constructor(name, label, groups) {
+  constructor(name, label, groups, variants) {
     this.path = createHash("sha256").update("AutoCurriculum/1151/1\0trajectories\0" + name);
     this.events = createHash("sha256").update("AutoCurriculum/1151/1\0boundaries\0" + label + "\0" + name);
     this.flights = this.ticks = this.students = 0;
     this.groups = groups;
     this.hits = [Array(5).fill(0), Array(5).fill(0)];
     this.physics = altitudeViability();
+    this.more = variants ? {live: new ExperimentsAudit(), peer: new ExperimentsAudit()} : null;
   }
 
   person(live, peer) {
@@ -67,6 +100,10 @@ class AuditStream {
     const uid = Buffer.alloc(8);
     uid.writeBigUInt64BE(BigInt(live.seed));
     this.path.update(uid);
+    if (this.more) {
+      this.more.live.start(live,uid,this.groups);
+      this.more.peer.start(peer,uid,this.groups);
+    }
     ++this.students;
     for (const [bucket, starts] of this.groups.entries()) {
       const prefix = Buffer.alloc(3);
@@ -78,11 +115,13 @@ class AuditStream {
         const [h, v, f] = state;
         const encoded = [h, v+32, f], boundaries = [];
         for (const member of [live, peer]) {
+          const trips = [];
           boundaries.push(exposureCodes.indexOf(member.inspect(state).exposure));
           let landed = 0;
           for (const priority of priorities) {
             const raw = altitudeFlight(member, 20, state, priority);
             const trip = this.physics.annotate(raw);
+            if (this.more) trips.push(trip);
             test(trip.possible);
             const [z,u,g] = trip.finish;
             encoded.push(trip.steps.length, 1+ends.indexOf(trip.outcome), z, u+32, g);
@@ -101,6 +140,7 @@ class AuditStream {
                 exposureCodes.indexOf(lost.exposure), lost.need, lost.nextNeed ?? 255);
             }
           }
+          if (this.more) this.more[member.arm].launch(state,trips);
           if (landed === 6) this.hits[Number(member === peer)][bucket]++;
         }
         this.path.update(Buffer.from(encoded));
@@ -109,19 +149,22 @@ class AuditStream {
     }
   }
 
-  finish() {
-    test.equal(this.students, 20);
-    test.equal(this.flights, this.groups.flat().length * 240);
-    return {trace: this.path.digest("hex"), boundaries: this.events.digest("hex"),
+  finish(people) {
+    test.equal(this.students, people);
+    test.equal(this.flights, this.groups.flat().length * 12 * people);
+    const summary = {trace: this.path.digest("hex"), boundaries: this.events.digest("hex"),
       counts: this.hits, flights: this.flights, ticks: this.ticks};
+    if (this.more) summary.exploration = {live:this.more.live.finish(), peer:this.more.peer.finish()};
+    return summary;
   }
 }
 
 function literalMember(seed, arm, artificial) {
   const table = new Map(artificial.table);
   const seen = new Set(artificial.exact);
-  function inspect([h,v,f]) {
+  function inspect([h,v,f], frame = 20) {
     const group = f <= 3 ? f : (f+2)**2 > 4*h+2*v*v ? 5 : 4;
+    if (frame === 0) return {mask:0, exposure:"absent", group};
     const mask = table.get(512*h+8*(v+32)+group) ?? 0;
     const exposure = seen.has((64*h+v+32)*25+f) ? "exact" : mask ? "alias" : "absent";
     return {mask, exposure, group};
@@ -131,8 +174,16 @@ function literalMember(seed, arm, artificial) {
 
 async function replayEngine(packet) {
   const {name, groups} = packet;
+  const pilot = packet.mode === "development";
+  const people = pilot ? 2 : 20;
+  if (pilot) {
+    test.equal(name, "PT01");
+    test.deepEqual(Object.keys(groups), ["dev"]);
+    test.equal(groups.dev.flat().length, 355);
+    test(groups.dev.flat().every(([h]) => h <= 16));
+  }
   const streams = Object.fromEntries(Object.entries(groups).map(([label, list]) =>
-    [label, new AuditStream(name, label, list)]));
+    [label, new AuditStream(name, label, list, packet.explore === label)]));
   let steps = 0;
   if (packet.mode === "constructed") {
     test(packet.cases.every(([seed]) => seed >= 9000000000000));
@@ -143,9 +194,9 @@ async function replayEngine(packet) {
     }
   } else {
     const restore = altitudeTrainer(guard);
-    test.equal(packet.mode, "published");
-    test.equal(packet.entry.seeds.length, 20);
-    for (let k = 0; k < 10; ++k) {
+    test(pilot || packet.mode === "published");
+    test.equal(packet.entry.seeds.length, people);
+    for (let k = 0; k < people/2; ++k) {
       const group = await restore(name, packet.entry, packet.profile, k);
       steps += 160000;
       for (let j = 0; j < 2; ++j) {
@@ -153,14 +204,14 @@ async function replayEngine(packet) {
       }
     }
   }
-  return {name, steps, bands: Object.fromEntries(Object.entries(streams).map(([k,v]) => [k,v.finish()]))};
+  return {name, steps, bands: Object.fromEntries(Object.entries(streams).map(([k,v]) => [k,v.finish(people)]))};
 }
 
 async function engine(packet) {
   guard();
   let result;
   if (packet.mode === "pilot") result = await pilotEngine(packet);
-  else if (["constructed","published"].includes(packet.mode)) result = await replayEngine(packet);
+  else if (["constructed","development","published"].includes(packet.mode)) result = await replayEngine(packet);
   else throw new Error("unknown engine check");
   guard();
   process.stdout.write(JSON.stringify({result, rss: process.resourceUsage().maxRSS * 1024}));

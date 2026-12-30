@@ -88,6 +88,8 @@ class ObservationSet:
         flights = len(self.slots.sequence) * PEOPLE * 12
         require(flights <= self.motions <= 24*flights, "missing flight commands")
         result = Observation(self.active, counts, self.proof.digest(), flights, self.motions)
+        self.last_proofs = dict(trace=result.digest.hex(), boundaries=self.detail.hexdigest(),
+                                flights=result.flights, ticks=result.ticks, counts=[list(r) for r in counts])
         self.traces.update(result.digest)
         self.losses.update(self.detail.digest())
         self.ticks += result.ticks

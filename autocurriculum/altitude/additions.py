@@ -1,11 +1,33 @@
 """Connect optional high-altitude checks to *completed* pairs of observed flights."""
 
+from hashlib import sha256
+
 from ..replication.enrollment import require
 from .capacity import ARMS
 from .curve import Curve
 from .exploration import Experiments
 from .support import Support
 from .variants import Variants
+
+
+class Segment:
+    """Also hash each split independently for a replay implemented in another language."""
+
+    def __init__(self, stream):
+        self.stream = stream
+        self.local = sha256()
+
+    def update(self, data):
+        self.local.update(data)
+        self.stream.update(data)
+
+    def take(self):
+        digest = self.local.hexdigest()
+        self.local = sha256()
+        return digest
+
+    def hexdigest(self):
+        return self.stream.hexdigest()
 
 
 class Additions:
@@ -15,6 +37,10 @@ class Additions:
         self.support = Support(groups, mapping, inspector, guard)
         self.curves = [Curve(groups, mapping) for _ in ARMS]
         self.experiments = [Experiments() for _ in ARMS]
+        for item in self.curves:
+            item.proof = Segment(item.proof)
+        for item in self.experiments:
+            item.digest = Segment(item.digest)
         self.engines = None
 
     def begin(self, name, practice, guard):
@@ -37,6 +63,8 @@ class Additions:
     def end(self, people=20):
         self.support.end(people)
         self.engines = None
+        return {arm: dict(curve=self.curves[i].proof.take(), variations=self.experiments[i].digest.take())
+                for i, arm in enumerate(ARMS)}
 
     def finish(self, data, splits=36):
         coverage = self.support.finish(data["accounts"], splits)
