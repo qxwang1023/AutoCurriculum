@@ -97,6 +97,18 @@ def run_replication(arguments):
         raise SystemExit(130 if isinstance(exc, KeyboardInterrupt) else 75) from None
 
 
+def run_altitude(arguments):
+    from autocurriculum.altitude.cli import main as altitude
+    from autocurriculum.runtime import Pause
+    try:
+        return altitude(arguments, STARTED)
+    except (Pause, KeyboardInterrupt) as exc:
+        hint = ("Repeat with --resume." if arguments[:1] in (["verify"], ["score"])
+                else "Check preflight first." if arguments[:1] == ["bind"] else "Repeat the same command.")
+        print("Incomplete high-start check.", str(exc) or "Interrupted.", hint, file=sys.stderr)
+        raise SystemExit(130 if isinstance(exc, KeyboardInterrupt) else 75) from None
+
+
 def rebuild_stage(stage, args):
     """All studies share the original command's start time and wall-clock allowance."""
     if stage == "original":
@@ -156,8 +168,8 @@ def rebuild_reports(args):
 
 def main():
     os.chdir(ROOT)
-    machine = sys.argv[1:3] == ["retention", "case"] or sys.argv[1:2] == ["replication"]
-    if not (machine and "--json" in sys.argv[3:]):
+    machine = sys.argv[1:3] == ["retention", "case"] or sys.argv[1:2] in (["replication"], ["altitude"])
+    if not (machine and "--json" in sys.argv[2:]):
         print(f"Python {sys.version.split()[0]} {sys.executable} | data=synthetic/offline | CPU threads=1", flush=True)
     if sys.argv[1:2] == ["multi"]:
         from autocurriculum.multi.cli import main as multi
@@ -181,6 +193,8 @@ def main():
         return run_retention(sys.argv[2:])
     if sys.argv[1:2] == ["replication"]:
         return run_replication(sys.argv[2:])
+    if sys.argv[1:2] == ["altitude"]:
+        return run_altitude(sys.argv[2:])
     if sys.argv[1:2] == ["adapt"]:
         from autocurriculum.adapt.cli import main as adapt
         return adapt(sys.argv[2:], STARTED)
@@ -199,6 +213,7 @@ def main():
     subs.add_parser("orders", help="replay frozen policies with six common action orders")
     subs.add_parser("retention", help="check all six orders on the same student and launch")
     subs.add_parser("replication", help="test the six-order effect on independent NH students")
+    subs.add_parser("altitude", help="test frozen NH strategies from higher launch states")
     subs.add_parser("adapt", help="independent tests of feedback and fuel grouping")
     subs.add_parser("window", help="exchange only the later part of a curriculum")
     choices = subs.add_parser("choices", help="inspect the first different lesson for each R pair")
