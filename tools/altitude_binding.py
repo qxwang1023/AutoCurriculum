@@ -76,8 +76,8 @@ def registered(implementation):
     print("Registration", REGISTERED, "| implementation", implementation)
 
 
-def prior(tip):
-    """Plan before practice. All original checks before the first high-grid block."""
+def plan(tip):
+    """Check the registration, bound sources and the first commit with only the header."""
     bound = unique(PROGRAM, tip)
     implementation = read_json(ROOT / PROGRAM)["implementation"]
     registered(implementation)
@@ -85,12 +85,22 @@ def prior(tip):
     snapshot(bound, [PROGRAM])
     require(not git("ls-tree", bound, "--", "runs/1151", CLOSURE), "evidence before program")
     header = unique(BASE + HEADER, tip)
+    before(bound, header)
+    require(git("ls-tree", "-r", "--name-only", header, "--", BASE, CLOSURE) == BASE + HEADER,
+            "the plan must precede all practice and score records")
+    snapshot(header, [BASE + HEADER])
+    snapshot(tip, [PROGRAM, *MODULES, *DOCUMENTS, BASE + HEADER])
+    print("Program", bound, "| study", header)
+    return header
+
+
+def prior(tip):
+    """Plan before practice. All original checks before the first high-grid block."""
+    header = plan(tip)
     gate = unique(BASE + MATCH, tip)
     end = unique(BASE + tuple(PRIOR)[-1], tip)
-    before(bound, header)
     before(header, gate)
     before(gate, end)
-    snapshot(header, [BASE + HEADER])
     snapshot(gate, [BASE + MATCH])
     snapshot(end, [BASE + name for name in PRIOR])
     require(not git("ls-tree", gate, "--", *[BASE + name for name in PRIOR]),
@@ -99,7 +109,6 @@ def prior(tip):
             "high results before all original checks")
     for path in PRIOR:
         before(gate, unique(BASE + path, tip))
-    print("Program", bound, "| study", header)
     print("Practice", gate, "| complete original scores", end)
     return end
 
@@ -141,7 +150,10 @@ def run(timer, mode):
             return
         store = Store(Program.open(timer))
     with timer.batch():
-        if mode == "prior":
+        if mode == "plan":
+            require(HEADER in store.records, "no plan to verify")
+            plan(tip)
+        elif mode == "prior":
             require(store.ready and store.next_key == next(iter(HIGH)), "need the prior checks only")
             prior(tip)
         else:
@@ -164,10 +176,10 @@ def run(timer, mode):
 
 def main():
     opts = argparse.ArgumentParser(description=__doc__)
-    opts.add_argument("mode", choices=("audit", "prior", "write-program", "write-closure"), default="audit",
+    opts.add_argument("mode", choices=("audit", "plan", "prior", "write-program", "write-closure"), default="audit",
                       nargs="?", help="read only unless explicitly writing a new pointer")
     args = opts.parse_args()
-    timer = Budget(5, allow_acceptance=args.mode in ("audit", "prior"))
+    timer = Budget(5, allow_acceptance=args.mode in ("audit", "plan", "prior"))
     with exclusive():
         timer.begin()
         run(timer, args.mode)
