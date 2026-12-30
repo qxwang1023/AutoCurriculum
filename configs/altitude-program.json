@@ -1,0 +1,24 @@
+{
+  "documents": {
+    "configs/altitude-diagnostics.json": "1386a6f444d3e974be03f21368efcb5d02030af7c7e09e990e13444a4f5d12e7",
+    "configs/altitude.json": "5ba260a601a7eb0d0feaedd8640ce2d190d172831ba78a971e59e9f6acd53674",
+    "docs/altitude-protocol.md": "c9c7db5db510c1ef527e4a855f1ee8066ff1081cb92c3d895b7df1619a2bfc39",
+    "docs/altitude-protocol.zh-CN.md": "15285911421f04efbb2a0075a54715ad67551dfc4431692f4adaece6dc7ca30d"
+  },
+  "identity": "a8abe0d49287056a14e7c5c1d3f4940d0413d62491b9b18b815f230e52397da9",
+  "implementation": "6a8d009f4f38dad1746db7e0ba761863b19d8041",
+  "modules": {
+    "__init__": "f347aaa9c298b3f0f9e9e4015a1a2ec1ca6b1c329bbf33bacf85c178cf893246",
+    "capacity": "031be30db58c856522a96398772fc5b206f5c7e3f08a224196bfa2f66c2e06dd",
+    "estimation": "55d9905ac073cb294e73d623bbcdd50dd2ee147ef2e5c95f4db21f8fcf2f5d9f",
+    "evidence": "cde7efc9572cab1a56927163f6033978d525d237abda392be3919293827bfb73",
+    "grid": "698b1b598ac18af588bc32b0d159ea0139c50c4c6a04816048a287ca85129d8c",
+    "protocol": "b09c644ccec699c41bb5762687aca1f2362a89f4b8d12e94831c8aa74a6ea44f",
+    "reverse": "45456ad2ae2a4cb132b53ebb42a5a0f56e9a0ca2d528b3ea8a8850396188ae9c",
+    "scoring": "d2dfc525468f3df4fd77b797c145634ed8a920abde9cdb33ef3cb936f5872e2d",
+    "workflow": "81cbaafcbb950c9e053ad020351595978f8065b3b95a22c80b976146c2b1c11a"
+  },
+  "registration": "a7cc57ebb57b0be01b533d4edc0344094671dc3a",
+  "schema": 1,
+  "study": "1151"
+}
