@@ -16,6 +16,7 @@ from .workflow import initialize, open_store, practice, replay, score, verify
 WRITES = ("bind", "practice", "verify", "score")
 READS = ("preflight", "summary", "replay")
 POST = ("analyze", "combine", "view")
+PAGES = ("render", "report")
 
 
 class Progress:
@@ -90,7 +91,8 @@ def show(result):
 def parse(argv):
     parser = argparse.ArgumentParser(prog="run.py altitude", description=__doc__, allow_abbrev=False,
                                      epilog="For a single flight and its first loss, run altitude case --help.")
-    parser.add_argument("stage", choices=READS + WRITES + POST)
+    parser.add_argument("stage", choices=READS + WRITES + POST + PAGES,
+                        help="render reads the signed analysis, report rebuilds both complete panels")
     parser.add_argument("--minutes", type=float, help="wall allowance for the entire invocation")
     parser.add_argument("--resume", action="store_true", help="reuse completed verify or score blocks")
     parser.add_argument("--blocks", type=int, help="stop after this many new verify or score blocks")
@@ -106,15 +108,17 @@ def parse(argv):
     stage = args.stage
     if ((args.resume or args.blocks is not None) and stage not in ("verify", "score")
             or (args.split or args.reference or args.pooled) and stage != "replay"
-            or (args.panel or args.cross_engine or args.check) and stage != "analyze"
+            or args.panel and stage != "analyze"
+            or args.cross_engine and stage not in ("analyze", "report")
+            or args.check and stage not in ("analyze", *PAGES)
             or args.json and stage not in ("summary", "view")):
         parser.error("option unavailable for this stage")
     if args.blocks is not None and not 1 <= args.blocks <= len(PRIOR if stage == "verify" else HIGH):
         parser.error("invalid number of blocks")
     if args.minutes is None:
-        if stage == "analyze":
+        if stage in ("analyze", "report"):
             args.minutes = 240 if args.panel else 480
-        elif stage in ("summary", "view", "combine"):
+        elif stage in ("summary", "view", "combine", "render"):
             args.minutes = 10
         else:
             args.minutes = 300 if stage == "replay" and args.pooled else 180
@@ -145,6 +149,9 @@ def resume_command(args):
 
 def execute(args, store, log):
     stage = args.stage
+    if stage in PAGES:
+        from .render import execute as offline
+        return offline(store, args, log.command)
     if stage in POST:
         from .analysis import execute as post
         return post(store, args, log.command)
@@ -180,7 +187,7 @@ def main(argv, start):
         return replay_case(args, start)
     args = parse(argv)
     timer = Budget(args.minutes, start=start,
-                   allow_acceptance=args.stage in (*READS, "view", "combine") or args.check)
+                   allow_acceptance=args.stage in (*READS, *PAGES, "view", "combine") or args.check)
     timer.check()
     with exclusive(timer.root):
         store = open_store(timer)

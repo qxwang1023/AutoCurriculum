@@ -22,13 +22,15 @@ def local_file(name):
 
 
 REPORT_STUDIES = ("original", "matched", "multi", "feedback", "practice", "choices",
-                  "precision", "adapt", "support", "orders", "retention", "replication")
+                  "precision", "adapt", "support", "orders", "retention", "replication", "altitude")
 
 
 def report_minutes(args):
-    """Only an all-study tree with sealed NH evidence needs the extra wall allowance."""
+    """Allow for each additional complete replay while enforcing a single wall budget."""
     includes_nh = (not args.original_only and (args.run, args.sensitivity) == ("009", "010")
                    and (ROOT / "runs/1150/index.bin").is_file())
+    if includes_nh and (ROOT / "runs/1151/index.bin").is_file():
+        return 480 if args.from_study == "altitude" else 840
     return 360 if includes_nh else 40
 
 
@@ -63,6 +65,13 @@ def report_sequence(args):
             stages.append("replication")
         elif (ROOT / "report/replication_index.json").is_file():
             raise ValueError("published replication has no complete 1150 index")
+        high_index = (ROOT / "runs/1151/index.bin").is_file()
+        closure = (ROOT / "configs/altitude-closure.json").is_file()
+        if high_index and closure and "replication" in stages:
+            stages.append("altitude")
+        elif high_index or closure or any((ROOT / "report" / n).is_file() for n in
+                                         ("altitude_index.json", "altitude.json", "altitude.html")):
+            raise ValueError("altitude rebuild requires 1150 and 1151 indexes and the 1151 closure")
     if args.from_study not in stages:
         raise ValueError("study not available for this rebuild: " + args.from_study)
     return stages[stages.index(args.from_study):]
@@ -143,6 +152,8 @@ def rebuild_stage(stage, args):
         return run_retention(command)
     if stage == "replication":
         return run_replication(command)
+    if stage == "altitude":
+        return run_altitude(command)
     if stage == "adapt":
         from autocurriculum.adapt.cli import main as adapt
         return adapt(command, STARTED)

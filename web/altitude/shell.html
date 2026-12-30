@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="report-sha256" content="@@REPORT_HASH@@">
+  <meta name="resources-sha256" content="@@RESOURCES_HASH@@">
+  <title>AutoCurriculum · 034 · 从更高处出发 / Starting higher</title>
+  <style>@@STYLE@@</style>
+</head>
+<body>
+  <a class="skip" href="#content" id="skip">跳到结果 / Skip to findings</a>
+  <header>
+    <div class="wrap identity">
+      <a href="#top" class="brand" aria-label="AutoCurriculum">
+        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M5 29H31M8 8 14 5M14 5 18 11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M14 6C10 18 12 24 25 24" fill="none" stroke="#7ee1c1" stroke-dasharray="2.2 4" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="26" cy="24" r="3" fill="#7ee1c1"/>
+        </svg>
+        <span>AutoCurriculum</span>
+      </a>
+      <span class="version">034</span>
+      <nav id="links" aria-label="目录"></nav>
+      <button id="language" type="button" lang="en" hidden>English</button>
+    </div>
+  </header>
+  <div id="top"></div>
+  <div class="wrap" id="loading" role="status">
+    <p class="pending">核验离线数据中… / Checking offline data…</p>
+    <noscript>
+      <style>#loading .pending { display:none; }</style>
+      <article>@@SUMMARY@@</article>
+    </noscript>
+  </div>
+  <section class="wrap" id="problem" role="alert" hidden></section>
+  <main class="wrap" id="content" tabindex="-1" hidden>
+    <section id="findings" aria-labelledby="title"></section>
+    <section id="heights" aria-labelledby="height-title"></section>
+    <section id="explorer" aria-labelledby="explorer-title"></section>
+    <section id="causes" aria-labelledby="loss-title"></section>
+    <section id="robustness" aria-labelledby="robust-title"></section>
+    <section id="diagnostics" aria-labelledby="further-title"></section>
+    <section id="materials" aria-labelledby="materials-title"></section>
+  </main>
+  <footer class="wrap" id="footer"></footer>
+  <script id="report" type="application/json">@@REPORT@@</script>
+  <script id="resources" type="application/json">@@RESOURCES@@</script>
+  <script>
+@@SCRIPT@@
+  </script>
+</body>
+</html>
