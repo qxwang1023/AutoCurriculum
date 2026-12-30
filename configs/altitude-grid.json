@@ -1,0 +1,607 @@
+{
+  "bands": {
+    "bridge": {
+      "candidates": 600,
+      "digest": "371e72f7091df0b107918a85b3012a43053c64dc170cb97c55832e9465703c26",
+      "excluded": 185,
+      "feasible": 415,
+      "heights": [
+        17,
+        20
+      ],
+      "rows": [
+        {
+          "feasible": 105,
+          "height": 17,
+          "minimum": [
+            9,
+            8,
+            7,
+            7,
+            7,
+            7
+          ],
+          "widths": [
+            21,
+            30,
+            24,
+            18,
+            12
+          ]
+        },
+        {
+          "feasible": 104,
+          "height": 18,
+          "minimum": [
+            9,
+            8,
+            8,
+            7,
+            7,
+            7
+          ],
+          "widths": [
+            20,
+            30,
+            24,
+            18,
+            12
+          ]
+        },
+        {
+          "feasible": 104,
+          "height": 19,
+          "minimum": [
+            9,
+            8,
+            8,
+            7,
+            7,
+            7
+          ],
+          "widths": [
+            20,
+            30,
+            24,
+            18,
+            12
+          ]
+        },
+        {
+          "feasible": 102,
+          "height": 20,
+          "minimum": [
+            9,
+            9,
+            8,
+            8,
+            7,
+            7
+          ],
+          "widths": [
+            18,
+            30,
+            24,
+            18,
+            12
+          ]
+        }
+      ],
+      "widths": [
+        79,
+        120,
+        96,
+        72,
+        48
+      ]
+    },
+    "high": {
+      "candidates": 600,
+      "digest": "33c79e56e4c457c8f51c8408db3145c89a42204dbb916b60ee1c08a5392d6595",
+      "excluded": 206,
+      "feasible": 394,
+      "heights": [
+        21,
+        24
+      ],
+      "rows": [
+        {
+          "feasible": 99,
+          "height": 21,
+          "minimum": [
+            10,
+            9,
+            8,
+            8,
+            8,
+            8
+          ],
+          "widths": [
+            15,
+            30,
+            24,
+            18,
+            12
+          ]
+        },
+        {
+          "feasible": 99,
+          "height": 22,
+          "minimum": [
+            10,
+            9,
+            8,
+            8,
+            8,
+            8
+          ],
+          "widths": [
+            15,
+            30,
+            24,
+            18,
+            12
+          ]
+        },
+        {
+          "feasible": 98,
+          "height": 23,
+          "minimum": [
+            10,
+            9,
+            9,
+            8,
+            8,
+            8
+          ],
+          "widths": [
+            14,
+            30,
+            24,
+            18,
+            12
+          ]
+        },
+        {
+          "feasible": 98,
+          "height": 24,
+          "minimum": [
+            10,
+            9,
+            9,
+            8,
+            8,
+            8
+          ],
+          "widths": [
+            14,
+            30,
+            24,
+            18,
+            12
+          ]
+        }
+      ],
+      "widths": [
+        58,
+        120,
+        96,
+        72,
+        48
+      ]
+    },
+    "original": {
+      "candidates": 2400,
+      "digest": "808fc55a16a0d306b4eaee9441b38ca79e64128c58dc0ad1cc61972f2ddccf13",
+      "excluded": 618,
+      "feasible": 1782,
+      "heights": [
+        1,
+        16
+      ],
+      "rows": [
+        {
+          "feasible": 97,
+          "height": 1,
+          "minimum": [
+            null,
+            null,
+            2,
+            1,
+            0,
+            0
+          ],
+          "widths": [
+            41,
+            20,
+            16,
+            12,
+            8
+          ]
+        },
+        {
+          "feasible": 93,
+          "height": 2,
+          "minimum": [
+            null,
+            null,
+            3,
+            2,
+            1,
+            1
+          ],
+          "widths": [
+            37,
+            20,
+            16,
+            12,
+            8
+          ]
+        },
+        {
+          "feasible": 112,
+          "height": 3,
+          "minimum": [
+            null,
+            4,
+            3,
+            2,
+            2,
+            2
+          ],
+          "widths": [
+            42,
+            25,
+            20,
+            15,
+            10
+          ]
+        },
+        {
+          "feasible": 109,
+          "height": 4,
+          "minimum": [
+            null,
+            5,
+            4,
+            3,
+            2,
+            2
+          ],
+          "widths": [
+            39,
+            25,
+            20,
+            15,
+            10
+          ]
+        },
+        {
+          "feasible": 107,
+          "height": 5,
+          "minimum": [
+            null,
+            5,
+            4,
+            3,
+            3,
+            3
+          ],
+          "widths": [
+            37,
+            25,
+            20,
+            15,
+            10
+          ]
+        },
+        {
+          "feasible": 125,
+          "height": 6,
+          "minimum": [
+            6,
+            5,
+            4,
+            4,
+            3,
+            3
+          ],
+          "widths": [
+            41,
+            30,
+            24,
+            18,
+            12
+          ]
+        },
+        {
+          "feasible": 120,
+          "height": 7,
+          "minimum": [
+            7,
+            6,
+            5,
+            4,
+            4,
+            4
+          ],
+          "widths": [
+            36,
+            30,
+            24,
+            18,
+            12
+          ]
+        },
+        {
+          "feasible": 120,
+          "height": 8,
+          "minimum": [
+            7,
+            6,
+            5,
+            4,
+            4,
+            4
+          ],
+          "widths": [
+            36,
+            30,
+            24,
+            18,
+            12
+          ]
+        },
+        {
+          "feasible": 119,
+          "height": 9,
+          "minimum": [
+            7,
+            6,
+            5,
+            5,
+            4,
+            4
+          ],
+          "widths": [
+            35,
+            30,
+            24,
+            18,
+            12
+          ]
+        },
+        {
+          "feasible": 116,
+          "height": 10,
+          "minimum": [
+            7,
+            6,
+            6,
+            5,
+            5,
+            5
+          ],
+          "widths": [
+            32,
+            30,
+            24,
+            18,
+            12
+          ]
+        },
+        {
+          "feasible": 114,
+          "height": 11,
+          "minimum": [
+            8,
+            7,
+            6,
+            5,
+            5,
+            5
+          ],
+          "widths": [
+            30,
+            30,
+            24,
+            18,
+            12
+          ]
+        },
+        {
+          "feasible": 113,
+          "height": 12,
+          "minimum": [
+            8,
+            7,
+            6,
+            6,
+            5,
+            5
+          ],
+          "widths": [
+            29,
+            30,
+            24,
+            18,
+            12
+          ]
+        },
+        {
+          "feasible": 111,
+          "height": 13,
+          "minimum": [
+            8,
+            7,
+            6,
+            6,
+            6,
+            6
+          ],
+          "widths": [
+            27,
+            30,
+            24,
+            18,
+            12
+          ]
+        },
+        {
+          "feasible": 110,
+          "height": 14,
+          "minimum": [
+            8,
+            7,
+            7,
+            6,
+            6,
+            6
+          ],
+          "widths": [
+            26,
+            30,
+            24,
+            18,
+            12
+          ]
+        },
+        {
+          "feasible": 109,
+          "height": 15,
+          "minimum": [
+            8,
+            8,
+            7,
+            6,
+            6,
+            6
+          ],
+          "widths": [
+            25,
+            30,
+            24,
+            18,
+            12
+          ]
+        },
+        {
+          "feasible": 107,
+          "height": 16,
+          "minimum": [
+            9,
+            8,
+            7,
+            7,
+            6,
+            6
+          ],
+          "widths": [
+            23,
+            30,
+            24,
+            18,
+            12
+          ]
+        }
+      ],
+      "widths": [
+        536,
+        445,
+        356,
+        267,
+        178
+      ]
+    }
+  },
+  "ceiling": 40,
+  "cuts": [
+    14,
+    9,
+    5,
+    2
+  ],
+  "fuel": [
+    0,
+    24
+  ],
+  "history": {
+    "bridge_previously_listed": 415,
+    "engineering_roles": 3,
+    "generated_nh_roles": 108,
+    "high_intersection": [],
+    "high_overlap_by_origin": {},
+    "high_previously_listed": 0,
+    "historical_union": 2197,
+    "nh": {
+      "distinct": 1780,
+      "in_sh": 1780,
+      "missing_from_sh": [],
+      "positions": 12780,
+      "sh_distinct": 1782
+    },
+    "old_assignments": 352,
+    "old_digest": "ff718a76637d77718d337be8ffda521e6f8c279efaad19fffd30314c27e25976",
+    "old_registries": {
+      "001": 1,
+      "002": 1,
+      "003": 1,
+      "004": 1,
+      "005": 1,
+      "006": 1,
+      "007": 1,
+      "008": 1,
+      "009": 1,
+      "010": 1,
+      "011": 1,
+      "012": 1,
+      "013": 24,
+      "042": 16,
+      "044": 38,
+      "082": 56,
+      "1000": 58,
+      "1050": 36,
+      "1100": 76,
+      "122": 36
+    },
+    "reconstructed_001": 3,
+    "role_union": {
+      "bridge": 415,
+      "dev": 1782,
+      "illustration": 7,
+      "sealed": 1782,
+      "train": 1782
+    },
+    "shift_files": [
+      "runs/002/inputs/shift.json",
+      "runs/003/inputs/shift.json",
+      "runs/004/inputs/shift.json",
+      "runs/005/inputs/shift.json",
+      "runs/006/inputs/shift.json",
+      "runs/007/inputs/shift.json",
+      "runs/008/inputs/shift.json",
+      "runs/009/inputs/shift.json",
+      "runs/010/inputs/shift.json",
+      "runs/011/inputs/shift.json",
+      "runs/012/inputs/shift.json",
+      "runs/013/inputs/shift.json",
+      "runs/042/inputs/shift.json",
+      "runs/044/shift.json",
+      "runs/082/shift.json",
+      "runs/1000/shift.json",
+      "runs/1100/shift.json",
+      "runs/122/shift.json"
+    ],
+    "stored_roles": 1053
+  },
+  "horizon": 24,
+  "largest_split_arm_bucket": 2400,
+  "schema": 1,
+  "source": "2dae0029f441de074f0b3d89749444b152e1628067331cb939ce338cc8f1496b",
+  "speed": [
+    -4,
+    1
+  ],
+  "split_count_bytes": 720,
+  "study": "1151"
+}
