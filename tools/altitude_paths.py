@@ -220,3 +220,80 @@ def verify_examples(report, guard):
         ensure(same(panel["examples"], {k:dict(band=v[0] if v else None,in_high="high" in v)
                                         for k,v in kinds.items()}), "different fallback example band")
     return dict(examples=examples, routes=routes, flights=flights, actions=moves, first_losses=losses)
+
+
+def all_sites(guard):
+    """An event is possible only if some viable prefix on the registered grid reaches it."""
+    layers = charges(guard)
+    frontier = set()
+    for h in range(21, 25):
+        for v in range(-4, 2):
+            need = required(layers, 24, [h, v])
+            if need is not None:
+                frontier.update((h, v, f) for f in range(need, 25))
+    ensure(len(frontier) == 394, "independent high-start count")
+    possible = set()
+    edges = 0
+    for tick in range(1, 25):
+        guard()
+        later = set()
+        for state in frontier:
+            for action in range(min(2, state[2])+1):
+                edges += 1
+                after, end = move(state, action, 25-tick)
+                if end == "soft":
+                    continue
+                cost = None if end else required(layers, 24-tick, after)
+                if cost is not None and cost <= after[2]:
+                    later.add(tuple(after))
+                else:
+                    possible.add((tick, *state, action))
+        frontier = later
+    ensure(not frontier and edges == 88_680 and len(possible) == 18_579, "independent irreversible sites")
+    return possible
+
+
+def joint_sites(panel, possible):
+    """Check timing and exposure for joint failures. Never pool arms or cohorts."""
+    shared = panel["exploration"]["shared"]
+    sites = panel["exploration"]["sites"]
+    timing = panel["bands"]["high"]["timing"]["arms"]
+    fields = ["live", "peer", "live_zero", "peer_zero"]
+    ensure(sites["columns"] == ["tick", "height", "velocity", "fuel", "thrust", *fields]
+           and same(sites["unit"], 60), "joint site schema")
+    rows = sites["rows"]
+    totals = [[0]*4 for _ in range(25)]
+    keys = []
+    for row in rows:
+        ensure(len(row) == 9 and all(type(x) is int for x in row), "expected integer locations and units")
+        key = tuple(row[:5])
+        keys.append(key)
+        ensure(key in possible and any(row[5:]) and all(0 <= b <= a for a,b in zip(row[5:7], row[7:])),
+               "impossible loss location or invalid subset")
+        for j in range(4):
+            totals[key[0]][j] += row[5+j]
+    ensure(keys == sorted(set(keys)), "duplicate or unordered sites")
+    classes = sites["by_row"]
+    for label, counts in classes.items():
+        early, kind, exposure = label.split("/")
+        ensure(early in ("first","later") and kind in ("absent","tie","unique")
+               and exposure in ("absent","alias","exact") and (kind=="absent") == (exposure=="absent")
+               and len(counts) == 4 and all(type(x) is int for x in counts)
+               and all(0 <= counts[i+2] <= counts[i] <= timing[a]["earliest_units"].get(label,0)
+                       for i,a in enumerate(("live","peer"))), "inconsistent row or paid-state exposure")
+    ranked = {}
+    for j, key in enumerate(fields):
+        field = ("live_tick", "peer_tick")[j%2]
+        subset = 1 if j<2 else 3
+        for tick, masses in enumerate(totals):
+            ensure(masses[j] == 60*shared["by"][field][str(tick)][subset], "different tick margin")
+        for first in (True, False):
+            obs = sum(m[j] for t,m in enumerate(totals) if (t==1)==first)
+            labels = sum(m[j] for k,m in classes.items() if k.startswith("first/")==first)
+            ensure(obs == labels, "different time and row margins")
+        mass = sum(x[j] for x in totals)
+        ensure(mass == 60*shared["neither"][subset], "incomplete location accounting")
+        ordered = sorted([[-r[5+j], *r[:5]] for r in rows if r[5+j]])
+        top = [[*pos, -negative] for negative,*pos in ordered[:5]]
+        ranked[key] = dict(sites=len(ordered), units=mass, top=top)
+    return ranked

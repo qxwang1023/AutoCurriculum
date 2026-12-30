@@ -331,6 +331,31 @@ async function controls(page) {
   assert((await readCase(page)).primary);
 }
 
+async function earliestSites(page,panel) {
+  const actual=await page.locator("#joint-sites table").evaluateAll(tables=>
+    tables.map(t=>Array.from(t.tBodies[0].rows).map(r=>Array.from(r.cells).slice(1).map(c=>c.textContent))));
+  const {sites}=panel.exploration;
+  const failed=panel.bands.high.accounts.paired.neither;
+  const full=panel.bands.high.overall.denominator*60;
+  const pct=(x,d=full)=>formatted(x,d,false,5)+"%";
+  const tables=[];
+  for (const [i,w] of [failed.weight,failed.both_zero_weight].entries()) {
+    if (!w) continue;
+    const top=[];
+    for (const k of [5+i*2,6+i*2]) {
+      // Coordinates in the JSON are already in the documented tie order.
+      const positive=sites.rows.filter(r=>r[k]>0);
+      for (const r of positive.sort((a,b)=>b[k]-a[k]).slice(0,5)) {
+        top.push([...r.slice(0,5).map(String),pct(r[k],60*w),pct(r[k])]);
+      }
+    }
+    tables.push(top);
+  }
+  const rows=Object.keys(sites.by_row).sort().map(k=>sites.by_row[k].map(n=>pct(n)));
+  if (rows.length) tables.push(rows);
+  assert.deepEqual(actual,tables);
+}
+
 async function orderCounts(page,band) {
   const actual=await page.locator("#priority-counts table").evaluateAll(tables=>
     tables.map(t=>Array.from(t.tBodies[0].rows).map(r=>Array.from(r.cells).slice(1).map(c=>c.textContent))));
@@ -366,6 +391,8 @@ async function tables(page) {
       const record=selected.bands[band];
       await orderCounts(page,record);
       assert.equal(await page.locator("#shared-loss").count(),Number(band==="high"));
+      assert.equal(await page.locator("#joint-sites").count(),Number(band==="high"));
+      if (band==="high") await earliestSites(page,selected);
       assert((await page.locator(".totals").innerText()).includes(record.accounts.positions.toLocaleString("en-US")));
       for (const key of Object.keys(record.accounts.by)) {
         await choose(page,"#partition",key);
@@ -457,7 +484,7 @@ async function responsive(page) {
   await open(page);
   await choose(page,"#omit","coordinate");
   for (const key of ["case-command","full-path","method","priorities","evidence","matching","paired-timing",
-      "height-pairs","physical-detail","barrier-table","shared-loss","priority-counts"]) {
+      "height-pairs","physical-detail","barrier-table","shared-loss","priority-counts","joint-sites"]) {
     await page.locator("#"+key+">summary").click();
   }
   for (const language of ["zh","en"]) {

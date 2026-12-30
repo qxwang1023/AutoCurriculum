@@ -14,6 +14,7 @@ from .examples import selection
 from .panels import LABELS, ROSTERS
 from .protocol import DIAGNOSTICS, ROOT
 from .review import entry
+from .sites import COLUMNS as SITE_COLUMNS, MAX_SITES
 
 EXTRA = "configs/altitude-exploration.json"
 TARGET = "altitude.json"
@@ -22,7 +23,7 @@ MAX_PANEL = 2_000_000
 MAX_REPORT = 4_500_000
 # Analysis code is checked at the start and end of a rebuild. Presentation changes are independent.
 PARTS = ("additions", "change", "clearance", "coverage", "curve", "duration", "examples", "exploration", "historical", "independent",
-         "inspection", "loss", "mass", "matched", "opportunity", "panels", "review", "sensitivity", "shared", "support", "support_check",
+         "inspection", "loss", "mass", "matched", "opportunity", "panels", "review", "sensitivity", "shared", "sites", "support", "support_check",
          "timing", "variants", "weighting")
 AUXILIARY = ("tools/altitude_support.py", "tools/altitude_prior.py", "tools/replication_endpoint.py",
              "web/altitude/trainer.js", "web/altitude/flight.js", "web/altitude/experiments.js",
@@ -141,6 +142,12 @@ def verify_panel(cohort, panel, source, main):
     require(trials["shared"]["denominator"] == DEN and trials["shared"]["neither"] ==
             [joint[k] for k in ("n", "weight", "both_zero", "both_zero_weight")],
             "inconsistent shared failures")
+    sites = trials["sites"]
+    require(sites["columns"] == list(SITE_COLUMNS) and sites["unit"] == 60
+            and len(sites["rows"]) <= MAX_SITES, "different joint earliest-loss format")
+    for i, name in enumerate(("weight", "weight", "both_zero_weight", "both_zero_weight")):
+        require(sum(r[i+5] for r in sites["rows"]) == sum(r[i] for r in sites["by_row"].values())
+                == 60*joint[name], "different location and joint loss counts")
     aligned = trials["matched"]
     changes = trials["changes"]
     require(changes["intervals"] == 10 and set(changes["against"]) == {"original", "bridge"} and

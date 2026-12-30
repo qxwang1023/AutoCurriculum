@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT))
 from autocurriculum.orders.budget import ReplayBudget
 from autocurriculum.runtime import Pause, exclusive, working_set_peak
 from tools.altitude_mixtures import summary as mixtures
-from tools.altitude_paths import verify_examples
+from tools.altitude_paths import all_sites, joint_sites, verify_examples
 
 SIDES = ("live", "peer")
 COHORTS = ("NH", "SH")
@@ -747,7 +747,7 @@ def curves(rows, panels):
     check(not records, "unknown frame")
 
 
-def audit(folder, guard, *, fixture=False, show_mixtures=False):
+def audit(folder, guard, *, fixture=False, show_mixtures=False, show_sites=False):
     """Verify all nine local files. No network, artifact creation or use of a browser here."""
     check(plain(folder) and folder.is_dir(), "invalid report folder")
     index = decode(read(folder/MANIFEST, 16384))
@@ -794,8 +794,11 @@ def audit(folder, guard, *, fixture=False, show_mixtures=False):
     guard()
     paths = verify_examples(data, guard)
     sensitivity = {}
+    possible = all_sites(guard)
+    locations = {}
     for code in COHORTS:
         guard()
+        locations[code] = joint_sites(data["panels"][code], possible)
         band = data["panels"][code]["bands"]["high"]
         fifth = band["buckets"][4]
         result = mixtures(tables["coordinates"], code)
@@ -806,6 +809,8 @@ def audit(folder, guard, *, fixture=False, show_mixtures=False):
     guard()
     return {"files": len(filenames)+1, "tables": {k: len(v) for k, v in tables.items()},
             **({"exploratory_proportions": sensitivity} if show_mixtures else {}),
+            "possible_sites": len(possible),
+            **({"joint_earliest": locations} if show_sites else {}),
             "paths": paths,
             "integers": len(corrected), "loss_partitions": len(COHORTS)*len(SIZES)*len(PARTITIONS),
             "physical_partitions": 11*len(COHORTS)*len(SIZES), "change_intervals": 10*len(COHORTS)}
@@ -821,6 +826,7 @@ class Clock(ReplayBudget):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mixtures", action="store_true", help="show exploratory bounds as exact proportions")
+    parser.add_argument("--sites", action="store_true", help="show leading locations of joint failures")
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--preview", action="store_true", help="only inspect the artificial UI fixture")
     source.add_argument("--candidate", action="store_true", help="inspect staged assets with signed report data")
@@ -838,7 +844,7 @@ def main():
             if opt.candidate:
                 check(read(folder/SOURCE, 4_500_000) == read(ROOT/"report"/SOURCE, 4_500_000),
                       "unexpected staged report")
-            result = audit(folder, timer.check, fixture=opt.preview, show_mixtures=opt.mixtures)
+            result = audit(folder, timer.check, fixture=opt.preview, show_mixtures=opt.mixtures, show_sites=opt.sites)
     print("Artificial fixture only" if opt.preview else "034 candidate" if opt.candidate else "034 download audit",
           result)
     print("Seconds", round(monotonic()-start, 3), "| longest s", round(timer.max_elapsed, 3),

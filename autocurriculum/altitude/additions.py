@@ -7,6 +7,7 @@ from .capacity import ARMS
 from .curve import Curve
 from .exploration import Experiments
 from .shared import Shared
+from .sites import JointSites
 from .support import Support
 from .variants import Variants
 
@@ -37,6 +38,7 @@ class Additions:
     def __init__(self, groups, mapping, inspector, guard):
         self.support = Support(groups, mapping, inspector, guard)
         self.shared = Shared()
+        self.sites = JointSites()
         self.curves = [Curve(groups, mapping) for _ in ARMS]
         self.experiments = [Experiments() for _ in ARMS]
         for item in self.curves:
@@ -59,6 +61,7 @@ class Additions:
     def observe(self, bucket, state, marks, trips, losses):
         self.support.observe(bucket, state, marks, trips, losses)
         self.shared.add(marks, trips, losses, self.support.weights[bucket])
+        self.sites.add(marks, losses, self.support.weights[bucket])
         for i in (0, 1):
             self.curves[i].confirm(state, marks[i])
             self.experiments[i].add(self.engines[i], state, marks[i], losses[i], self.support.weights[bucket])
@@ -76,4 +79,5 @@ class Additions:
         require(curves["live"]["frames"][0] == curves["peer"]["frames"][0],
                 "different empty policies")
         common = self.shared.finish(data["accounts"], coverage, data.get("timing"))
-        return dict(support=coverage, curves=curves, variations=tests, shared=common)
+        sites = self.sites.finish(common, data["timing"])
+        return dict(support=coverage, curves=curves, variations=tests, shared=common, sites=sites)

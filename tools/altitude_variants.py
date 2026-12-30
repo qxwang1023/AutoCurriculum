@@ -49,7 +49,7 @@ def constructed(timer):
         tally = sample.ledger.finish(len(seeds), endpoint.counts)
         orders = {k: {arm: sum(q[1] for j, q in enumerate(x["masks"]) if j & 1 << bit)
                       for arm, x in tally["arms"].items()} for bit, k in enumerate(ORDERS)}
-        result = more.finish(dict(accounts=tally, orders=orders), splits=1)
+        result = more.finish(dict(accounts=tally, orders=orders, timing=sample.timing.finish(tally)), splits=1)
         require(all(x["flights"]*2 == endpoint.flights*21 for x in result["curves"].values())
                 and all(x["attempts"] > x["resumed"] > 0 for x in result["variations"].values()),
                 "incomplete counterfactual fixture")

@@ -13,6 +13,7 @@ from autocurriculum.altitude.capacity import ARMS
 from autocurriculum.altitude.inspection import DOMAIN, boundary_bytes
 from autocurriculum.altitude.loss import Inspector
 from autocurriculum.altitude.mass import Accounts
+from autocurriculum.altitude.timing import Timing
 from autocurriculum.altitude.protocol import Budget, Reader
 from autocurriculum.altitude.review import entry, observe, pilot_spec
 from autocurriculum.altitude.scoring import (GROUP, ORDERS, PATH_DOMAIN, SEED, all_orders, decode,
@@ -39,6 +40,7 @@ def pilot(timer):
         mapping = fuel_key(cfg["arms"]["live"]["fuel"])
         more = Additions(groups, mapping, inspect, timer.check)
         ledger = Accounts(tuple(map(len, groups)))
+        timing = Timing(tuple(map(len, groups)))
         more.begin(name, pools["train"], timer.check)
         trace = sha256(PATH_DOMAIN + name.encode("ascii"))
         boundaries = sha256(DOMAIN + b"dev\0" + name.encode("ascii"))
@@ -67,6 +69,7 @@ def pilot(timer):
                     boundaries.update(boundary_bytes(initial, events))
                     marks = tuple(map(successes, trips))
                     ledger.add(b, marks, initial, events, trips)
+                    timing.add(b, marks, events, trips)
                     more.observe(b, state, marks, trips, events)
             other += monotonic()-start
     with timer.batch():
@@ -76,7 +79,7 @@ def pilot(timer):
         tally = ledger.finish(2, ledger.hits)
         orders = {k: {arm: sum(row[1] for j, row in enumerate(x["masks"]) if j & 1 << bit)
                       for arm, x in tally["arms"].items()} for bit, k in enumerate(ORDERS)}
-        result = more.finish(dict(accounts=tally, orders=orders), splits=1)
+        result = more.finish(dict(accounts=tally, orders=orders, timing=timing.finish(tally)), splits=1)
         expected = dict(trace=trace.hexdigest(), boundaries=boundaries.hexdigest(), counts=ledger.hits,
                         flights=flights, ticks=ticks, exploration=segment)
         print("PT01 | Python engineering steps 160000 | curve flights", flights*21,

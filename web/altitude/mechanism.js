@@ -208,6 +208,40 @@ function altitudeMechanism(ctx) {
         : p("note",t("没有两臂都未全成的位置。","No position failed on both arms.")));
   }
 
+  function locations() {
+    if (s.band!=="high") return null;
+    const {sites,shared}=panel.exploration;
+    const title=t("两边都没通过，最早错在哪里？","Where did each arm first lose its chance?");
+    const zero=t("两臂十二次全败","All twelve flights failed");
+    const missing=t("两臂均未全成","Neither passed all six");
+    const header=[t("课表","Schedule"),t("步","Tick"),t("高度","Height"),t("速度","Speed"),
+      t("燃料","Fuel"),t("推力","Thrust"),t("占此组","Group share"),t("占全部","Full share")];
+    if (sites.unit!==60 || full!==60*d) throw new Error("location scale");
+    function leaders(offset,label) {
+      const mass=60*shared.neither[1+offset];
+      const rows=[];
+      for (const [i,key] of arms.entries()) {
+        const k=5+i+offset;
+        const ordered=sites.rows.filter(r=>r[k]>0).sort((a,b)=>b[k]-a[k]
+          || a[0]-b[0] || a[1]-b[1] || a[2]-b[2] || a[3]-b[3] || a[4]-b[4]);
+        if (ordered.reduce((acc,r)=>acc+r[k],0)!==mass) throw new Error("missing loss location");
+        for (const r of ordered.slice(0,5)) rows.push([arm(key),...r.slice(0,5).map(String),rate(r[k],mass),rate(r[k])]);
+      }
+      return rows.length ? table(label,header,rows) : p("note",t("此组没有位置。","No positions in this group."));
+    }
+    const exposure=t("最早出错时的表行，按全部高空人题计","Row at the earliest loss, as a share of all high positions");
+    const labels=Object.entries(sites.by_row).sort(([a],[b])=>a<b?-1:a>b?1:0)
+      .map(([key,values])=>[key.split("/").map(name).join(" · "),...values.map(x=>rate(x))]);
+    return disclosure("joint-sites",title,
+      p("note",t("探索项。每臂单独找第一个失去机会的时刻，两边可以是不同顺序。同一步有多个顺序出错就平分这份权重。高度、速度和燃料取自动作前的实际状态。",
+        "Exploratory. Find the earliest loss separately on each arm. Priorities can differ across arms. Split the weight equally among orders tied at that tick. Height, speed and fuel are measured just before the action.")),
+      p("note",t("每臂按五桶权重列出前五处，等重时依次按步数、高度、速度、燃料和推力从小到大。下表的第二组包含在第一组内。完整位置表见 JSON。",
+        "The five largest shares per arm use bucket weights. Ties use ascending tick, height, speed, fuel, then thrust. The second group is a subset of the first. The JSON includes every location.")),
+      h3(missing),leaders(0,missing),h3(zero),leaders(2,zero),
+      ...(labels.length ? [h3(exposure),table(exposure,[rowLabel,arm("live"),arm("peer"),
+        t("全败实时","Zero, live"),t("全败同伴","Zero, peer")],labels)] : []));
+  }
+
   function barriers() {
     const caption=t("物理约束如何切断机会？","Which constraint removes the last route?");
     return disclosure("barrier-table",caption,p("note",
@@ -229,5 +263,5 @@ function altitudeMechanism(ctx) {
     "Practice exposure and row allocation are known only after training. These groups locate differences but cannot establish causation.");
   id("causes").replaceChildren(heading("03  /  "+cohort,t("第一次失去机会","The first irreversible action"),intro,"loss-title"),
     div("paper",div("row between",h3(t("位置与轨迹","Positions and flights")),controls),
-      paired(),spectrum(),totals(),ledger(),p("notice",warning),attrition(),launch(),neither(),shared(),barriers()));
+      paired(),spectrum(),totals(),ledger(),p("notice",warning),attrition(),launch(),neither(),shared(),locations(),barriers()));
 }

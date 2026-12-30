@@ -23,6 +23,17 @@
     "time": "first_matching_tick_over_all_qualifying_orders_zero_if_no_witness",
     "no_new_decision": true
   },
+  "sites": {
+    "scope": "high_neither_with_joint_zero_shown_as_a_subset",
+    "event": ["tick", "preaction_height", "preaction_velocity", "preaction_fuel", "thrust"],
+    "unit": "60_times_the_design_weight_per_position_per_arm",
+    "within_arm": "divide_equally_among_priorities_at_its_earliest_loss_tick",
+    "rows": ["live", "peer", "live_zero", "peer_zero"],
+    "ordering": "lexicographic_event",
+    "display": "five_largest_positive_masses_per_arm_and_scope_then_lexicographic_event",
+    "no_common_order_required": true,
+    "no_new_decision": true
+  },
   "changes": {
     "scope": "exploratory_high_minus_original_and_high_minus_bridge",
     "pair": "same_whole_split_in_both_bands",
