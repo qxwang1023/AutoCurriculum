@@ -57,6 +57,17 @@ async function readerCheck({cohorts, fixtures}) {
       for (let f=0;f<25;++f) for (let j=0;j<6;++j) {
         const pair = pairs[(h*7+v+f+j)%pairs.length];
         const observation = prism.inspect(pair,20,[h,v,f],priorities[j]);
+        for (const side of [observation.live,observation.peer]) {
+          for (const row of side.steps) {
+            const explanation=altitudeClearance(row);
+            if (row.lost) {
+              test.equal(explanation.barrier,side.pressure.barrier);
+              test.equal(explanation.needTime,side.pressure.time_short);
+              test.equal(explanation.needFuel,side.pressure.fuel_short);
+            }
+          }
+          for (const trial of side.replacements) trial.steps.forEach(altitudeClearance);
+        }
         if (h>16) {
           test.equal(prism.band(observation.start,observation.possible,outside),
             !observation.possible ? "infeasible" : h>20 ? "high" : "bridge");

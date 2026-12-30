@@ -38,6 +38,7 @@ def run_js(timer, request):
                    (ROOT / "tools/altitude_engine_check.js").read_text(encoding="utf8")]
         if request.get("mode") == "interface":
             sources.append((ROOT / "web/altitude/reader.js").read_text(encoding="utf8"))
+            sources.append((ROOT / "web/altitude/clearance.js").read_text(encoding="utf8"))
             sources.append((ROOT / "tools/altitude_reader_check.js").read_text(encoding="utf8"))
         invocation = b"engine(" + canonical(request) + b").catch(e => { console.error(e); process.exitCode=1; });\n"
         program = "\n".join(sources).encode("utf8") + b"\n" + invocation

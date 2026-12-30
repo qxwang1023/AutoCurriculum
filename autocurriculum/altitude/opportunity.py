@@ -6,11 +6,13 @@ from math import lcm
 
 from ..replication.enrollment import require
 from .capacity import ARMS
+from .clearance import check_loss
 from .duration import budget, distances, earliest, pressure
 from .mass import FIELDS, UNIT, allocate, empty, summarize_losses
 
 FIELDS_OF_INTEREST = ("barrier", "timing_barrier", "slack_at_loss", "spent_earlier", "time_charge",
-                      "fastest_offered", "ticks_after_earliest", "fuel_deficit", "time_deficit")
+                      "fastest_offered", "ticks_after_earliest", "fuel_deficit", "time_deficit",
+                      "thrust_barrier", "limiting_barrier")
 
 
 def zero():
@@ -19,6 +21,7 @@ def zero():
 
 def categories(start, event, first):
     p = pressure(start, event)
+    bound = check_loss(start, event, p)
     require(first is not None and event.tick >= first, "impossibly early loss")
 
     def cost(q):
@@ -26,7 +29,7 @@ def categories(start, event, first):
 
     return (p.barrier, event.first+"/"+p.barrier, str(p.remaining), str(p.earlier_cost),
             cost(p.lost_step_cost), "yes" if p.fastest_offered else "no", str(event.tick-first),
-            cost(p.fuel_short), cost(p.time_short))
+            cost(p.fuel_short), cost(p.time_short), str(event.thrust)+"/"+p.barrier, bound+"/"+p.barrier)
 
 
 class Opportunity:
@@ -86,6 +89,16 @@ class Opportunity:
                 offered = details["fastest_offered"].get("yes", {}).get(arm, {}).get(field, 0)
                 allowed = accounts["by"]["safe_alternative_in_choice_set"].get("yes", {}).get(arm, {}).get(field, 0)
                 require(offered <= allowed, "fastest option outside the feasible set")
+                for dimension in ("thrust_barrier", "limiting_barrier"):
+                    for barrier, cells in details["barrier"].items():
+                        total = sum(row[arm][field] for k, row in details[dimension].items()
+                                    if k.endswith("/"+barrier))
+                        require(total == cells[arm][field], "different physical cause totals")
+                for a in (0, 1, 2):
+                    total = sum(row[arm][field] for k, row in details["thrust_barrier"].items()
+                                if k.startswith(str(a)+"/"))
+                    expected_thrust = accounts["by"]["thrust"].get(str(a), {}).get(arm, {}).get(field, 0)
+                    require(total == expected_thrust, "different loss count by thrust")
                 for key in ("first", "later"):
                     events = sum(row[arm][field] for label, row in details["timing_barrier"].items()
                                  if label.startswith(key+"/"))
