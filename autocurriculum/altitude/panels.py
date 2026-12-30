@@ -8,7 +8,7 @@ from ..practice.decode import fuel_key
 from ..replication.enrollment import NAMES, materialize, require
 from ..replication.practice import reconstruct
 from ..runtime import checkpoint, working_set_peak
-from . import independent, sensitivity
+from . import change, independent, sensitivity
 from .additions import Additions
 from .capacity import ARMS, HIGH, PEOPLE
 from .estimation import SPLIT, published
@@ -18,6 +18,7 @@ from .grid import BRIDGE, launches
 from .historical import Archive, SH, current
 from .inspection import ObservationSet
 from .loss import Inspector
+from .matched import Matched
 from .protocol import DIAGNOSTICS, ROOT
 from .review import restore
 from .scoring import FUEL, decode
@@ -152,6 +153,7 @@ class PanelAudit:
             self.samples = {label: ObservationSet(label, cohort, self.plan["bands"][label]["widths"], inspector)
                             for label in LABELS}
             self.more = Additions(self.common["high"], self.mapping, inspector, timer.check)
+            self.matched = Matched(self.common)
             self.anchors = Anchors(store, cohort)
             self.seals = {}
             self.entries = {}
@@ -165,6 +167,10 @@ class PanelAudit:
         else:
             standard = current(self.old, review.training)
         return review, standard
+
+    def observe_high(self, bucket, state, marks, trips, losses):
+        self.more.observe(bucket, state, marks, trips, losses)
+        self.matched.observe(bucket, state, marks)
 
     def inspect(self, name, review, standard):
         timer = self.timer
@@ -184,10 +190,12 @@ class PanelAudit:
                 members = tuple(decode(p, self.mapping, timer.check) for p in texts)
                 views = tuple(review.visits[seed, a] for a in ARMS)
                 self.samples["original"].student(i, seed, members, views, timer.check, hook=standard.observe)
-                self.samples["bridge"].student(i, seed, members, views, timer.check)
+                self.matched.begin(seed)
+                self.samples["bridge"].student(i, seed, members, views, timer.check, hook=self.matched.observe)
             with timer.batch():
                 self.more.student(seed, texts, members, views, timer.check)
-                self.samples["high"].student(i, seed, members, views, timer.check, hook=self.more.observe)
+                self.samples["high"].student(i, seed, members, views, timer.check, hook=self.observe_high)
+                self.matched.end(seed)
         with timer.batch():
             self.samples["original"].end(original=standard.finish())
             self.samples["bridge"].end()
@@ -254,6 +262,10 @@ class PanelAudit:
             count = sensitivity.transient(high, parts, excluded, timer.check)
             require(count == 42, "missing secondary intervals")
             extra = self.more.finish(high)
+        with timer.batch():
+            extra["matched"] = self.matched.finish(self.samples["bridge"].coverage.points,
+                                                   self.samples["high"].coverage.points)
+        extra["changes"] = change.paired({k:s.coverage.split for k,s in self.samples.items()}, bands, timer, draws)
         extra["support"]["bound"] = reverse_support(timer, self.study.panel, extra["support"]["splits"])
         with timer.batch():
             require(published(self.store) == self.release, "different reference index")

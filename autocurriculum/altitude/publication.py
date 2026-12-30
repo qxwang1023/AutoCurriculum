@@ -21,8 +21,8 @@ STAGING = ".build-1151.tmp"
 MAX_PANEL = 2_000_000
 MAX_REPORT = 4_500_000
 # Analysis code is checked at the start and end of a rebuild. Presentation changes are independent.
-PARTS = ("additions", "coverage", "curve", "duration", "examples", "exploration", "historical", "independent",
-         "inspection", "loss", "mass", "opportunity", "panels", "review", "sensitivity", "support", "support_check",
+PARTS = ("additions", "change", "clearance", "coverage", "curve", "duration", "examples", "exploration", "historical", "independent",
+         "inspection", "loss", "mass", "matched", "opportunity", "panels", "review", "sensitivity", "shared", "support", "support_check",
          "timing", "variants", "weighting")
 AUXILIARY = ("tools/altitude_support.py", "tools/altitude_prior.py", "tools/replication_endpoint.py",
              "web/altitude/trainer.js", "web/altitude/flight.js", "web/altitude/experiments.js",
@@ -137,6 +137,17 @@ def verify_panel(cohort, panel, source, main):
                 and high["interval"] == main["bootstrap"]["interval"], "mismatched primary")
     trials = panel["exploration"]
     require(sorted(trials["support"]["splits"]) == list(names), "missing practice coverage")
+    joint = panel["bands"]["high"]["accounts"]["paired"]["neither"]
+    require(trials["shared"]["denominator"] == DEN and trials["shared"]["neither"] ==
+            [joint[k] for k in ("n", "weight", "both_zero", "both_zero_weight")],
+            "inconsistent shared failures")
+    aligned = trials["matched"]
+    changes = trials["changes"]
+    require(changes["intervals"] == 10 and set(changes["against"]) == {"original", "bridge"} and
+            all(len(changes["bands"][key]["rows"]) == 36 for key in LABELS), "incomplete paired changes")
+    require(aligned["reference"] == 24 and aligned["people"] == 720 and aligned["anchors"] == 70560
+            and aligned["denominator"] == 9072000
+            and aligned["fuel"]["paired"][-2:] == aligned["slack"]["paired"][-2:], "missing height pairing")
     for side in ("live", "peer"):
         curve = trials["curves"][side]
         changes = trials["variations"][side]

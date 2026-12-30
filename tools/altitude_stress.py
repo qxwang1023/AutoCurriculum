@@ -16,13 +16,14 @@ from time import monotonic
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from autocurriculum.altitude import independent, sensitivity
+from autocurriculum.altitude import change, independent, sensitivity
 from autocurriculum.altitude.additions import Additions
 from autocurriculum.altitude.estimation import aggregate
 from autocurriculum.altitude.grid import BANDS, launches
 from autocurriculum.altitude.historical import Original, compress
 from autocurriculum.altitude.inspection import ObservationSet
 from autocurriculum.altitude.loss import Inspector
+from autocurriculum.altitude.matched import Matched
 from autocurriculum.altitude.protocol import Budget, PLAN
 from autocurriculum.altitude.publication import MAX_PANEL
 from autocurriculum.altitude.scoring import FUEL, decode
@@ -90,7 +91,7 @@ def unsafe_numbers(value, path=()):
             yield from unsafe_numbers(v, (*path, "*"))
 
 
-def single(timer, index, groups, samples, more):
+def single(timer, index, groups, samples, more, paired):
     name = NAMES[index]
     started = monotonic()
     guards = timer.check
@@ -120,6 +121,11 @@ def single(timer, index, groups, samples, more):
             texts.append((seed, tuple(codes)))
     with timer.batch():
         reference = Original(name, ordinary, tuple(map(bytes, marks)), sha256(b"synthetic").digest())
+
+    def observe(j, state, marks, trips, losses):
+        more.observe(j, state, marks, trips, losses)
+        paired.observe(j, state, marks)
+
     for i, (seed, coded) in enumerate(texts):
         with timer.batch():
             people = tuple(decode(text, KEY, guards) for text in coded)
@@ -127,10 +133,12 @@ def single(timer, index, groups, samples, more):
             visits = tuple(Visits({aliases[row][(i+a)%len(aliases[row])] for row in p.rows},
                                   frozenset(p.rows), KEY) for a, p in enumerate(people))
             samples["original"].student(i, seed, people, visits, guards, hook=reference.observe)
-            samples["bridge"].student(i, seed, people, visits, guards)
+            paired.begin(seed)
+            samples["bridge"].student(i, seed, people, visits, guards, hook=paired.observe)
         with timer.batch():
             more.student(seed, coded, people, visits, guards)
-            samples["high"].student(i, seed, people, visits, guards, hook=more.observe)
+            samples["high"].student(i, seed, people, visits, guards, hook=observe)
+            paired.end(seed)
     with timer.batch():
         samples["original"].end(original=reference.finish())
         samples["bridge"].end()
@@ -154,12 +162,13 @@ def exercise(timer, full, command):
         inspector = Inspector(timer.check)
         samples = {k: ObservationSet(k, "NH", w, inspector) for k, w in widths.items()}
         more = Additions(groups["high"], KEY, inspector, timer.check)
+        paired = Matched({k: groups[k] for k in ("bridge", "high")})
         print("Artificial tables only | no student, teacher, practice or report | 1151 B", timer.new_bytes,
               flush=True)
     full_count = 36 if full else 1
     blocks = []
     for i in range(full_count):
-        blocks.append(single(timer, i, groups, samples, more))
+        blocks.append(single(timer, i, groups, samples, more, paired))
         if full:
             checkpoint(timer.root, command, "1151", "artificial stress pass in memory", i+1, 36)
     with timer.batch():
@@ -171,6 +180,7 @@ def exercise(timer, full, command):
                 tally = original.finish(20, original.hits)
                 timing = sample.timing.finish(tally)
                 sample.opportunity.finish(tally, timing)
+            paired.finish(samples["bridge"].coverage.points, samples["high"].coverage.points, people=20)
             return
         spec = read_json(ROOT / PLAN)["primary"]["resampling"]
         draws = Draws(spec, timer.check)
@@ -184,6 +194,8 @@ def exercise(timer, full, command):
         recovered = sensitivity.audit(high, exclude, timer.check)
         require(len(recovered) == 36, "failed synthetic omissions")
         supplemental = more.finish(high)
+        supplemental["matched"] = paired.finish(samples["bridge"].coverage.points, samples["high"].coverage.points)
+    supplemental["changes"] = change.paired({k: s.coverage.split for k, s in samples.items()}, bands, timer, draws)
     with timer.batch():
         count = sensitivity.transient(high, [x.parts for x in samples["high"].coverage.points.values()],
                                       exclude, timer.check)
