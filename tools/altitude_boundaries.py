@@ -72,6 +72,9 @@ def run(timer, compare_js=True):
     with timer.batch():
         report = sample.end()
         accounts = sample.ledger.finish(20, report.counts)
+        timing = sample.timing.finish(accounts)
+        pressure = sample.opportunity.finish(accounts, timing)
+        require(pressure["physical_first"]["1"][0] == 38*20, "different first-action physical limit")
         records = sample.cases.finish(accounts)
         require(all(records.values()) and {r["tier"] for r in records.values()} == {0},
                 "missing prespecified case tier")

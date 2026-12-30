@@ -9,6 +9,7 @@ from .coverage import Band, Slots
 from .examples import Examples
 from .loss import paid
 from .mass import Accounts
+from .opportunity import Opportunity
 from .scoring import (GROUP, PATH_DOMAIN, SEED, Observation, all_orders, successes, update_pair)
 from .timing import Timing
 
@@ -40,6 +41,7 @@ class ObservationSet:
         self.inspector = inspector
         self.ledger = Accounts(widths)
         self.timing = Timing(widths)
+        self.opportunity = Opportunity(widths)
         self.cases = Examples(label, inspector)
         self.traces = sha256()
         self.losses = sha256()
@@ -76,6 +78,7 @@ class ObservationSet:
                 self.detail.update(boundary_bytes(exposure, losses))
                 self.ledger.add(j, marks, exposure, losses, pair)
                 self.timing.add(j, marks, losses, pair)
+                self.opportunity.add(j, start, marks, pair, losses)
                 self.cases.observe(self.active, position, seed, j, start, marks, pair, losses, visits)
                 if hook is not None:
                     hook(j, start, marks, pair, losses)
@@ -115,7 +118,9 @@ class ObservationSet:
                     successes_j = sum(frequency[1] for mask, frequency in enumerate(arm["masks"])
                                       if mask & (1 << j))
                     require(successes_j == data["orders"][order][side], "incorrect priority rate")
-            data.update(accounts=accounts, timing=self.timing.finish(accounts), cases=self.cases.finish(accounts),
+            timing = self.timing.finish(accounts)
+            data.update(accounts=accounts, timing=timing, opportunity=self.opportunity.finish(accounts, timing),
+                        cases=self.cases.finish(accounts),
                         check=dict(flights=self.flights, ticks=self.ticks, traces=self.traces.hexdigest(),
                                    boundaries=self.losses.hexdigest()))
         return data

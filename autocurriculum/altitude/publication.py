@@ -21,8 +21,8 @@ STAGING = ".build-1151.tmp"
 MAX_PANEL = 2_000_000
 MAX_REPORT = 4_500_000
 # Analysis code is checked at the start and end of a rebuild. Presentation changes are independent.
-PARTS = ("additions", "coverage", "curve", "examples", "exploration", "historical", "independent",
-         "inspection", "loss", "mass", "panels", "review", "sensitivity", "support", "support_check",
+PARTS = ("additions", "coverage", "curve", "duration", "examples", "exploration", "historical", "independent",
+         "inspection", "loss", "mass", "opportunity", "panels", "review", "sensitivity", "support", "support_check",
          "timing", "variants", "weighting")
 AUXILIARY = ("tools/altitude_support.py", "tools/altitude_prior.py", "tools/replication_endpoint.py",
              "web/altitude/trainer.js", "web/altitude/flight.js", "web/altitude/experiments.js",
