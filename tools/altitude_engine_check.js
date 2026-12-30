@@ -240,6 +240,7 @@ async function engine(packet) {
   let result;
   if (packet.mode === "pilot") result = await pilotEngine(packet);
   else if (packet.mode === "prefix") result = await prefixEngine(packet);
+  else if (packet.mode === "interface") result = await readerCheck(packet);
   else if (["constructed","development","published"].includes(packet.mode)) result = await replayEngine(packet);
   else throw new Error("unknown engine check");
   guard();

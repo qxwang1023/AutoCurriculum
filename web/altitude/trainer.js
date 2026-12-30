@@ -17,16 +17,20 @@ function altitudeTrainer(guard) {
 
   /* SAMPLER_033 */
 
-  async function exerciseList(spec) {
+  function shuffled(spec) {
     // The population solver is confined to original task generation, outside the learner.
     /* POPULATION_033 */
 
     const rng = new Sampler(spec.seed);
-    const train = population().map(source => {
+    return population().map(source => {
       rng.shuffle(source);
-      return source.slice(2 * Math.floor(source.length / 5))
-        .sort((a, b) => a[0]-b[0] || a[1]-b[1] || a[2]-b[2]);
+      return source;
     });
+  }
+
+  const order = (a, b) => a[0]-b[0] || a[1]-b[1] || a[2]-b[2];
+  async function exerciseList(spec) {
+    const train = shuffled(spec).map(source => source.slice(2 * Math.floor(source.length / 5)).sort(order));
     assert(await sha(JSON.stringify(train) + "\n") === spec.train, "practice list");
     return train;
   }
@@ -131,7 +135,7 @@ function altitudeTrainer(guard) {
     return {proof, member: Object.freeze({seed: student.seed, arm: student.method, inspect})};
   }
 
-  return async function restore(name, spec, profile, dyad) {
+  async function restore(name, spec, profile, dyad) {
     guard();
     const pilot = name === "PT01";
     assert(pilot || /^(NH|SH)(0[1-9]|[12]\d|3[0-6])$/.test(name), "split");
@@ -151,5 +155,17 @@ function altitudeTrainer(guard) {
     assert(seal === spec.seals[dyad], "practice commitment");
     guard();
     return Object.freeze(students.map(s => s.member));
+  }
+
+  // Presentation only. The trainer and simulator never see these membership queries.
+  restore.holdout = async function (name, spec, digest) {
+    guard();
+    assert(/^(NH|SH)(0[1-9]|[12]\d|3[0-6])$/.test(name) && Number.isSafeInteger(spec.seed), "panel");
+    const items = shuffled(spec).map(list => list.slice(0, Math.floor(list.length / 5)).sort(order));
+    assert(await sha(JSON.stringify(items) + "\n") === digest, "original holdout");
+    const members = new Set(items.flat().map(s => physical(...s)));
+    assert(members.size === 355, "holdout size");
+    return state => members.has(physical(...state));
   };
+  return Object.freeze(restore);
 }
