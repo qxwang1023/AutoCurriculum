@@ -25,6 +25,8 @@ sys.path.insert(0, str(ROOT))
 
 from autocurriculum.orders.budget import ReplayBudget
 from autocurriculum.runtime import Pause, exclusive, working_set_peak
+from tools.altitude_mixtures import summary as mixtures
+from tools.altitude_paths import verify_examples
 
 SIDES = ("live", "peer")
 COHORTS = ("NH", "SH")
@@ -408,6 +410,18 @@ def account_basis(band):
         for i in (0, 1):
             expected[i+2] = 60*sum(pair[i] for pair in masks[:63])
         check(expected == [a["failed"][key] for key in LOSS], "failure accounting")
+        # Order multiplicity is descriptive. A mixed position contributes j/6 to the
+        # uniform order mean and zero to the all-six response.
+        for col, base in enumerate((n, d)):
+            successes = [sum(pair[col] for mask, pair in enumerate(masks) if mask.bit_count() == j)
+                         for j in range(7)]
+            shared = sum(j*successes[j] for j in range(1,6))
+            check(sum(successes) == base and 6*base-expected[col]-shared == 6*successes[6]
+                  and successes[0] == masks[0][col] and successes[6] == masks[-1][col],
+                  "incompatible single-order and all-six totals")
+            if col == 1:
+                check(sum(item[side] for item in band["orders"].values()) == 6*successes[6]+shared,
+                      "different mean over fixed priorities")
         result[side] = expected
     return n, d, result
 
@@ -733,7 +747,7 @@ def curves(rows, panels):
     check(not records, "unknown frame")
 
 
-def audit(folder, guard, *, fixture=False):
+def audit(folder, guard, *, fixture=False, show_mixtures=False):
     """Verify all nine local files. No network, artifact creation or use of a browser here."""
     check(plain(folder) and folder.is_dir(), "invalid report folder")
     index = decode(read(folder/MANIFEST, 16384))
@@ -778,7 +792,21 @@ def audit(folder, guard, *, fixture=False):
     accounting(tables, data["panels"], guard)
     curves(tables["curves"], data["panels"])
     guard()
+    paths = verify_examples(data, guard)
+    sensitivity = {}
+    for code in COHORTS:
+        guard()
+        band = data["panels"][code]["bands"]["high"]
+        fifth = band["buckets"][4]
+        result = mixtures(tables["coordinates"], code)
+        for key, item in [("design", band["overall"]), ("other_four", fifth["without"]),
+                          ("fifth", fifth["only"])]:
+            check(Fraction(result[key]) == Fraction(item["delta"], item["denominator"]), "mixture " + key)
+        sensitivity[code] = result
+    guard()
     return {"files": len(filenames)+1, "tables": {k: len(v) for k, v in tables.items()},
+            **({"exploratory_proportions": sensitivity} if show_mixtures else {}),
+            "paths": paths,
             "integers": len(corrected), "loss_partitions": len(COHORTS)*len(SIZES)*len(PARTITIONS),
             "physical_partitions": 11*len(COHORTS)*len(SIZES), "change_intervals": 10*len(COHORTS)}
 
@@ -792,6 +820,7 @@ class Clock(ReplayBudget):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--mixtures", action="store_true", help="show exploratory bounds as exact proportions")
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--preview", action="store_true", help="only inspect the artificial UI fixture")
     source.add_argument("--candidate", action="store_true", help="inspect staged assets with signed report data")
@@ -809,7 +838,7 @@ def main():
             if opt.candidate:
                 check(read(folder/SOURCE, 4_500_000) == read(ROOT/"report"/SOURCE, 4_500_000),
                       "unexpected staged report")
-            result = audit(folder, timer.check, fixture=opt.preview)
+            result = audit(folder, timer.check, fixture=opt.preview, show_mixtures=opt.mixtures)
     print("Artificial fixture only" if opt.preview else "034 candidate" if opt.candidate else "034 download audit",
           result)
     print("Seconds", round(monotonic()-start, 3), "| longest s", round(timer.max_elapsed, 3),

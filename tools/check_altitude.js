@@ -331,6 +331,30 @@ async function controls(page) {
   assert((await readCase(page)).primary);
 }
 
+async function orderCounts(page,band) {
+  const actual=await page.locator("#priority-counts table").evaluateAll(tables=>
+    tables.map(t=>Array.from(t.tBodies[0].rows).map(r=>Array.from(r.cells).slice(1).map(c=>c.textContent))));
+  const d=band.overall.denominator;
+  const digits=(x,den=d)=>formatted(x,den,false,5)+"%";
+  const summary=arms.map(key=>{
+    const slots=band.accounts.arms[key].masks;
+    const sizes=slots.map((_,i)=>i.toString(2).replaceAll("0","").length);
+    const bins=Array.from({length:7},(_,k)=>{
+      const group=slots.filter((_,i)=>sizes[i]===k);
+      return [0,1].map(j=>group.reduce((s,row)=>s+row[j],0));
+    });
+    const total=6*d-band.accounts.arms[key].failed.weighted_flights;
+    const success=6*band.overall[key];
+    return {bins,values:[total,total-success,success]};
+  });
+  const [a,b]=summary;
+  const rows=a.bins.map(([n,w],i)=>{
+    const [m,z]=b.bins[i];
+    return [n.toLocaleString("en-US"),digits(w),m.toLocaleString("en-US"),digits(z),formatted(w-z,d,true)];
+  });
+  const counts=a.values.map((x,i)=>[digits(x,6*d),digits(b.values[i],6*d),formatted(x-b.values[i],6*d,true)]);
+  assert.deepEqual(actual,[rows,counts]);
+}
 async function tables(page) {
   await open(page,"lang=en");
   for (const panel of ["NH","SH"]) {
@@ -340,6 +364,7 @@ async function tables(page) {
     for (const band of ["original","bridge","high"]) {
       await click(page,"#loss-band-"+band);
       const record=selected.bands[band];
+      await orderCounts(page,record);
       assert.equal(await page.locator("#shared-loss").count(),Number(band==="high"));
       assert((await page.locator(".totals").innerText()).includes(record.accounts.positions.toLocaleString("en-US")));
       for (const key of Object.keys(record.accounts.by)) {
@@ -432,7 +457,7 @@ async function responsive(page) {
   await open(page);
   await choose(page,"#omit","coordinate");
   for (const key of ["case-command","full-path","method","priorities","evidence","matching","paired-timing",
-      "height-pairs","physical-detail","barrier-table","shared-loss"]) {
+      "height-pairs","physical-detail","barrier-table","shared-loss","priority-counts"]) {
     await page.locator("#"+key+">summary").click();
   }
   for (const language of ["zh","en"]) {

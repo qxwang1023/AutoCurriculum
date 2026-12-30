@@ -31,6 +31,47 @@ function altitudeMechanism(ctx) {
         t("。"," of the full weighted panel.")));
   }
 
+  function spectrum() {
+    const title=t("一题在六种顺序里成功几次？","How many of the six priorities succeed?");
+    const summaries=arms.map(side=>{
+      const bins=Array.from({length:7},()=>[0,0]);
+      const masks=account.arms[side].masks;
+      if (masks.length!==64) throw new Error("order masks");
+      for (const [bits,[count,weight]] of masks.entries()) {
+        let k=0;
+        for (let j=0;j<6;j++) k+=(bits>>j)&1;
+        bins[k][0]+=count;
+        bins[k][1]+=weight;
+      }
+      const mean=bins.reduce((sum,pair,k)=>sum+k*pair[1],0);
+      const mixed=bins.slice(1,6).reduce((sum,pair,i)=>sum+(i+1)*pair[1],0);
+      if (bins.reduce((sum,x)=>sum+x[0],0)!==places || bins.reduce((sum,x)=>sum+x[1],0)!==d
+          || !Number.isSafeInteger(6*d) || mean!==Object.values(band.orders).reduce((a,r)=>a+r[side],0)
+          || mean-mixed!==6*band.overall[side]) throw new Error("order accounting");
+      return {bins,mean,mixed,all:6*band.overall[side]};
+    });
+    const [live,peer]=summaries;
+    const rows=live.bins.map(([count,w],k)=>{
+      const [other,z]=peer.bins[k];
+      return [String(k),n(count),rate(w,d),n(other),rate(z,d),contrast(w-z,d)];
+    });
+    const part=(key,label)=>[label,rate(live[key],6*d),rate(peer[key],6*d),contrast(live[key]-peer[key],6*d)];
+    const accounting=t("从六序平均到六序全成","From average success to all-six success");
+    return disclosure("priority-counts",title,
+      p("note",t("按同一学生和起点计数。0 表示六次全败，1 至 5 表示顺序不同会改变成败，6 表示全成。每臂的七类占比加起来是 100%。",
+        "Count each student and start once per arm. Zero means six failures, 1 to 5 means the outcome depends on priority and 6 means all six succeed. Each arm sums to 100%.")),
+      table(title,[t("成功次数","Successes"),t("实时人题数","Live count"),t("实时占比","Live share"),
+        t("同伴人题数","Peer count"),t("同伴占比","Peer share"),t("占比差（点）","Share gap (pp)")],rows),
+      h3(accounting),
+      table(accounting,[t("计法","Measure"),arm("live"),arm("peer"),t("差值（点）","Gap (pp)")],[
+        part("mean",t("六序平均","Average over priorities")),
+        part("mixed",t("其中部分成功的贡献","Contribution from 1 to 5")),
+        part("all",t("六序全成","All six"))
+      ]),
+      p("note",t("举例说，成功四次时，该位置在平均值里贡献 4/6，在全成率里贡献 0。第一行减第二行得到第三行。三行使用相同的五桶权重。",
+        "For example, four successful orders contribute 4/6 to the average and zero to the all-six rate. Subtract row two from row one to get row three. All three use the same bucket weights.")));
+  }
+
   function totals() {
     const rows=arms.map(side=>{
       const a=account.arms[side];
@@ -188,5 +229,5 @@ function altitudeMechanism(ctx) {
     "Practice exposure and row allocation are known only after training. These groups locate differences but cannot establish causation.");
   id("causes").replaceChildren(heading("03  /  "+cohort,t("第一次失去机会","The first irreversible action"),intro,"loss-title"),
     div("paper",div("row between",h3(t("位置与轨迹","Positions and flights")),controls),
-      paired(),totals(),ledger(),p("notice",warning),attrition(),launch(),neither(),shared(),barriers()));
+      paired(),spectrum(),totals(),ledger(),p("notice",warning),attrition(),launch(),neither(),shared(),barriers()));
 }

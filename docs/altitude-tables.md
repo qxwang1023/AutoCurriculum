@@ -45,6 +45,8 @@ The three values are the total gap, the fifth bucket's contribution and the four
 
 ## First irreversible actions
 
+The page also shows how many of the six orders succeed. For each arm, `accounts.arms.live.masks` or `accounts.arms.peer.masks` in the band has rows 0 through 63. Each row gives the raw count and weight. The six bits, from low to high, mark success in orders 012, 021, 102, 120, 201, 210. Group by the number of set bits. If `p[j]` is the weighted share with exactly j successes, the uniform mean across priorities is `p[6] + sum(j * p[j] for j in range(1, 6)) / 6`. Only `p[6]` counts as all-six success. This descriptive identity separates a loss under every order from an outcome sensitive to priority.
+
 - **`altitude_pairs.csv`** gives paired outcomes under `paired` and the two arms' launch exposure under `launch`, live first. `n` is the raw count and `weight` sums the position weights. Fields ending in `_weight` give weighted numerators for passing or for joint zero success. Each `contribution_pp` uses the full band denominator. Rows within one partition sum to the total gap.
 - **`altitude_losses.csv`** classifies each failing flight by its first transition from feasible to infeasible. `flights` counts failed flights. `weighted_flights` includes the position weights. When k orders fail at one position, each receives 60/k `units`. `weighted_units` also includes the position weight. Each failed position therefore counts once.
 - Failure credit uses **peer minus live**. Divide `net_units` by `mass_denominator` and multiply by 100 for the contribution to the live success advantage in points. The denominator is 60 times the full weighted denominator. Each `partition` adds up separately to the same gap. Adding the `tick` and `row` partitions together would count failures twice. Joint failures cancel in total, even if they occur at different times or for different reasons.
@@ -69,4 +71,25 @@ A separate question concerns the earliest time any priority makes all-six succes
 
 `exploration.matched` follows the 98 starts at height 24 across heights 17 to 24 for the same person and initial velocity. `fuel` holds initial fuel fixed and `slack` holds fuel above the minimum fixed. Both retain the bucket weights at height 24. The 256 rows of `paths` are indexed by a bit pattern. The low bit is height 17 and the high bit height 24. A set bit indicates all-six success. A change from 0 to 1 at an adjacent higher level marks a recovery. Both designs use 70,560 student and anchor combinations with a weighted denominator of 9,072,000.
 
-These exploratory comparisons leave the registered decision unchanged. Run `python -S -B tools/altitude_downloads.py` to check the files and arithmetic. Individual flights require the sealed procedure and original seeds. The marginal tables alone cannot recover them.
+These exploratory comparisons leave the registered decision unchanged. Run `python -S -B tools/altitude_downloads.py` to check the files and arithmetic.
+
+## Checking a published path
+
+The same command checks the `cases` in all three bands of each panel. For each arm, read the masks in order. In a nonzero mask, bit 0 represents thrust 0, bit 1 thrust 1 and bit 2 thrust 2. A zero mask uses all affordable actions. At each state take the first eligible action in the specified order, even after a mistake, and check the final state and outcome. The two action strings also give the first divergence.
+
+The independent [path reader](../tools/altitude_paths.py) then works backwards from a soft landing. For each height, velocity and time limit it records every possible successful fuel cost as a bit set. Use the cheapest set bit at the **remaining** time to test each possible successor. The first transition that rules out success supplies the recorded loss. This checks that the published paths are internally consistent. Recovering the learned rows, actual practice history or earliest qualifying example across students requires the original seeds and sealed procedure.
+
+## Changing how often the same starts appear
+
+`python -S -B tools/altitude_downloads.py --mixtures` uses the integer counts in the high coordinate table, separately for NH and SH. It prints exact proportions. Multiply a gap by 100 for percentage points. `design` is the original estimate and `uniform` gives all 394 starts equal weight. Each change applies equally to both teachers, every student in that panel and all six orders. The following two explorations change one condition at a time.
+
+- **Vary the fifth bucket's share**. Give B5 probability $w$ and split the rest equally among the other four buckets. With $A$ from `other_four` and $B$ from `fifth`, the new gap is $(1-w)A+wB$. `fifth_zero` gives the share for a tie. `all` means every share ties, and `None` means none does. A reversal requires a unique zero strictly between 0 and 1.
+- **Keep each bucket at one fifth**. Each start's relative frequency may change by at most $r$, with $0\le r\le1$. For example, $r=1/4$ permits 75% to 125% of the original weight. Keep the total weight in each bucket fixed. Let $D$ be the design gap. Within bucket $b$, let $d_i$ be the live minus peer rate for start $i$, $m_b$ the median of those gaps and $n_b$ the number of starts. The exact attainable range is $[D-rL,D+rL]$, where
+
+$$
+L=\frac{1}{5}\sum_{b=1}^{5}\frac{1}{n_b}\sum_{i\in b}|d_i-m_b|.
+$$
+
+Within each bucket the weight changes sum to zero. Subtracting the same $m_b$ from every $d_i$ therefore leaves the change in the estimate intact. Bounding each shift by the allowed magnitude gives the formula. Sort the starts within a bucket by $d_i$. Give the lower half a factor of $1-r$ and the upper half $1+r$ to attain the upper endpoint. Swapping the two attains the lower endpoint. Break ties in any order and leave the middle weight unchanged for odd sizes. Mixtures of the two endpoints attain every intermediate gap.
+
+`within_slope` gives $L$. `within_min` and `within_max` are the endpoints at $r=1$. `within_zero` gives the smallest $r$ allowing a tie. It returns 0 for an initial tie or `None` when no tie is attainable. A value of 1 permits a tie only at the limit. These extreme weights depend on observed gaps. They illustrate the sensitivity of the estimate on these starts. They predict no future mix, add no confidence interval and leave the decision unchanged. [Exact calculation](../tools/altitude_mixtures.py) · [Small exhaustive checks](../tests/test_altitude_mixtures.py)
