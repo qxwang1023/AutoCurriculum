@@ -207,10 +207,39 @@ async function replayEngine(packet) {
   return {name, steps, bands: Object.fromEntries(Object.entries(streams).map(([k,v]) => [k,v.finish(people)]))};
 }
 
+async function prefixEngine({name, entry, profile}) {
+  test.equal(name, "PT01");
+  const subjects = await altitudeTrainer(guard)(name, entry, profile, 0);
+  const record = createHash("sha256");
+  const seen = [], total = [0, 0, 0];
+  for (const subject of subjects) {
+    for (let i = 0; i <= 20; ++i) {
+      let count = 0;
+      for (let h = 1; h <= 40; ++h) {
+        guard();
+        const line = Buffer.alloc(64 * 25);
+        let n = 0;
+        for (let v = -32; v <= 31; ++v) for (let f = 0; f <= 24; ++f) {
+          const item = subject.inspect([h,v,f], i);
+          const kind = exposureCodes.indexOf(item.exposure);
+          test(kind >= 0 && item.group >= 0 && item.group <= 5 && item.mask >= 0 && item.mask < 8);
+          ++total[kind];
+          if (kind === 2) ++count;
+          line[n++] = item.group * 32 + kind * 8 + item.mask;
+        }
+        record.update(line);
+      }
+      seen.push(count);
+    }
+  }
+  return {steps:160000, total, seen, sha256:record.digest("hex")};
+}
+
 async function engine(packet) {
   guard();
   let result;
   if (packet.mode === "pilot") result = await pilotEngine(packet);
+  else if (packet.mode === "prefix") result = await prefixEngine(packet);
   else if (["constructed","development","published"].includes(packet.mode)) result = await replayEngine(packet);
   else throw new Error("unknown engine check");
   guard();

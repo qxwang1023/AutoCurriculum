@@ -88,7 +88,8 @@ def show(result):
 
 
 def parse(argv):
-    parser = argparse.ArgumentParser(prog="run.py altitude", description=__doc__, allow_abbrev=False)
+    parser = argparse.ArgumentParser(prog="run.py altitude", description=__doc__, allow_abbrev=False,
+                                     epilog="For a single flight and its first loss, run altitude case --help.")
     parser.add_argument("stage", choices=READS + WRITES + POST)
     parser.add_argument("--minutes", type=float, help="wall allowance for the entire invocation")
     parser.add_argument("--resume", action="store_true", help="reuse completed verify or score blocks")
@@ -173,6 +174,10 @@ def execute(args, store, log):
 
 
 def main(argv, start):
+    if argv[:1] == ["case"] or argv[:2] == ["--json", "case"]:
+        from .case_cli import main as replay_case
+        args = argv[1:] if argv[0] == "case" else ["--json", *argv[2:]]
+        return replay_case(args, start)
     args = parse(argv)
     timer = Budget(args.minutes, start=start,
                    allow_acceptance=args.stage in (*READS, "view", "combine") or args.check)
