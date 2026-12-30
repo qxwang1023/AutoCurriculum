@@ -50,10 +50,117 @@ async function pilotEngine(packet) {
   return {steps: 160000, flights, ticks, sha256: record.digest("hex")};
 }
 
+class AuditStream {
+  constructor(name, label, groups) {
+    this.path = createHash("sha256").update("AutoCurriculum/1151/1\0trajectories\0" + name);
+    this.events = createHash("sha256").update("AutoCurriculum/1151/1\0boundaries\0" + label + "\0" + name);
+    this.flights = this.ticks = this.students = 0;
+    this.groups = groups;
+    this.hits = [Array(5).fill(0), Array(5).fill(0)];
+    this.physics = altitudeViability();
+  }
+
+  person(live, peer) {
+    test.equal(live.arm, "live");
+    test.equal(peer.arm, "peer");
+    test.equal(live.seed, peer.seed);
+    const uid = Buffer.alloc(8);
+    uid.writeBigUInt64BE(BigInt(live.seed));
+    this.path.update(uid);
+    ++this.students;
+    for (const [bucket, starts] of this.groups.entries()) {
+      const prefix = Buffer.alloc(3);
+      prefix[0] = bucket;
+      prefix.writeUInt16BE(starts.length, 1);
+      this.path.update(prefix);
+      guard();
+      for (const state of starts) {
+        const [h, v, f] = state;
+        const encoded = [h, v+32, f], boundaries = [];
+        for (const member of [live, peer]) {
+          boundaries.push(exposureCodes.indexOf(member.inspect(state).exposure));
+          let landed = 0;
+          for (const priority of priorities) {
+            const raw = altitudeFlight(member, 20, state, priority);
+            const trip = this.physics.annotate(raw);
+            test(trip.possible);
+            const [z,u,g] = trip.finish;
+            encoded.push(trip.steps.length, 1+ends.indexOf(trip.outcome), z, u+32, g);
+            for (const s of trip.steps) encoded.push(s.mask);
+            for (const s of trip.steps) encoded.push(s.action);
+            ++this.flights;
+            this.ticks += trip.steps.length;
+            if (trip.landed) {
+              landed++;
+              boundaries.push(0);
+            } else {
+              const lost = trip.steps[trip.loss-1];
+              test(lost.lost && Number.isInteger(lost.need));
+              const [height, speed, fuel] = lost.before;
+              boundaries.push(lost.tick, height, speed+32, fuel, lost.mask, lost.action, lost.viable,
+                exposureCodes.indexOf(lost.exposure), lost.need, lost.nextNeed ?? 255);
+            }
+          }
+          if (landed === 6) this.hits[Number(member === peer)][bucket]++;
+        }
+        this.path.update(Buffer.from(encoded));
+        this.events.update(Buffer.from(boundaries));
+      }
+    }
+  }
+
+  finish() {
+    test.equal(this.students, 20);
+    test.equal(this.flights, this.groups.flat().length * 240);
+    return {trace: this.path.digest("hex"), boundaries: this.events.digest("hex"),
+      counts: this.hits, flights: this.flights, ticks: this.ticks};
+  }
+}
+
+function literalMember(seed, arm, artificial) {
+  const table = new Map(artificial.table);
+  const seen = new Set(artificial.exact);
+  function inspect([h,v,f]) {
+    const group = f <= 3 ? f : (f+2)**2 > 4*h+2*v*v ? 5 : 4;
+    const mask = table.get(512*h+8*(v+32)+group) ?? 0;
+    const exposure = seen.has((64*h+v+32)*25+f) ? "exact" : mask ? "alias" : "absent";
+    return {mask, exposure, group};
+  }
+  return {seed, arm, inspect};
+}
+
+async function replayEngine(packet) {
+  const {name, groups} = packet;
+  const streams = Object.fromEntries(Object.entries(groups).map(([label, list]) =>
+    [label, new AuditStream(name, label, list)]));
+  let steps = 0;
+  if (packet.mode === "constructed") {
+    test(packet.cases.every(([seed]) => seed >= 9000000000000));
+    for (const [seed, a, b] of packet.cases) {
+      const left = literalMember(seed, "live", a);
+      const right = literalMember(seed, "peer", b);
+      for (const stream of Object.values(streams)) stream.person(left, right);
+    }
+  } else {
+    const restore = altitudeTrainer(guard);
+    test.equal(packet.mode, "published");
+    test.equal(packet.entry.seeds.length, 20);
+    for (let k = 0; k < 10; ++k) {
+      const group = await restore(name, packet.entry, packet.profile, k);
+      steps += 160000;
+      for (let j = 0; j < 2; ++j) {
+        for (const stream of Object.values(streams)) stream.person(group[j], group[j+2]);
+      }
+    }
+  }
+  return {name, steps, bands: Object.fromEntries(Object.entries(streams).map(([k,v]) => [k,v.finish()]))};
+}
+
 async function engine(packet) {
   guard();
   let result;
   if (packet.mode === "pilot") result = await pilotEngine(packet);
+  else if (["constructed","published"].includes(packet.mode)) result = await replayEngine(packet);
   else throw new Error("unknown engine check");
   guard();
   process.stdout.write(JSON.stringify({result, rss: process.resourceUsage().maxRSS * 1024}));
