@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "study": "1151",
+  "role": "prespecified_descriptive_only",
+  "timing": "after_complete_NH_high_index",
+  "populations": [
+    {"panel": "NH", "input": "1150", "splits": 36, "students": 720},
+    {"panel": "SH", "input": "1142", "enrollment": "1100", "old_checks": ["1148", "1149"], "splits": 36, "students": 720}
+  ],
+  "no_pooling": true,
+  "bands": {
+    "original": {"heights": [1, 16], "scope": "own_sealed", "widths": [107, 89, 71, 53, 35]},
+    "bridge": {"heights": [17, 20], "scope": "complete_feasible", "widths": [79, 120, 96, 72, 48]},
+    "high": {"heights": [21, 24], "scope": "complete_feasible", "widths": [58, 120, 96, 72, 48]}
+  },
+  "bands_same_students_within_panel": true,
+  "bands_interval": "same_paired_split_draws_separately",
+  "fixed_order_rates": true,
+  "same_position": ["both", "live_only", "peer_only", "neither"],
+  "failure": {
+    "eligible": "all_positions_including_neither",
+    "definition": "first_action_from_solvable_to_nonsoft_terminal_or_unsolvable_successor",
+    "time": "24_minus_number_of_actions_already_taken",
+    "include_first_loss_in_trace": true,
+    "continue_original_policy_to_terminal": true,
+    "per_order": "one_loss_per_failed_flight",
+    "per_position_units": 60,
+    "allocation": "if_k_orders_fail_give_each_60_over_k_else_all_60_to_success",
+    "units": ["raw_flights", "position_mass", "bucket_weighted_mass"],
+    "gap": "peer_failure_mass_minus_live_failure_mass",
+    "partitions": ["tick", "first_or_later", "row", "practice", "thrust", "height_at_loss", "safe_alternative_in_choice_set", "timing_row_practice"],
+    "recorded_rows": ["absent", "tie", "unique"],
+    "paid_state_classes": ["absent", "alias", "exact"],
+    "paid_state_rule": "exact_before_any_paid_action_else_same_089_key_else_absent",
+    "initial_exposure": "paired_cross_table_full_denominator",
+    "loss_exposure": "at_actual_decision_state",
+    "causal": false,
+    "check_both_failed_cancellation": true,
+    "distinguish_no_all_six_from_zero_of_six": true
+  },
+  "coverage": {
+    "high_coordinate_success_counts": true,
+    "per_arm_ranges": ["no_student", "some_students", "all_students"],
+    "heights": "equal_buckets_after_pooling_held_slots_in_each_bucket_within_height",
+    "high_speed_and_height_speed": "same_equal_bucket_rule",
+    "high_fuel": "condition_original_design_weights_on_fuel",
+    "include_empty_cells_as_unavailable": true,
+    "show_both_absolute_rates": true
+  },
+  "omissions": {
+    "scope": "high_separately_per_panel",
+    "sets": ["height", "velocity", "fuel", "slack", "height_velocity", "coordinate", "bucket", "split", "dyad", "other_map_cutoffs"],
+    "other_map_cutoffs": "configs/altitude-history.json#archives/high_cutoffs",
+    "coordinate_rule": "drop_all_occurrences_renormalize_within_affected_bucket",
+    "bucket_rule": "drop_one_bucket_reweight_four_equally",
+    "dyad_rule": "drop_both_neighbors_keep_split_weight_and_average_remaining_18",
+    "split_rule": "average_other_35",
+    "intervals_required": ["height", "velocity", "fuel", "bucket", "other_map_cutoffs"],
+    "intervals": "same_full_split_draws_where_36_splits_remain",
+    "empty_bucket": "unavailable_never_drop_a_split_to_repair",
+    "no_new_gate_or_decision": true
+  },
+  "examples": {
+    "selection_order": ["split", "student_in_roster", "bucket", "coordinate_in_bucket"],
+    "directions": ["live_only", "peer_only", "neither", "both"],
+    "one_sided_preference": ["both_pass_012", "loser_passes_any", "any"],
+    "neither_preference": ["both_pass_012_shared_failure", "shared_failure", "any"],
+    "show_order": "first_failure_of_loser_or_first_shared_failure_or_first_failure_then_012_for_both",
+    "extra_control": "both_fail_all_six_if_observed",
+    "bands_in_order": ["high", "bridge", "original"],
+    "missing_direction": "show_absence_in_high_and_label_any_lower_band_example",
+    "show_first_between_arm_difference": true
+  },
+  "possible_exploratory_extensions": [
+    "reachability_of_practice_keys_and_forced_prefixes",
+    "replace_one_fatal_action_then_requery",
+    "empty_row_priority_changes",
+    "all_21_checkpoints",
+    "adaptive_priorities",
+    "alternative_concentration_and_uncertainty_checks"
+  ],
+  "exploratory_extensions_do_not_change_decision": true
+}
