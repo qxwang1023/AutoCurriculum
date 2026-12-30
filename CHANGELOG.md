@@ -1,5 +1,11 @@
 # Change log
 
+## 034 · Registered higher-start comparison, before scoring
+
+- Fixed the [protocol](docs/altitude-protocol.md), [input ledger](configs/altitude-inputs.json) and [program](configs/altitude-program.json) for replaying the 033 students. Study 1151 contains only its 36-byte plan. The NH and SH high-start results are missing. No new release archive or scored page is included.
+- Verified 394 feasible starts at heights 21–24. At 38 of them an irreversible first move is possible. The [checkpoint report](docs/altitude-status.md) gives the physical bounds, a hand-worked example and a reproducible starting point.
+- Added replay and admission checks, independent flight and first-loss readers, tests and bilingual page sources. Exercised the reporting path with artificial tables and a separate development pair. Kept 033 as the latest completed comparison.
+
 ## 033 · Reproduce the six-order gain on new students
 
 - [Registered](docs/replication-protocol.md) a confirmation of teacher 1127 on fuel grouping 089. At 40,000 steps on NH the live and reciprocal peer rates were 99.604343% and 99.361291%. The gap was +0.243052 percentage points with a nominal 95% interval of [+0.185100, +0.300494]. Practice matched. Live won 33 of 36 splits, with one tie and two losses. The original decision rule was met on the same physical task population.

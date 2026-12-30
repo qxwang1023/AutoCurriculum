@@ -1,5 +1,7 @@
 # Reading the six 034 tables
 
+> **Output specification.** The six tables and the scored page have yet to be generated. See the [checkpoint report](altitude-status.md) for the available evidence.
+
 [中文](altitude-tables.zh-CN.md) · [Commands and binary layout](altitude-records.md) · [Registered diagnostics](../configs/altitude-diagnostics.json) · [Exploratory analyses](../configs/altitude-exploration.json)
 
 ## Start with the denominator
@@ -72,6 +74,14 @@ A separate question concerns the earliest time any priority makes all-six succes
 `exploration.matched` follows the 98 starts at height 24 across heights 17 to 24 for the same person and initial velocity. `fuel` holds initial fuel fixed and `slack` holds fuel above the minimum fixed. Both retain the bucket weights at height 24. The 256 rows of `paths` are indexed by a bit pattern. The low bit is height 17 and the high bit height 24. A set bit indicates all-six success. A change from 0 to 1 at an adjacent higher level marks a recovery. Both designs use 70,560 student and anchor combinations with a weighted denominator of 9,072,000.
 
 These exploratory comparisons leave the registered decision unchanged. Run `python -S -B tools/altitude_downloads.py` to check the files and arithmetic.
+
+## Locating a loss when neither arm passes
+
+The planned `exploration.sites.rows` array has one row per observed event, sorted by tick, height, velocity, fuel and thrust. The state is measured immediately **before** that thrust. The next four integers are weighted units for live and peer at positions where neither passes all six, then live and peer in the subset where both fail every order. Never add the subset back to the parent.
+
+Each arm supplies 60 times the position weight. Divide this amount equally among that arm's failures tied at its earliest tick. The arms can reach their earliest loss under different orders. The registered attribution in the loss table still divides across **all** failed orders. For an example with four first-tick and two later failures, the location array assigns 15 units per early failure and zero to the later ones, before bucket weights. The registered table assigns 10 each to all six.
+
+`by_row` groups those four columns by timing, row type and practice exposure. After publication, `python -S -B tools/altitude_downloads.py --sites` checks every event against all 18,579 physically possible loss sites. It reports up to five sites per column, ranked by decreasing mass and then the five event fields in ascending order. Divide each entry by 60 times the full denominator for a full-grid share, or by its own column total for a conditional share. An empty group has no conditional share.
 
 ## Checking a published path
 

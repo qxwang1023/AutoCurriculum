@@ -4,6 +4,12 @@
 
 In AutoCurriculum, a simulated student uses tabular Q-learning to land a vehicle. A teacher chooses the next exercise based on the student's completed flights. Would that student do as well following a peer's practice schedule? The simulator uses integer arithmetic, synthetic launches and an equal budget for every course.
 
+## 034 · Can the same students land from higher starts?
+
+**The higher-start comparison is still unmeasured.** Of 600 launches at heights 21–24, **394 admit a soft landing**. On 38 of those, at least one affordable first action rules out success. On the other 356, every affordable first action leaves a successful route. These are properties of the flight rules. They tell us where to look for the first mistake, before comparing teachers.
+
+The [checkpoint report](docs/altitude-status.md) separates the verified grid and earlier results from the pending 36-split replay. The [registered study](docs/altitude-protocol.md) keeps the student, teacher, fuel bins and six priorities fixed. Its [plan](runs/1151/plan.bin) contains no scores. Run `python -S -B run.py altitude preflight` to check the starting point. **033 remains the latest completed comparison.**
+
 ## 033 · Do new students reproduce the six-order gain?
 
 **Yes, on the same task population.** With 720 new student seeds, the live teacher led by **0.243052 percentage points**. It won **33 of 36** fresh splits. The registered rule required matched practice, a positive lower limit and at least 27 wins. Every split passed the practice checks.

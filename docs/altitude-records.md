@@ -1,5 +1,7 @@
 # Rechecking the 1151 high-start study
 
+> **Current checkpoint.** Only `plan.bin` exists. Run `preflight` now. Commands for scores, policy replay and report files below require later records. See [what can be verified today](altitude-status.md).
+
 [Reading the six tables](altitude-tables.md)
 
 [中文](altitude-records.zh-CN.md) · [Protocol](altitude-protocol.md) · [Launch audit](altitude-origins.md) · [Earlier 1150 records](replication-records.md) · [Decision rule](../configs/altitude.json)

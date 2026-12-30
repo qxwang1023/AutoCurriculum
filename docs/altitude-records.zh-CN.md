@@ -1,5 +1,7 @@
 # 怎样复查 1151 的高空着陆结果
 
+> **当前进度**只有 `plan.bin`，可以执行 `preflight`。下文的成绩、个例重演和报告命令要等后续记录齐备才可用。见[当前可核验的内容](altitude-status.zh-CN.md)。
+
 [怎样读六张表](altitude-tables.zh-CN.md)
 
 [English](altitude-records.md) · [主协议](altitude-protocol.zh-CN.md) · [起点来源](altitude-origins.zh-CN.md) · [033 的 1150 记录](replication-records.zh-CN.md) · [机器可读的判据](../configs/altitude.json)
