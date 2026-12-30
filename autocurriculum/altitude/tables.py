@@ -29,7 +29,8 @@ def line(value):
     require(type(value) in (str, int), "unsupported table value")
     s = str(value)
     require(re.fullmatch(r"[a-zA-Z0-9_./|() -]*", s)
-            and (not s.startswith(("-", " ")) or re.fullmatch("-[0-9]+", s)), "unsafe table field")
+            and (not s.startswith(("-", " ")) or re.fullmatch(r"-[0-9]+(?:\.[0-9]{9})?", s)),
+            "unsafe table field")
     return s
 
 

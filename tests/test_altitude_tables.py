@@ -17,6 +17,10 @@ class Tables(unittest.TestCase):
         self.assertEqual(values["ties"], 2)
         self.assertEqual(values["peer_percent"], "66.666666667")
         self.assertEqual(tables.percent(10**27-1,10**27), "100.000000000")
+        blob, size = tables.csv_bytes((tables.ESTIMATE, tables.estimate(r)), lambda: None)
+        self.assertEqual(size, 1)
+        self.assertEqual(list(csv.DictReader(StringIO(blob.decode()))), [{k: "" if v is None else str(v)
+                                                                          for k, v in values.items()}])
         for key, x in (("delta",3),("denominator",3),("denominator",True),("interval",[2,1])):
             with self.assertRaises(ValueError):
                 tables.estimate({**r,key:x})
@@ -39,7 +43,9 @@ class Tables(unittest.TestCase):
         self.assertEqual(n,2)
         self.assertEqual(raw,b"a,b,c\nP012,-4,\nfirst/tie/alias,0,100000000000000000000000000\n")
         self.assertEqual(list(csv.reader(StringIO(raw.decode())))[1], ["P012","-4",""])
-        for x in ("=cmd","-3+4","@id","\t2"," a","A\rB","+42","=1+1",False,1.2,{},[]):
+        self.assertEqual(tables.line("-0.000000000"), "-0.000000000")
+        for x in ("=cmd","-3+4","@id","\t2"," a","A\rB","+42","=1+1",False,1.2,{},[],
+                  "-.12","-0.2.2","-3.11","-0.000000000-1","-0.000000000/4"):
             with self.assertRaises(ValueError):
                 tables.line(x)
 
