@@ -27,6 +27,7 @@ from autocurriculum.altitude.protocol import Budget, PLAN
 from autocurriculum.altitude.publication import MAX_PANEL
 from autocurriculum.altitude.scoring import FUEL, decode
 from autocurriculum.altitude.support import address
+from autocurriculum.altitude.tables import projections
 from autocurriculum.altitude.weighting import Draws
 from autocurriculum.codec import canonical, fingerprint, read_json
 from autocurriculum.practice.decode import fuel_key
@@ -192,6 +193,11 @@ def exercise(timer, full, command):
         require(size < MAX_PANEL and count == 42, "unexpected diagnostic footprint")
         print("No report written | reduced bytes in memory", size, "| control SHA-256", fingerprint(content))
         print("Large-integer fields", sorted(unsafe), "| rechecked intervals", count)
+    with timer.batch():
+        # Duplicate the artificial summary only in memory to exercise every two-panel CSV writer.
+        exports = projections(dict(panels=dict(NH=content, SH=content), primary=simple), timer.check)
+        print("Two copies of the artificial tables | CSV bytes and rows (never written)",
+              {name: [len(raw), count] for name, (raw, count) in exports.items()})
 
 
 def main():
