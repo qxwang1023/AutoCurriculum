@@ -1,6 +1,6 @@
 # Rechecking the 1151 high-start study
 
-> **Current checkpoint** · Practice 36/36, original checks 6/36, high-start scoring 0/36. See the [checkpoint report](altitude-status.md) for the matching values and missing steps.
+> **Complete evidence** · All 36 splits passed the practice, original evaluation and high-start checks. See the [results and limits](altitude-status.md).
 
 [Reading the six tables](altitude-tables.md)
 
@@ -18,29 +18,29 @@ git log --format=%H -- runs/1151/practice.bin
 git log --format=%H -- runs/1151/V01.bin
 ~~~
 
-The [blind reader](../tools/altitude_progress.py) verifies the earlier input inventory, reconstructs the practice and original block commitments from 1150 and checks the 1151 chain. It reports only complete files. Expect `practice_splits=36`, `prior_splits=6`, `high_splits=0`, `next_file=V02.bin` and no index or closure. Check that the [practice commit](https://github.com/qxwang1023/AutoCurriculum/commit/caa23fd269dc21699cb58f66fdea314569549276) precedes the [first original block](https://github.com/qxwang1023/AutoCurriculum/commit/077ddd29e6bd611112691c2a9508961d79e9d0cc). The reader cannot authorize scoring or substitute for a fresh replay.
+The [blind reader](../tools/altitude_progress.py) verifies the earlier input inventory, reconstructs the practice and original block commitments from 1150 and checks the 1151 chain. It reports only complete files. Expect `practice_splits=36`, `prior_splits=36`, `high_splits=36`, `next_file=null` and both `index` and `closure` set to true. Check that the [practice commit](https://github.com/qxwang1023/AutoCurriculum/commit/caa23fd269dc21699cb58f66fdea314569549276) precedes the [first original block](https://github.com/qxwang1023/AutoCurriculum/commit/077ddd29e6bd611112691c2a9508961d79e9d0cc). The reader cannot authorize scoring or substitute for a fresh replay.
 
 A missing file, linked record, interrupted write or changed commitment stops this check. Preserve partial files. Use `preflight` to inspect the interruption before resuming with the original writer. In-memory progress has no independent receipt. Practice restarts from the beginning unless its complete receipt exists. Original evaluation resumes from the next block of six. High-start evaluation resumes from the next block of four.
 
-## After the full evidence is committed
+## Check the release order and reproduce the result
 
-The following result commands are **unavailable at this checkpoint**. Complete and commit all original blocks first, then require `python -S -B tools/altitude_binding.py prior` before any high-start comparisons. Commit all H blocks and the index before creating the closure. Commit that pointer separately and run the history audit before reading a score.
+The `prior` check passed at the [complete original evaluation](https://github.com/qxwang1023/AutoCurriculum/commit/37029e3678575ba308ceb2ffd6a453eada81c7e8) commit. The [nine high-start blocks and index](https://github.com/qxwang1023/AutoCurriculum/commit/edc2f8dfeb712823cf3230568be47c21c58a764a) followed, then a separate [closure commit](https://github.com/qxwang1023/AutoCurriculum/commit/fc65efd2f4f9cdb5176a8472c159a86f1190739f). Start with `audit` in a full clone. The `prior` command is specific to the point before scoring and rejects a checkout that already has H records.
 
 ```sh
+python -S -B tools/altitude_binding.py audit
 python -S -B run.py altitude summary
-python -S -B tools/altitude_endpoint.py --compare-report
-python -S -B run.py altitude view
-python -S -B run.py altitude render --check
-python -S -B tools/altitude_downloads.py
+python -S -B tools/altitude_endpoint.py
 ```
 
 1. `preflight` checks registration, source, launch grid, old records, available storage and the consecutive 1151 files. It can report the next missing record.
 2. `summary` requires all 18 records and the separately committed reference to the complete index. It reads the practice controls and integer hits to recompute the single primary decision. Add `--json` to see the integers and resampling digests.
 3. The [independent calculation](../tools/altitude_endpoint.py) parses the bytes, uses rational weights, generates split indices from random bits and checks the entire primary result including its split rows. It does not import the 1151 scorer or estimator. Omit `--compare-report` when the derived report is unavailable.
-4. `view` reads both full, verified summaries. Add `--json` for the underlying integers. `render --check` rebuilds the offline files from the verified report and compares their bytes with the release.
-5. The [download checker](../tools/altitude_downloads.py) extracts the embedded data from HTML and traces each table back to its source. Integer division checks nine-place decimals. It also checks blanks, signs, fractional failure allocation, paired positions, coordinates, 21 checkpoint transitions and aligned heights. None of the commands above replays practice.
+4. The full diagnostic report is pending. The `view`, `render`, `case` and download checks below require both complete panels first.
+Run the independent arithmetic directly. To reconstruct diagnostics, start at split one with `python -S -B run.py altitude analyze --panel NH --minutes 435`. The 19 in-memory checks cannot be resumed.
 
 With the full Git history, run `python -S -B tools/altitude_binding.py audit`. The [history checker](../tools/altitude_binding.py) verifies commit order for registration, implementation, program binding, the plan, practice, old scores, high scores and closure. It compares file bytes with the corresponding commits. Shallow clones and source archives may lack the required history. A commit sequence cannot establish when someone first saw the results.
+
+The two `--json` computations agree byte for byte in canonical form. The SHA-256 digest, excluding the final newline, is `7075657f5e28323347c97b144ff28a0bbc0cbc13201b43f24fb7fd749ae4b851`. The SHA-256 of the 18 receipts concatenated in order is `ccfd74bb38d015331afe416888493c7ef9f16b2751e78946368f95932201bc5b`.
 
 ## What fits in 1,596 bytes
 
@@ -80,7 +80,7 @@ For each split the [scorer](../autocurriculum/altitude/scoring.py) initializes S
 
 **Digests support comparison.** Recovering decisions requires replay from the original inputs, code and seeds. Only 2,007 bytes remained under the four-digit run cap at the outset. With 144 bytes each for an interrupted prefix and temporary write, the worst case is 1,884 bytes. Derived reports contain no practice copies, policy tables or full student-by-launch matrices.
 
-## Reproduce one flight
+## Reproduce one flight after building the full report
 
 ```sh
 python -S -B run.py altitude case --list

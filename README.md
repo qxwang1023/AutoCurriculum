@@ -6,11 +6,9 @@ In AutoCurriculum, a simulated student uses tabular Q-learning to land a vehicle
 
 ## 034 · Can the same students land from higher starts?
 
-**Practice matched across all 36 NH splits. The high-start comparison is still unmeasured.** A reference implementation reconstructed 40,000 practice steps for each of 720 students on both courses. The [practice receipt](runs/1151/practice.bin) binds the histories and pooled checks to the original inputs. The first six original evaluations also matched. Five more six-split blocks remain.
+**The original advantage remains unconfirmed at higher starts.** Across 394 feasible starts, the same 720 NH students passed all six action priorities at **15.848536%** with the live course and **14.955649%** with a peer's course. The equally weighted five-bucket gap was **+0.892887 percentage points**. Its paired whole-split 95% interval **[−0.200295, +1.957652]** spans zero. Live won 21 splits, tied none and lost 15, short of the required 27 wins.
 
-Of 600 starts at heights 21–24, **394 admit a soft landing**. At 38 of those, one or more legal first moves make landing impossible. Every legal first move preserves a route on the other 356. These are physical limits. The actual first mistakes depend on the two policies.
-
-[Check the evidence](docs/altitude-status.md) with `python -S -B tools/altitude_progress.py --json`. The [protocol](docs/altitude-protocol.md) requires the full original evaluation before any higher-start scoring. **033 remains the latest completed comparison.**
+Practice, original evaluations and primary high-start scoring cover all 36 splits. Two independent calculations agree. First-loss diagnostics and the separate SH high-start check remain incomplete. See [results and limits](docs/altitude-status.md), [reproduction](docs/altitude-records.md) and the [protocol](docs/altitude-protocol.md).
 
 ## 033 · Do new students reproduce the six-order gain?
 

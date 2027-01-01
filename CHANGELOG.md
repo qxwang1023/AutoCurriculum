@@ -1,11 +1,10 @@
 # Change log
 
-## 034 · Reconstruct practice before scoring higher starts
+## 034 · Complete the high-start primary comparison
 
-- Recovered both 033 courses for all 36 NH splits. The [practice receipt](runs/1151/practice.bin) binds 57,600,000 reconstructed steps to the original training commitments and matching controls. No new student, training budget or selection was added.
-- The [first original block](runs/1151/V01.bin) covers NH01–06 and 28,627,200 logical flights. The [checkpoint report](docs/altitude-status.md) distinguishes time spent replaying from completed evidence. NH and SH high-start rates, observed first mistakes, the scored page and the 034 archive are still pending.
-- Added a [read-only audit](tools/altitude_progress.py) of consecutive evidence files. It checks the earlier inputs and chain without interpreting high-start counts. Tests cover every clean boundary, missing records, interruptions, altered bytes and premature closure.
-- Kept the [registered design](docs/altitude-protocol.md), [inputs](configs/altitude-inputs.json) and [program](configs/altitude-program.json) fixed. Of 394 feasible higher starts, 38 allow an irreversible first move. The [hand example](docs/altitude-status.md) illustrates this physical limit.
+- Verified all 36 original NH splits and [committed the high-start index](runs/1151/index.bin) before the separate [closure](configs/altitude-closure.json). No new paid study steps were added.
+- The [independent calculation](tools/altitude_endpoint.py) matched the complete primary result. Live led by +0.892887 percentage points, with a paired 95% interval of [−0.200295, +1.957652] and 21 wins in 36 splits. The registered advantage remains unresolved.
+- [Results and scope](docs/altitude-status.md) separate the completed endpoint from the interrupted NH diagnostics, unstarted SH high-start analysis and pending offline report.
 
 ## 033 · Reproduce the six-order gain on new students
 

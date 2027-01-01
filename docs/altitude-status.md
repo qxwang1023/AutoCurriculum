@@ -1,27 +1,40 @@
-# 034 checkpoint · How early can a higher start become unrecoverable?
+# 034 · Does a live curriculum still help from higher starts?
 
-[中文](altitude-status.zh-CN.md) · [Registration](altitude-protocol.md) · [Launch audit](altitude-origins.md) · [Previous comparison](replication-results.md)
+[中文](altitude-status.zh-CN.md) · [Registration](altitude-protocol.md) · [Launch audit](altitude-origins.md) · [Previous comparison](replication-results.md) · [Reproduction](altitude-records.md)
 
-**The high-start advantage remains an open question.** All 36 NH practice histories and the pooled match were reproduced. Original evaluations matched on 6 of 36 splits. The remaining 30 must pass before high-start scoring can begin.
+**The original advantage remains unconfirmed at heights 21–24.** The same NH students landed under all six priorities on **15.848536%** of starts with the live course and **14.955649%** with a peer's course. The live lead was **0.892887 percentage points**. The paired 95% interval ran from −0.200295 to +1.957652 points, and live led in 21 of 36 splits. Even the higher rate leaves over 84% of the equally bucket-weighted student–start positions short of six successful landings.
 
-Of 394 feasible high starts, 38 allow a first move that makes a soft landing impossible. Every legal first move leaves a route on the other 356. Those are physical limits. We still need the actual flights to locate the first irreversible decisions.
+Only the starting distribution changed. We kept teacher 1127, fuel grouping 089, student identities, reciprocal assignments and both policies at step 40,000 from 033. Each student flew each start to termination once per priority on each course. The six priorities 012, 021, 102, 120, 201 and 210 govern legal choices when the best actions tie or the table row is absent. **A position passes only if all six flights land softly.** Each course has 720 × 394 = 283,680 positions. Average within buckets first, then equally across the five buckets, students and splits.
 
-## Established results
-
-The original comparisons below were recalculated from sealed records at heights 1–16. The same student must land on the same exercise under all six action priorities. The intervals resample paired whole splits. The panels stay separate.
+## Original tasks and the high-start comparison
 
 | Tasks and students | Live | Peer | Gap (pp) | 95% interval (pp) | Wins / ties / losses |
 |---|---:|---:|---:|---:|---:|
 | 032 SH original | 99.621518% | 99.482105% | +0.139413 | [+0.082540, +0.200779] | 27 / 2 / 7 |
 | 033 NH original | 99.604343% | 99.361291% | +0.243052 | [+0.185100, +0.300494] | 33 / 1 / 2 |
-| 034 NH high, primary | Unmeasured | Unmeasured | Unmeasured | Unmeasured | Unmeasured |
-| 034 SH high, separate check | Unmeasured | Unmeasured | Unmeasured | Unmeasured | Unmeasured |
+| 034 NH high, primary | 15.848536% | 14.955649% | +0.892887 | [−0.200295, +1.957652] | 21 / 0 / 15 |
 
-The fifth original NH bucket had just zero or one spare fuel unit. It contributed **+0.235714 points** to the gap. Omitting it leaves **+0.009172 points** across the other four equally weighted buckets, with 10 wins, 25 ties and one loss. All 1,780 distinct NH holdouts appeared somewhere in SH. Earlier studies also used the 415 feasible launches at heights 17–20. They serve as a bridge.
+Only NH high is confirmatory. Each split contains 20 students swapping schedules in pairs. Each of 64,000 bootstrap draws sampled 36 whole splits with replacement, retaining both courses and all students within a split. The seed was `2612281149`. Exact integer differences determined the signs. Practice matched, but the interval extended below zero and live fell short of the required 27 wins. The data allow small differences in either direction and do not establish equivalence.
+
+**Diagnostics remain incomplete.** The three-band NH reconstruction stopped after 19 of 36 in-memory split checks and 30,880,000 logged replay steps. No complete panel was written. The actual first irreversible actions remain unreported. The separate SH high-start check has not started. The six tables, scored page and 034 source archive remain pending.
+
+## Five fuel margins
 
 The [fixed grid](../configs/altitude-grid.json) crosses integer heights 21–24 with initial velocities −4 to 1 and fuel 0–24. The original dynamics, 24-tick deadline and ceiling of 40 remain in force. The minimum-fuel recursion and an independent reverse search agree on every start. Of 600, 206 are infeasible. The feasible counts by bucket are **58, 120, 96, 72 and 48**. Each bucket receives a fifth of the weight.
 
-The [historical inventory](../configs/altitude-history.json) found none of the 394 starts on the reviewed initial exercise lists. Eighteen coordinates appeared as cutoffs in other fuel representations. They stay in B5 with a separate omission check planned. Even allowing every legal action from all 1,782 original tasks, [116 exact states](altitude-support.md) could never be practice decision points. Other fuel values can still reach the same table rows. Actual exposure requires the student's own practice history.
+The [historical inventory](../configs/altitude-history.json) found none of the 394 starts on the reviewed initial exercise lists. Eighteen coordinates appeared as cutoffs in other fuel representations. They stay in B5 with an omission check still pending. Even allowing every legal action from all 1,782 original tasks, [116 exact states](altitude-support.md) could never be practice decision points. Other fuel values can still reach the same table rows. Actual exposure requires the student's own practice history.
+
+All 1,780 distinct NH holdouts occurred in SH. Earlier work also used the 415 starts at heights 17–20. The transfer question concerns the initial distribution at 21–24.
+
+| Bucket | Starts | Live passes | Peer passes | Positions | Contribution, pp | Gap without bucket, pp |
+|---|---:|---:|---:|---:|---:|---:|
+| B1 | 58 | 9030 | 8579 | 41760 | +0.215996 | +0.846113 |
+| B2 | 120 | 15785 | 15005 | 86400 | +0.180556 | +0.890414 |
+| B3 | 96 | 12577 | 11937 | 69120 | +0.185185 | +0.884627 |
+| B4 | 72 | 7801 | 7290 | 51840 | +0.197145 | +0.869677 |
+| B5 | 48 | 2110 | 1913 | 34560 | +0.114005 | +0.973602 |
+
+Every high-start bucket has a positive average gap. B5 contributes **+0.114005 points**. Dropping B5 and equally weighting the other four yields **+0.973602 points**. At the original heights, B5 contributed **+0.235714 points** and the other four alone yielded **+0.009172 points**. The bucket means conceal substantial variation across splits. Live trailed by 6.990541 points in NH15 and led by 7.835489 in NH09. Leaving out one split at a time gives means from +0.694527 to +1.118127 points. The omission checks leave the registered decision unchanged.
 
 ## The first mistake can precede the crash
 
@@ -52,35 +65,28 @@ The [plan](../runs/1151/plan.bin) fixes the [program](../configs/altitude-progra
 
 `draw` weights assigned launches and `step` weights paid steps. The two `tv` values average total variation over 20 windows. Each `gap` is the largest full-course bucket-share difference. `overlap` averages the shorter-to-longer course length ratio. `task_tv` compares the distributions of task identities. See the [original controls](replication-results.md). Only the display rounds the values.
 
-## Which evidence can be resumed?
+## From receipts to estimates
 
-| Stage | Complete splits covered by files | What remains |
-|---|---:|---|
-| [Practice](../runs/1151/practice.bin) | 36/36 | All 720 students in both arms matched the original records |
-| Original held-out evaluation | 6/36 | 5 blocks starting at `V02.bin`, each with six splits, 355 tasks per split, 21 frames and 16 rules |
-| Higher starts | 0/36 | Nine H blocks, index, committed closure, interval and decision |
-| Diagnostics | No high-start flights | First losses, attribution, separate SH check, [six tables](altitude-tables.md), scored page and 034 archive |
+The history check passed on the [six original blocks](https://github.com/qxwang1023/AutoCurriculum/commit/37029e3678575ba308ceb2ffd6a453eada81c7e8) before higher starts were scored. The [nine high blocks and index](https://github.com/qxwang1023/AutoCurriculum/commit/edc2f8dfeb712823cf3230568be47c21c58a764a) were committed before the [separate closure](https://github.com/qxwang1023/AutoCurriculum/commit/fc65efd2f4f9cdb5176a8472c159a86f1190739f). The estimates were read only after the history audit. Integer and rational implementations gave identical canonical results, including all 36 split rows, the resample index and sum digests, and the decision.
+
+| Replay stage | Deterministic steps | Original rule flights | Primary high flights | Local seconds |
+|---|---:|---:|---:|---:|
+| Original V01 | 9,600,000 | 28,627,200 | 0 | 2,088.2 |
+| Original V02–06 | 48,000,000 | 143,136,000 | 0 | 5,777.1 |
+| Scoring H01–09 | 57,600,000 | 171,763,200 | 3,404,160 | 3,940.8 |
+
+The H pass checked 355 original tasks, 21 frames and 16 rules within each split before extracting the final policy. It executed 32,449,529 high-start actions. V02–06 and H01–09 together used 3,167 batches. The longest took 85.664 seconds and the peak process working set was 72,966,144 bytes. Replays added **zero paid study steps** and no independent observations.
 
 The first practice attempt reached its 180-minute limit after 28 complete splits and eight more pairs. It logged 46,080,000 completed steps and produced no receipt. The second attempt restarted from NH01 with a 240-minute allowance and finished in **12,666.9 seconds** on one shared CPU thread. It replayed 57,600,000 steps over 471 guarded batches. The longest batch took 64.943 seconds. Process peak working set was 71,217,152 bytes. Earlier partial work does not enter the sample.
 
-[NH01–06](../runs/1151/V01.bin) matched all original evaluation commitments in 2,088.2 s. The block required 9,600,000 reconstructed steps and 28,627,200 logical flights. These are separate computational costs. All attempts together added **zero paid study steps**. The step totals omit any unfinished pair. Local timing and interrupted progress come from the execution logs. A checkout can verify the durable records and reproduce the computation, but cannot establish the original timing.
+A split has at most 2,400 successes per bucket and course. The 360 big-endian unsigned 16-bit counts occupy 720 bytes. With commitments, index and prerequisites, the [18 files](../runs/1151) occupy 1,596 bytes. Allowing 1,884 bytes for the records and two write reserves leaves 123 bytes under the four-digit run limit. A full clone can check the receipts and reconstruct the observations. Timings, memory peaks and interrupted progress come from local logs.
 
-## Read back the checkpoint
+The primary weighted numerators are 23,826,055 and 22,483,725 over 150,336,000. The 36 split rows can be regenerated from the [closure](../configs/altitude-closure.json) and receipts using the [independent reader](../tools/altitude_endpoint.py).
 
-All **1,046 regression tests** passed with no skips. Synthetic cases check every clean file boundary, interrupted writes, changed bytes, missing records and premature closure. They never enter either student panel.
-
-Use a full checkout with CPython 3.14.6 and its standard library. Run these commands one at a time. They leave 1151 unchanged.
+Run these commands individually in the repository root. See [reproduction notes](altitude-records.md) for the longer checks.
 
 ~~~sh
-python -S -B run.py altitude preflight
-python -S -B tools/altitude_binding.py plan
-python -S -B tools/altitude_progress.py --json
-python -S -B tools/altitude_prior.py
-python -S -B -m unittest discover -s tests -p "test_altitude*.py"
+python -S -B tools/altitude_binding.py audit
+python -S -B run.py altitude summary
+python -S -B tools/altitude_endpoint.py
 ~~~
-
-Expect 104 bytes and the next study file `V02.bin`. The [independent reader](../tools/altitude_progress.py) exposes only coverage and binding status. It treats any H payload as opaque bytes. It cannot establish when a file was generated or replace the Git history checks. The [earlier offline comparison](../report/replication.html#lang=en) stays available. Test fixtures and the hand example supply no measured high-start rate.
-
-To repeat the complete practice computation, use a separate full checkout of [the version before the practice receipt](https://github.com/qxwang1023/AutoCurriculum/commit/54cba151f97d1a316b5183fcf04bded67a1fed27) and run `python -S -B run.py altitude practice --minutes 240`. In the current checkout that command reuses the existing receipt. Never remove completed records. In a new research window, `python -S -B run.py altitude verify --resume --blocks 1 --minutes 90` attempts **one** new original block. Adjust the command allowance to local throughput. Follow the [commit order](altitude-records.md). Only after all six V blocks are committed and `tools/altitude_binding.py prior` passes may scoring start. Keep estimates sealed until the full index and separate closure have been committed and verified.
-
-Each split, arm and bucket can contribute at most 2,400 hits. The 360 counts take 720 bytes. The 1,596-byte complete study needs at most 1,884 bytes including two write reserves. That leaves 123 bytes under the four-digit directory limit.

@@ -1,6 +1,6 @@
 # 怎样复查 1151 的高空着陆结果
 
-> **当前进度** · 练习凭据覆盖 36/36 组，原题复核 6/36 组，高空计分 0/36 组。匹配量和缺口见[阶段报告](altitude-status.zh-CN.md)。
+> **完整凭据** · 练习、原题、高空均为 36/36 组。见[实测结果和适用范围](altitude-status.zh-CN.md)。
 
 [怎样读六张表](altitude-tables.zh-CN.md)
 
@@ -18,29 +18,29 @@ git log --format=%H -- runs/1151/practice.bin
 git log --format=%H -- runs/1151/V01.bin
 ~~~
 
-[盲态读取工具](../tools/altitude_progress.py)核对原输入清单，从 1150 重新构造练习和原评价块的承诺，再核 1151 的校验链。只计完整文件。应见 `practice_splits=36`、`prior_splits=6`、`high_splits=0`、`next_file=V02.bin`，暂无索引和封存指针。另查[练习凭据](https://github.com/qxwang1023/AutoCurriculum/commit/caa23fd269dc21699cb58f66fdea314569549276)是否先于[首个原题块](https://github.com/qxwang1023/AutoCurriculum/commit/077ddd29e6bd611112691c2a9508961d79e9d0cc)提交。这项读回不能作为高空评分许可，也不能代替重新运行学生。
+[盲态读取工具](../tools/altitude_progress.py)核对原输入清单，从 1150 重新构造练习和原评价块的承诺，再核 1151 的校验链。只计完整文件。应见 `practice_splits=36`、`prior_splits=36`、`high_splits=36`、`next_file=null`，索引和封存指针均已就位。另查[练习凭据](https://github.com/qxwang1023/AutoCurriculum/commit/caa23fd269dc21699cb58f66fdea314569549276)是否先于[首个原题块](https://github.com/qxwang1023/AutoCurriculum/commit/077ddd29e6bd611112691c2a9508961d79e9d0cc)提交。这项读回不能作为高空评分许可，也不能代替重新运行学生。
 
 文件缺口、链接、写入中断和承诺变化都会让这项检查停止。保留原件和中断字节，用 `preflight` 辨明状态再由原写入程序续接。内存进度无独立凭据。练习若无完整凭据要整池重来，原题每六组、高空每四组各保存一整块。
 
-## 完整封存之后
+## 核对封存顺序和正式成绩
 
-以下成绩命令**在当前断点还不能使用**。完整提交原题全部块并通过 `python -S -B tools/altitude_binding.py prior` 后才可开始高空计分。先提交所有 H 块和索引，再生成指针。单独提交指针、核验历史后才能读分。
+[全部原题](https://github.com/qxwang1023/AutoCurriculum/commit/37029e3678575ba308ceb2ffd6a453eada81c7e8)提交后，`tools/altitude_binding.py prior` 在这一历史位置通过。随后才计算并提交[九个高空块和索引](https://github.com/qxwang1023/AutoCurriculum/commit/edc2f8dfeb712823cf3230568be47c21c58a764a)，再单独提交[封存指针](https://github.com/qxwang1023/AutoCurriculum/commit/fc65efd2f4f9cdb5176a8472c159a86f1190739f)。在完整检出中先运行 `audit`。已有 H 记录时，`prior` 会按设计拒绝把当前检出当成高空计分前的状态。
 
 ```sh
+python -S -B tools/altitude_binding.py audit
 python -S -B run.py altitude summary
-python -S -B tools/altitude_endpoint.py --compare-report
-python -S -B run.py altitude view
-python -S -B run.py altitude render --check
-python -S -B tools/altitude_downloads.py
+python -S -B tools/altitude_endpoint.py
 ```
 
 1. `preflight` 检查登记、代码、网格、旧记录、容量和 1151 连续记录。若手中只有部分材料，它可以显示缺口。
 2. `summary` 要求 18 份主记录和单独提交的索引指针完整。读取原匹配量和新计数，重算唯一正式结果。加 `--json` 可见整数和重抽摘要。
 3. [独立算术](../tools/altitude_endpoint.py)自行解析字节，以分数重构权重，用随机位生成重抽索引，核对每个拆分及最后的主结果。它不调用 1151 的评分或统计实现。没有派生报告时去掉 `--compare-report`。
-4. `view` 读取完整的两组报告，`--json` 输出可复查的原整数。`render --check` 从已核验的汇总重新构建全部离线输出，并与文件逐字节比较。
-5. [独立下载核对](../tools/altitude_downloads.py)解析 HTML，取回内嵌数据并逐表反查。它以整数除法核对九位小数、空值、胜平负、首失分配、成对位置、逐题覆盖、21 帧转移和配对高度对照。以上各项无需运行学生。
+4. 暂无完整诊断报告。下述 `view`、`render`、`case` 和下载核对需要先重建两份完整诊断。
+独立算术可直接运行。需要继续诊断时，从 `python -S -B run.py altitude analyze --panel NH --minutes 435` 的首组开始。19 组内存检查不能续接。
 
 [来源审计](../tools/altitude_binding.py)另需完整 Git 历史。运行 `python -S -B tools/altitude_binding.py audit`，检查登记、实现、程序绑定、计划、练习复核、原题重演、全体高空记录和索引指针之间的提交顺序，比较检出字节与相应提交。单个源码包或浅克隆可能缺少必要提交。版本历史能验证提交先后，不能证明第一次查看结果的时间。
+
+两种程序的 `--json` 输出按规范编码后逐字节一致。去掉行尾换行，SHA-256 为 `7075657f5e28323347c97b144ff28a0bbc0cbc13201b43f24fb7fd749ae4b851`。校验链覆盖 18 份凭据，按顺序拼接的 SHA-256 为 `ccfd74bb38d015331afe416888493c7ef9f16b2751e78946368f95932201bc5b`。
 
 ## 1,596 字节里保存了什么
 
@@ -80,7 +80,7 @@ print(*(100*x/150336000 for x in (a, b, a-b)))
 
 **摘要只能用于比对。** 恢复动作必须从原始输入、程序和种子重演。运行 1151 时四位数目录最初只有 2,007 字节余量。为写回和一个中断前缀各保留 144 字节，加上正式材料最多占 1,884 字节。派生报告不保存训练副本、策略表或全体逐人逐题的结果矩阵。
 
-## 一次起飞
+## 完整报告生成后再复查单次起飞
 
 ```sh
 python -S -B run.py altitude case --list
@@ -111,4 +111,4 @@ python -S -B run.py altitude report --check --minutes 600
 
 若完整原件可用但派生材料不存在，运行 `python -S -B run.py altitude report --minutes 600` 可从头构建。也可以先分别执行不带 `--check` 的 NH 与 SH `analyze`，再依次运行 `combine` 和 `render`。完整组的中间文件只含派生汇总。已发布的文件若与重建不同，程序报告差异并保留原件。
 
-`--minutes` 约束整条命令，内部另有 145 秒小批上限。完整分析可能需要数小时。多条长任务应串行。停止标记受保护。练习合并若中断要从第一组重来，正式原题核验和高空评分只复用连续的完整块。诊断重建若中断则从受影响样本的第一组重来。已发布的仓库不需要重新写入任何运行记录。重演成本另计，同一名学生不增加样本量。
+`--minutes` 约束整条命令，内部另有 145 秒小批上限。完整分析可能需要数小时。多条长任务应串行。停止标记受保护。练习合并若中断要从第一组重来，正式原题核验和高空评分只复用连续的完整块。诊断重建若中断则从受影响样本的第一组重来。主项复算不需要重新写入任何运行记录。重演成本另计，同一名学生不增加样本量。
