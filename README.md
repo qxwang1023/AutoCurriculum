@@ -6,9 +6,11 @@ In AutoCurriculum, a simulated student uses tabular Q-learning to land a vehicle
 
 ## 034 · Can the same students land from higher starts?
 
-**The higher-start comparison is still unmeasured.** Of 600 launches at heights 21–24, **394 admit a soft landing**. On 38 of those, at least one affordable first action rules out success. On the other 356, every affordable first action leaves a successful route. These are properties of the flight rules. They tell us where to look for the first mistake, before comparing teachers.
+**Practice matched across all 36 NH splits. The high-start comparison is still unmeasured.** A reference implementation reconstructed 40,000 practice steps for each of 720 students on both courses. The [practice receipt](runs/1151/practice.bin) binds the histories and pooled checks to the original inputs. The first six original evaluations also matched. Five more six-split blocks remain.
 
-The [checkpoint report](docs/altitude-status.md) separates the verified grid and earlier results from the pending 36-split replay. The [registered study](docs/altitude-protocol.md) keeps the student, teacher, fuel bins and six priorities fixed. Its [plan](runs/1151/plan.bin) contains no scores. Run `python -S -B run.py altitude preflight` to check the starting point. **033 remains the latest completed comparison.**
+Of 600 starts at heights 21–24, **394 admit a soft landing**. At 38 of those, one or more legal first moves make landing impossible. Every legal first move preserves a route on the other 356. These are physical limits. The actual first mistakes depend on the two policies.
+
+[Check the evidence](docs/altitude-status.md) with `python -S -B tools/altitude_progress.py --json`. The [protocol](docs/altitude-protocol.md) requires the full original evaluation before any higher-start scoring. **033 remains the latest completed comparison.**
 
 ## 033 · Do new students reproduce the six-order gain?
 

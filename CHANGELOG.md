@@ -1,10 +1,11 @@
 # Change log
 
-## 034 · Registered higher-start comparison, before scoring
+## 034 · Reconstruct practice before scoring higher starts
 
-- Fixed the [protocol](docs/altitude-protocol.md), [input ledger](configs/altitude-inputs.json) and [program](configs/altitude-program.json) for replaying the 033 students. Study 1151 contains only its 36-byte plan. The NH and SH high-start results are missing. No new release archive or scored page is included.
-- Verified 394 feasible starts at heights 21–24. At 38 of them an irreversible first move is possible. The [checkpoint report](docs/altitude-status.md) gives the physical bounds, a hand-worked example and a reproducible starting point.
-- Added replay and admission checks, independent flight and first-loss readers, tests and bilingual page sources. Exercised the reporting path with artificial tables and a separate development pair. Kept 033 as the latest completed comparison.
+- Recovered both 033 courses for all 36 NH splits. The [practice receipt](runs/1151/practice.bin) binds 57,600,000 reconstructed steps to the original training commitments and matching controls. No new student, training budget or selection was added.
+- The [first original block](runs/1151/V01.bin) covers NH01–06 and 28,627,200 logical flights. The [checkpoint report](docs/altitude-status.md) distinguishes time spent replaying from completed evidence. NH and SH high-start rates, observed first mistakes, the scored page and the 034 archive are still pending.
+- Added a [read-only audit](tools/altitude_progress.py) of consecutive evidence files. It checks the earlier inputs and chain without interpreting high-start counts. Tests cover every clean boundary, missing records, interruptions, altered bytes and premature closure.
+- Kept the [registered design](docs/altitude-protocol.md), [inputs](configs/altitude-inputs.json) and [program](configs/altitude-program.json) fixed. Of 394 feasible higher starts, 38 allow an irreversible first move. The [hand example](docs/altitude-status.md) illustrates this physical limit.
 
 ## 033 · Reproduce the six-order gain on new students
 

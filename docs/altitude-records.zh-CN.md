@@ -1,6 +1,6 @@
 # 怎样复查 1151 的高空着陆结果
 
-> **当前进度**只有 `plan.bin`，可以执行 `preflight`。下文的成绩、个例重演和报告命令要等后续记录齐备才可用。见[当前可核验的内容](altitude-status.zh-CN.md)。
+> **当前进度** · 练习凭据覆盖 36/36 组，原题复核 6/36 组，高空计分 0/36 组。匹配量和缺口见[阶段报告](altitude-status.zh-CN.md)。
 
 [怎样读六张表](altitude-tables.zh-CN.md)
 
@@ -8,10 +8,25 @@
 
 ## 从哪一层开始
 
-在完整仓库的根目录一次执行一条命令。以下 Python 路径只用标准库，参考环境是 64 位 CPython 3.14.6。Windows 也可用 `.\run.cmd altitude summary`。保留仓库内文件的原始换行。每条命令检查项目锁、停止标记、墙钟与资源限额。
+在完整仓库的根目录一次执行一条命令。以下 Python 命令只用标准库，参考环境是 64 位 CPython 3.14.6。保留仓库内文件的原始换行。Python 程序会检查项目锁、停止标记、墙钟与资源限额。两条 Git 命令分别列出凭据的提交记录。
+
+~~~sh
+python -S -B run.py altitude preflight
+python -S -B tools/altitude_binding.py plan
+python -S -B tools/altitude_progress.py --json
+git log --format=%H -- runs/1151/practice.bin
+git log --format=%H -- runs/1151/V01.bin
+~~~
+
+[盲态读取工具](../tools/altitude_progress.py)核对原输入清单，从 1150 重新构造练习和原评价块的承诺，再核 1151 的校验链。只计完整文件。应见 `practice_splits=36`、`prior_splits=6`、`high_splits=0`、`next_file=V02.bin`，暂无索引和封存指针。另查[练习凭据](https://github.com/qxwang1023/AutoCurriculum/commit/caa23fd269dc21699cb58f66fdea314569549276)是否先于[首个原题块](https://github.com/qxwang1023/AutoCurriculum/commit/077ddd29e6bd611112691c2a9508961d79e9d0cc)提交。这项读回不能作为高空评分许可，也不能代替重新运行学生。
+
+文件缺口、链接、写入中断和承诺变化都会让这项检查停止。保留原件和中断字节，用 `preflight` 辨明状态再由原写入程序续接。内存进度无独立凭据。练习若无完整凭据要整池重来，原题每六组、高空每四组各保存一整块。
+
+## 完整封存之后
+
+以下成绩命令**在当前断点还不能使用**。完整提交原题全部块并通过 `python -S -B tools/altitude_binding.py prior` 后才可开始高空计分。先提交所有 H 块和索引，再生成指针。单独提交指针、核验历史后才能读分。
 
 ```sh
-python -S -B run.py altitude preflight
 python -S -B run.py altitude summary
 python -S -B tools/altitude_endpoint.py --compare-report
 python -S -B run.py altitude view

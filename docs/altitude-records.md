@@ -1,6 +1,6 @@
 # Rechecking the 1151 high-start study
 
-> **Current checkpoint.** Only `plan.bin` exists. Run `preflight` now. Commands for scores, policy replay and report files below require later records. See [what can be verified today](altitude-status.md).
+> **Current checkpoint** · Practice 36/36, original checks 6/36, high-start scoring 0/36. See the [checkpoint report](altitude-status.md) for the matching values and missing steps.
 
 [Reading the six tables](altitude-tables.md)
 
@@ -8,10 +8,25 @@
 
 ## Choose a level of verification
 
-Run one command at a time from the root of the full checkout. These Python commands use the standard library. The reference environment is 64-bit CPython 3.14.6. On Windows the launcher also accepts `.\run.cmd altitude summary`. Keep the original line endings. Each command checks the project lock, stop request, elapsed time and resource limits.
+Run one command at a time from the root of the full checkout. These Python commands use the standard library. The reference environment is 64-bit CPython 3.14.6. Keep the original line endings. The Python checks enforce the project lock, stop request, elapsed time and resource limits. The two Git commands show which commits added the receipts.
+
+~~~sh
+python -S -B run.py altitude preflight
+python -S -B tools/altitude_binding.py plan
+python -S -B tools/altitude_progress.py --json
+git log --format=%H -- runs/1151/practice.bin
+git log --format=%H -- runs/1151/V01.bin
+~~~
+
+The [blind reader](../tools/altitude_progress.py) verifies the earlier input inventory, reconstructs the practice and original block commitments from 1150 and checks the 1151 chain. It reports only complete files. Expect `practice_splits=36`, `prior_splits=6`, `high_splits=0`, `next_file=V02.bin` and no index or closure. Check that the [practice commit](https://github.com/qxwang1023/AutoCurriculum/commit/caa23fd269dc21699cb58f66fdea314569549276) precedes the [first original block](https://github.com/qxwang1023/AutoCurriculum/commit/077ddd29e6bd611112691c2a9508961d79e9d0cc). The reader cannot authorize scoring or substitute for a fresh replay.
+
+A missing file, linked record, interrupted write or changed commitment stops this check. Preserve partial files. Use `preflight` to inspect the interruption before resuming with the original writer. In-memory progress has no independent receipt. Practice restarts from the beginning unless its complete receipt exists. Original evaluation resumes from the next block of six. High-start evaluation resumes from the next block of four.
+
+## After the full evidence is committed
+
+The following result commands are **unavailable at this checkpoint**. Complete and commit all original blocks first, then require `python -S -B tools/altitude_binding.py prior` before any high-start comparisons. Commit all H blocks and the index before creating the closure. Commit that pointer separately and run the history audit before reading a score.
 
 ```sh
-python -S -B run.py altitude preflight
 python -S -B run.py altitude summary
 python -S -B tools/altitude_endpoint.py --compare-report
 python -S -B run.py altitude view

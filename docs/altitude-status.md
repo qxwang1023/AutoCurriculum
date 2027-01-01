@@ -2,7 +2,9 @@
 
 [中文](altitude-status.zh-CN.md) · [Registration](altitude-protocol.md) · [Launch audit](altitude-origins.md) · [Previous comparison](replication-results.md)
 
-**Whether the live schedule retains its advantage at altitude is unmeasured.** Of 394 feasible high starts, 38 allow a first action that makes a soft landing impossible. For the other 356, every legal first action leaves a successful route. Exhaustive physics checks establish these limits. Finding where the two schedules actually fail requires replaying the frozen students.
+**The high-start advantage remains an open question.** All 36 NH practice histories and the pooled match were reproduced. Original evaluations matched on 6 of 36 splits. The remaining 30 must pass before high-start scoring can begin.
+
+Of 394 feasible high starts, 38 allow a first move that makes a soft landing impossible. Every legal first move leaves a route on the other 356. Those are physical limits. We still need the actual flights to locate the first irreversible decisions.
 
 ## Established results
 
@@ -35,33 +37,50 @@ Taking thrust 1 twice reaches (16, −4, 8) with a minimum requirement of 9. Thi
 
 Across the high grid, [16 starts require thrust 0 and 22 permit 0 or 1](altitude-duration.md) on the first tick. Of those 38, two are in B4 and 36 in B5. With equal bucket weights the first-tick loss rate cannot exceed $(2/72+36/48)/5=7/45$, about **15.555556%**. The earliest possible loss for the remaining starts falls between ticks 2 and 5. Deduplicating by remaining time, state and thrust yields 88,680 legal edges from viable prefixes. Of those, 18,579 cross the boundary. Their frequency under a learned policy is unknown.
 
-## Verifiable checkpoint
+## What the replay establishes
 
-The 36-byte [plan](../runs/1151/plan.bin) binds the [program](../configs/altitude-program.json) and [inputs](../configs/altitude-inputs.json). Work stopped before the production replay. No new study training or model selection took place. Original rates still describe the original holdouts.
+The [plan](../runs/1151/plan.bin) fixes the [program](../configs/altitude-program.json) and its [inputs](../configs/altitude-inputs.json). A reference implementation independently recovered all 360 reciprocal pairs, in order, without evaluating a launch. For every split, the training transcript, policy commitment and six unrounded matching statistics agreed with 1150. The pooled calculation also agreed. We [committed the practice receipt separately](https://github.com/qxwang1023/AutoCurriculum/commit/caa23fd269dc21699cb58f66fdea314569549276) before reconstructing any held-out flights.
 
-| Stage | Available | Pending |
-|---|---|---|
-| Procedure | Source, configuration, worked cases, artificial policies and independent engine checks | Full 36-split NH practice check, `practice.bin` |
-| Admission | Recalculated 033 grades and matching criteria from old records | Replay of original 355 tasks per split, `V01.bin` through `V06.bin` |
-| Primary estimate | Denominators, decision rule and lossless storage bounds | `H01.bin` through `H09.bin`, index, committed pointer, interval and verdict |
-| Diagnostics | [Source](../autocurriculum/altitude), [page templates](../web/altitude), [output specification](altitude-tables.md) | Observed loss sites, attribution, SH check, six tables, scored bilingual page and 034 archive |
+| Practice measure | Requirement | Pooled | Least favorable split value | Split |
+|---|---:|---:|---:|---|
+| `draw_tv` | ≤ 0.030 | 0.00224585 | 0.00572421 | NH13 |
+| `draw_gap` | ≤ 0.015 | 0.00020751 | 0.00055110 | NH09 |
+| `step_tv` | ≤ 0.030 | 0.00260802 | 0.00851250 | NH30 |
+| `step_gap` | ≤ 0.015 | 0.00078753 | 0.00297375 | NH07 |
+| `overlap` | ≥ 0.970 | 0.99055237 | 0.98605327 | NH13 |
+| `task_tv` | ≤ 0.030 | 0.00708767 | 0.00985795 | NH13 |
 
-Engineering checks used constructed policies and PT01 development exercises outside the study. Browser checks covered disconnected use, controls, languages, narrow screens, downloads and error messages with artificial data. These checks supply no estimate at altitude. The [033 replay](../report/replication.html#lang=en) remains available.
+`draw` weights assigned launches and `step` weights paid steps. The two `tv` values average total variation over 20 windows. Each `gap` is the largest full-course bucket-share difference. `overlap` averages the shorter-to-longer course length ratio. `task_tv` compares the distributions of task identities. See the [original controls](replication-results.md). Only the display rounds the values.
 
-All 1,042 tests passed with no skips. Both `demo` and `smoke` passed. Per-split trajectory digests agreed in two runs of 36 artificial splits. The first export rejected negative decimals. The corrected exporter generated all six tables. An independent reader checked 396 actions on 72 artificial flights and located 32 first losses. All 35,677 earlier records, 166 report files and 99 archive files matched the initial inventory.
+## Which evidence can be resumed?
 
-Run these commands individually from a full checkout with CPython 3.14.6 and its standard library. They leave 1151 unchanged.
+| Stage | Complete splits covered by files | What remains |
+|---|---:|---|
+| [Practice](../runs/1151/practice.bin) | 36/36 | All 720 students in both arms matched the original records |
+| Original held-out evaluation | 6/36 | 5 blocks starting at `V02.bin`, each with six splits, 355 tasks per split, 21 frames and 16 rules |
+| Higher starts | 0/36 | Nine H blocks, index, committed closure, interval and decision |
+| Diagnostics | No high-start flights | First losses, attribution, separate SH check, [six tables](altitude-tables.md), scored page and 034 archive |
+
+The first practice attempt reached its 180-minute limit after 28 complete splits and eight more pairs. It logged 46,080,000 completed steps and produced no receipt. The second attempt restarted from NH01 with a 240-minute allowance and finished in **12,666.9 seconds** on one shared CPU thread. It replayed 57,600,000 steps over 471 guarded batches. The longest batch took 64.943 seconds. Process peak working set was 71,217,152 bytes. Earlier partial work does not enter the sample.
+
+[NH01–06](../runs/1151/V01.bin) matched all original evaluation commitments in 2,088.2 s. The block required 9,600,000 reconstructed steps and 28,627,200 logical flights. These are separate computational costs. All attempts together added **zero paid study steps**. The step totals omit any unfinished pair. Local timing and interrupted progress come from the execution logs. A checkout can verify the durable records and reproduce the computation, but cannot establish the original timing.
+
+## Read back the checkpoint
+
+All **1,046 regression tests** passed with no skips. Synthetic cases check every clean file boundary, interrupted writes, changed bytes, missing records and premature closure. They never enter either student panel.
+
+Use a full checkout with CPython 3.14.6 and its standard library. Run these commands one at a time. They leave 1151 unchanged.
 
 ~~~sh
 python -S -B run.py altitude preflight
 python -S -B tools/altitude_binding.py plan
+python -S -B tools/altitude_progress.py --json
 python -S -B tools/altitude_prior.py
-python -S -B tools/altitude_origins.py
-python -S -B tools/altitude_duration.py --boundaries
-python -S -B tools/altitude_support.py
 python -S -B -m unittest discover -s tests -p "test_altitude*.py"
 ~~~
 
-Preflight should report three `False` gates and `practice.bin` as the next record. To continue in a separate research session, the first writing command is `python -S -B run.py altitude practice --minutes 180`. It reconstructs all 36 splits. An interruption restarts that stage. Preserve `plan.bin`. Follow the [record sequence](altitude-records.md), committing the successful practice check alone, then running `verify` and committing the full set of V blocks. Require `python -S -B tools/altitude_binding.py prior` before `score`. Read results only after all high records and the index are complete and the closure pointer is committed and verified. Missing values cannot be treated as zero. The procedure, seeds, teacher 1127, fuel representation 089, 40,000 steps and 36 × 20 paired design stay fixed.
+Expect 104 bytes and the next study file `V02.bin`. The [independent reader](../tools/altitude_progress.py) exposes only coverage and binding status. It treats any H payload as opaque bytes. It cannot establish when a file was generated or replace the Git history checks. The [earlier offline comparison](../report/replication.html#lang=en) stays available. Test fixtures and the hand example supply no measured high-start rate.
 
-A single split, arm and bucket has at most 20 × 120 = 2,400 successes. All 360 unsigned 16-bit counts take 720 bytes. The complete planned evidence occupies 1,596 bytes or at most 1,884 with two write reserves. That leaves 123 bytes of headroom under the existing four-digit run limit. Verification requires the original records and full commit history available in the repository. A previous source archive alone lacks those inputs.
+To repeat the complete practice computation, use a separate full checkout of [the version before the practice receipt](https://github.com/qxwang1023/AutoCurriculum/commit/54cba151f97d1a316b5183fcf04bded67a1fed27) and run `python -S -B run.py altitude practice --minutes 240`. In the current checkout that command reuses the existing receipt. Never remove completed records. In a new research window, `python -S -B run.py altitude verify --resume --blocks 1 --minutes 90` attempts **one** new original block. Adjust the command allowance to local throughput. Follow the [commit order](altitude-records.md). Only after all six V blocks are committed and `tools/altitude_binding.py prior` passes may scoring start. Keep estimates sealed until the full index and separate closure have been committed and verified.
+
+Each split, arm and bucket can contribute at most 2,400 hits. The 360 counts take 720 bytes. The 1,596-byte complete study needs at most 1,884 bytes including two write reserves. That leaves 123 bytes under the four-digit directory limit.
